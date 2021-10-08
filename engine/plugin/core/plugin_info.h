@@ -53,13 +53,13 @@ struct PluginInfo {
  * Extra information about the plugin.
  * Describes the protocol types supported by the Source plugin.
  */
-#define PLUGIN_INFO_EXTRA_PROTOCOL          "protocol"
+const std::string PLUGIN_INFO_EXTRA_PROTOCOL = "protocol";
 
 /**
  * Extra information about the plugin.
  * Describes the extensions supported by the Demuxer plugin.
  */
-#define PLUGIN_INFO_EXTRA_EXTENSIONS        "extensions"
+const std::string PLUGIN_INFO_EXTRA_EXTENSIONS = "extensions";
 
 /**
  * Extra information about the plugin.
@@ -67,7 +67,7 @@ struct PluginInfo {
  *
  * ValueType: enum Plugin::CodecType
  */
-#define PLUGIN_INFO_EXTRA_CODEC_TYPE        "codec_type"
+const std::string PLUGIN_INFO_EXTRA_CODEC_TYPE = "codec_type";
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS

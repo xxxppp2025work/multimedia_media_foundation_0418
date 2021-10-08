@@ -25,7 +25,7 @@
 
 using namespace OHOS::Media::Plugin;
 
-PluginLoader::PluginLoader(void* handler, std::string name) : handler_(handler), name_(std::move(name))
+PluginLoader::PluginLoader(void* handler, const std::string name) : handler_(handler), name_(std::move(name))
 {
 }
 

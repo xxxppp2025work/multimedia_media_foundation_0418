@@ -54,7 +54,7 @@ std::set<OHOS::Media::Plugin::MetaID> g_metaIdSet = {
 namespace OHOS {
 namespace Media {
 namespace Plugin {
-void ConvertToMediaInfoHelper(uint32_t pkgVersion, const MediaInfo& src, MediaInfoHelper& dest)
+void ConvertToMediaInfoHelper(__attribute__((unused)) uint32_t pkgVersion, const MediaInfo& src, MediaInfoHelper& dest)
 {
     for (auto const& global : src.general) {
         dest.globalMeta.SetData(MetaID(global.first), global.second);

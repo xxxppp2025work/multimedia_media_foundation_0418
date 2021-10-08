@@ -37,7 +37,7 @@ public:
     UnregisterFunc FetchUnregisterFunction();
 
 private:
-    PluginLoader(void* handler, std::string name);
+    PluginLoader(void* handler, const std::string name);
 
     static void* LoadPluginFile(const std::string &path);
 
