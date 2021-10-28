@@ -1,4 +1,3 @@
-#if 1
 #ifndef HISTREAMER_MINIMP3_DECODER_PLUGIN_H
 #define HISTREAMER_MINIMP3_DECODER_PLUGIN_H
 
@@ -93,7 +92,7 @@ private:
 
     int  AudioDecoderMp3Close();
 
-    int  AudioDecoderMp3Process(std::shared_ptr<Buffer> inBuffer, std::shared_ptr<Buffer> outBuffer);
+    Status AudioDecoderMp3Process(std::shared_ptr<Buffer> inBuffer, std::shared_ptr<Buffer> outBuffer);
 
     int  AudioDecoderMp3FreePacket(uint8_t *packet);
 
@@ -109,5 +108,3 @@ private:
 } // namespace OHOS
 
 #endif // HISTREAMER_MINIMP3_DECODER_PLUGIN_H
-
-#endif

@@ -15,6 +15,7 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace {
+    constexpr uint32_t mp3MaxSamplePerFrame  = 2304; //(1152 * 2)
     Status RegisterDecoderPlugins(const std::shared_ptr<Register>& reg);
     const uint32_t BUFFER_ITEM_CNT = 6;
     void UpdatePluginDefinition(CodecPluginDef& definition);
@@ -25,7 +26,7 @@ Minimp3DecoderPlugin::Minimp3DecoderPlugin(std::string name)
       mp3Parameter_(),
       outBufferQ_("adecPluginQueue", BUFFER_ITEM_CNT)
 {
-    memset(&mp3DecoderAttr_, 0, sizeof(AudioDecoderMp3Attr));
+    memset_s(&mp3DecoderAttr_, sizeof(mp3DecoderAttr_), 0x00, sizeof(AudioDecoderMp3Attr));
     MEDIA_LOG_I("Minimp3DecoderPlugin, plugin name: %s", pluginName_.c_str());
 }
 
@@ -37,7 +38,7 @@ Minimp3DecoderPlugin::~Minimp3DecoderPlugin()
 Status Minimp3DecoderPlugin::Init()
 {
     minimp3DecoderImpl_ = Minimp3GetOpt();
-    AudioDecoderMp3Open(NULL);
+    AudioDecoderMp3Open(nullptr);
     state_ = State::INITIALIZED;
     mp3Parameter_[Tag::REQUIRED_OUT_BUFFER_CNT] = (uint32_t)BUFFER_ITEM_CNT;
     return Status::OK;
@@ -108,7 +109,7 @@ bool Minimp3DecoderPlugin::IsParameterSupported(Tag tag)
 
 std::shared_ptr<Allocator> Minimp3DecoderPlugin::GetAllocator()
 {
-    return NULL;
+    return nullptr;
 }
 
 Status Minimp3DecoderPlugin::SetCallback(const std::shared_ptr<Callback>& cb)
@@ -138,13 +139,13 @@ Status Minimp3DecoderPlugin::SendDataFromBufferLocked(const std::shared_ptr<Buff
     if (inputBuffer == nullptr || (inputBuffer->flag & BUFFER_FLAG_EOS) != 0) {
         eos = true;
         outBuffer->GetMemory()->Reset();
-        outBuffer->flag = BUFFER_FLAG_EOS;
+        outBuffer->flag |= BUFFER_FLAG_EOS;
     } else {
         if (outBuffer == nullptr || outBuffer->IsEmpty()) {
             return Status::OK;
         }
-        int ret = AudioDecoderMp3Process(inputBuffer, outBuffer);
-        if (ret != 0) {
+        Status ret = AudioDecoderMp3Process(inputBuffer, outBuffer);
+        if (ret != Status::OK) {
             outBufferQ_.Push(outBuffer);
         } else {
             NotifyOutputBufferDone(outBuffer);
@@ -174,7 +175,7 @@ Status Minimp3DecoderPlugin::SendDataFromBuffer(const std::shared_ptr<Buffer>& i
 
 Status Minimp3DecoderPlugin::QueueInputBuffer(const std::shared_ptr<Buffer>& inputBuffer, int32_t timeoutMs)
 {
-    MEDIA_LOG_D("queue input buffer");
+    MEDIA_LOG_I("queue input buffer");
     (void)timeoutMs;
     Status status = SendDataFromBuffer(inputBuffer);
     if (status != Status::OK) {
@@ -212,58 +213,59 @@ void Minimp3DecoderPlugin::NotifyOutputBufferDone(const std::shared_ptr<Buffer>&
 
 void Minimp3DecoderPlugin::AudioDecoderMp3Open(void *userData)
 {
-    Mp3DecoderSample *pcmData = (Mp3DecoderSample*)calloc(MP3_MAX_SAMPLES_PER_FRAME, sizeof(Mp3DecoderSample));
+    Mp3DecoderSample *pcmData = (Mp3DecoderSample*)calloc(mp3MaxSamplePerFrame, sizeof(Mp3DecoderSample));
     if (pcmData == nullptr) {
-        goto exit;
+        return;
     }
     mp3DecoderAttr_.userData = userData;
     mp3DecoderAttr_.pcm = pcmData;
 
     Minimp3WrapperMp3decInit(&mp3DecoderAttr_.mp3DecoderHandle);
-
-exit:
-    return;
 }
 
 int  Minimp3DecoderPlugin::AudioDecoderMp3Close()
 {
     if (mp3DecoderAttr_.pcm) {
         free(mp3DecoderAttr_.pcm);
-        mp3DecoderAttr_.pcm = NULL;
+        mp3DecoderAttr_.pcm = nullptr;
     }
     return 0;
 }
 
-int  Minimp3DecoderPlugin::AudioDecoderMp3Process(std::shared_ptr<Buffer> inBuffer, std::shared_ptr<Buffer> outBuffer)
+Status  Minimp3DecoderPlugin::AudioDecoderMp3Process(std::shared_ptr<Buffer> inBuffer, std::shared_ptr<Buffer> outBuffer)
 {
     auto inData  = inBuffer->GetMemory();
     auto outData = outBuffer->GetMemory();
-    int ret = -1;
     Minimp3WrapperMp3decFrameInfo frameInfo;
-    int sampleCount = minimp3DecoderImpl_.decoderFrame(&mp3DecoderAttr_.mp3DecoderHandle, inData->GetReadOnlyData(), inData->GetSize(), mp3DecoderAttr_.pcm, &frameInfo);
-    if (sampleCount > 0) {
-        if (frameInfo.frame_bytes) {
-            ret = 0;
-            uint32_t pcmLength = sampleCount * sizeof(Mp3DecoderSample) * frameInfo.channels;
-            if (pcmLength == 0 || pcmLength >= 16 * 1024) {
-                return -1;
-            }
-
-            if (outData->GetCapacity() >= pcmLength) {
-                outData->Write((uint8_t *)mp3DecoderAttr_.pcm, pcmLength);
-                MEDIA_LOG_I("pcmLength = %d", pcmLength);
-            } else {
-                MEDIA_LOG_W("not enough buffer memory");
-                return -1;
-            }
-        }
-    } else if (sampleCount == 0) {
-        ret = 2;
-    } else {
-        ret = -1;
+    uint32_t samplesPerFrame;
+    uint32_t channels;
+    if (mp3Parameter_.find(Tag::AUDIO_CHANNELS) != mp3Parameter_.end()) {
+        channels = AnyCast<uint32_t>((mp3Parameter_.find(Tag::AUDIO_CHANNELS))->second);
+        MEDIA_LOG_D("channels = %d", channels);
     }
 
-    return ret;
+    if (mp3Parameter_.find(Tag::AUDIO_SAMPLE_PER_FRAME) != mp3Parameter_.end()) {
+        samplesPerFrame = AnyCast<uint32_t>(mp3Parameter_.find(Tag::AUDIO_SAMPLE_PER_FRAME)->second);
+    }
+    if (samplesPerFrame != 384 && samplesPerFrame != 576 && samplesPerFrame != 1152) {
+        return Status::ERROR_INVALID_PARAMETER;
+    }
+    MEDIA_LOG_D("channels = %d samplesPerFrame = %d", channels, samplesPerFrame);
+    uint32_t probePcmLength  = samplesPerFrame * sizeof(Mp3DecoderSample) * channels;
+    if (outData->GetCapacity() < probePcmLength) {
+        return Status::ERROR_UNKNOWN;
+    }
+    int16_t *pcmPtr = (int16_t *)outData->GetWritableData(probePcmLength, 0);
+    int sampleCount = minimp3DecoderImpl_.decoderFrame(&mp3DecoderAttr_.mp3DecoderHandle, inData->GetReadOnlyData(), inData->GetSize(), pcmPtr, &frameInfo);
+    if (sampleCount > 0) {
+        if (frameInfo.frame_bytes) {
+            return Status::OK;
+        }
+    } else if (sampleCount == 0) {
+        return Status::ERROR_NOT_ENOUGH_DATA;
+    } else {
+        return Status::ERROR_UNKNOWN;
+    }
 }
 
 namespace {
@@ -274,9 +276,9 @@ namespace {
 
     Status RegisterDecoderPlugins(const std::shared_ptr<Register>& reg)
     {
-        MEDIA_LOG_D("RegisterPlugins called.");
+        MEDIA_LOG_I("RegisterPlugins called.");
         if (!reg) {
-            MEDIA_LOG_E("RegisterPlugins failed due to null pointer for reg.");
+            MEDIA_LOG_E("RegisterPlugins failed due to nullptr pointer for reg.");
             return Status::ERROR_INVALID_PARAMETER;
         }
 
@@ -296,14 +298,12 @@ namespace {
         Capability cap("audio/unknown");
         cap.SetMime(OHOS::Media::MEDIA_MIME_AUDIO_MPEG)
                 .AppendFixedKey<uint32_t>(Capability::Key::AUDIO_MPEG_VERSION, 1)
-                .AppendIntervalKey<uint32_t>(Capability::Key::AUDIO_MPEG_LAYER, 3, 3); // 3
+                .AppendIntervalKey<uint32_t>(Capability::Key::AUDIO_MPEG_LAYER, 1, 3); // 3
 
-        MEDIA_LOG_W("UpdatePluginDefinition\n");
-        DiscreteCapability<uint32_t> values = {8000, 16000, 22050, 44100, 48000};
+        DiscreteCapability<uint32_t> values = {8000, 16000, 22050, 44100, 48000, 32000};
         cap.AppendDiscreteKeys(Capability::Key::AUDIO_SAMPLE_RATE, values);
 
-        DiscreteCapability<AudioChannelLayout> channelLayoutValues;
-        channelLayoutValues.push_back(AudioChannelLayout::MONO);
+        DiscreteCapability<AudioChannelLayout> channelLayoutValues = {AudioChannelLayout::MONO, AudioChannelLayout::STEREO};
         cap.AppendDiscreteKeys<AudioChannelLayout>(Capability::Key::AUDIO_CHANNEL_LAYOUT, channelLayoutValues);
 
         DiscreteCapability<AudioSampleFormat> sampleFmtValues = {AudioSampleFormat::S32, AudioSampleFormat::S16};

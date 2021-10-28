@@ -12,7 +12,7 @@
 
 typedef struct
 {
-    int frame_bytes, frame_offset, channels, hz, layer, bitrate_kbps;
+    int frame_bytes, frame_offset, channels, hz, layer, bitrate_kbps, samples_per_frame;
 } mp3dec_frame_info_t;
 
 typedef struct

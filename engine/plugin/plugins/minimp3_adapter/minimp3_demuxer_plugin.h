@@ -51,6 +51,8 @@ typedef struct
     uint32_t frameBitrateKbps;
     uint32_t frameSampleRate;
     uint8_t  frameChannels;
+    uint8_t  audioLayer;
+    uint32_t samplesPerFrame;
 } AudioDemuxerRst;
 
 typedef struct
@@ -73,7 +75,7 @@ typedef struct
     uint8_t mp3SeekFlag;
     uint8_t discardItemCount;
 
-    Mp3DemuxerSampleAttr *preparePcmBuf;
+    Mp3DemuxerSampleAttr *probePcmBuf;
 } AudioDemuxerMp3Attr;
 
 namespace OHOS {
@@ -81,7 +83,6 @@ namespace Media {
 namespace Plugin {
 class Minimp3DemuxerPlugin : public DemuxerPlugin {
 public:
-    Minimp3DemuxerPlugin *g_Plugin;
     explicit Minimp3DemuxerPlugin(std::string name);
     ~Minimp3DemuxerPlugin() override;
     Status Init()    override;
@@ -98,36 +99,32 @@ public:
 
     Status SetDataSource(const std::shared_ptr<DataSource>& source) override;
     Status GetMediaInfo(MediaInfo& mediaInfo) override;
-    Status ReadFrame(Buffer& info, int32_t timeOutMs) override;
+    Status ReadFrame(Buffer& OutBuffer, int32_t timeOutMs) override;
     Status SeekTo(int32_t trackId, int64_t timeStampUs, SeekMode mode) override;
 
     size_t GetTrackCount() override;
     Status SelectTrack(int32_t trackId) override;
     Status UnselectTrack(int32_t trackId) override;
     Status GetSelectedTracks(std::vector<int32_t>& trackIds) override;
-    static int  AudioDemuxerMp3IterateCallbackForPrepare(void *userData, const uint8_t *frame, int frameSize, int freeFormatBytes, size_t bufSize, uint64_t offset, Mp3DemuxerFrameInfo *info);
+
 private:
     struct IOContext {
         std::shared_ptr<DataSource> dataSource {nullptr};
         int64_t offset {0};
         bool eos {false};
     };
-    void AudioDemuxerMp3IgnoreTailZero( uint8_t *data, uint32_t *dataLen);
+    void AudioDemuxerMp3IgnoreTailZero(uint8_t *data, uint32_t *dataLen);
     static int  AudioDemuxerMp3IterateCallback(void *userData, const uint8_t *frame, int frameSize, int freeFormatBytes, size_t bufSize, uint64_t offset, Mp3DemuxerFrameInfo *info);
-    int  AudioDemuxerMp3ProbeDecodeCheck(Mp3DemuxerFrameInfo *info);
-
+    static int  AudioDemuxerMp3IterateCallbackForPrepare(void *userData, const uint8_t *frame, int frameSize, int freeFormatBytes, size_t bufSize, uint64_t offset, Mp3DemuxerFrameInfo *info);
     void AudioDemuxerMp3Open(AudioDemuxerUserArg *userArg);
     int  AudioDemuxerMp3Close();
-    size_t AudioDemuxerMp3GetId3v2Size(const uint8_t *buf, size_t bufSize);
-    int AudioDemuxerMp3Prepare(uint8_t *buf, uint32_t len);
+    Status AudioDemuxerMp3Prepare(AudioDemuxerMp3Attr *mp3DemuxerAttr, uint8_t *inputBuffer, uint32_t inputLength, AudioDemuxerRst *mp3DemuxerRst);
     int AudioDemuxerMp3Process(uint8_t *buf, uint32_t len);
     int AudioDemuxerMp3FreeFrame(uint8_t *frame);
     int AudioDemuxerMp3Seek( uint32_t pos, uint8_t *buf, uint32_t len, AudioDemuxerRst *rst);
     int AudioDemuxerMp3GetSeekPosition(uint32_t targetTtimeS, uint64_t *pos);
 
     int mediaIOSize_;
-    uint8_t *mediaIOBuf_;
-    uint8_t *readFrameBuf_;
     IOContext           ioContext_;
     AudioDemuxerRst     mp3DemuxerRst_;
     Minimp3DemuxerOp    minimp3DemuxerImpl_;
