@@ -109,7 +109,7 @@ Status Minimp3DemuxerPlugin::GetMediaInfo(MediaInfo& mediaInfo)
     return Status::OK;
 }
 
-Status Minimp3DemuxerPlugin::ReadFrame(Buffer& OutBuffer, int32_t timeOutMs)
+Status Minimp3DemuxerPlugin::ReadFrame(Buffer& outBuffer, int32_t timeOutMs)
 {
     int  status  = -1;
     std::shared_ptr<Memory> mp3FrameData;
@@ -125,10 +125,10 @@ Status Minimp3DemuxerPlugin::ReadFrame(Buffer& OutBuffer, int32_t timeOutMs)
     uint8_t *inputPtr = (uint8_t *)bufData->GetReadOnlyData();
     status = AudioDemuxerMp3Process(inputPtr, bufData->GetSize());
 
-    if (OutBuffer.IsEmpty()) {
-        mp3FrameData = OutBuffer.AllocMemory(nullptr, mp3DemuxerRst_.frameLength);
+    if (outBuffer.IsEmpty()) {
+        mp3FrameData = outBuffer.AllocMemory(nullptr, mp3DemuxerRst_.frameLength);
     } else {
-        mp3FrameData = OutBuffer.GetMemory();
+        mp3FrameData = outBuffer.GetMemory();
     }
     switch(status) {
         case AUDIO_DEMUXER_SUCCESS:
