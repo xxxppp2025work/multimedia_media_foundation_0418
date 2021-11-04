@@ -87,7 +87,7 @@ Status Minimp3DemuxerPlugin::GetMediaInfo(MediaInfo& mediaInfo)
                 mediaInfo.tracks[0].insert({Tag::AUDIO_SAMPLE_RATE,      (uint32_t)mp3DemuxerRst_.frameSampleRate}  );
                 mediaInfo.tracks[0].insert({Tag::MEDIA_BITRATE,          (uint32_t)mp3DemuxerRst_.frameBitrateKbps} );
                 mediaInfo.tracks[0].insert({Tag::AUDIO_CHANNELS,         (uint32_t)mp3DemuxerRst_.frameChannels}    );
-                mediaInfo.tracks[0].insert({Tag::STREAM_INDEX,           (uint32_t)0}                               );
+                mediaInfo.tracks[0].insert({Tag::TRACK_ID,               (uint32_t)0}                               );
                 mediaInfo.tracks[0].insert({Tag::MIME,                   std::string(MEDIA_MIME_AUDIO_MPEG)}        );
                 mediaInfo.tracks[0].insert({Tag::AUDIO_MPEG_VERSION,     static_cast<uint32_t>(1)}                  );
                 mediaInfo.tracks[0].insert({Tag::AUDIO_MPEG_LAYER,       (uint32_t)(mp3DemuxerRst_.audioLayer)}     ); // 3
