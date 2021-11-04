@@ -91,7 +91,7 @@ Status Minimp3DemuxerPlugin::GetMediaInfo(MediaInfo& mediaInfo)
                 mediaInfo.tracks[0].insert({Tag::MIME,                   std::string(MEDIA_MIME_AUDIO_MPEG)}        );
                 mediaInfo.tracks[0].insert({Tag::AUDIO_MPEG_VERSION,     static_cast<uint32_t>(1)}                  );
                 mediaInfo.tracks[0].insert({Tag::AUDIO_MPEG_LAYER,       (uint32_t)(mp3DemuxerRst_.audioLayer)}     ); // 3
-                mediaInfo.tracks[0].insert({Tag::AUDIO_SAMPLE_FORMAT,    AudioSampleFormat::S16}                    );
+                mediaInfo.tracks[0].insert({Tag::AUDIO_SAMPLE_FORMAT,    AudioSampleFormat::S16P}                    );
                 mediaInfo.tracks[0].insert({Tag::AUDIO_SAMPLE_PER_FRAME, (uint32_t)(mp3DemuxerRst_.samplesPerFrame)});
 
                 processLoop = 0;
@@ -488,7 +488,7 @@ namespace {
             }
             return Status::ERROR_UNSUPPORTED_FORMAT;
         }
-
+        MEDIA_LOG_I("bitrate_kbps = %d info->channels = %d info->hz = %d", (uint32_t)mp3DemuxerRst->frameBitrateKbps, (uint32_t)mp3DemuxerRst->frameChannels, (uint32_t)mp3DemuxerRst->frameSampleRate);
         return Status::OK;
     }
 
