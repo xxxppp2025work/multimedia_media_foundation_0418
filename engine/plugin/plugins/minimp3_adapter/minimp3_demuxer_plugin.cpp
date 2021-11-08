@@ -161,8 +161,11 @@ Status Minimp3DemuxerPlugin::SeekTo(int32_t trackId, int64_t timeStampUs, SeekMo
 {
     uint64_t pos = 0;
     uint32_t targetTtimeS = (uint32_t)(timeStampUs / (1000 * 1000));
-    AudioDemuxerMp3GetSeekPosition(targetTtimeS, &pos);
-    mp3DemuxerRst_.usedInputLength = pos;
+    if (0 == AudioDemuxerMp3GetSeekPosition(targetTtimeS, &pos)) {
+        mp3DemuxerRst_.usedInputLength = pos;
+    } else {
+        return Status::ERROR_INVALID_PARAMETER;
+    }
 
     return Status::OK;
 }
@@ -377,6 +380,10 @@ int Minimp3DemuxerPlugin::AudioDemuxerMp3GetSeekPosition(uint32_t targetTtimeS, 
         return AUDIO_DEMUXER_ERROR;
     }
     uint32_t targetPos = targetTtimeS * mp3DemuxerAttr_.bitRate * 1000 / 8 + mp3DemuxerAttr_.id3v2Size;
+    if (targetPos > mp3_demuxer->file_size) {
+        *pos = 0;
+        return -1;
+    }
     *pos = (uint64_t)targetPos;
     mp3DemuxerAttr_.mp3SeekFlag = 1;
     return 0;
