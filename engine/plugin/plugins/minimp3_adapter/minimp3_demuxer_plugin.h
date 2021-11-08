@@ -124,7 +124,8 @@ private:
     int AudioDemuxerMp3Seek( uint32_t pos, uint8_t *buf, uint32_t len, AudioDemuxerRst *rst);
     int AudioDemuxerMp3GetSeekPosition(uint32_t targetTtimeS, uint64_t *pos);
 
-    int mediaIOSize_;
+    int                 mediaIOSize_;
+    size_t              fileSize_;
     IOContext           ioContext_;
     AudioDemuxerRst     mp3DemuxerRst_;
     Minimp3DemuxerOp    minimp3DemuxerImpl_;

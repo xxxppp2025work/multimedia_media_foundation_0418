@@ -39,7 +39,8 @@ void UpdatePluginDefinition(CodecPluginDef& definition);
 Minimp3DemuxerPlugin::Minimp3DemuxerPlugin(std::string name)
         : DemuxerPlugin(std::move(name)),
           ioContext_(),
-          mediaIOSize_(12 * 1024)
+          mediaIOSize_(12 * 1024),
+          fileSize_(0)
 {
     memset_s(&mp3DemuxerAttr_, sizeof(mp3DemuxerAttr_), 0x00, sizeof(AudioDemuxerMp3Attr));
     memset_s(&mp3DemuxerRst_, sizeof(mp3DemuxerRst_), 0x00, sizeof(AudioDemuxerRst));
@@ -56,6 +57,10 @@ Minimp3DemuxerPlugin::~Minimp3DemuxerPlugin()
 Status Minimp3DemuxerPlugin::SetDataSource(const std::shared_ptr<DataSource>& source)
 {
     ioContext_.dataSource = source;
+    if (ioContext_.dataSource != nullptr) {
+        ioContext_.dataSource->GetSize(fileSize_);
+    }
+    MEDIA_LOG_I("fileSize_ %d", fileSize_);
     return Status::OK;
 }
 
@@ -91,7 +96,7 @@ Status Minimp3DemuxerPlugin::GetMediaInfo(MediaInfo& mediaInfo)
                 mediaInfo.tracks[0].insert({Tag::MIME,                   std::string(MEDIA_MIME_AUDIO_MPEG)}        );
                 mediaInfo.tracks[0].insert({Tag::AUDIO_MPEG_VERSION,     static_cast<uint32_t>(1)}                  );
                 mediaInfo.tracks[0].insert({Tag::AUDIO_MPEG_LAYER,       (uint32_t)(mp3DemuxerRst_.audioLayer)}     ); // 3
-                mediaInfo.tracks[0].insert({Tag::AUDIO_SAMPLE_FORMAT,    AudioSampleFormat::S16P}                    );
+                mediaInfo.tracks[0].insert({Tag::AUDIO_SAMPLE_FORMAT,    AudioSampleFormat::S16P}                   );
                 mediaInfo.tracks[0].insert({Tag::AUDIO_SAMPLE_PER_FRAME, (uint32_t)(mp3DemuxerRst_.samplesPerFrame)});
 
                 processLoop = 0;
@@ -119,6 +124,7 @@ Status Minimp3DemuxerPlugin::ReadFrame(Buffer& outBuffer, int32_t timeOutMs)
     if (result != Status::OK) {
         ioContext_.eos = true;
         ioContext_.offset = 0;
+        MEDIA_LOG_I("result is %d", result);
         return result;
     }
 
