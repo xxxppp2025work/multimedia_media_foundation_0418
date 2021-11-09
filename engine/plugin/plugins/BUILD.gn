@@ -18,6 +18,8 @@ if (defined(ohos_lite)) {
 
   print("histreamer plugin config:enable_histreamer_plugin_ffmpeg_adapter =",
         enable_histreamer_plugin_ffmpeg_adapter)
+  print("histreamer plugin config:enable_histreamer_plugin_minimp3_adapter =",
+        enable_histreamer_plugin_minimp3_adapter)
   print("histreamer plugin config:enable_histreamer_plugin_hdi_adapter =",
         enable_histreamer_plugin_hdi_adapter)
   print("histreamer plugin config:enable_histreamer_plugin_file_source =",
@@ -29,6 +31,10 @@ if (defined(ohos_lite)) {
     deps = []
     if (enable_histreamer_plugin_ffmpeg_adapter) {
       deps += [ "ffmpeg_adapter:plugin_ffmpeg_adapter" ]
+    }
+
+    if (enable_histreamer_plugin_minimp3_adapter) {
+      deps += [ "minimp3_adapter:plugin_minimp3_adapter" ]
     }
 
     if (enable_histreamer_plugin_file_source) {
@@ -62,6 +68,13 @@ if (defined(ohos_lite)) {
         args += [
           "FFmpegDemuxer",
           "FFmpegAudioDecoders",
+        ]
+      }
+
+      if (enable_histreamer_plugin_minimp3_adapter) {
+        args += [
+          "Minimp3Decoder",
+          "Minimp3Demuxer",
         ]
       }
 

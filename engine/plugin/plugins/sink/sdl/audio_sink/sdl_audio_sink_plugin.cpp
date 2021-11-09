@@ -13,16 +13,16 @@
  * limitations under the License.
  */
 
-#define LOG_TAG "SdlAudioSinkPlugin"
+#define HST_LOG_TAG "SdlAudioSinkPlugin"
 
 #include "sdl_audio_sink_plugin.h"
 #include <functional>
 #include "foundation/log.h"
-#include "utils/constants.h"
-#include "utils/utils.h"
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/common/plugin_buffer.h"
 #include "plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
+#include "utils/constants.h"
+#include "utils/utils.h"
 
 namespace {
 using namespace OHOS::Media::Plugin;
@@ -89,7 +89,14 @@ const Status SdlAudioRegister(const std::shared_ptr<Register>& reg)
     AudioSinkPluginDef definition;
     definition.name = "sdl_audio_sink";
     definition.rank = 100; // 100
-    definition.inCaps.emplace_back(Capability(OHOS::Media::MEDIA_MIME_AUDIO_RAW));
+    Capability cap(OHOS::Media::MEDIA_MIME_AUDIO_RAW);
+    cap.AppendDiscreteKeys<AudioSampleFormat>(Capability::Key::AUDIO_SAMPLE_FORMAT, {
+            AudioSampleFormat::U8, AudioSampleFormat::U8P, AudioSampleFormat::S8, AudioSampleFormat::S8P,
+            AudioSampleFormat::U16, AudioSampleFormat::U16P, AudioSampleFormat::S16, AudioSampleFormat::S16P,
+            AudioSampleFormat::U32, AudioSampleFormat::U32P, AudioSampleFormat::S32, AudioSampleFormat::S32P,
+            AudioSampleFormat::F32, AudioSampleFormat::F32P, AudioSampleFormat::F64, AudioSampleFormat::F64P
+    });
+    definition.inCaps.emplace_back(cap);
     definition.creator = AudioSinkPluginCreator;
     return reg->AddPlugin(definition);
 }
@@ -239,7 +246,7 @@ Status SdlAudioSinkPlugin::SetParameter(Tag tag, const ValueType& value)
             break;
         }
         default:
-            MEDIA_LOG_I("receive one parameter with unconcern key");
+            MEDIA_LOG_W("receive one parameter with unconcern key");
             break;
     }
     return Status::OK;
@@ -271,7 +278,7 @@ Status SdlAudioSinkPlugin::SetMute(bool mute)
 Status SdlAudioSinkPlugin::GetVolume(float& volume)
 {
     UNUSED_VARIABLE(volume);
-    return Status::ERROR_ALREADY_EXISTS;
+    return Status::ERROR_UNIMPLEMENTED;
 }
 
 Status SdlAudioSinkPlugin::SetVolume(float volume)

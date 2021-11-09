@@ -66,8 +66,8 @@ private:
     OSAL::Thread loop_;
 
     OSAL::Mutex stateMutex_{};
-    OSAL::Mutex cvMutex_{};
     OSAL::ConditionVariable cv_{};
+    OSAL::ConditionVariable pauseCond_{};
     std::atomic<bool> pauseDone_{};
     std::atomic<bool> workInProgress_{};
 };

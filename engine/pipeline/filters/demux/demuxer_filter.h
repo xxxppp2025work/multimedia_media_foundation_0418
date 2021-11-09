@@ -18,16 +18,16 @@
 
 #include <atomic>
 #include <string>
+#include "core/filter_base.h"
+#include "data_packer.h"
 #include "osal/thread/mutex.h"
 #include "osal/thread/task.h"
+#include "plugin/common/plugin_types.h"
+#include "plugin/core/demuxer.h"
+#include "plugin/core/plugin_meta.h"
+#include "type_finder.h"
 #include "utils/type_define.h"
 #include "utils/utils.h"
-#include "plugin/common/plugin_types.h"
-#include "plugin/core/plugin_meta.h"
-#include "plugin/core/demuxer.h"
-#include "type_finder.h"
-#include "data_packer.h"
-#include "core/filter_base.h"
 
 namespace OHOS {
 namespace Media {
@@ -54,8 +54,10 @@ public:
 
     ErrorCode PushData(const std::string& inPort, AVBufferPtr buffer) override;
 
-    bool Negotiate(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& inMeta,
-                   CapabilitySet& peerCaps) override;
+    bool Negotiate(const std::string& inPort, const std::shared_ptr<const Plugin::Capability>& upstreamCap,
+                   Capability& upstreamNegotiatedCap) override;
+
+    bool Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta) override;
 
     ErrorCode SeekTo(int64_t msec);
 
@@ -90,6 +92,8 @@ private:
     void Reset();
 
     void InitTypeFinder();
+
+    bool CreatePlugin(std::string pluginName);
 
     bool InitPlugin(std::string pluginName);
 
