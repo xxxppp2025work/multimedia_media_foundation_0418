@@ -60,6 +60,7 @@ Status Minimp3DemuxerPlugin::SetDataSource(const std::shared_ptr<DataSource>& so
     if (ioContext_.dataSource != nullptr) {
         ioContext_.dataSource->GetSize(fileSize_);
     }
+    mp3DemuxerAttr_.fileSize = fileSize_;
     MEDIA_LOG_I("fileSize_ %d", fileSize_);
     return Status::OK;
 }
@@ -380,7 +381,7 @@ int Minimp3DemuxerPlugin::AudioDemuxerMp3GetSeekPosition(uint32_t targetTtimeS, 
         return AUDIO_DEMUXER_ERROR;
     }
     uint32_t targetPos = targetTtimeS * mp3DemuxerAttr_.bitRate * 1000 / 8 + mp3DemuxerAttr_.id3v2Size;
-    if (targetPos > mp3_demuxer->file_size) {
+    if (targetPos > mp3DemuxerAttr_.fileSize) {
         *pos = 0;
         return -1;
     }

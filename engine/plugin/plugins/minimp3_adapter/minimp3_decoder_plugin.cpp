@@ -213,22 +213,12 @@ void Minimp3DecoderPlugin::NotifyOutputBufferDone(const std::shared_ptr<Buffer>&
 
 void Minimp3DecoderPlugin::AudioDecoderMp3Open(void *userData)
 {
-    Mp3DecoderSample *pcmData = (Mp3DecoderSample*)calloc(mp3MaxSamplePerFrame, sizeof(Mp3DecoderSample));
-    if (pcmData == nullptr) {
-        return;
-    }
     mp3DecoderAttr_.userData = userData;
-    mp3DecoderAttr_.pcm = pcmData;
-
     Minimp3WrapperMp3decInit(&mp3DecoderAttr_.mp3DecoderHandle);
 }
 
 int  Minimp3DecoderPlugin::AudioDecoderMp3Close()
 {
-    if (mp3DecoderAttr_.pcm) {
-        free(mp3DecoderAttr_.pcm);
-        mp3DecoderAttr_.pcm = nullptr;
-    }
     return 0;
 }
 
