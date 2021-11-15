@@ -31,6 +31,10 @@ if (defined(ohos_lite)) {
       deps += [ "ffmpeg_adapter:plugin_ffmpeg_adapter" ]
     }
 
+    if (enable_histreamer_plugin_minimp3_adapter) {
+      deps += [ "minimp3_adapter:plugin_minimp3_adapter" ]
+    }
+
     if (enable_histreamer_plugin_file_source) {
       deps += [ "source/file_source:plugin_file_source" ]
     }
@@ -62,6 +66,13 @@ if (defined(ohos_lite)) {
         args += [
           "FFmpegDemuxer",
           "FFmpegAudioDecoders",
+        ]
+      }
+
+      if (enable_histreamer_plugin_minimp3_adapter) {
+        args += [
+          "Minimp3Decoder",
+          "Minimp3Demuxer",
         ]
       }
 
