@@ -1,4 +1,4 @@
-#define LOG_TAG "FDKAACDecoderPlugin"
+#define HST_LOG_TAG "FDKAACDecoderPlugin"
 
 #include "fdkaac_decoder_plugin.h"
 #include <cstring>
@@ -24,7 +24,7 @@ namespace {
         return std::make_shared<FDKAACDecoderPlugin>(name);
     }
 
-    Status RegisterDecoderPlugins(const std::shared_ptr<Register>& reg)
+    Status RegisterDecoderPlugin(const std::shared_ptr<Register>& reg)
     {
         MEDIA_LOG_D("RegisterPlugins called.");
         if (!reg) {
@@ -76,7 +76,7 @@ namespace {
     }
 }
 
-PLUGIN_DEFINITION(FDKAACDecoderPlugin, LicenseType::LGPL, RegisterDecoderPlugins, [] {});
+PLUGIN_DEFINITION(FDKAACDecoder, LicenseType::LGPL, RegisterDecoderPlugin, [] {});
 
 namespace OHOS {
 namespace Media {
@@ -224,7 +224,7 @@ Status FDKAACDecoderPlugin::DequeueInputBuffer(std::shared_ptr<Buffer>& inputBuf
 
 Status FDKAACDecoderPlugin::QueueOutputBuffer(const std::shared_ptr<Buffer>& outputBuffers, int32_t timeoutMs)
 {
-    MEDIA_LOG_I("queue out put");
+    MEDIA_LOG_D("queue out put");
     (void)timeoutMs;
     if(outBuffer_ != nullptr){
         return Status::ERROR_TIMED_OUT;
@@ -359,7 +359,7 @@ Status FDKAACDecoderPlugin::AudioDecoderAACMp4Process(std::shared_ptr<Buffer> in
     memcpy_s(tempPtr, packet_length, cachedFrame, packet_length);
     if ((outData->GetCapacity() >= packet_length) && (packet_length <= PCM_SIZE)) {
         outData->Write(tempPtr, packet_length);
-        MEDIA_LOG_I("packet_length = %d", packet_length);
+        MEDIA_LOG_D("packet_length = %d", packet_length);
         free(cachedFrame);
         free(tempPtr);
         return Status::OK;

@@ -31,8 +31,24 @@ if (defined(ohos_lite)) {
       deps += [ "ffmpeg_adapter:plugin_ffmpeg_adapter" ]
     }
 
-    if (enable_histreamer_plugin_minimp3_adapter) {
-      deps += [ "minimp3_adapter:plugin_minimp3_adapter" ]
+    if (enable_histreamer_plugin_minimp3_demuxer_adapter) {
+      deps += [ "demuxer/minimp3_demuxer:plugin_minimp3_demuxer_adapter" ]
+    }
+
+    if (enable_histreamer_plugin_minimp3_decoder_adapter) {
+      deps += [ "decoder/minimp3_decoder:plugin_minimp3_decoder_adapter" ]
+    }
+
+    if (enable_histreamer_plugin_minimp4_demuxer_adapter) {
+      deps += [ "demuxer/minimp4_demuxer:plugin_minimp4_demuxer_adapter" ]
+    }
+
+    if (enable_histreamer_plugin_fdkaac_decoder_adapter) {
+      deps += [ "decoder/fdkaac_decoder:plugin_fdkaac_decoder_adapter" ]
+    }
+
+    if (enable_histreamer_plugin_aac_demuxer_adapter) {
+      deps += [ "demuxer/aac_demuxer:plugin_aac_demuxer_adapter" ]
     }
 
     if (enable_histreamer_plugin_file_source) {
@@ -69,10 +85,33 @@ if (defined(ohos_lite)) {
         ]
       }
 
-      if (enable_histreamer_plugin_minimp3_adapter) {
+      if (enable_histreamer_plugin_minimp3_demuxer_adapter) {
+        args += [
+          "Minimp3Demuxer",
+        ]
+      }
+
+      if (enable_histreamer_plugin_minimp3_decoder_adapter) {
         args += [
           "Minimp3Decoder",
-          "Minimp3Demuxer",
+        ]
+      }
+
+        if (enable_histreamer_plugin_minimp4_demuxer_adapter) {
+        args += [
+          "MiniMP4Demuxer",
+        ]
+      }
+
+      if (enable_histreamer_plugin_fdkaac_decoder_adapter) {
+        args += [
+          "FDKAACDecoder",
+        ]
+      }
+
+      if (enable_histreamer_plugin_aac_demuxer_adapter) {
+        args += [
+          "AACDemuxer",
         ]
       }
 
