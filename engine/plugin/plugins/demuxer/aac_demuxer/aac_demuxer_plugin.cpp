@@ -368,7 +368,7 @@ namespace {
     }
 }
 
-PLUGIN_DEFINITION(AACDemuxer, LicenseType::LGPL, RegisterPlugin, [] {});
+PLUGIN_DEFINITION(AACDemuxer, LicenseType::APACHE_V2, RegisterPlugin, [] {});
 
 }
 }

@@ -351,7 +351,7 @@ Status RegisterPlugins(const std::shared_ptr<Register> &reg)
 }
 
 }
-PLUGIN_DEFINITION(MiniMP4Demuxer, LicenseType::LGPL, RegisterPlugins, [] {});
+PLUGIN_DEFINITION(MiniMP4Demuxer, LicenseType::CC0, RegisterPlugins, [] {});
 
 } // namespace Plugin
 } // namespace Media

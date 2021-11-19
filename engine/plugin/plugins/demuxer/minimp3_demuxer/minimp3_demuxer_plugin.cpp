@@ -564,7 +564,7 @@ namespace {
     }
 }
 
-PLUGIN_DEFINITION(Minimp3Demuxer, LicenseType::LGPL, RegisterPlugin, [] {});
+PLUGIN_DEFINITION(Minimp3Demuxer, LicenseType::CC0, RegisterPlugin, [] {});
 
 }
 }

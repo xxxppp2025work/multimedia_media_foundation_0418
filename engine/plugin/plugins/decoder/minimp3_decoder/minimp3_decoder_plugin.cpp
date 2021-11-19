@@ -273,7 +273,7 @@ namespace {
     }
 }
 
-PLUGIN_DEFINITION(Minimp3Decoder, LicenseType::LGPL, RegisterDecoderPlugin, [] {});
+PLUGIN_DEFINITION(Minimp3Decoder, LicenseType::CC0, RegisterDecoderPlugin, [] {});
 
 }
 }
