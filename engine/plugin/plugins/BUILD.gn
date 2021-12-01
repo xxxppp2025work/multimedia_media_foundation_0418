@@ -43,6 +43,9 @@ if (defined(ohos_lite)) {
       deps += [ "demuxer/minimp4_demuxer:plugin_minimp4_demuxer_adapter" ]
     }
 
+    if (enable_histreamer_plugin_fdkaac_decoder_adapter) {
+      deps += [ "decoder/fdkaac_decoder:plugin_fdkaac_decoder_adapter" ]
+    }
 
     if (enable_histreamer_plugin_aac_demuxer_adapter) {
       deps += [ "demuxer/aac_demuxer:plugin_aac_demuxer_adapter" ]
@@ -100,6 +103,11 @@ if (defined(ohos_lite)) {
         ]
       }
 
+      if (enable_histreamer_plugin_fdkaac_decoder_adapter) {
+        args += [
+          "FDKAACDecoder",
+        ]
+      }
 
       if (enable_histreamer_plugin_aac_demuxer_adapter) {
         args += [
