@@ -34,6 +34,7 @@ source_set("histreamer_foundation") {
     "osal/thread/scoped_lock.cpp",
     "osal/thread/task.cpp",
     "osal/thread/thread.cpp",
+    "osal/thread/libatomic.c",
     "osal/utils/util.cpp",
   ]
   public_configs = [ ":histreamer_foundation_config" ]
