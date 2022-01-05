@@ -15,13 +15,17 @@
 
 #define HST_LOG_TAG "AudioSinkFilter"
 
-#include "audio_sink_filter.h"
 #include "common/plugin_utils.h"
 #include "factory/filter_factory.h"
 #include "foundation/log.h"
 #include "foundation/osal/utils/util.h"
 #include "pipeline/filters/common/plugin_settings.h"
+#include "pipeline/core/clock_manager.h"
+#include "plugin/common/plugin_time.h"
+#include "plugin/common/plugin_types.h"
+#include "plugin/core/plugin_meta.h"
 #include "utils/steady_clock.h"
+#include "audio_sink_filter.h"
 
 namespace OHOS {
 namespace Media {
@@ -46,6 +50,7 @@ void AudioSinkFilter::Init(EventReceiver* receiver, FilterCallback* callback)
 {
     FilterBase::Init(receiver, callback);
     outPorts_.clear();
+    ClockManager::Instance().RegisterProvider(shared_from_this());
 }
 
 ErrorCode AudioSinkFilter::SetPluginParameter(Tag tag, const Plugin::ValueType& value)
@@ -160,7 +165,7 @@ ErrorCode AudioSinkFilter::ConfigureToPreparePlugin(const std::shared_ptr<const 
 void AudioSinkFilter::ReportCurrentPosition(int64_t pts)
 {
     if (plugin_) {
-        OnEvent({EVENT_AUDIO_PROGRESS, pts / 1000}); // 1000
+        OnEvent({EVENT_AUDIO_PROGRESS, static_cast<int64_t>(pts)});
     }
 }
 
@@ -185,6 +190,8 @@ ErrorCode AudioSinkFilter::PushData(const std::string& inPort, AVBufferPtr buffe
     }
     auto err = TranslatePluginStatus(plugin_->Write(buffer));
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(err, "audio sink write failed");
+
+    UpdateLatestPts(buffer->pts);
     ReportCurrentPosition(static_cast<int64_t>(buffer->pts));
     if ((buffer->flag & BUFFER_FLAG_EOS) != 0) {
         constexpr int waitTimeForPlaybackCompleteMs = 60;
@@ -216,6 +223,7 @@ ErrorCode AudioSinkFilter::Start()
     if (pushThreadIsBlocking.load()) {
         startWorkingCondition_.NotifyOne();
     }
+    frameCnt_ = 0;
     return ErrorCode::SUCCESS;
 }
 
@@ -256,6 +264,9 @@ ErrorCode AudioSinkFilter::Resume()
         if (pushThreadIsBlocking) {
             startWorkingCondition_.NotifyOne();
         }
+        if (frameCnt_ > 0) {
+            frameCnt_ = 0;
+        }
         return TranslatePluginStatus(plugin_->Resume());
     }
     return ErrorCode::SUCCESS;
@@ -288,6 +299,54 @@ ErrorCode AudioSinkFilter::SetVolume(float volume)
     MEDIA_LOG_W("set volume %.3f", volume);
     return TranslatePluginStatus(plugin_->SetVolume(volume));
 }
+
+ErrorCode AudioSinkFilter::UpdateLatestPts(int64_t pts)
+{
+    uint64_t latencyNano {10};
+    int64_t latencyToNs {0};
+    Plugin::Status status = plugin_->GetLatency(latencyNano);
+    if (status != Plugin::Status::OK) {
+        MEDIA_LOG_E("audio sink GetLatency fail errocode = %d", to_underlying(TranslatePluginStatus(status)));
+        return TranslatePluginStatus(status);
+    }
+    Ms2HstTime(latencyNano,latencyToNs);
+    latestSysClock_ = SteadyClock::GetCurrentTimeNanoSec() + latencyNano;
+    lastPts_ = pts;
+    frameCnt_++;
+    return ErrorCode::SUCCESS;
+}
+
+ErrorCode AudioSinkFilter::CheckPts(int64_t pts, int64_t& ret)
+{
+    int64_t ptsOut {0};
+    if (latestSysClock_ == 0 && lastPts_ == 0) {
+        ret = 0;
+        return ErrorCode::SUCCESS;
+    }
+    if (GetCurrentPosition(ptsOut) != ErrorCode::SUCCESS) {
+        return ErrorCode::ERROR_UNKNOWN;
+    }
+    ret = (pts - ptsOut);
+    return ErrorCode::SUCCESS;
+}
+
+ErrorCode AudioSinkFilter::GetCurrentPosition(int64_t& position)
+{
+    if (lastPts_ == 0 && frameCnt_ > 1) {
+        MEDIA_LOG_I("audio sink GetCurrentPosition pts erro ");
+        return ErrorCode::ERROR_UNKNOWN;
+    }
+
+    position = SteadyClock::GetCurrentTimeNanoSec() - latestSysClock_ + lastPts_ ;
+    return ErrorCode::SUCCESS;
+}
+
+ErrorCode AudioSinkFilter::GetCurrentTimeNano(int64_t& nowNano)
+{
+    nowNano = SteadyClock::GetCurrentTimeNanoSec();
+    return ErrorCode::SUCCESS;
+}
+
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS

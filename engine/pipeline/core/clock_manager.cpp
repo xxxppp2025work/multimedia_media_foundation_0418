@@ -13,23 +13,20 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PIPELINE_CORE_SYNC_INFO_PROVIDER_H
-#define HISTREAMER_PIPELINE_CORE_SYNC_INFO_PROVIDER_H
-
-#include <cstdint>
-#include "foundation/error_code.h"
-
+#include "clock_manager.h"
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
-class SyncInfoProvider {
-public:
-    virtual ~SyncInfoProvider() = default;
-    virtual ErrorCode CheckPts(int64_t pts, int64_t& ret) = 0;
-    virtual ErrorCode GetCurrentPosition(int64_t& position) = 0;
-    virtual ErrorCode GetCurrentTimeUs(int64_t& nowUs) = 0;
-};
+void ClockManager::RegisterProvider(const std::shared_ptr<ClockProvider> &provider)
+{
+    providerProxy_.SetStub(const_cast<std::shared_ptr<ClockProvider> &>(provider));
+}
+
+void ClockManager::UnRegisterProvider(const std::shared_ptr<ClockProvider> &provider)
+{
+    std::shared_ptr<ClockProvider> ptrNull {nullptr};
+    providerProxy_.SetStub(ptrNull);
+}
 } // Pipeline
 } // Media
 } // OHOS
-#endif // HISTREAMER_PIPELINE_CORE_SYNC_INFO_PROVIDER_H
