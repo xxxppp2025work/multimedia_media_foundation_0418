@@ -95,7 +95,7 @@ enum struct PluginType : int32_t {
     AUDIO_SINK,        ///< reference AudioSinkPlugin
     VIDEO_SINK,        ///< reference VideoSinkPlugin
     MUXER,             ///< reference MuxerPlugin
-    OUTPUT_SINK,       ///< reference OutputSinkPlugin
+    FILE_SINK,         ///< reference FileSinkPlugin
 };
 } // namespace Plugin
 } // namespace Media
