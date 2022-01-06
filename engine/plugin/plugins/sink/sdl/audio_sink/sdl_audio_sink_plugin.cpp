@@ -320,6 +320,7 @@ Status SdlAudioSinkPlugin::Resume()
 Status SdlAudioSinkPlugin::GetLatency(uint64_t& nanoSec)
 {
     UNUSED_VARIABLE(nanoSec);
+    nanoSec = 10; // ns
     return Status::OK;
 }
 

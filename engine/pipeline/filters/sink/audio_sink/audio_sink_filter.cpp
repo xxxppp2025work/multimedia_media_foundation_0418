@@ -14,7 +14,7 @@
  */
 
 #define HST_LOG_TAG "AudioSinkFilter"
-
+#include "audio_sink_filter.h"
 #include "common/plugin_utils.h"
 #include "factory/filter_factory.h"
 #include "foundation/log.h"
@@ -25,7 +25,6 @@
 #include "plugin/common/plugin_types.h"
 #include "plugin/core/plugin_meta.h"
 #include "utils/steady_clock.h"
-#include "audio_sink_filter.h"
 
 namespace OHOS {
 namespace Media {
