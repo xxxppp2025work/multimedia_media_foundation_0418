@@ -196,7 +196,7 @@ bool VideoSinkFilter::DoSync(int64_t pts)
         tempOut = HstTime2Ms(ptsOut);
         if (tempOut > 200) { // 200ms
             MEDIA_LOG_E("DoSync early %lld ms", tempOut);
-            OHOS::Media::OSAL::SleepFor(ptsOut);
+            OHOS::Media::OSAL::SleepFor(tempOut);
             return true;
         }
     } else if (ptsOut < 0) {
