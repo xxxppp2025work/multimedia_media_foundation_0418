@@ -310,6 +310,9 @@ ErrorCode AudioSinkFilter::UpdateLatestPts(int64_t pts)
     }
     Ms2HstTime(latencyNano,latencyToNs);
     latestSysClock_ = SteadyClock::GetCurrentTimeNanoSec() + latencyNano;
+    if (INT64_MAX / HST_SECOND < latestSysClock_ || INT64_MIN / HST_SECOND > latestSysClock_) { // overflow
+        return ErrorCode::ERROR_UNKNOWN;
+    }
     lastPts_ = pts;
     frameCnt_++;
     return ErrorCode::SUCCESS;
@@ -337,6 +340,9 @@ ErrorCode AudioSinkFilter::GetCurrentPosition(int64_t& position)
     }
 
     position = SteadyClock::GetCurrentTimeNanoSec() - latestSysClock_ + lastPts_ ;
+    if (INT64_MAX / HST_SECOND < position || INT64_MIN / HST_SECOND > position) { // overflow
+        return ErrorCode::ERROR_UNKNOWN;
+    }
     return ErrorCode::SUCCESS;
 }
 

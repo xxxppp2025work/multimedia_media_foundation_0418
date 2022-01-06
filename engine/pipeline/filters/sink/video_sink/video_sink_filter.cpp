@@ -188,7 +188,7 @@ bool VideoSinkFilter::DoSync(int64_t pts)
     if (frameCnt_ == 0 || pts == 0) {
         return true;
     }
-    if (ClockManager::Instance().GetProvider().CheckPts(pts,ptsOut) != ErrorCode::SUCCESS) {
+    if (ClockManager::Instance().GetProvider().CheckPts(pts, ptsOut) != ErrorCode::SUCCESS) {
         MEDIA_LOG_E("DoSync CheckPts fail");
         return false;
     }

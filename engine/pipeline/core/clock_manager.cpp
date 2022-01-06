@@ -24,8 +24,8 @@ void ClockManager::RegisterProvider(const std::shared_ptr<ClockProvider> &provid
 
 void ClockManager::UnRegisterProvider(const std::shared_ptr<ClockProvider> &provider)
 {
-    std::shared_ptr<ClockProvider> ptrNull {nullptr};
-    providerProxy_.SetStub(ptrNull);
+    std::shared_ptr<ClockProvider> ptrRest {nullptr};
+    providerProxy_.SetStub(ptrRest);
 }
 } // Pipeline
 } // Media

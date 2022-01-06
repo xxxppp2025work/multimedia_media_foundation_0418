@@ -492,7 +492,7 @@ Status SdlVideoSinkPlugin::Flush()
 
 Status SdlVideoSinkPlugin::GetLatency(uint64_t& nanoSec)
 {
-    nanoSec = 10; // ns
+    nanoSec = 10; // 10 ns
     return Status::OK;
 }
 
