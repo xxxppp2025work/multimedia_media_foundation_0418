@@ -489,6 +489,12 @@ Status SdlVideoSinkPlugin::Flush()
 {
     return Status::OK;
 }
+
+Status SdlVideoSinkPlugin::GetLatency(uint64_t& nanoSec)
+{
+    return Status::OK;
+}
+
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
