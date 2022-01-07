@@ -317,10 +317,11 @@ Status SdlAudioSinkPlugin::Resume()
     return Status::OK;
 }
 
-Status SdlAudioSinkPlugin::GetLatency(uint64_t& ms)
+Status SdlAudioSinkPlugin::GetLatency(uint64_t& nanoSec)
 {
-    UNUSED_VARIABLE(ms);
-    return Status::ERROR_UNIMPLEMENTED;
+    UNUSED_VARIABLE(nanoSec);
+    nanoSec = 10; // ns
+    return Status::OK;
 }
 
 Status SdlAudioSinkPlugin::GetFrameSize(size_t& size)

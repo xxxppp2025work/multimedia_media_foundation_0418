@@ -18,10 +18,12 @@
 #define HST_LOG_TAG "VideoSinkFilter"
 
 #include "video_sink_filter.h"
-
 #include "common/plugin_utils.h"
 #include "factory/filter_factory.h"
 #include "foundation/log.h"
+#include "pipeline/core/clock_manager.h"
+#include "plugin/common/plugin_time.h"
+#include "osal/utils/util.h"
 #include "utils/steady_clock.h"
 
 namespace OHOS {
@@ -179,9 +181,34 @@ ErrorCode VideoSinkFilter::ConfigureNoLocked(const std::shared_ptr<const Plugin:
     return ErrorCode::SUCCESS;
 }
 
-bool VideoSinkFilter::DoSync()
+bool VideoSinkFilter::DoSync(int64_t pts)
 {
-    // Add av sync handle here
+    int64_t  ptsOut {0};
+    int64_t  tempOut {0};
+    if (pts == -1) {
+        return false;
+    }
+    if (frameCnt_ == 0 || pts == 0) {
+        return true;
+    }
+    if (ClockManager::Instance().GetProvider().CheckPts(pts, ptsOut) != ErrorCode::SUCCESS) {
+        MEDIA_LOG_E("DoSync CheckPts fail");
+        return false;
+    }
+    if (ptsOut > 0) {
+        tempOut = HstTime2Ms(ptsOut);
+        if (tempOut > 200) { // 200ms
+            MEDIA_LOG_E("DoSync early %lld ms", tempOut);
+            OHOS::Media::OSAL::SleepFor(tempOut);
+            return true;
+        }
+    } else if (ptsOut < 0) {
+        tempOut = HstTime2Ms(abs(ptsOut));
+        if (tempOut > 40) { // 40ms drop frame
+            MEDIA_LOG_E("DoSync later %lld ms", tempOut);
+            return false;
+        }
+    }
     return true;
 }
 
@@ -193,7 +220,7 @@ void VideoSinkFilter::RenderFrame()
         MEDIA_LOG_W("Video sink find nullptr in esBufferQ");
         return;
     }
-    if (DoSync() == false) {
+    if (!DoSync(oneBuffer->pts)) {
         return;
     }
     auto err = plugin_->Write(oneBuffer);
@@ -206,6 +233,7 @@ void VideoSinkFilter::RenderFrame()
 ErrorCode VideoSinkFilter::PushData(const std::string& inPort, AVBufferPtr buffer, int64_t offset)
 {
     MEDIA_LOG_D("video sink push data started, state_: %d", state_.load());
+    frameCnt_++;
     if (isFlushing_ || state_.load() == FilterState::INITIALIZED) {
         MEDIA_LOG_I("video sink is flushing ignore this buffer");
         return ErrorCode::SUCCESS;
@@ -256,6 +284,7 @@ ErrorCode VideoSinkFilter::Start()
     if (pushThreadIsBlocking_.load()) {
         startWorkingCondition_.NotifyOne();
     }
+    frameCnt_ = 0;
     return ErrorCode::SUCCESS;
 }
 
@@ -302,6 +331,7 @@ ErrorCode VideoSinkFilter::Resume()
         }
         inBufQueue_->SetActive(true);
         renderTask_->Start();
+        frameCnt_ = 0;
     }
     return ErrorCode::SUCCESS;
 }
