@@ -185,6 +185,9 @@ bool VideoSinkFilter::DoSync(int64_t pts)
 {
     int64_t  ptsOut {0};
     int64_t  tempOut {0};
+    if (pts == -1) {
+        return false;
+    }
     if (frameCnt_ == 0 || pts == 0) {
         return true;
     }

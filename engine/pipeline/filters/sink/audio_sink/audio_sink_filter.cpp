@@ -321,6 +321,9 @@ ErrorCode AudioSinkFilter::UpdateLatestPts(int64_t pts)
 ErrorCode AudioSinkFilter::CheckPts(int64_t pts, int64_t& ret)
 {
     int64_t ptsOut {0};
+    if (lastPts_ == -1) {
+        ErrorCode::ERROR_UNKNOWN;
+    }
     if (latestSysClock_ == 0 && lastPts_ == 0) {
         ret = 0;
         return ErrorCode::SUCCESS;
