@@ -102,8 +102,8 @@ void UpdateSupportedSampleFormat(Capability &outCaps)
     if (!supportedFormatsList.empty()) {
         DiscreteCapability<AudioSampleFormat> values;
         for (auto iter = supportedFormatsList.begin(); iter != supportedFormatsList.end(); ++iter) {
-            auto samplingRate = static_cast<OHOS::AudioStandard::AudioSamplingRate>(*iter);
-            switch (samplingRate) {
+            auto sampleFormat = static_cast<OHOS::AudioStandard::AudioSampleFormat>(*iter);
+            switch (sampleFormat) {
                 case OHOS::AudioStandard::AudioSampleFormat::SAMPLE_U8:
                     values.push_back(AudioSampleFormat::U8);
                     break;
@@ -478,17 +478,16 @@ std::shared_ptr<Allocator> AudioCapturePlugin::GetAllocator()
     return mAllocator_;
 }
 
-Status AudioCapturePlugin::SetCallback(const std::shared_ptr<Callback>& cb)
+Status AudioCapturePlugin::SetCallback(Callback* cb)
 {
     MEDIA_LOG_D("IN");
     UNUSED_VARIABLE(cb);
     return Status::ERROR_UNIMPLEMENTED;
 }
 
-Status AudioCapturePlugin::SetSource(std::string& uri, std::shared_ptr<std::map<std::string, ValueType>> params)
+Status AudioCapturePlugin::SetSource(std::shared_ptr<MediaSource> source)
 {
-    UNUSED_VARIABLE(uri);
-    UNUSED_VARIABLE(params);
+    UNUSED_VARIABLE(source);
     return Status::ERROR_UNIMPLEMENTED;
 }
 
@@ -529,7 +528,7 @@ Status AudioCapturePlugin::Read(std::shared_ptr<Buffer>& buffer, size_t expected
         return Status::ERROR_NO_MEMORY;
     }
     bool isBlocking = true;
-    auto size = audioCapturer_->Read(*(bufData->GetWritableData(expectedLen)), expectedLen, isBlocking);
+    auto size = audioCapturer_->Read(bufData->GetWritableAddr(expectedLen), expectedLen, isBlocking);
     if (size <= 0) {
         MEDIA_LOG_D("audioCapturer Read() fail");
         return Status::ERROR_NOT_ENOUGH_DATA;

@@ -49,7 +49,7 @@ void Memory::Reset()
 size_t Memory::Write(const uint8_t* in, size_t writeSize, size_t position)
 {
     size_t start = 0;
-    if (position == std::string::npos) {
+    if (position == INVALID_POSITION) {
         start = size;
     } else {
         start = std::min(position, capacity);
@@ -65,7 +65,7 @@ size_t Memory::Write(const uint8_t* in, size_t writeSize, size_t position)
 size_t Memory::Read(uint8_t* out, size_t readSize, size_t position)
 {
     size_t start = 0;
-    if (position != std::string::npos) {
+    if (position != INVALID_POSITION) {
         start = std::min(position, capacity);
     }
     size_t length = std::min(readSize, size);
@@ -83,14 +83,22 @@ const uint8_t* Memory::GetReadOnlyData(size_t position)
     return GetRealAddr() + position;
 }
 
-uint8_t* Memory::GetWritableData(size_t writeSize, size_t position)
+uint8_t* Memory::GetWritableAddr(size_t estimatedWriteSize, size_t position)
 {
-    if (position + writeSize > capacity) {
+    if (position + estimatedWriteSize > capacity) {
         return nullptr;
     }
     uint8_t* ptr = GetRealAddr() + position;
-    size = (writeSize + position);
+    size = (estimatedWriteSize + position);
     return ptr;
+}
+
+void Memory::UpdateDataSize(size_t realWriteSize, size_t position)
+{
+    if (position + realWriteSize > capacity) {
+        return;
+    }
+    size = (realWriteSize + position);
 }
 
 size_t Memory::GetSize()

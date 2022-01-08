@@ -304,7 +304,7 @@ std::shared_ptr<Allocator> SdlVideoSinkPlugin::GetAllocator()
     return nullptr;
 }
 
-Status SdlVideoSinkPlugin::SetCallback(const std::shared_ptr<Callback>& cb)
+Status SdlVideoSinkPlugin::SetCallback(Callback* cb)
 {
     return Status::ERROR_UNIMPLEMENTED;
 }
@@ -489,6 +489,13 @@ Status SdlVideoSinkPlugin::Flush()
 {
     return Status::OK;
 }
+
+Status SdlVideoSinkPlugin::GetLatency(uint64_t& nanoSec)
+{
+    nanoSec = 10; // 10 ns
+    return Status::OK;
+}
+
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS

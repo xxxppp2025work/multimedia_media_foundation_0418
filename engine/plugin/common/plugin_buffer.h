@@ -27,6 +27,8 @@
 namespace OHOS {
 namespace Media {
 namespace Plugin {
+constexpr size_t INVALID_POSITION = -1;
+
 /// End of Stream Buffer Flag
 #define BUFFER_FLAG_EOS 0x00000001
 /// Video Key Frame Flag
@@ -112,11 +114,14 @@ public:
 
     const uint8_t* GetReadOnlyData(size_t position = 0);
 
-    uint8_t *GetWritableData(size_t writeSize, size_t position = 0);
+    uint8_t *GetWritableAddr(size_t estimatedWriteSize, size_t position = 0);
 
-    size_t Write(const uint8_t* in, size_t writeSize, size_t position = std::string::npos);
+    // If estimatedWriteSize doesn't equal to realWriteSize, should call UpdateDataSize
+    void UpdateDataSize(size_t realWriteSize, size_t position = 0);
 
-    size_t Read(uint8_t* out, size_t readSize, size_t position = std::string::npos);
+    size_t Write(const uint8_t* in, size_t writeSize, size_t position = INVALID_POSITION);
+
+    size_t Read(uint8_t* out, size_t readSize, size_t position = INVALID_POSITION);
 
     void Reset();
 
@@ -156,7 +161,7 @@ __attribute__((unused))
 #endif
     size_t alignment;
 
-    /// Offset of the buffer address to make sure access acording to alignment.
+    /// Offset of the buffer address to make sure access according to alignment.
     size_t offset {0};
 
     /// Valid data size
@@ -321,13 +326,13 @@ public:
     /// track index.
     uint32_t trackID;
 
-    /// presentation timestamp in microsecond of the buffer.
+    /// presentation timestamp of the buffer based on {@link HST_TIME_BASE}.
     uint64_t pts;
 
-    /// decoding timestamp in microsecond of the buffer.
+    /// decoding timestamp of the buffer based on {@link HST_TIME_BASE}.
     uint64_t dts;
 
-    /// duration in microsecond in time of the buffer data.
+    /// duration in time of the buffer data based on {@link HST_TIME_BASE}.
     uint64_t duration;
 
     /// flag of the buffer, which is used to record extra information.

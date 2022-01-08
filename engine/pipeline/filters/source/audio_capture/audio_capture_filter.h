@@ -13,9 +13,11 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PIPELINE_AUDIO_CAPTURE_FILTER_H
-#define HISTREAMER_PIPELINE_AUDIO_CAPTURE_FILTER_H
 #ifdef RECORDER_SUPPORT
+
+#ifndef MEDIA_PIPELINE_AUDIO_CAPTURE_FILTER_H
+#define MEDIA_PIPELINE_AUDIO_CAPTURE_FILTER_H
+
 #include <memory>
 #include <string>
 
@@ -54,10 +56,10 @@ private:
     ErrorCode CreatePlugin(const std::shared_ptr<Plugin::PluginInfo>& info, const std::string& name,
                            Plugin::PluginManager& manager);
     ErrorCode FindPlugin();
-    bool DoNegotiate(CapabilitySet &outCaps);
-    bool CheckSampleRate(Plugin::Capability cap);
-    bool CheckChannels(Plugin::Capability cap);
-    bool CheckSampleFormat(Plugin::Capability cap);
+    bool DoNegotiate(const CapabilitySet& outCaps);
+    bool CheckSampleRate(const Plugin::Capability& cap);
+    bool CheckChannels(const Plugin::Capability& cap);
+    bool CheckSampleFormat(const Plugin::Capability& cap);
     ErrorCode DoConfigure();
 
     std::shared_ptr<OSAL::Task> taskPtr_ {nullptr};
