@@ -19,6 +19,8 @@
 #include "foundation/log.h"
 #include "pipeline/factory/filter_factory.h"
 #include "player/standard/media_utils.h"
+#include "plugin/common/media_source.h"
+#include "plugin/common/plugin_time.h"
 #include "plugin/core/plugin_meta.h"
 #include "utils/steady_clock.h"
 #include "utils/utils.h"
@@ -87,7 +89,7 @@ ErrorCode HiPlayerImpl::Init()
         return ErrorCode::SUCCESS;
     }
     pipeline_->Init(this, this);
-    ErrorCode ret = pipeline_->AddFilters({audioSource_.get(), demuxer_.get()});
+    ErrorCode ret = pipeline_->AddFilters( {audioSource_.get(), demuxer_.get()});
     if (ret == ErrorCode::SUCCESS) {
         ret = pipeline_->LinkFilters({audioSource_.get(), demuxer_.get()});
     }
@@ -109,7 +111,7 @@ int32_t HiPlayerImpl::SetSource(const std::string& uri)
     PROFILE_BEGIN("SetSource begin");
     auto ret = Init();
     if (ret == ErrorCode::SUCCESS) {
-        ret = fsm_.SendEvent(Intent::SET_SOURCE, std::make_shared<Media::Source>(uri));
+        ret = fsm_.SendEvent(Intent::SET_SOURCE, std::make_shared<MediaSource>(uri));
     }
     PROFILE_END("SetSource end.");
     return TransErrorCode(ret);
@@ -265,12 +267,27 @@ int32_t HiPlayerImpl::SetVolume(float leftVolume, float rightVolume)
     return TransErrorCode(SetVolume(volume_));
 }
 
-#ifndef SURFACE_DISABLED
 int32_t HiPlayerImpl::SetVideoSurface(sptr<Surface> surface)
 {
     return TransErrorCode(ErrorCode::ERROR_UNIMPLEMENTED);
 }
-#endif
+
+int32_t HiPlayerImpl::GetVideoTrackInfo(std::vector<Format> &videoTrack)
+{
+    return TransErrorCode(ErrorCode::ERROR_UNIMPLEMENTED);
+}
+int32_t HiPlayerImpl::GetAudioTrackInfo(std::vector<Format> &audioTrack)
+{
+    return TransErrorCode(ErrorCode::ERROR_UNIMPLEMENTED);
+}
+int32_t HiPlayerImpl::GetVideoWidth()
+{
+    return TransErrorCode(ErrorCode::ERROR_UNIMPLEMENTED);
+}
+int32_t HiPlayerImpl::GetVideoHeight()
+{
+    return TransErrorCode(ErrorCode::ERROR_UNIMPLEMENTED);
+}
 
 void HiPlayerImpl::OnEvent(Event event)
 {
@@ -290,7 +307,7 @@ void HiPlayerImpl::OnEvent(Event event)
             }
             break;
         case EVENT_AUDIO_PROGRESS:
-            mediaStats_.ReceiveEvent(EVENT_AUDIO_PROGRESS, Plugin::AnyCast<int64_t>(event.param));
+            mediaStats_.ReceiveEvent(EVENT_AUDIO_PROGRESS, HstTime2Ms(Plugin::AnyCast<int64_t>(event.param)));
             break;
         default:
             MEDIA_LOG_E("Unknown event(%d)", event.type);
@@ -485,7 +502,7 @@ int32_t HiPlayerImpl::GetDuration(int32_t& durationMs)
         return TransErrorCode(ErrorCode::ERROR_AGAIN);
     }
     if (sourceMeta->GetUint64(Media::Plugin::MetaID::MEDIA_DURATION, duration)) {
-        durationMs = duration;
+        durationMs = HstTime2Ms(duration);
         return TransErrorCode(ErrorCode::SUCCESS);
     }
     // use max stream duration as whole source duration if source meta does not contains the duration meta
@@ -499,7 +516,7 @@ int32_t HiPlayerImpl::GetDuration(int32_t& durationMs)
         }
     }
     if (found) {
-        durationMs = duration;
+        durationMs = HstTime2Ms(duration);
         return TransErrorCode(ErrorCode::SUCCESS);
     }
     return TransErrorCode(ErrorCode::ERROR_AGAIN);
@@ -566,7 +583,7 @@ ErrorCode HiPlayerImpl::NewAudioPortFound(Filter* filter, const Plugin::Any& par
             MEDIA_LOG_I("port name %s", portDesc.name.c_str());
             auto fromPort = filter->GetOutPort(portDesc.name);
             if (portDesc.isPcm) {
-                pipeline_->AddFilters({audioSink_.get()});
+                pipeline_->AddFilters( {audioSink_.get()});
                 FAIL_LOG(pipeline_->LinkPorts(fromPort, audioSink_->GetInPort(PORT_NAME_DEFAULT)));
                 ActiveFilters({audioSink_.get()});
             } else {
