@@ -39,6 +39,12 @@
 #define HST_LOG_TAG "NULL"
 #endif
 
+#if !defined(OHOS_LITE) && defined(MEDIA_OHOS)
+#define PUBLIC_OUTPUT "{public}"
+#else
+#define PUBLIC_OUTPUT ""
+#endif
+
 #ifdef MEDIA_OHOS
 #ifndef OHOS_DEBUG
 #define HST_DECORATOR_HILOG(op, fmt, args...) \
