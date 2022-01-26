@@ -83,7 +83,20 @@ public:
     ErrorCode DoStop(const Plugin::Any& param) override;
     ErrorCode DoOnComplete() override;
 private:
+    ErrorCode SetAudioSource(const RecorderSourceDesc& desc);
+    ErrorCode SetVideoSource(const RecorderSourceDesc& desc);
+    bool ConfigureAudio(int32_t sourceId, const RecorderParam& recParam, Plugin::Any& recordParam);
+    bool ConfigureVideo(int32_t sourceId, const RecorderParam& recParam, Plugin::Any& recordParam );
+    bool ConfigureOther(int32_t sourceId, const RecorderParam& recParam, Plugin::Any& recordParam);
+    ErrorCode DoConfigureAudio(const RecordParam& param) const;
+    ErrorCode DoConfigureVideo(const RecordParam& param) const;
+    ErrorCode DoConfigureOther(const RecordParam& param) const;
+    bool CheckParamType(int32_t sourceId, const RecorderParam &recParam) const;
+
+    std::vector<uint32_t> sourceCount_;
+    std::map<int32_t, RecorderSourceDesc> allSources_;
     OutputFormatType outputFormatType_ {OutputFormatType::FORMAT_BUTT};
+    OSAL::Mutex sourceMutex_ {};
     OSAL::Mutex stateMutex_ {};
     OSAL::ConditionVariable cond_ {};
     StateMachine fsm_;
@@ -94,7 +107,6 @@ private:
     MediaStatStub mediaStatStub_ {};
 
     std::weak_ptr<IRecorderEngineObs> obs_ {};
-    std::atomic<int32_t> sourceId_ {0};
     std::shared_ptr<Pipeline::MuxerFilter> muxer_;
     std::shared_ptr<Pipeline::OutputSinkFilter> outputSink_;
     std::shared_ptr<Pipeline::AudioCaptureFilter> audioCapture_;
