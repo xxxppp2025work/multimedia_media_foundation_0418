@@ -127,7 +127,7 @@ ErrorCode MediaSourceFilter::Prepare()
     auto err = TranslatePluginStatus(plugin_->Prepare());
     if (err == ErrorCode::SUCCESS) {
         MEDIA_LOG_D("media source send EVENT_READY");
-        OnEvent(Event{EVENT_READY, {}});
+        OnEvent(Event{name_, EventType::EVENT_READY, {}});
     }
     return err;
 }
@@ -241,7 +241,9 @@ ErrorCode MediaSourceFilter::DoNegotiate(const std::shared_ptr<MediaSource>& sou
             }
             Capability peerCap;
             auto tmpCap = MetaToCapability(*suffixMeta);
-            if (!GetOutPort(PORT_NAME_DEFAULT)->Negotiate(tmpCap, peerCap) ||
+            Plugin::TagMap upstreamParams;
+            Plugin::TagMap downstreamParams;
+            if (!GetOutPort(PORT_NAME_DEFAULT)->Negotiate(tmpCap, peerCap, upstreamParams, downstreamParams) ||
                 !GetOutPort(PORT_NAME_DEFAULT)->Configure(suffixMeta)) {
                 MEDIA_LOG_E("Negotiate fail!");
                 return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;

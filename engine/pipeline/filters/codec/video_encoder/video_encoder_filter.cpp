@@ -139,7 +139,9 @@ ErrorCode VideoEncoderFilter::SetVideoEncoder(int32_t sourceId, OHOS::Media::Plu
 
 bool VideoEncoderFilter::Negotiate(const std::string& inPort,
                                    const std::shared_ptr<const Plugin::Capability>& upstreamCap,
-                                   Capability& upstreamNegotiatedCap)
+                                   Plugin::Capability& negotiatedCap,
+                                   const Plugin::TagMap& upstreamParams,
+                                   Plugin::TagMap& downstreamParams)
 {
     PROFILE_BEGIN("video encoder negotiate start");
     if (state_ != FilterState::PREPARING) {
@@ -164,7 +166,7 @@ bool VideoEncoderFilter::Negotiate(const std::string& inPort,
             }
             atLeastOutCapMatched = true;
             thisOut->mime = outCap.mime;
-            if (targetOutPort->Negotiate(thisOut, capNegWithDownstream_)) {
+            if (targetOutPort->Negotiate(thisOut, capNegWithDownstream_, upstreamParams, downstreamParams)) {
                 capNegWithUpstream_ = candidate.second;
                 selectedPluginInfo = candidate.first;
                 MEDIA_LOG_I("choose plugin %s as working parameter", candidate.first->name.c_str());
@@ -220,7 +222,8 @@ bool VideoEncoderFilter::Configure(const std::string& inPort, const std::shared_
     if (err != ErrorCode::SUCCESS) {
         MEDIA_LOG_E("encoder configure error");
         Event event{
-            .type = EVENT_ERROR,
+            .srcFilter = name_,
+            .type = EventType::EVENT_ERROR,
             .param = err,
         };
         OnEvent(event);
@@ -228,7 +231,8 @@ bool VideoEncoderFilter::Configure(const std::string& inPort, const std::shared_
     }
     state_ = FilterState::READY;
     Event event {
-        .type = EVENT_READY,
+        .srcFilter = name_,
+        .type = EventType::EVENT_READY,
     };
     OnEvent(event);
     MEDIA_LOG_I("video encoder send EVENT_READY");

@@ -98,53 +98,42 @@ ErrorCode AudioCaptureFilter::InitAndConfigPlugin(const std::shared_ptr<Plugin::
 
 ErrorCode AudioCaptureFilter::SetParameter(int32_t key, const Plugin::Any& value)
 {
+#define ASSIGN_PARAMETER_IF_MATCH(type, val, val1, val2) \
+do { \
+    if (val.Type() == typeid(type)) { \
+        val1 = Plugin::AnyCast<type>(val); \
+        val2 = true; \
+    } \
+} while (0)
+
     auto tag = static_cast<OHOS::Media::Plugin::Tag>(key);
     switch (tag) {
-        case Tag::SRC_INPUT_TYPE: {
-            if (value.Type() == typeid(Plugin::SrcInputType)) {
-                inputType_ = Plugin::AnyCast<Plugin::SrcInputType>(value);
-                inputTypeSpecified_ = true;
-                MEDIA_LOG_D("inputType_: %s", inputType_.c_str());
-            }
+        case Tag::SRC_INPUT_TYPE:
+            ASSIGN_PARAMETER_IF_MATCH(Plugin::SrcInputType, value, inputType_, inputTypeSpecified_);
             break;
-        }
-        case OHOS::Media::Plugin::Tag::AUDIO_SAMPLE_RATE: {
-            if (value.Type() == typeid(uint32_t)) {
-                sampleRate_ = Plugin::AnyCast<uint32_t>(value);
-                sampleRateSpecified_ = true;
-                MEDIA_LOG_D("sampleRate_: %" PRIu32, sampleRate_);
-            }
+        case Tag::AUDIO_SAMPLE_RATE:
+            ASSIGN_PARAMETER_IF_MATCH(uint32_t, value, sampleRate_, sampleRateSpecified_);
             break;
-        }
-        case OHOS::Media::Plugin::Tag::AUDIO_CHANNELS: {
-            if (value.Type() == typeid(uint32_t)) {
-                channelNum_ = Plugin::AnyCast<uint32_t>(value);
-                channelNumSpecified_ = true;
-                MEDIA_LOG_D("channelNum_: %" PRIu32, channelNum_);
-            }
+        case Tag::AUDIO_CHANNELS:
+            ASSIGN_PARAMETER_IF_MATCH(uint32_t, value, channelNum_, channelNumSpecified_);
             break;
-        }
-        case OHOS::Media::Plugin::Tag::MEDIA_BITRATE: {
-            if (value.Type() == typeid(int64_t)) {
-                bitRate_ = Plugin::AnyCast<int64_t>(value);
-                bitRateSpecified_ = true;
-                MEDIA_LOG_D("bitRate_: %" PRId64, bitRate_);
-            }
+        case Tag::MEDIA_BITRATE:
+            ASSIGN_PARAMETER_IF_MATCH(int64_t, value, bitRate_, bitRateSpecified_);
             break;
-        }
-        case OHOS::Media::Plugin::Tag::AUDIO_SAMPLE_FORMAT: {
-            if (value.Type() == typeid(OHOS::Media::Plugin::AudioSampleFormat)) {
-                sampleFormat_ = Plugin::AnyCast<OHOS::Media::Plugin::AudioSampleFormat>(value);
-                sampleRateSpecified_ = true;
-                MEDIA_LOG_D("sampleFormat_: %u", sampleFormat_);
-            }
+        case Tag::AUDIO_SAMPLE_FORMAT:
+            ASSIGN_PARAMETER_IF_MATCH(OHOS::Media::Plugin::AudioSampleFormat, value, sampleFormat_,
+                                      sampleRateSpecified_);
             break;
-        }
+        case Tag::AUDIO_CHANNEL_LAYOUT:
+            ASSIGN_PARAMETER_IF_MATCH(OHOS::Media::Plugin::AudioChannelLayout, value, channelLayout_,
+                                      channelLayoutSpecified_);
+            break;
         default:
             MEDIA_LOG_W("Unknown key %d", OHOS::Media::to_underlying(tag));
             break;
     }
     return ErrorCode::SUCCESS;
+#undef ASSIGN_PARAMETER_IF_MATCH
 }
 
 ErrorCode AudioCaptureFilter::GetParameter(int32_t key, Plugin::Any& value)
@@ -159,15 +148,15 @@ ErrorCode AudioCaptureFilter::GetParameter(int32_t key, Plugin::Any& value)
             value = sampleRate_;
             break;
         }
-        case OHOS::Media::Plugin::Tag::AUDIO_CHANNELS: {
+        case Tag::AUDIO_CHANNELS: {
             value = channelNum_;
             break;
         }
-        case OHOS::Media::Plugin::Tag::MEDIA_BITRATE: {
+        case Tag::MEDIA_BITRATE: {
             value = bitRate_;
             break;
         }
-        case OHOS::Media::Plugin::Tag::AUDIO_SAMPLE_FORMAT: {
+        case Tag::AUDIO_SAMPLE_FORMAT: {
             value = sampleFormat_;
             break;
         }
@@ -198,7 +187,7 @@ ErrorCode AudioCaptureFilter::Prepare()
     MEDIA_LOG_I("Prepare entered.");
     if (!taskPtr_) {
         taskPtr_ = std::make_shared<OSAL::Task>("DataReader");
-        taskPtr_->RegisterHandler(std::bind(&AudioCaptureFilter::ReadLoop, this));
+        taskPtr_->RegisterHandler([this] { ReadLoop(); });
     }
     ErrorCode err = FindPlugin();
     if (err != ErrorCode::SUCCESS || !plugin_) {
@@ -213,7 +202,7 @@ ErrorCode AudioCaptureFilter::Prepare()
     err = TranslatePluginStatus(plugin_->Prepare());
     if (err == ErrorCode::SUCCESS) {
         MEDIA_LOG_D("media source send EVENT_READY");
-        OnEvent(Event{EVENT_READY, {}});
+        OnEvent(Event{name_, EventType::EVENT_READY, {}});
     }
     return err;
 }
@@ -265,6 +254,10 @@ ErrorCode AudioCaptureFilter::Resume()
 ErrorCode AudioCaptureFilter::SendEos()
 {
     MEDIA_LOG_I("SendEos entered.");
+    auto buf = std::make_shared<AVBuffer>();
+    buf->flag |= BUFFER_FLAG_EOS;
+    SendBuffer(buf);
+    eos_ = true;
     return ErrorCode::SUCCESS;
 }
 
@@ -277,6 +270,9 @@ void AudioCaptureFilter::InitPorts()
 
 void AudioCaptureFilter::ReadLoop()
 {
+    if (eos_.load()) {
+        return;
+    }
     size_t bufferSize = 0;
     auto ret = plugin_->GetSize(bufferSize);
     if (ret != Status::OK || bufferSize <= 0) {
@@ -286,10 +282,10 @@ void AudioCaptureFilter::ReadLoop()
     AVBufferPtr bufferPtr = std::make_shared<AVBuffer>(BufferMetaType::AUDIO);
     ret = plugin_->Read(bufferPtr, bufferSize);
     if (ret != Status::OK) {
-        Stop();
+        SendEos();
         return;
     }
-    outPorts_[0]->PushData(bufferPtr, -1);
+    SendBuffer(bufferPtr);
 }
 
 ErrorCode AudioCaptureFilter::CreatePlugin(const std::shared_ptr<PluginInfo>& info, const std::string& name,
@@ -396,10 +392,21 @@ bool AudioCaptureFilter::DoNegotiate(const CapabilitySet &outCaps)
         if (channelNumSpecified_) {
             thisOut->keys[Capability::Key::AUDIO_CHANNELS] = channelNum_;
         }
+        if (channelNum_ == 1) {
+            thisOut->keys[Capability::Key::AUDIO_CHANNEL_LAYOUT] = AudioChannelLayout::MONO;
+        } else if (channelNum_ == 2) { // stereo
+            thisOut->keys[Capability::Key::AUDIO_CHANNEL_LAYOUT] = AudioChannelLayout::STEREO;
+        } else if (channelLayoutSpecified_) {
+            thisOut->keys[Capability::Key::AUDIO_CHANNEL_LAYOUT] = channelLayout_;
+        } else {
+            MEDIA_LOG_W("audio channel layout is unknown");
+        }
         if (bitRateSpecified_) {
             thisOut->keys[Capability::Key::MEDIA_BITRATE] = bitRate_;
         }
-        if (outPorts_[0]->Negotiate(thisOut, capNegWithDownstream_)) {
+        Plugin::TagMap upstreamParams;
+        Plugin::TagMap downstreamParams;
+        if (outPorts_[0]->Negotiate(thisOut, capNegWithDownstream_, upstreamParams, downstreamParams)) {
             MEDIA_LOG_I("Negotiate success");
             return true;
         }
@@ -430,6 +437,14 @@ ErrorCode AudioCaptureFilter::FindPlugin()
     }
     MEDIA_LOG_I("Cannot find any plugin");
     return ErrorCode::ERROR_UNSUPPORTED_FORMAT;
+}
+
+void AudioCaptureFilter::SendBuffer(const std::shared_ptr<AVBuffer>& buffer)
+{
+    OSAL::ScopedLock lock(pushDataMutex_);
+    if (!eos_) {
+        outPorts_[0]->PushData(buffer, -1);
+    }
 }
 } // namespace Pipeline
 } // namespace Media
