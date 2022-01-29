@@ -64,7 +64,7 @@ ErrorCode AudioSinkFilter::SetParameter(int32_t key, const Plugin::Any& value)
     }
     Tag tag = Tag::INVALID;
     if (!TranslateIntoParameter(key, tag)) {
-        MEDIA_LOG_I("SetParameter key %d is out of boundary", key);
+        MEDIA_LOG_I("SetParameter key %" PUBLIC_OUTPUT "d is out of boundary", key);
         return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
     }
     RETURN_AGAIN_IF_NULL(plugin_);
@@ -78,15 +78,18 @@ ErrorCode AudioSinkFilter::GetParameter(int32_t key, Plugin::Any& value)
     }
     Tag tag = Tag::INVALID;
     if (!TranslateIntoParameter(key, tag)) {
-        MEDIA_LOG_I("GetParameter key %d is out of boundary", key);
+        MEDIA_LOG_I("GetParameter key %" PUBLIC_OUTPUT "d is out of boundary", key);
         return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
     }
     RETURN_AGAIN_IF_NULL(plugin_);
     return TranslatePluginStatus(plugin_->GetParameter(tag, value));
 }
 
-bool AudioSinkFilter::Negotiate(const std::string& inPort, const std::shared_ptr<const Plugin::Capability>& upstreamCap,
-                                Capability& upstreamNegotiatedCap)
+bool AudioSinkFilter::Negotiate(const std::string& inPort,
+                                const std::shared_ptr<const Plugin::Capability>& upstreamCap,
+                                Plugin::Capability& negotiatedCap,
+                                const Plugin::TagMap& upstreamParams,
+                                Plugin::TagMap& downstreamParams)
 {
     MEDIA_LOG_I("audio sink negotiate started");
     PROFILE_BEGIN("Audio Sink Negotiate begin");
@@ -103,9 +106,7 @@ bool AudioSinkFilter::Negotiate(const std::string& inPort, const std::shared_ptr
             return false;
         }
     }
-
-    upstreamNegotiatedCap = candidatePlugins[0].second;
-
+    negotiatedCap = candidatePlugins[0].second;
     auto res = UpdateAndInitPluginByInfo<Plugin::AudioSink>(plugin_, pluginInfo_, selectedPluginInfo,
         [](const std::string& name) -> std::shared_ptr<Plugin::AudioSink> {
         return Plugin::PluginManager::Instance().CreateAudioSinkPlugin(name);
@@ -125,11 +126,11 @@ bool AudioSinkFilter::Configure(const std::string& inPort, const std::shared_ptr
     auto err = ConfigureToPreparePlugin(upstreamMeta);
     if (err != ErrorCode::SUCCESS) {
         MEDIA_LOG_E("sink configure error");
-        OnEvent({EVENT_ERROR, err});
+        OnEvent({name_, EventType::EVENT_ERROR, err});
         return false;
     }
     state_ = FilterState::READY;
-    OnEvent({EVENT_READY});
+    OnEvent({name_, EventType::EVENT_READY});
     MEDIA_LOG_I("audio sink send EVENT_READY");
     PROFILE_END("Audio sink configure end");
     return true;
@@ -143,7 +144,7 @@ ErrorCode AudioSinkFilter::ConfigureWithMeta(const std::shared_ptr<const Plugin:
         if (meta->GetData(static_cast<Plugin::MetaID>(keyPair.first), outValue) && keyPair.second.second(outValue)) {
             SetPluginParameter(keyPair.first, outValue);
         } else {
-            MEDIA_LOG_W("parameter %s in meta is not found or type mismatch", keyPair.second.first.c_str());
+            MEDIA_LOG_W("parameter %" PUBLIC_OUTPUT "s in meta is not found or type mismatch", keyPair.second.first.c_str());
         }
     }
     return ErrorCode::SUCCESS;
@@ -164,13 +165,13 @@ ErrorCode AudioSinkFilter::ConfigureToPreparePlugin(const std::shared_ptr<const 
 void AudioSinkFilter::ReportCurrentPosition(int64_t pts)
 {
     if (plugin_) {
-        OnEvent({EVENT_AUDIO_PROGRESS, static_cast<int64_t>(pts)});
+        OnEvent({name_, EventType::EVENT_AUDIO_PROGRESS, static_cast<int64_t>(pts)});
     }
 }
 
 ErrorCode AudioSinkFilter::PushData(const std::string& inPort, AVBufferPtr buffer, int64_t offset)
 {
-    MEDIA_LOG_D("audio sink push data started, state: %d", state_.load());
+    MEDIA_LOG_D("audio sink push data started, state: %" PUBLIC_OUTPUT "d", state_.load());
     if (isFlushing || state_.load() == FilterState::INITIALIZED) {
         MEDIA_LOG_I("audio sink is flushing ignore this buffer");
         return ErrorCode::SUCCESS;
@@ -184,7 +185,7 @@ ErrorCode AudioSinkFilter::PushData(const std::string& inPort, AVBufferPtr buffe
         pushThreadIsBlocking = false;
     }
     if (isFlushing || state_.load() == FilterState::INITIALIZED) {
-        MEDIA_LOG_I("PushData return due to: isFlushing = %d, state = %d", isFlushing, static_cast<int>(state_.load()));
+        MEDIA_LOG_I("PushData return due to: isFlushing = %" PUBLIC_OUTPUT "d, state = %" PUBLIC_OUTPUT "d", isFlushing, static_cast<int>(state_.load()));
         return ErrorCode::SUCCESS;
     }
     auto err = TranslatePluginStatus(plugin_->Write(buffer));
@@ -194,7 +195,8 @@ ErrorCode AudioSinkFilter::PushData(const std::string& inPort, AVBufferPtr buffe
         constexpr int waitTimeForPlaybackCompleteMs = 60;
         OHOS::Media::OSAL::SleepFor(waitTimeForPlaybackCompleteMs);
         Event event{
-            .type = EVENT_AUDIO_COMPLETE,
+            .srcFilter = name_,
+            .type = EventType::EVENT_COMPLETE,
         };
         MEDIA_LOG_D("audio sink push data send event_complete");
         OnEvent(event);
@@ -212,7 +214,7 @@ ErrorCode AudioSinkFilter::Start()
 {
     MEDIA_LOG_I("start called");
     if (state_ != FilterState::READY && state_ != FilterState::PAUSED) {
-        MEDIA_LOG_W("sink is not ready when start, state: %d", static_cast<int32_t>(state_.load()));
+        MEDIA_LOG_W("sink is not ready when start, state: %" PUBLIC_OUTPUT "d", static_cast<int32_t>(state_.load()));
         return ErrorCode::ERROR_INVALID_OPERATION;
     }
     auto err = FilterBase::Start();
@@ -295,10 +297,10 @@ void AudioSinkFilter::FlushEnd()
 ErrorCode AudioSinkFilter::SetVolume(float volume)
 {
     if (state_ != FilterState::READY && state_ != FilterState::RUNNING && state_ != FilterState::PAUSED) {
-        MEDIA_LOG_E("audio sink filter cannot set volume in state %d", static_cast<int32_t>(state_.load()));
+        MEDIA_LOG_E("audio sink filter cannot set volume in state %" PUBLIC_OUTPUT "d", static_cast<int32_t>(state_.load()));
         return ErrorCode::ERROR_AGAIN;
     }
-    MEDIA_LOG_I("set volume %.3f", volume);
+    MEDIA_LOG_I("set volume %" PUBLIC_OUTPUT ".3f", volume);
     return TranslatePluginStatus(plugin_->SetVolume(volume));
 }
 
@@ -308,7 +310,7 @@ ErrorCode AudioSinkFilter::UpdateLatestPts(int64_t pts)
     int64_t nowNs {0};
     Plugin::Status status = plugin_->GetLatency(latencyNano);
     if (status != Plugin::Status::OK) {
-        MEDIA_LOG_E("audio sink GetLatency fail errorcode = %d", to_underlying(TranslatePluginStatus(status)));
+        MEDIA_LOG_E("audio sink GetLatency fail errorcode = %" PUBLIC_OUTPUT "d", to_underlying(TranslatePluginStatus(status)));
         return TranslatePluginStatus(status);
     }
     nowNs = SteadyClock::GetCurrentTimeNanoSec();

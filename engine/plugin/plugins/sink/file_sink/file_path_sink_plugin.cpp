@@ -71,7 +71,7 @@ Status FilePathSinkPlugin::SeekTo(uint64_t offset)
 {
     if (fp_ == nullptr ||
         std::fseek(fp_, 0L, SEEK_END) != 0 ||
-        (std::feof(fp_) && (fileSize_ = std::ftell(fp_)) == -1) ||
+        (fileSize_ = std::ftell(fp_)) == -1 ||
         (fileSize_ != -1 && offset > fileSize_)) {
         MEDIA_LOG_E("Invalid operation");
         return Status::ERROR_WRONG_STATE;
@@ -84,7 +84,7 @@ Status FilePathSinkPlugin::SeekTo(uint64_t offset)
         return Status::OK;
     }
     std::clearerr(fp_);
-    MEDIA_LOG_E("Seek to %" PRIu64, offset);
+    MEDIA_LOG_E("Seek to %" PUBLIC_OUTPUT PRIu64, offset);
     return Status::ERROR_UNKNOWN;
 }
 
@@ -114,7 +114,7 @@ Status FilePathSinkPlugin::OpenFile()
     fp_ = std::fopen(fileName_.c_str(), "w+");
     if (fp_ == nullptr) {
         int32_t err = errno;
-        MEDIA_LOG_E("Fail to load file due to %s", strerror(err));
+        MEDIA_LOG_E("Fail to load file due to %" PUBLIC_OUTPUT "s", strerror(err));
         switch (err) {
             case EPERM:
                 return Status::ERROR_PERMISSION_DENIED;
@@ -124,7 +124,7 @@ Status FilePathSinkPlugin::OpenFile()
                 return Status::ERROR_UNKNOWN;
         }
     }
-    MEDIA_LOG_D("fileName_: %s", fileName_.c_str());
+    MEDIA_LOG_D("fileName_: %" PUBLIC_OUTPUT "s", fileName_.c_str());
     return Status::OK;
 }
 

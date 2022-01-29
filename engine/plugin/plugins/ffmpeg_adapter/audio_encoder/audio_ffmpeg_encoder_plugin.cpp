@@ -50,7 +50,7 @@ Status RegisterAudioEncoderPlugins(const std::shared_ptr<Register>& reg)
             continue;
         }
         if (g_supportedCodec.find(codec->id) == g_supportedCodec.end()) {
-            MEDIA_LOG_W("codec %s(%s) is not supported right now", codec->name, codec->long_name);
+            MEDIA_LOG_W("codec %" PUBLIC_OUTPUT "s(%" PUBLIC_OUTPUT "s) is not supported right now", codec->name, codec->long_name);
             continue;
         }
         CodecPluginDef definition;
@@ -62,7 +62,7 @@ Status RegisterAudioEncoderPlugins(const std::shared_ptr<Register>& reg)
         // do not delete the codec in the deleter
         codecMap[definition.name] = std::shared_ptr<AVCodec>(const_cast<AVCodec*>(codec), [](void* ptr) {});
         if (reg->AddPlugin(definition) != Status::OK) {
-            MEDIA_LOG_W("register plugin %s(%s) failed", codec->name, codec->long_name);
+            MEDIA_LOG_W("register plugin %" PUBLIC_OUTPUT "s(%" PUBLIC_OUTPUT "s) failed", codec->name, codec->long_name);
         }
     }
     return Status::OK;
@@ -148,12 +148,12 @@ Status AudioFfmpegEncoderPlugin::Init()
 {
     auto ite = codecMap.find(pluginName_);
     if (ite == codecMap.end()) {
-        MEDIA_LOG_W("cannot find codec with name %s", pluginName_.c_str());
+        MEDIA_LOG_W("cannot find codec with name %" PUBLIC_OUTPUT "s", pluginName_.c_str());
         return Status::ERROR_UNSUPPORTED_FORMAT;
     }
     OSAL::ScopedLock lock(avMutex_);
     avCodec_ = ite->second;
-    cachedFrame_ = av_frame_alloc();
+    cachedFrame_ = std::shared_ptr<AVFrame>(av_frame_alloc(), [](AVFrame* frame) { av_frame_free(&frame);});
     OSAL::ScopedLock lock1(parameterMutex_);
     audioParameter_[Tag::REQUIRED_OUT_BUFFER_CNT] = (uint32_t)BUFFER_QUEUE_SIZE;
     return Status::OK;
@@ -168,9 +168,9 @@ Status AudioFfmpegEncoderPlugin::Deinit()
 
 Status AudioFfmpegEncoderPlugin::DeInitLocked()
 {
-    avCodec_.reset();
-    av_frame_free(&cachedFrame_);
     ResetLocked();
+    avCodec_.reset();
+    cachedFrame_.reset();
     return Status::OK;
 }
 
@@ -200,8 +200,32 @@ bool AudioFfmpegEncoderPlugin::FindInParameterMapThenAssignLocked(Tag tag, T& as
         assign = Plugin::AnyCast<T>(ite->second);
         return true;
     } else {
-        MEDIA_LOG_W("parameter %d is not found or type mismatch", static_cast<int32_t>(tag));
+        MEDIA_LOG_W("parameter %" PUBLIC_OUTPUT "d is not found or type mismatch", static_cast<int32_t>(tag));
         return false;
+    }
+}
+
+void AudioFfmpegEncoderPlugin::ConfigCodecLocked()
+{
+    uint32_t tmp = 0;
+    if (FindInParameterMapThenAssignLocked<uint32_t>(Tag::AUDIO_CHANNELS, tmp)) {
+        avCodecContext_->channels = tmp;
+    }
+    if (FindInParameterMapThenAssignLocked<uint32_t>(Tag::AUDIO_SAMPLE_RATE, tmp)) {
+        avCodecContext_->sample_rate = tmp; // unused for constant quantizer encoding
+    }
+    int64_t bitRate = 0;
+    if (FindInParameterMapThenAssignLocked<int64_t>(Tag::MEDIA_BITRATE, bitRate)) {
+        avCodecContext_->bit_rate = bitRate;
+    }
+    AudioSampleFormat audioSampleFormat = AudioSampleFormat::S16;
+    if (FindInParameterMapThenAssignLocked(Tag::AUDIO_SAMPLE_FORMAT, audioSampleFormat) &&
+        g_reverseFormatMap.count(audioSampleFormat) != 0) {
+        avCodecContext_->sample_fmt = g_reverseFormatMap.find(audioSampleFormat)->second;
+    }
+    AudioChannelLayout audioChannelLayout = AudioChannelLayout::STEREO;
+    if (FindInParameterMapThenAssignLocked(Tag::AUDIO_CHANNEL_LAYOUT, audioChannelLayout)) {
+        avCodecContext_->channel_layout = ConvertChannelLayoutToFFmpeg(audioChannelLayout);
     }
 }
 
@@ -226,31 +250,15 @@ Status AudioFfmpegEncoderPlugin::Prepare()
                 avcodec_free_context(&ptr);
             }
         });
-        uint32_t tmp = 0;
         {
             OSAL::ScopedLock lock1(parameterMutex_);
-            if (FindInParameterMapThenAssignLocked<uint32_t>(Tag::AUDIO_CHANNELS, tmp)) {
-                avCodecContext_->channels = tmp;
-            }
-            if (FindInParameterMapThenAssignLocked<uint32_t>(Tag::AUDIO_SAMPLE_RATE, tmp)) {
-                avCodecContext_->sample_rate = tmp; // unused for constant quantizer encoding
-            }
-            int64_t bitRate = 0;
-            if (FindInParameterMapThenAssignLocked<int64_t>(Tag::MEDIA_BITRATE, bitRate)) {
-                avCodecContext_->bit_rate = bitRate;
-            }
-            AudioSampleFormat audioSampleFormat = AudioSampleFormat::S16;
-            if (FindInParameterMapThenAssignLocked(Tag::AUDIO_SAMPLE_FORMAT, audioSampleFormat)) {
-                auto ite = g_reverseFormatMap.find(audioSampleFormat);
-                if (ite != g_reverseFormatMap.end()) {
-                    avCodecContext_->sample_fmt = ite->second;
-                }
-            }
-            if (!avCodecContext_->time_base.den) {
-                avCodecContext_->time_base.den = avCodecContext_->sample_rate;
-                avCodecContext_->time_base.num = 1;
-                avCodecContext_->ticks_per_frame = 1;
-            }
+            ConfigCodecLocked();
+        }
+
+        if (!avCodecContext_->time_base.den) {
+            avCodecContext_->time_base.den = avCodecContext_->sample_rate;
+            avCodecContext_->time_base.num = 1;
+            avCodecContext_->ticks_per_frame = 1;
         }
 
         avCodecContext_->workaround_bugs =
@@ -273,15 +281,17 @@ Status AudioFfmpegEncoderPlugin::Reset()
     return ResetLocked();
 }
 
-void AudioFfmpegEncoderPlugin::InitCacheFrame()
+bool AudioFfmpegEncoderPlugin::CheckReformat()
 {
-    if (!cachedFrame_) {
-        cachedFrame_ = av_frame_alloc();
+    if (avCodec_ == nullptr || avCodecContext_ == nullptr) {
+        return false;
     }
-    cachedFrame_->format = avCodecContext_->sample_fmt;
-    cachedFrame_->sample_rate = avCodecContext_->sample_rate;
-    cachedFrame_->channels = avCodecContext_->channels;
-    cachedFrame_->channel_layout = avCodecContext_->channel_layout;
+    for (size_t index = 0; avCodec_->sample_fmts[index] != AV_SAMPLE_FMT_NONE; ++index) {
+        if (avCodec_->sample_fmts[index] == avCodecContext_->sample_fmt) {
+            return false;
+        }
+    }
+    return true;
 }
 
 Status AudioFfmpegEncoderPlugin::Start()
@@ -291,17 +301,51 @@ Status AudioFfmpegEncoderPlugin::Start()
         if (avCodecContext_ == nullptr) {
             return Status::ERROR_WRONG_STATE;
         }
+        needReformat_ = CheckReformat();
+        if (needReformat_) {
+            srcFmt_ = avCodecContext_->sample_fmt;
+            // always use the first fmt
+            avCodecContext_->sample_fmt = avCodec_->sample_fmts[0];
+            SwrContext* swrContext = swr_alloc();
+            if (swrContext == nullptr) {
+                MEDIA_LOG_E("cannot allocate swr context");
+                return Status::ERROR_NO_MEMORY;
+            }
+            swrContext = swr_alloc_set_opts(swrContext, avCodecContext_->channel_layout, avCodecContext_->sample_fmt,
+                avCodecContext_->sample_rate, avCodecContext_->channel_layout, srcFmt_, avCodecContext_->sample_rate,
+                0, nullptr);
+            if (swr_init(swrContext) != 0) {
+                MEDIA_LOG_E("swr init error");
+                return Status::ERROR_UNKNOWN;
+            }
+            swrCtx_ = std::shared_ptr<SwrContext>(swrContext, [](SwrContext* ptr) {
+                if (ptr) {
+                    swr_free(&ptr);
+                }
+            });
+        }
         auto res = avcodec_open2(avCodecContext_.get(), avCodec_.get(), nullptr);
         if (res != 0) {
-            MEDIA_LOG_E("avcodec open error %s when start encoder ", AVStrError(res).c_str());
+            MEDIA_LOG_E("avcodec open error %" PUBLIC_OUTPUT "s when start encoder ", AVStrError(res).c_str());
             return Status::ERROR_UNKNOWN;
         }
         if (avCodecContext_->frame_size <= 0) {
             MEDIA_LOG_E("frame_size unknown");
             return Status::ERROR_UNKNOWN;
         }
+        fullInputFrameSize_ = av_samples_get_buffer_size(nullptr, avCodecContext_->channels, avCodecContext_->frame_size,
+                                                         srcFmt_, 1);
+        srcBytesPerSample_ = av_get_bytes_per_sample(srcFmt_) * avCodecContext_->channels;
+        if (needReformat_) {
+            auto resampleSize = av_samples_get_buffer_size(nullptr, avCodecContext_->channels,
+                                                           avCodecContext_->frame_size, avCodecContext_->sample_fmt, 0);
+            resampleCache_ .reserve(resampleSize);
+            resampleChannelAddr_.reserve(avCodecContext_->channels);
+            auto tmp = resampleChannelAddr_.data();
+            av_samples_fill_arrays(tmp, nullptr, resampleCache_.data(), avCodecContext_->channels,
+                                   avCodecContext_->frame_size, avCodecContext_->sample_fmt, 0);
+        }
         SetParameter(Tag::AUDIO_SAMPLE_PER_FRAME, static_cast<uint32_t>(avCodecContext_->frame_size));
-        InitCacheFrame();
     }
     return Status::OK;
 }
@@ -314,7 +358,7 @@ Status AudioFfmpegEncoderPlugin::Stop()
         if (avCodecContext_ != nullptr) {
             auto res = avcodec_close(avCodecContext_.get());
             if (res != 0) {
-                MEDIA_LOG_E("avcodec close error %s when stop encoder", AVStrError(res).c_str());
+                MEDIA_LOG_E("avcodec close error %" PUBLIC_OUTPUT "s when stop encoder", AVStrError(res).c_str());
                 ret = Status::ERROR_UNKNOWN;
             }
             avCodecContext_.reset();
@@ -387,39 +431,78 @@ Status AudioFfmpegEncoderPlugin::DequeueOutputBuffer(std::shared_ptr<Buffer>& ou
     return status;
 }
 
+void AudioFfmpegEncoderPlugin::FillInFrameCache(const std::shared_ptr<Memory>& mem)
+{
+    uint8_t* sampleData = nullptr;
+    int32_t nbSamples = 0;
+    if (needReformat_) {
+        std::vector<const uint8_t*> input(avCodecContext_->channels);
+        input[0] = mem->GetReadOnlyData();
+        if (av_sample_fmt_is_planar(srcFmt_)) {
+            size_t lineSize = mem->GetSize() / avCodecContext_->channels;
+            for (int i = 1; i < avCodecContext_->channels; ++i) {
+                input[i] = input[i-1] + lineSize;
+            }
+        }
+        auto res = swr_convert(swrCtx_.get(), resampleChannelAddr_.data(), avCodecContext_->frame_size,
+                               input.data(), avCodecContext_->frame_size);
+        if (res < 0) {
+            MEDIA_LOG_E("resample input failed");
+            nbSamples = 0;
+        } else {
+            sampleData = resampleCache_.data();
+            nbSamples = res;
+        }
+    } else {
+        sampleData = const_cast<uint8_t*>(mem->GetReadOnlyData());
+        nbSamples = mem->GetSize() / srcBytesPerSample_;
+    }
+    cachedFrame_->format = avCodecContext_->sample_fmt;
+    cachedFrame_->sample_rate = avCodecContext_->sample_rate;
+    cachedFrame_->channels = avCodecContext_->channels;
+    cachedFrame_->channel_layout = avCodecContext_->channel_layout;
+    cachedFrame_->nb_samples = nbSamples;
+    if (av_sample_fmt_is_planar(avCodecContext_->sample_fmt) && avCodecContext_->channels > 1) {
+        if (avCodecContext_->channels > AV_NUM_DATA_POINTERS) {
+            av_freep(cachedFrame_->extended_data);
+            cachedFrame_->extended_data = static_cast<uint8_t**>(av_malloc_array(avCodecContext_->channels,
+                                                                                  sizeof(uint8_t *)));
+        } else {
+            cachedFrame_->extended_data = cachedFrame_->data;
+        }
+        cachedFrame_->extended_data[0] = sampleData;
+        cachedFrame_->linesize[0] = nbSamples * av_get_bytes_per_sample(avCodecContext_->sample_fmt);
+        for (int i = 1; i < avCodecContext_->channels; i++) {
+            cachedFrame_->extended_data[i] = cachedFrame_->extended_data[i-1] + cachedFrame_->linesize[0];
+        }
+    } else {
+        cachedFrame_->data[0] = sampleData;
+        cachedFrame_->extended_data = cachedFrame_->data;
+        cachedFrame_->linesize[0] = nbSamples * av_get_bytes_per_sample(avCodecContext_->sample_fmt) *
+            avCodecContext_->channels;
+    }
+}
+
+
 Status AudioFfmpegEncoderPlugin::SendBufferLocked(const std::shared_ptr<Buffer>& inputBuffer)
 {
-    size_t bufferLength = 0;
     bool eos = false;
     if (inputBuffer == nullptr || (inputBuffer->flag & BUFFER_FLAG_EOS) != 0) {
         // eos buffer
         eos = true;
     } else {
         auto inputMemory = inputBuffer->GetMemory();
-        if (inputMemory->GetSize() != static_cast<size_t>(avCodecContext_->frame_size)) {
+        if (inputMemory->GetSize() != fullInputFrameSize_) {
             // need more data
-            MEDIA_LOG_W("Not enough data, input: %zu, frameSize: %d",
-                        inputMemory->GetSize(), avCodecContext_->frame_size);
+            MEDIA_LOG_W("Not enough data, input: %" PUBLIC_OUTPUT "zu, fullInputFrameSize: %d",
+                        inputMemory->GetSize(), fullInputFrameSize_);
             return Status::ERROR_NOT_ENOUGH_DATA;
         }
-        bool isPlanar = av_sample_fmt_is_planar(avCodecContext_->sample_fmt);
-        if (isPlanar && avCodecContext_->channels > 1) {
-            for (size_t idx = 0; idx < avCodecContext_->channels; idx++) {
-                cachedFrame_->data[idx] =
-                        const_cast<uint8_t*>(inputMemory->GetReadOnlyData(avCodecContext_->frame_size * idx));
-                cachedFrame_->extended_data[idx] = cachedFrame_->data[idx];
-                cachedFrame_->linesize[idx] = avCodecContext_->frame_size;
-            }
-        } else {
-            cachedFrame_->data[0] = const_cast<uint8_t*>(inputMemory->GetReadOnlyData());
-            cachedFrame_->extended_data = cachedFrame_->data;
-            cachedFrame_->linesize[0] = bufferLength;
-            cachedFrame_->nb_samples = bufferLength / avCodecContext_->frame_size; // need to check
-        }
+        FillInFrameCache(inputMemory);
     }
     AVFrame* inputFrame = nullptr;
     if (!eos) {
-        inputFrame = cachedFrame_;
+        inputFrame = cachedFrame_.get();
     }
     auto ret = avcodec_send_frame(avCodecContext_.get(), inputFrame);
     if (!eos && inputFrame) {
@@ -432,13 +515,13 @@ Status AudioFfmpegEncoderPlugin::SendBufferLocked(const std::shared_ptr<Buffer>&
     } else if (ret == AVERROR(EAGAIN)) {
         return Status::ERROR_AGAIN;
     } else {
-        MEDIA_LOG_E("send buffer error %s", AVStrError(ret).c_str());
+        MEDIA_LOG_E("send buffer error %" PUBLIC_OUTPUT "s", AVStrError(ret).c_str());
         return Status::ERROR_UNKNOWN;
     }
 }
 
 Status AudioFfmpegEncoderPlugin::ReceiveFrameSucc(const std::shared_ptr<Buffer>& ioInfo,
-                                                  std::shared_ptr<AVPacket> packet)
+                                                  const std::shared_ptr<AVPacket>& packet)
 {
     auto ioInfoMem = ioInfo->GetMemory();
     if (ioInfoMem->GetCapacity() < packet->size) {
@@ -447,9 +530,10 @@ Status AudioFfmpegEncoderPlugin::ReceiveFrameSucc(const std::shared_ptr<Buffer>&
     }
     ioInfoMem->Write(packet->data, packet->size);
     // how get perfect pts with upstream pts ?
+    ioInfo->duration = ConvertTimeFromFFmpeg(packet->duration, avCodecContext_->time_base);
     ioInfo->pts = (UINT64_MAX - prev_pts_ < packet->duration) ?
-                  (packet->duration - (UINT64_MAX - prev_pts_)) :
-                  (prev_pts_ + static_cast<uint64_t>(packet->duration));
+                  (ioInfo->duration - (UINT64_MAX - prev_pts_)) :
+                  (prev_pts_ + ioInfo->duration);
     prev_pts_ = ioInfo->pts;
     return Status::OK;
 }
@@ -470,10 +554,10 @@ Status AudioFfmpegEncoderPlugin::ReceiveBufferLocked(const std::shared_ptr<Buffe
     } else if (ret == AVERROR(EAGAIN)) {
         status = Status::ERROR_NOT_ENOUGH_DATA;
     } else {
-        MEDIA_LOG_E("audio encoder receive error: %s", AVStrError(ret).c_str());
+        MEDIA_LOG_E("audio encoder receive error: %" PUBLIC_OUTPUT "s", AVStrError(ret).c_str());
         status = Status::ERROR_UNKNOWN;
     }
-    av_frame_unref(cachedFrame_);
+    av_frame_unref(cachedFrame_.get());
     return status;
 }
 
@@ -485,7 +569,7 @@ Status AudioFfmpegEncoderPlugin::ReceiveBuffer()
         MEDIA_LOG_W("cannot fetch valid buffer to output");
         return Status::ERROR_NO_MEMORY;
     }
-    Status status;
+    Status status = Status::OK;
     {
         OSAL::ScopedLock l(avMutex_);
         if (avCodecContext_ == nullptr) {

@@ -189,11 +189,12 @@ using UnregisterFunc = void (*)();
  */
 #define PLUGIN_DEFINITION(name, license, registerFunc, unregisterFunc)                                                 \
     PLUGIN_EXPORT OHOS::Media::Plugin::Status PLUGIN_PASTE(register_, name)(                                           \
-        std::shared_ptr<OHOS::Media::Plugin::Register> reg)                                                            \
+        const std::shared_ptr<OHOS::Media::Plugin::PackageRegister> &pkgReg)                                           \
     {                                                                                                                  \
-        std::dynamic_pointer_cast<OHOS::Media::Plugin::PackageRegister>(reg)->AddPackage(                              \
+        pkgReg->AddPackage(                                                                                            \
             {PLUGIN_INTERFACE_VERSION, PLUGIN_STRINGIFY(name), license});                                              \
-        return registerFunc(reg);                                                                                      \
+        std::shared_ptr<OHOS::Media::Plugin::Register> pluginReg  =  pkgReg;                                           \
+        return registerFunc(pluginReg);                                                                                \
     }                                                                                                                  \
     PLUGIN_EXPORT void PLUGIN_PASTE(unregister_, name)()                                                               \
     {                                                                                                                  \

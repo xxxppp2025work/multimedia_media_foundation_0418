@@ -135,7 +135,9 @@ ErrorCode VideoDecoderFilter::Prepare()
 
 bool VideoDecoderFilter::Negotiate(const std::string& inPort,
                                    const std::shared_ptr<const Plugin::Capability>& upstreamCap,
-                                   Capability& upstreamNegotiatedCap)
+                                   Plugin::Capability& negotiatedCap,
+                                   const Plugin::TagMap& upstreamParams,
+                                   Plugin::TagMap& downstreamParams)
 {
     PROFILE_BEGIN("video decoder negotiate start");
     if (state_ != FilterState::PREPARING) {
@@ -150,6 +152,9 @@ bool VideoDecoderFilter::Negotiate(const std::string& inPort,
     std::shared_ptr<Plugin::PluginInfo> selectedPluginInfo = nullptr;
     bool atLeastOutCapMatched = false;
     auto candidatePlugins = FindAvailablePlugins(*upstreamCap, Plugin::PluginType::CODEC);
+    // need to get the max buffer num from plugin capability when use hdi as codec plugin interfaces
+    Plugin::TagMap proposeParams = upstreamParams;
+    proposeParams.insert({Plugin::Tag::VIDEO_MAX_SURFACE_NUM, static_cast<uint32_t>(DEFAULT_OUT_BUFFER_POOL_SIZE)});
     for (const auto& candidate : candidatePlugins) {
         if (candidate.first->outCaps.empty()) {
             MEDIA_LOG_E("decoder plugin must have out caps");
@@ -157,16 +162,17 @@ bool VideoDecoderFilter::Negotiate(const std::string& inPort,
         for (const auto& outCap : candidate.first->outCaps) { // each codec plugin should have at least one out cap
             auto thisOut = std::make_shared<Plugin::Capability>();
             if (!MergeCapabilityKeys(*upstreamCap, outCap, *thisOut)) {
-                MEDIA_LOG_W("one of out cap of plugin %s does not match with upstream capability",
+                MEDIA_LOG_W("one of out cap of plugin %" PUBLIC_OUTPUT "s does not match with upstream capability",
                             candidate.first->name.c_str());
                 continue;
             }
             atLeastOutCapMatched = true;
             thisOut->mime = outCap.mime;
-            if (targetOutPort->Negotiate(thisOut, capNegWithDownstream_)) {
+            if (targetOutPort->Negotiate(thisOut, capNegWithDownstream_, proposeParams, downstreamParams)) {
                 capNegWithUpstream_ = candidate.second;
                 selectedPluginInfo = candidate.first;
-                MEDIA_LOG_I("choose plugin %s as working parameter", candidate.first->name.c_str());
+                sinkParams_ = downstreamParams;
+                MEDIA_LOG_I("choose plugin %" PUBLIC_OUTPUT "s as working parameter", candidate.first->name.c_str());
                 break;
             }
         }
@@ -199,7 +205,7 @@ bool VideoDecoderFilter::Configure(const std::string& inPort, const std::shared_
         return false;
     }
     if (upstreamMeta->GetString(Plugin::MetaID::MIME, vdecFormat_.mime)) {
-        MEDIA_LOG_D("mime: %s", vdecFormat_.mime.c_str());
+        MEDIA_LOG_D("mime: %" PUBLIC_OUTPUT "s", vdecFormat_.mime.c_str());
     }
     auto thisMeta = std::make_shared<Plugin::Meta>();
     if (!MergeMetaWithCapability(*upstreamMeta, capNegWithDownstream_, *thisMeta)) {
@@ -219,7 +225,8 @@ bool VideoDecoderFilter::Configure(const std::string& inPort, const std::shared_
     if (err != ErrorCode::SUCCESS) {
         MEDIA_LOG_E("decoder configure error");
         Event event{
-            .type = EVENT_ERROR,
+            .srcFilter = name_,
+            .type = EventType::EVENT_ERROR,
             .param = err,
         };
         OnEvent(event);
@@ -227,12 +234,28 @@ bool VideoDecoderFilter::Configure(const std::string& inPort, const std::shared_
     }
     state_ = FilterState::READY;
     Event event{
-            .type = EVENT_READY,
+        .srcFilter = name_,
+        .type = EventType::EVENT_READY,
     };
     OnEvent(event);
     MEDIA_LOG_I("video decoder send EVENT_READY");
     PROFILE_END("video decoder configure end");
     return true;
+}
+
+std::shared_ptr<Allocator> VideoDecoderFilter::DecideOutPutAllocator()
+{
+#if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
+    // Use sink allocator first, zero copy while passing data
+    Plugin::Tag tag = Plugin::Tag::BUFFER_ALLOCATOR;
+    auto ite = sinkParams_.find(tag);
+    if (ite != std::end(sinkParams_)) {
+        if (ite->second.Type() == typeid(std::shared_ptr<Plugin::SurfaceAllocator>)) {
+            return Plugin::AnyCast<std::shared_ptr<Plugin::SurfaceAllocator>>(ite->second);
+        }
+    }
+#endif
+    return plugin_->GetAllocator();
 }
 
 ErrorCode VideoDecoderFilter::AllocateOutputBuffers()
@@ -250,27 +273,14 @@ ErrorCode VideoDecoderFilter::AllocateOutputBuffers()
         vdecFormat_.format == Plugin::VideoPixelFormat::NV12) {
         bufferSize = static_cast<uint32_t>(Plugin::AlignUp(stride, VIDEO_ALIGN_SIZE) *
                                            Plugin::AlignUp(vdecFormat_.height, VIDEO_ALIGN_SIZE) * VIDEO_PIX_DEPTH);
-        MEDIA_LOG_D("Output buffer size: %u", bufferSize);
+        MEDIA_LOG_D("Output buffer size: %" PUBLIC_OUTPUT "u", bufferSize);
     } else {
         // need to check video sink support and calc buffer size
-        MEDIA_LOG_E("Unsupported video pixel format: %u", vdecFormat_.format);
+        MEDIA_LOG_E("Unsupported video pixel format: %" PUBLIC_OUTPUT "u", vdecFormat_.format);
         return ErrorCode::ERROR_UNIMPLEMENTED;
     }
 
-    std::shared_ptr<Allocator> outAllocator {nullptr};
-
-#if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
-    // Use sink allocator first, zero copy while passing data
-    if (capNegWithDownstream_.extraParams.find(Tag::BUFFER_ALLOCATOR) != capNegWithDownstream_.extraParams.end()) {
-        auto sinkAllocatorAny = capNegWithDownstream_.extraParams[Tag::BUFFER_ALLOCATOR];
-        if (sinkAllocatorAny.Type() == typeid(std::shared_ptr<Plugin::SurfaceAllocator>)) {
-            outAllocator = Plugin::AnyCast<std::shared_ptr<Plugin::SurfaceAllocator>>(sinkAllocatorAny);
-        }
-    }
-#endif
-    if (outAllocator == nullptr) {
-        outAllocator = plugin_->GetAllocator();
-    }
+    std::shared_ptr<Allocator> outAllocator = DecideOutPutAllocator();
     if (outAllocator == nullptr) {
         MEDIA_LOG_I("plugin doest not support out allocator, using framework allocator");
         outBufPool_->Init(bufferSize, Plugin::BufferMetaType::VIDEO);
@@ -335,7 +345,7 @@ ErrorCode VideoDecoderFilter::ConfigurePluginParams()
             MEDIA_LOG_W("Set bitrate to plugin fail");
         }
     }
-    MEDIA_LOG_D("ConfigurePluginParams success, mime: %s, width: %u, height: %u, format: %u, bitRate: %u",
+    MEDIA_LOG_D("ConfigurePluginParams success, mime: %" PUBLIC_OUTPUT "s, width: %" PUBLIC_OUTPUT "u, height: %" PUBLIC_OUTPUT "u, format: %" PUBLIC_OUTPUT "u, bitRate: %" PUBLIC_OUTPUT "u",
                 vdecFormat_.mime.c_str(), vdecFormat_.width, vdecFormat_.height, vdecFormat_.format,
                 vdecFormat_.bitRate);
     return ErrorCode::SUCCESS;
@@ -386,11 +396,11 @@ ErrorCode VideoDecoderFilter::ConfigureNoLocked(const std::shared_ptr<const Plug
 ErrorCode VideoDecoderFilter::PushData(const std::string& inPort, AVBufferPtr buffer, int64_t offset)
 {
     if (state_ != FilterState::READY && state_ != FilterState::PAUSED && state_ != FilterState::RUNNING) {
-        MEDIA_LOG_W("pushing data to decoder when state_ is %d", static_cast<int>(state_.load()));
+        MEDIA_LOG_W("pushing data to decoder when state_ is %" PUBLIC_OUTPUT "d", static_cast<int>(state_.load()));
         return ErrorCode::ERROR_INVALID_OPERATION;
     }
     if (isFlushing_) {
-        MEDIA_LOG_I("decoder is flushing, discarding this data from port %s", inPort.c_str());
+        MEDIA_LOG_I("decoder is flushing, discarding this data from port %" PUBLIC_OUTPUT "s", inPort.c_str());
         return ErrorCode::SUCCESS;
     }
     inBufQue_->Push(buffer);
@@ -477,7 +487,7 @@ void VideoDecoderFilter::HandleOneFrame(const std::shared_ptr<AVBuffer>& data)
         if (ret == Plugin::Status::OK) {
             break;
         }
-        MEDIA_LOG_D("Send data to plugin error: %d", ret);
+        MEDIA_LOG_D("Send data to plugin error: %" PUBLIC_OUTPUT "d", ret);
         OSAL::SleepFor(DEFAULT_TRY_DECODE_TIME);
     } while (1);
 }

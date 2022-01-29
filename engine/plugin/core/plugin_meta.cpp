@@ -21,6 +21,7 @@
 
 #include "plugin/common/plugin_audio_tags.h"
 #include "utils/utils.h"
+#include "foundation/log.h"
 
 namespace OHOS {
 namespace Media {
@@ -73,6 +74,8 @@ bool Meta::GetString(Plugin::MetaID id, std::string& value) const
         return false;
     }
     const std::type_info& type = ite->second.Type();
+    MEDIA_LOG_D("GetString val type %" PUBLIC_OUTPUT "s",type.name());
+
     if (type == typeid(const char*)) {
         value = Plugin::AnyCast<const char*>(ite->second);
     } else if (type == typeid(std::string)) {
@@ -80,8 +83,10 @@ bool Meta::GetString(Plugin::MetaID id, std::string& value) const
     } else if (type == typeid(char*)) {
         value = Plugin::AnyCast<char*>(ite->second);
     } else {
+        MEDIA_LOG_D("GetString get rets false");
         return false;
     }
+    MEDIA_LOG_D("GetString get rets true");
     return true;
 }
 
@@ -92,7 +97,9 @@ bool Meta::GetInt32(Plugin::MetaID id, int32_t& value) const
 
 bool Meta::GetUint32(Plugin::MetaID id, uint32_t& value) const
 {
-    return GetData<uint32_t>(id, value);
+    auto retData =  GetData<uint32_t>(id, value);
+    MEDIA_LOG_D("GetString val type %" PUBLIC_OUTPUT "d",retData);
+    return retData;
 }
 
 bool Meta::GetInt64(Plugin::MetaID id, int64_t& value) const
