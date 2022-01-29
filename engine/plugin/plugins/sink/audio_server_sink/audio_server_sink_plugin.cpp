@@ -410,7 +410,7 @@ bool AudioServerSinkPlugin::AssignSampleFmtIfSupported(Plugin::AudioSampleFormat
     for (const auto& fmt : supportedFormatsList) {
         if (fmt == aFmt) {
             rendererParams_.sampleFormat = fmt;
-            MEDIA_LOG_D("sampleFormat: %" PUBLIC_OUTPUT "u", rendererParams_.sampleFormat);
+            MEDIA_LOG_D("sampleFormat: %" PUBLIC_OUTPUT PRIu64, rendererParams_.sampleFormat);
             return true;
         }
     }
@@ -442,7 +442,7 @@ Status AudioServerSinkPlugin::SetParameter(Tag tag, const ValueType& value)
         case Tag::MEDIA_BITRATE: {
             if (value.Type() == typeid(int64_t)) {
                 bitRate_ = Plugin::AnyCast<int64_t>(value);
-                MEDIA_LOG_D("bitRate_: %" PUBLIC_OUTPUT "u", bitRate_);
+                MEDIA_LOG_D("bitRate_: %" PUBLIC_OUTPUT PRIu64, bitRate_);
             }
             break;
         }

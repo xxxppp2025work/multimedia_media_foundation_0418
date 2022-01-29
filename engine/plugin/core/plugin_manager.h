@@ -73,7 +73,8 @@ private:
         if (!regInfo) {
             return {};
         }
-        std::shared_ptr<U> plugin = std::dynamic_pointer_cast<U>(regInfo->creator(name));
+        auto ptrCreator = regInfo->creator(name);
+        std::shared_ptr<U> plugin = std::shared_ptr<U>(ptrCreator,reinterpret_cast<U*>(ptrCreator.get()));
         if (!plugin) {
             return {};
         }

@@ -36,7 +36,7 @@ int32_t HstEngineFactory::Score(Scene scene, const std::string& uri)
             return MAX_SCORE;
         }
     }
-    return MIN_SCORE;
+    return 1000;
 }
 
 std::unique_ptr<IPlayerEngine> HstEngineFactory::CreatePlayerEngine()
