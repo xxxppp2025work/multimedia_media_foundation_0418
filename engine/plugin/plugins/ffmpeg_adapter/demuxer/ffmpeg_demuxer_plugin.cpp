@@ -538,12 +538,12 @@ int ConvertSeekModeToFFmpeg(SeekMode mode)
 int Sniff(const std::string& pluginName, std::shared_ptr<DataSource> dataSource)
 {
     if (!pluginName.empty() || !dataSource) {
-        MEDIA_LOG_E("Sniff failed due to plugin not found or dataSource invalid for %s.", pluginName.c_str());
+        MEDIA_LOG_E("Sniff failed due to empty plugin name or dataSource invalid.");
         return 0;
     }
     auto plugin = g_pluginInputFormat[pluginName];
     if (!plugin || !plugin->read_probe) {
-        MEDIA_LOG_D("Sniff failed due to invalid plugin for %s.", name.c_str());
+        MEDIA_LOG_D("Sniff failed due to invalid plugin for %s.", pluginName.c_str());
         return 0;
     }
     size_t bufferSize = 4096;
