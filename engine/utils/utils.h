@@ -19,6 +19,7 @@
 #include <cstdint>
 #include <string>
 #include "securec.h"
+#include "type_define.h"
 
 #define CALL_PTR_FUNC(ptr, func, param)                                                                                \
     if ((ptr)) {                                                                                                       \
@@ -33,6 +34,12 @@
 #define MEDIA_UNUSED __attribute__((unused))
 #else
 #define MEDIA_UNUSED
+#endif
+
+#if defined(MEDIA_LOG_DEBUG) && MEDIA_LOG_DEBUG
+#define DUMP_BUFFER(desc, buffer, size) DumpBuffer(desc, buffer, size)
+#else
+#define DUMP_BUFFER(desc, buffer, size) DumpBuffer(desc, buffer, size)
 #endif
 
 namespace OHOS {
@@ -61,7 +68,8 @@ constexpr typename std::underlying_type<E>::type to_underlying(E e) noexcept
     return static_cast<typename std::underlying_type<E>::type>(e);
 }
 
-size_t GetFileSize(const char* fileName);
+extern size_t GetFileSize(const char* fileName);
+extern void DumpBuffer(const char* desc, const AVBufferPtr& buffer, size_t size);
 } // namespace Media
 } // namespace OHOS
 #endif // HISTREAMER_FOUNDATION_UTILS_H

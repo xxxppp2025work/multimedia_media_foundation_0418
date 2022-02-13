@@ -15,6 +15,7 @@
 
 #include "utils.h"
 #include <sys/stat.h>
+#include "log.h"
 
 namespace OHOS {
 namespace Media {
@@ -28,6 +29,19 @@ size_t GetFileSize(const char* fileName)
         }
     }
     return fileSize;
+}
+
+void DumpBuffer(const char* desc, const AVBufferPtr& buffer, size_t size) {
+    size_t dumpSize = std::min(size, buffer->GetMemory()->GetSize());
+    dumpSize = std::min(dumpSize, static_cast<size_t>(10)); // max 10 bytes
+    char tmpStr[30] = {0}; // 30
+    char* dstPtr = tmpStr;
+    const uint8_t* p = buffer->GetMemory()->GetReadOnlyData();
+    for (int i = 0; i < dumpSize; i++) {
+        dstPtr += snprintf_s(dstPtr, 3, 2, "%02x", p[i]); // 3, 2
+    }
+    MEDIA_LOG_I("%" PUBLIC_LOG_S " Buffer(size %" PUBLIC_LOG_D32 "): %" PUBLIC_LOG_S, desc,
+            buffer->GetMemory()->GetSize(), tmpStr);
 }
 } // namespace Media
 } // namespace OHOS

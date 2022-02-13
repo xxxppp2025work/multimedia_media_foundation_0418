@@ -134,6 +134,7 @@ void TypeFinder::FindMediaTypeAsync(std::function<void(std::string)> typeFound)
 
 Plugin::Status TypeFinder::ReadAt(int64_t offset, std::shared_ptr<Plugin::Buffer>& buffer, size_t expectedLen)
 {
+    MEDIA_LOG_I("Read data offset %" PUBLIC_LOG_D64 ", size %" PUBLIC_LOG_U32, offset, expectedLen);
     if (!buffer || expectedLen == 0 || !IsOffsetValid(offset)) {
         MEDIA_LOG_E("ReadAt failed, buffer empty: %" PUBLIC_LOG "d, expectedLen: %" PUBLIC_LOG "zu, offset: %"
                     PUBLIC_LOG PRId64, !buffer, expectedLen, offset);

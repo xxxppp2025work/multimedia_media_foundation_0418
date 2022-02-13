@@ -303,7 +303,49 @@ bool DemuxerFilter::InitPlugin(std::string pluginName)
     pluginState_ = DemuxerState::DEMUXER_STATE_PARSE_HEADER;
     return plugin_->Prepare() == Plugin::Status::OK;
 }
-
+#if 1
+void DemuxerFilter::ActivatePullMode()
+{
+    MEDIA_LOG_D("ActivatePullMode called");
+    InitTypeFinder();
+    if (!task_) {
+        task_ = std::make_shared<OSAL::Task>("DemuxerFilter");
+    }
+    task_->RegisterHandler([this] { DemuxerLoop(); });
+    if (!dataPacker_) {
+        dataPacker_ = std::make_shared<DataPacker>();
+    }
+    checkRange_ = [this](uint64_t offset, uint32_t size) {
+        uint64_t curOffset = offset;
+        if (dataPacker_->IsDataAvailable(offset, size, curOffset)) {
+            return true;
+        }
+        AVBufferPtr bufferPtr = std::make_shared<AVBuffer>();
+        bufferPtr->AllocMemory(pluginAllocator_, size);
+        if (inPorts_.front()->PullData(curOffset, size, bufferPtr) == ErrorCode::SUCCESS) {
+            dataPacker_->PushData(std::move(bufferPtr), curOffset);
+            return true;
+        }
+        return false;
+    };
+    peekRange_ = [this](uint64_t offset, size_t size, AVBufferPtr& bufferPtr) -> bool {
+        if (checkRange_(offset, size)) {
+            return dataPacker_->PeekRange(offset, size, bufferPtr);
+        }
+        return false;
+    };
+    getRange_ = [this](uint64_t offset, size_t size, AVBufferPtr& bufferPtr) -> bool {
+        if (checkRange_(offset, size)) {
+            auto ret = dataPacker_->GetRange(offset, size, bufferPtr);
+            DUMP_BUFFER("DemuxerFilter GetRange", bufferPtr, 10);
+            return ret;
+        }
+        return false;
+    };
+    typeFinder_->Init(uriSuffix_, mediaDataSize_, checkRange_, peekRange_);
+    MediaTypeFound(typeFinder_->FindMediaType());
+}
+#else
 void DemuxerFilter::ActivatePullMode()
 {
     MEDIA_LOG_D("ActivatePullMode called");
@@ -322,6 +364,7 @@ void DemuxerFilter::ActivatePullMode()
     typeFinder_->Init(uriSuffix_, mediaDataSize_, checkRange_, peekRange_);
     MediaTypeFound(typeFinder_->FindMediaType());
 }
+#endif
 
 void DemuxerFilter::ActivatePushMode()
 {
@@ -487,6 +530,7 @@ void DemuxerFilter::DemuxerLoop()
     if (pluginState_.load() == DemuxerState::DEMUXER_STATE_PARSE_FRAME) {
         AVBufferPtr bufferPtr = std::make_shared<AVBuffer>();
         uint32_t streamIndex = 0;
+        MEDIA_LOG_I("ReadFrame called");
         auto rtv = ReadFrame(*bufferPtr, streamIndex);
         if (rtv == ErrorCode::SUCCESS) {
             HandleFrame(bufferPtr, streamIndex);
@@ -500,6 +544,7 @@ void DemuxerFilter::DemuxerLoop()
     } else {
         Plugin::MediaInfoHelper mediaInfo;
         PROFILE_BEGIN();
+        MEDIA_LOG_I("GetMediaInfo called");
         if (plugin_->GetMediaInfo(mediaInfo) == Plugin::Status::OK && PrepareStreams(mediaInfo)) {
             PROFILE_END("Succeed to extract mediainfo.");
             NegotiateDownstream();
