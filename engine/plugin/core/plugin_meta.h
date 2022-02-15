@@ -20,16 +20,11 @@
 
 #include "common/plugin_tags.h"
 #include "common/plugin_types.h"
+#include "utils/utils.h"
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
-template <typename E>
-constexpr typename std::underlying_type<E>::type to_underlying(E e) noexcept
-{
-    return static_cast<typename std::underlying_type<E>::type>(e);
-}
-
 /**
  * Meta ID is used to describe the metadata of media files or data streams.
  * All Meta ID must come from Tag.
@@ -73,6 +68,9 @@ enum struct MetaID : uint32_t {
     VIDEO_WIDTH = to_underlying(Tag::VIDEO_WIDTH),
     VIDEO_HEIGHT = to_underlying(Tag::VIDEO_HEIGHT),
     VIDEO_PIXEL_FORMAT = to_underlying(Tag::VIDEO_PIXEL_FORMAT),
+    VIDEO_FRAME_RATE = to_underlying(Tag::VIDEO_FRAME_RATE),
+    VIDEO_H264_PROFILE = to_underlying(Tag::VIDEO_H264_PROFILE),
+    VIDEO_H264_LEVEL = to_underlying(Tag::VIDEO_H264_LEVEL),
 };
 
 class Meta {
