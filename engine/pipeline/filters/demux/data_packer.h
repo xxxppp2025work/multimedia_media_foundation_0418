@@ -47,7 +47,7 @@ public:
     void Flush();
 
 private:
-    AVBufferPtr WrapAssemblerBuffer(uint64_t offset);
+    AVBufferPtr WrapAssemblerBuffer(uint64_t offset, uint32_t startIndex);
 
     void UpdateRemoveItemIndex(uint32_t queueSize, uint32_t firstUsedIndex, uint32_t usedCount,
                                uint32_t& startIndex, uint32_t& endIndex);

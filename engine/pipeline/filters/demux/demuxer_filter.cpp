@@ -320,6 +320,12 @@ void DemuxerFilter::ActivatePullMode()
         if (dataPacker_->IsDataAvailable(offset, size, curOffset)) {
             return true;
         }
+        MEDIA_LOG_I("IsDataAvailable false, require offset %" PUBLIC_LOG_D64 ", curOffset %" PUBLIC_LOG_D64,
+                    offset, curOffset);
+        if (curOffset < offset) { // datapacker buffer的offset end 更小, 全部清空, 重新来
+            dataPacker_->Flush();
+            curOffset = offset; // 下次拉取数据从 offset 位置开始
+        }
         AVBufferPtr bufferPtr = std::make_shared<AVBuffer>();
         bufferPtr->AllocMemory(pluginAllocator_, size);
         if (inPorts_.front()->PullData(curOffset, size, bufferPtr) == ErrorCode::SUCCESS) {

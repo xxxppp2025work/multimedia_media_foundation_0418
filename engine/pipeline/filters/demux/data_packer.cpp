@@ -82,6 +82,8 @@ void DataPacker::PushData(AVBufferPtr bufferPtr, uint64_t offset)
 
 bool DataPacker::IsDataAvailable(uint64_t offset, uint32_t size, uint64_t &curOffset)
 {
+    MEDIA_LOG_D("dataPacker (offset %" PUBLIC_LOG_U64 ", size %" PUBLIC_LOG_U32 "), curOffsetEnd is %" PUBLIC_LOG_U64,
+                bufferOffset_, size_.load(), bufferOffset_ + size_.load());
     OSAL::ScopedLock lock(mutex_);
     auto curOffsetTemp = bufferOffset_;
     if (que_.empty() || offset < curOffsetTemp || offset > curOffsetTemp + size_) { // 原有数据无法命中, 则删除原有数据
@@ -116,7 +118,7 @@ bool DataPacker::IsDataAvailable(uint64_t offset, uint32_t size, uint64_t &curOf
     }
     curOffset = preOffsetEnd;
     MEDIA_LOG_D("IsDataAvailable false, offsetEnd %" PUBLIC_LOG_U64 ", curOffsetEnd %" PUBLIC_LOG_U64,
-                offsetEnd, curOffsetEnd);
+                offsetEnd, preOffsetEnd);
     return false;
 }
 
@@ -132,7 +134,7 @@ bool DataPacker::PeekRange(uint64_t offset, uint32_t size, AVBufferPtr& bufferPt
 // size - 要读取的长度
 // bufferPtr - 出参
 bool DataPacker::PeekRangeInternal(uint64_t offset, uint32_t size, AVBufferPtr &bufferPtr, uint32_t &startIndex,
-                                           uint32_t &endIndex)
+                                   uint32_t &endIndex)
 {
     MEDIA_LOG_D("DataPacker PeekRange(offset, size) = (%" PUBLIC_LOG PRIu64 ", %"
                 PUBLIC_LOG PRIu32 ")...", offset, size);
@@ -176,7 +178,7 @@ bool DataPacker::PeekRangeInternal(uint64_t offset, uint32_t size, AVBufferPtr &
         size -= srcSize;
         usedCount = 1;
         if (size == 0) { // index对应buffer被使用，并且已足够
-            WrapAssemblerBuffer(offset).swap(bufferPtr);
+            WrapAssemblerBuffer(offset, index).swap(bufferPtr);
             UpdateRemoveItemIndex(que_.size(), index, usedCount, startIndex, endIndex);
             return true;
         }
@@ -203,7 +205,7 @@ bool DataPacker::PeekRangeInternal(uint64_t offset, uint32_t size, AVBufferPtr &
         }
     }
     FALSE_LOG_MSG_W(curOffsetEnd >= offsetEnd, "Processed all cached buffers, still not meet offsetEnd.");
-    WrapAssemblerBuffer(offset).swap(bufferPtr);
+    WrapAssemblerBuffer(offset, index).swap(bufferPtr);
     UpdateRemoveItemIndex(que_.size(), index, usedCount, startIndex, endIndex);
     return true;
 }
@@ -213,10 +215,11 @@ bool DataPacker::GetRange(uint64_t offset, uint32_t size, AVBufferPtr& bufferPtr
 {
     MEDIA_LOG_D("DataPacker GetRange(offset, size) = (%" PUBLIC_LOG PRIu64 ", %"
                 PUBLIC_LOG PRIu32 ")...", offset, size);
+    FALSE_RETURN_V(!que_.empty(), false);
     OSAL::ScopedLock lock(mutex_);
 
     // 刚好0号buffer就是要获取的
-    if (offset == bufferOffset_ && que_.size() >= 1 && AudioBufferSize(que_[0]) == size) {
+    if (offset == bufferOffset_ && AudioBufferSize(que_[0]) == size) {
         bufferPtr = que_.front();
         que_.pop_front();
         MEDIA_LOG_I("DataPacker's first buffer is the one to get, directly get it.");
@@ -224,6 +227,15 @@ bool DataPacker::GetRange(uint64_t offset, uint32_t size, AVBufferPtr& bufferPtr
         return true;
     }
     // TODO: 刚好最后一个buffer是要取的，则可以直接返回它并删除
+    size_t lastBufferSize = que_.back()->GetMemory()->GetSize();
+    uint64_t lastBufferOffset = bufferOffset_ + size_ - lastBufferSize;
+    if (offset == lastBufferOffset && lastBufferSize == size) {
+        bufferPtr = que_.back();
+        que_.pop_back();
+        MEDIA_LOG_I("DataPacker's last buffer is the one to get, directly get it.");
+        DUMP_BUFFER("Directly Get", bufferPtr, 10); // 10
+        return true;
+    }
 
     if (!bufferPtr) {
         bufferPtr = std::make_shared<AVBuffer>();
@@ -238,7 +250,7 @@ bool DataPacker::GetRange(uint64_t offset, uint32_t size, AVBufferPtr& bufferPtr
     return true;
 }
 
-AVBufferPtr DataPacker::WrapAssemblerBuffer(uint64_t offset)
+AVBufferPtr DataPacker::WrapAssemblerBuffer(uint64_t offset, uint32_t startIndex)
 {
     MEDIA_LOG_D("DataPacker WrapAssemblerBuffer, offset = %" PUBLIC_LOG PRIu64, offset);
     (void)offset;
@@ -247,8 +259,9 @@ AVBufferPtr DataPacker::WrapAssemblerBuffer(uint64_t offset)
     auto dataPtr = std::shared_ptr<uint8_t>(assemblerPtr_, [this](void* ptr) { delete [] ptr; });
     //auto bufferData = bufferPtr->WrapMemoryPtr(dataPtr, assembler_.size(), assembler_.size());
     auto bufferData = bufferPtr->WrapMemoryPtr(dataPtr, assemblerSize_, assemblerSize_);
-    bufferPtr->dts = dts_;
-    bufferPtr->pts = pts_;
+    FALSE_RETURN_V(startIndex < que_.size(), bufferPtr);
+    bufferPtr->dts = que_[startIndex]->dts;
+    bufferPtr->pts = que_[startIndex]->pts;
     return bufferPtr;
 }
 
@@ -274,7 +287,7 @@ void DataPacker::RemoveBufferContent(std::shared_ptr<AVBuffer> &buffer, size_t r
     auto memory = buffer->GetMemory();
     auto copySize = memory->GetSize() - removeSize;
     FALSE_LOG_MSG_E(memmove_s(memory->GetWritableAddr(copySize), memory->GetCapacity(),
-              memory->GetReadOnlyData(removeSize), copySize) == EOK, "memmove failed.");
+        memory->GetReadOnlyData(removeSize), copySize) == EOK, "memmove failed.");
 }
 
 // Remove items between startIndex and endIndex, startIndex / endIndex are included.
@@ -290,8 +303,14 @@ void DataPacker::RemoveBuffers(uint64_t offset, size_t size, uint32_t startIndex
     }
     que_.erase(beginIt, endIt);
 
-    if (startIndex == 0) {
+    if (que_.empty()) {
+        bufferOffset_ = 0;
+        pts_ = 0;
+        dts_ = 0;
+    } else if (startIndex == 0) {
         bufferOffset_ += size;
+        pts_ = que_[0]->pts;
+        dts_ = que_[0]->dts;
     }
     size_ -= size;
 }
