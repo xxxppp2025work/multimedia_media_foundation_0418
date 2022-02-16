@@ -84,12 +84,12 @@ Status AACDemuxerPlugin::GetMediaInfo(MediaInfo& mediaInfo)
             mediaInfo.tracks[0].insert({Tag::AUDIO_CHANNEL_LAYOUT, AudioChannelLayout::STEREO});
         }
         mediaInfo.tracks[0].insert({Tag::AUDIO_SAMPLE_RATE, (uint32_t)aacDemuxerRst_.frameSampleRate});
-        mediaInfo.tracks[0].insert({Tag::MEDIA_BITRATE, (uint32_t)aacDemuxerRst_.frameBitrateKbps});
+        mediaInfo.tracks[0].insert({Tag::MEDIA_BITRATE, (int64_t)aacDemuxerRst_.frameBitrateKbps});
         mediaInfo.tracks[0].insert({Tag::AUDIO_CHANNELS, (uint32_t)aacDemuxerRst_.frameChannels});
         mediaInfo.tracks[0].insert({Tag::TRACK_ID, (uint32_t)0});
         mediaInfo.tracks[0].insert({Tag::MIME, std::string(MEDIA_MIME_AUDIO_AAC)});
         mediaInfo.tracks[0].insert({Tag::AUDIO_MPEG_VERSION, (uint32_t)aacDemuxerRst_.mpegVersion});
-        mediaInfo.tracks[0].insert({Tag::AUDIO_SAMPLE_FORMAT, AudioSampleFormat::S16P});
+        mediaInfo.tracks[0].insert({Tag::AUDIO_SAMPLE_FORMAT, AudioSampleFormat::S16});
         mediaInfo.tracks[0].insert({Tag::AUDIO_SAMPLE_PER_FRAME, (uint32_t)(1024)});
         mediaInfo.tracks[0].insert({Tag::AUDIO_AAC_PROFILE, AudioAacProfile::LC});
         mediaInfo.tracks[0].insert({Tag::AUDIO_AAC_STREAM_FORMAT, AudioAacStreamFormat::MP4ADTS});
@@ -199,7 +199,7 @@ std::shared_ptr<Allocator> AACDemuxerPlugin::GetAllocator()
     return nullptr;
 }
 
-Status AACDemuxerPlugin::SetCallback(const std::shared_ptr<Callback>& cb)
+Status AACDemuxerPlugin::SetCallback(Callback* cb)
 {
     return Status::OK;
 }
