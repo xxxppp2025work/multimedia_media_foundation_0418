@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-#ifdef RECORDER_SUPPORT
-
 #define HST_LOG_TAG "Ffmpeg_Au_Encoder"
 
 #include "audio_ffmpeg_encoder_plugin.h"
@@ -173,7 +171,7 @@ Status AudioFfmpegEncoderPlugin::GetParameter(Tag tag, ValueType& value)
     if (avCodecContext_ == nullptr) {
         return Status::ERROR_WRONG_STATE;
     }
-    return GetParamFromCodecContext(*avCodecContext_, tag, value);
+    return GetAudioEncoderParameters(*avCodecContext_, tag, value);
 }
 
 Status AudioFfmpegEncoderPlugin::Prepare()
@@ -196,7 +194,7 @@ Status AudioFfmpegEncoderPlugin::Prepare()
         });
         {
             OSAL::ScopedLock lock1(parameterMutex_);
-            ConfigCodec(*avCodecContext_, audioParameter_);
+            ConfigAudioEncoder(*avCodecContext_, audioParameter_);
         }
 
         if (!avCodecContext_->time_base.den) {
@@ -513,4 +511,3 @@ std::shared_ptr<Allocator> AudioFfmpegEncoderPlugin::GetAllocator()
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif
