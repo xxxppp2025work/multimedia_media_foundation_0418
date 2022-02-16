@@ -37,9 +37,9 @@
 #endif
 
 #if defined(MEDIA_LOG_DEBUG) && MEDIA_LOG_DEBUG
-#define DUMP_BUFFER(desc, buffer, size) DumpBuffer(desc, buffer, size)
+#define DUMP_BUFFER(desc, buffer, offset, size) DumpBuffer(desc, buffer, offset, size)
 #else
-#define DUMP_BUFFER(desc, buffer, size) DumpBuffer(desc, buffer, size)
+#define DUMP_BUFFER(desc, buffer, offset, size) DumpBuffer(desc, buffer, offset, size)
 #endif
 
 namespace OHOS {
@@ -69,7 +69,7 @@ constexpr typename std::underlying_type<E>::type to_underlying(E e) noexcept
 }
 
 extern size_t GetFileSize(const char* fileName);
-extern void DumpBuffer(const char* desc, const AVBufferPtr& buffer, size_t size);
+extern void DumpBuffer(const char* desc, const AVBufferPtr& buffer, uint64_t offset, size_t size);
 } // namespace Media
 } // namespace OHOS
 #endif // HISTREAMER_FOUNDATION_UTILS_H

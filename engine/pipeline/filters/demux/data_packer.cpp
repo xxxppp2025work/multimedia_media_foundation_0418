@@ -67,7 +67,7 @@ void DataPacker::PushData(AVBufferPtr bufferPtr, uint64_t offset)
 {
     MEDIA_LOG_D("DataPacker PushData begin... buffer (offset %" PUBLIC_LOG_U64 ", size %" PUBLIC_LOG_U32 ")",
                 offset, AudioBufferSize(bufferPtr));
-    DUMP_BUFFER("Push", bufferPtr, 10); // 10
+    DUMP_BUFFER("Push", bufferPtr, offset, 10); // 10
     OSAL::ScopedLock lock(mutex_);
     size_ += AudioBufferSize(bufferPtr);
     if (que_.empty()) {
@@ -223,7 +223,6 @@ bool DataPacker::GetRange(uint64_t offset, uint32_t size, AVBufferPtr& bufferPtr
         bufferPtr = que_.front();
         que_.pop_front();
         MEDIA_LOG_I("DataPacker's first buffer is the one to get, directly get it.");
-        DUMP_BUFFER("Directly Get", bufferPtr, 10); // 10
         return true;
     }
     // TODO: 刚好最后一个buffer是要取的，则可以直接返回它并删除
@@ -233,7 +232,6 @@ bool DataPacker::GetRange(uint64_t offset, uint32_t size, AVBufferPtr& bufferPtr
         bufferPtr = que_.back();
         que_.pop_back();
         MEDIA_LOG_I("DataPacker's last buffer is the one to get, directly get it.");
-        DUMP_BUFFER("Directly Get", bufferPtr, 10); // 10
         return true;
     }
 

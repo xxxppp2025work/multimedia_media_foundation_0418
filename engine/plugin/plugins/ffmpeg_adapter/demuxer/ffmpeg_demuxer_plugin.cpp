@@ -457,7 +457,7 @@ int FFmpegDemuxerPlugin::AVReadPacket(void* opaque, uint8_t* buf, int bufSize) /
         MEDIA_LOG_I("Read data offset %" PUBLIC_LOG_D64 ", size %" PUBLIC_LOG_U32, ioContext->offset, bufSize);
         auto result = ioContext->dataSource->ReadAt(ioContext->offset, buffer, static_cast<size_t>(bufSize));
         MEDIA_LOG_D("AVReadPacket read data size = %" PUBLIC_LOG "d", static_cast<int>(bufData->GetSize()));
-        DUMP_BUFFER("FfmpegDemuxer", buffer, 10); // 10
+        DUMP_BUFFER("FfmpegDemuxerPlugin", buffer, ioContext->offset, 10); // 10
         if (result == Status::OK) {
             ioContext->offset += buffer->GetMemory()->GetSize();
             rtv = buffer->GetMemory()->GetSize();

@@ -343,7 +343,7 @@ void DemuxerFilter::ActivatePullMode()
     getRange_ = [this](uint64_t offset, size_t size, AVBufferPtr& bufferPtr) -> bool {
         if (checkRange_(offset, size)) {
             auto ret = dataPacker_->GetRange(offset, size, bufferPtr);
-            DUMP_BUFFER("DemuxerFilter GetRange", bufferPtr, 10);
+            DUMP_BUFFER("DemuxerFilter GetRange", bufferPtr, offset, 10);
             return ret;
         }
         return false;
@@ -503,6 +503,7 @@ void DemuxerFilter::HandleFrame(const AVBufferPtr& bufferPtr, uint32_t trackId)
         if (stream.trackId != trackId) {
             continue;
         }
+        DUMP_BUFFER("PushDataToDecoder", bufferPtr, 0, 10); // 10
         stream.port->PushData(bufferPtr, -1);
         break;
     }
@@ -536,7 +537,6 @@ void DemuxerFilter::DemuxerLoop()
     if (pluginState_.load() == DemuxerState::DEMUXER_STATE_PARSE_FRAME) {
         AVBufferPtr bufferPtr = std::make_shared<AVBuffer>();
         uint32_t streamIndex = 0;
-        MEDIA_LOG_I("ReadFrame called");
         auto rtv = ReadFrame(*bufferPtr, streamIndex);
         if (rtv == ErrorCode::SUCCESS) {
             HandleFrame(bufferPtr, streamIndex);
@@ -550,7 +550,6 @@ void DemuxerFilter::DemuxerLoop()
     } else {
         Plugin::MediaInfoHelper mediaInfo;
         PROFILE_BEGIN();
-        MEDIA_LOG_I("GetMediaInfo called");
         if (plugin_->GetMediaInfo(mediaInfo) == Plugin::Status::OK && PrepareStreams(mediaInfo)) {
             PROFILE_END("Succeed to extract mediainfo.");
             NegotiateDownstream();
