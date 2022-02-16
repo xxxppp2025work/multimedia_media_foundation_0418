@@ -68,6 +68,9 @@ void HttpCurlClient::InitCurlEnvironment()
     curl_easy_setopt(easyHandle_, CURLOPT_FORBID_REUSE, 0L);
     curl_easy_setopt(easyHandle_, CURLOPT_FOLLOWLOCATION, 1L);
 
+    curl_easy_setopt(easyHandle_, CURLOPT_SSL_VERIFYPEER, 0L);//忽略证书检查
+    curl_easy_setopt(easyHandle_, CURLOPT_SSL_VERIFYHOST, 0L);
+
     curl_easy_setopt(easyHandle_, CURLOPT_WRITEFUNCTION, rxBody_);
     curl_easy_setopt(easyHandle_, CURLOPT_WRITEDATA, userParam_);
 
