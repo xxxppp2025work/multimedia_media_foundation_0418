@@ -34,14 +34,22 @@ size_t GetFileSize(const char* fileName)
 void DumpBuffer(const char* desc, const AVBufferPtr& buffer, uint64_t offset, size_t size) {
     size_t dumpSize = std::min(size, buffer->GetMemory()->GetSize());
     dumpSize = std::min(dumpSize, static_cast<size_t>(10)); // max 10 bytes
-    char tmpStr[30] = {0}; // 30
-    char* dstPtr = tmpStr;
+    char tmpHeadStr[30] = {0}; // 30
+    char* dstPtr = tmpHeadStr;
     const uint8_t* p = buffer->GetMemory()->GetReadOnlyData();
     for (int i = 0; i < dumpSize; i++) {
         dstPtr += snprintf_s(dstPtr, 3, 2, "%02x", p[i]); // 3, 2
     }
-    MEDIA_LOG_I("%" PUBLIC_LOG_S " Buffer(offset %" PUBLIC_LOG_D64 ", size %" PUBLIC_LOG_D32 "): %" PUBLIC_LOG_S,
-                desc, offset, buffer->GetMemory()->GetSize(), tmpStr);
+    MEDIA_LOG_I("%" PUBLIC_LOG_S " Buffer(offset %" PUBLIC_LOG_D64 ", size %" PUBLIC_LOG_D32 ") head: %" PUBLIC_LOG_S,
+                desc, offset, buffer->GetMemory()->GetSize(), tmpHeadStr);
+
+    char tmpEndStr[30] = {0};
+    dstPtr = tmpEndStr;
+    for(int i = size - 1; i > size-dumpSize; i--) {
+        dstPtr += snprintf_s(dstPtr, 3, 2, "%02x", p[i]);
+    }
+    MEDIA_LOG_I("%" PUBLIC_LOG_S " Buffer(offset %" PUBLIC_LOG_D64 ", size %" PUBLIC_LOG_D32 ") end: %" PUBLIC_LOG_S,
+                desc, offset, buffer->GetMemory()->GetSize(), tmpEndStr);
 }
 } // namespace Media
 } // namespace OHOS
