@@ -16,7 +16,6 @@
 #include "client_factory.h"
 #include "foundation/log.h"
 #include "http_curl_client.h"
-#include "https_curl_client.h"
 
 namespace OHOS {
 namespace Media {
