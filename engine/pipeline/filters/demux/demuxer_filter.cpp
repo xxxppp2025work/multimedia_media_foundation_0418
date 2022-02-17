@@ -24,6 +24,7 @@
 #include "plugin/common/plugin_time.h"
 #include "utils/constants.h"
 #include "utils/steady_clock.h"
+#include "filters/common/filter_utils.h"
 
 namespace OHOS {
 namespace Media {
@@ -70,12 +71,14 @@ Plugin::Status DemuxerFilter::DataSourceImpl::ReadAt(int64_t offset, std::shared
             if (!filter.peekRange_(static_cast<uint64_t>(offset), expectedLen, buffer)) {
                 rtv = Plugin::Status::ERROR_NOT_ENOUGH_DATA;
             }
+            DUMP_BUFFER2FILE_FUNC("DemuxerPeekRange.data", buffer);
             break;
         }
         case DemuxerState::DEMUXER_STATE_PARSE_FRAME: {
             if (!filter.getRange_(static_cast<uint64_t>(offset), expectedLen, buffer)) {
                 rtv = Plugin::Status::END_OF_STREAM;
             }
+            DUMP_BUFFER2FILE_FUNC("DemuxerGetRange.data", buffer);
             break;
         }
         default:
@@ -489,6 +492,7 @@ void DemuxerFilter::DemuxerLoop()
         uint32_t streamIndex = 0;
         auto rtv = ReadFrame(*bufferPtr, streamIndex);
         if (rtv == ErrorCode::SUCCESS) {
+            DUMP_BUFFER2FILE_FUNC("Demuxer2Decoder.data", bufferPtr);
             HandleFrame(bufferPtr, streamIndex);
         } else {
             SendEventEos();
