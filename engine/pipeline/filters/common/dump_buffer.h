@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PIPELINE_FILTER_UTILS_H
-#define HISTREAMER_PIPELINE_FILTER_UTILS_H
+#ifndef HISTREAMER_PIPELINE_DUMP_BUFFER_H
+#define HISTREAMER_PIPELINE_DUMP_BUFFER_H
 
-#include "utils/type_define.h"
+#include "plugin/common/plugin_buffer.h"
 
 namespace OHOS {
 namespace Media {
@@ -38,4 +38,4 @@ void PrepareDumpDir();
 } // Pipeline
 } // Media
 } // OHOS
-#endif //HISTREAMER_PIPELINE_FILTER_UTILS_H
+#endif // HISTREAMER_PIPELINE_DUMP_BUFFER_H
