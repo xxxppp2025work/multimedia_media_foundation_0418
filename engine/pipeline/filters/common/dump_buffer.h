@@ -21,7 +21,8 @@
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
-#define DUMP_BUFFER2FILE_ENABLE 1
+// Modify DUMP_BUFFER2FILE_ENABLE to 1 to dump buffer to file.
+#define DUMP_BUFFER2FILE_ENABLE 0
 
 #if DUMP_BUFFER2FILE_ENABLE
 #define DUMP_BUFFER2FILE(fileName, buffer) OHOS::Media::Pipeline::DumpBufferToFile(fileName, buffer)
