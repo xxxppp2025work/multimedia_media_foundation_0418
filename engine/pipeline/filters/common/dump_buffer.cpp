@@ -22,34 +22,28 @@
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
+
+// Specify the dump file dir in BUILD.gn
 #ifndef DUMP_FILE_DIR
 #define DUMP_FILE_DIR ""
 #endif
-std::string GetDumpFileDir() {
+
+std::string GetDumpFileDir()
+{
     auto rootDir = std::string(DUMP_FILE_DIR);
-    std::string dumpFileDir =
-            rootDir.empty() ? "histreamer_dump_files/" : rootDir + "/histreamer_dump_files/";
-    return dumpFileDir;
+    return rootDir.empty() ? "histreamer_dump_files/" : rootDir + "/histreamer_dump_files/";
 }
 
-void DumpBufferToFile(const std::string fileName, const std::shared_ptr<Plugin::Buffer>& buffer)
+void DumpBufferToFile(const std::string& fileName, const std::shared_ptr<Plugin::Buffer>& buffer)
 {
-    FILE* filePtr;
-    errno_t error;
-    const char* filePath = (GetDumpFileDir() + fileName).c_str();
-    error = fopen_s(&filePtr, filePath, "ab+");
-    if (error != 0){
-        return;
-    }
+    size_t bufferSize = buffer->GetMemory()->GetSize();
+    FALSE_RETURN(bufferSize != 0);
 
-    if (buffer->GetMemory()->GetSize() == 0) {
-        return;
-    }
-    fwrite(reinterpret_cast<const char*>(buffer->GetMemory()->GetReadOnlyData()),
-           buffer->GetMemory()->GetSize(),
-           1,
-           filePtr);
-
+    FILE* filePtr = nullptr;
+    std::string filePath = GetDumpFileDir() + fileName;
+    errno_t error = fopen_s(&filePtr, filePath.c_str(), "ab+");
+    FALSE_RET_MSG(error == 0, "Open file(%" PUBLIC_LOG_S ") failed(%" PUBLIC_LOG_D32 ").", filePath.c_str(), error);
+    fwrite(reinterpret_cast<const char*>(buffer->GetMemory()->GetReadOnlyData()), bufferSize, 1, filePtr);
     fclose(filePtr);
 }
 
@@ -70,7 +64,8 @@ void RemoveFilesInDir(const std::string& path) {
 
 void PrepareDumpDir()
 {
-    const char* fileDir = GetDumpFileDir().c_str();
+    std::string dumpDir = GetDumpFileDir();
+    const char* fileDir = dumpDir.c_str();
     if (access(fileDir, 0) == 0) { // 目录存在
         RemoveFilesInDir(fileDir);
     } else {

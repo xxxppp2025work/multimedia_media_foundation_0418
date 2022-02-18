@@ -69,7 +69,7 @@ Plugin::Status DemuxerFilter::DataSourceImpl::ReadAt(int64_t offset, std::shared
             break;
         case DemuxerState::DEMUXER_STATE_PARSE_HEADER: {
             if (filter.peekRange_(static_cast<uint64_t>(offset), expectedLen, buffer)) {
-                DUMP_BUFFER2FILE_FUNC("demuxer_input_peek.data", buffer);
+                DUMP_BUFFER2FILE("demuxer_input_peek.data", buffer);
             } else {
                 rtv = Plugin::Status::ERROR_NOT_ENOUGH_DATA;
             }
@@ -77,7 +77,7 @@ Plugin::Status DemuxerFilter::DataSourceImpl::ReadAt(int64_t offset, std::shared
         }
         case DemuxerState::DEMUXER_STATE_PARSE_FRAME: {
             if (filter.getRange_(static_cast<uint64_t>(offset), expectedLen, buffer)) {
-                DUMP_BUFFER2FILE_FUNC("demuxer_input_get.data", buffer);
+                DUMP_BUFFER2FILE("demuxer_input_get.data", buffer);
             } else {
                 rtv = Plugin::Status::END_OF_STREAM;
             }
@@ -189,7 +189,7 @@ void DemuxerFilter::FlushEnd()
 ErrorCode DemuxerFilter::Prepare()
 {
     MEDIA_LOG_I("Prepare called");
-    PrepareDumpDir();
+    DUMP_BUFFER2FILE_PREPARE();
 
     pluginState_ = DemuxerState::DEMUXER_STATE_NULL;
     Pipeline::WorkMode mode;
@@ -496,7 +496,7 @@ void DemuxerFilter::DemuxerLoop()
         uint32_t streamIndex = 0;
         auto rtv = ReadFrame(*bufferPtr, streamIndex);
         if (rtv == ErrorCode::SUCCESS) {
-            DUMP_BUFFER2FILE_FUNC("demuxer_output.data", bufferPtr);
+            DUMP_BUFFER2FILE("demuxer_output.data", bufferPtr);
             HandleFrame(bufferPtr, streamIndex);
         } else {
             SendEventEos();

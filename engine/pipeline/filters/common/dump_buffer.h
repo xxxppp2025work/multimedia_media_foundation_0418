@@ -21,14 +21,17 @@
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
-#ifdef DUMP_BUFFER2FILE
-#define DUMP_BUFFER2FILE_FUNC(fileName, buffer) OHOS::Media::Pipeline::DumpBufferToFile(fileName, buffer)
+#define DUMP_BUFFER2FILE_ENABLE 1
+
+#if DUMP_BUFFER2FILE_ENABLE
+#define DUMP_BUFFER2FILE(fileName, buffer) OHOS::Media::Pipeline::DumpBufferToFile(fileName, buffer)
+#define DUMP_BUFFER2FILE_PREPARE() OHOS::Media::Pipeline::PrepareDumpDir()
 #else
-#define DUMP_BUFFER2FILE_FUNC(fileName, buffer)
+#define DUMP_BUFFER2FILE(fileName, buffer)
+#define DUMP_BUFFER2FILE_PREPARE()
 #endif
 
-std::string GetDumpFileDir();
-void DumpBufferToFile(const std::string fileName, const std::shared_ptr<Plugin::Buffer>& buffer);
+void DumpBufferToFile(const std::string& fileName, const std::shared_ptr<Plugin::Buffer>& buffer);
 void PrepareDumpDir();
 
 } // Pipeline
