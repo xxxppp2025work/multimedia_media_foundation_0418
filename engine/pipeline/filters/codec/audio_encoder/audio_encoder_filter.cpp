@@ -198,7 +198,7 @@ ErrorCode AudioEncoderFilter::ConfigureToStartPluginLocked(const std::shared_ptr
     return ErrorCode::SUCCESS;
 }
 
-ErrorCode AudioEncoderFilter::PushData(const std::string &inPort, AVBufferPtr buffer, int64_t offset)
+ErrorCode AudioEncoderFilter::PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset)
 {
     const static int8_t maxRetryCnt = 3; // max retry times of handling one frame
     if (state_ != FilterState::READY && state_ != FilterState::PAUSED && state_ != FilterState::RUNNING) {
@@ -300,4 +300,4 @@ ErrorCode AudioEncoderFilter::FinishFrame()
 } // Pipeline
 } // Media
 } // OHOS
-#endif
+#endif // RECORDER_SUPPORT

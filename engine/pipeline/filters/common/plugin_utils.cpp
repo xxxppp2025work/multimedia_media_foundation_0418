@@ -23,7 +23,7 @@
 #include "pipeline/core/plugin_attr_desc.h"
 
 namespace {
-constexpr int32_t MAX_BUF_LEN = 512;
+constexpr int32_t MAX_BUF_LEN = 256;
 #define RETURN_IF_FAILED(exec, errVal, retVal) \
 do { \
     auto res = exec; \
@@ -49,7 +49,7 @@ inline int32_t SnPrintf(char* buf, size_t maxLen, const char* fmt, ...)
 {
     va_list args;
     va_start(args, fmt);
-    auto ret = vsnprintf_s(buf, maxLen, SECUREC_STRING_MAX_LEN - 1, fmt, args);
+    auto ret = vsnprintf_truncated_s(buf, maxLen, fmt, args);
     va_end(args);
     if (ret < 0) {
         return ret;
@@ -252,6 +252,30 @@ std::map<Plugin::MetaID, CapStrnessFunc> g_metaStrnessMap = {
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
+template<typename T>
+bool AssignParameterIfMatch(Tag tag, T& ret, const Plugin::ValueType& val)
+{
+    if (HasTagInfo(tag)) {
+        if (val.SameTypeWith(*GetTagDefValue(tag)) && val.SameTypeWith(typeid(T))) {
+            ret = Plugin::AnyCast<T>(val);
+            return true;
+        } else {
+            MEDIA_LOG_I("type of %" PUBLIC_LOG_S " mismatch, should be %" PUBLIC_LOG_S,
+                        GetTagStrName(tag), GetTagTypeStrName(tag));
+        }
+    } else {
+        MEDIA_LOG_I("tag %" PUBLIC_LOG_D32 "is not in map, may be update it?", tag);
+    }
+    return false;
+}
+
+template bool AssignParameterIfMatch(Tag tag, Plugin::SrcInputType& ret, const Plugin::ValueType& val);
+template bool AssignParameterIfMatch(Tag tag, uint32_t& ret, const Plugin::ValueType& val);
+template bool AssignParameterIfMatch(Tag tag, int64_t& ret, const Plugin::ValueType& val);
+template bool AssignParameterIfMatch(Tag tag, double& ret, const Plugin::ValueType& val);
+template bool AssignParameterIfMatch(Tag tag, Plugin::AudioSampleFormat& ret, const Plugin::ValueType& val);
+template bool AssignParameterIfMatch(Tag tag, Plugin::AudioChannelLayout& ret, const Plugin::ValueType& val);
+
 /**
  * translate plugin error into pipeline error code
  * @param pluginError
@@ -395,13 +419,13 @@ std::string Capability2String(const Capability& capability)
             needEtc = true;
             break;
         }
-        if (capStrnessMap.count(cap.first) == 0 || g_tagInfoMap.count(static_cast<Tag>(cap.first)) == 0) {
+        if (capStrnessMap.count(cap.first) == 0 || !HasTagInfo(static_cast<Tag>(cap.first))) {
             MEDIA_LOG_W("%" PUBLIC_LOG_D32 " is not in map, may be new key which is not contained?", cap.first);
             continue;
         }
         const auto& info = g_tagInfoMap.at(static_cast<Tag>(cap.first));
         RETURN_IF_SNPRI_FAILED(capStrnessMap.at(cap.first)(buffer + pos, MAX_BUF_LEN - pos, std::get<0>(info),
-                                                           std::get<2>(info), cap.second), ret, buffer);
+            std::get<2>(info), cap.second), ret, buffer); // secondary parameter
         pos += ret;
         RETURN_IF_SNPRI_FAILED(SnPrintf(buffer + pos, MAX_BUF_LEN - pos, ", "), ret, buffer);
         pos += ret;
@@ -430,7 +454,7 @@ std::string Meta2String(const Plugin::Meta& meta)
             needEtc = true;
             break;
         }
-        if (g_tagInfoMap.count(static_cast<Tag>(item)) == 0 || g_metaStrnessMap.count(item) == 0) {
+        if (!HasTagInfo(static_cast<Tag>(item)) || g_metaStrnessMap.count(item) == 0) {
             MEDIA_LOG_W("meta id %" PUBLIC_LOG_D32 "is not is map, may be update the info map?", item);
             continue;
         }
@@ -438,7 +462,7 @@ std::string Meta2String(const Plugin::Meta& meta)
         const auto& tuple = g_tagInfoMap.at(static_cast<Tag>(item));
         if (tmp) {
             RETURN_IF_SNPRI_FAILED(g_metaStrnessMap.at(item)(buffer + pos, MAX_BUF_LEN - pos,
-                    std::get<0>(tuple), std::get<2>(tuple), *tmp), ret, buffer);
+                std::get<0>(tuple), std::get<2>(tuple), *tmp), ret, buffer); // secondary parameter
             pos += ret;
             RETURN_IF_SNPRI_FAILED(SnPrintf(buffer + pos, MAX_BUF_LEN - pos, ", "), ret, buffer);
             pos += ret;

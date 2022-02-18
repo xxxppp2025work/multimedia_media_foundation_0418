@@ -18,7 +18,7 @@
 
 #ifdef RECORDER_SUPPORT
 
-#include "filters/codec/codec_filter_base.h"
+#include "pipeline/filters/codec/codec_filter_base.h"
 #include "plugin/common/plugin_tags.h"
 #include "utils/ring_buffer.h"
 
@@ -53,7 +53,7 @@ public:
      * @param offset always ignore this parameter
      * @return
      */
-    ErrorCode PushData(const std::string &inPort, AVBufferPtr buffer, int64_t offset) override;
+    ErrorCode PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset) override;
 
 private:
     ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta>& meta);
