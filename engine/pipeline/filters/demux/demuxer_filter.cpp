@@ -320,13 +320,41 @@ void DemuxerFilter::ActivatePullMode()
         task_ = std::make_shared<OSAL::Task>("DemuxerFilter");
     }
     task_->RegisterHandler([this] { DemuxerLoop(); });
+    if (!dataPacker_) {
+        dataPacker_ = std::make_shared<DataPacker>();
+    }
     checkRange_ = [this](uint64_t offset, uint32_t size) {
-        return (offset < mediaDataSize_) && (size <= mediaDataSize_) && (offset <= (mediaDataSize_ - size));
+        uint64_t curOffset = offset;
+        if (dataPacker_->IsDataAvailable(offset, size, curOffset)) {
+            return true;
+        }
+        MEDIA_LOG_D("IsDataAvailable false, require offset %" PUBLIC_LOG_D64 ", curOffset %" PUBLIC_LOG_D64,
+                    offset, curOffset);
+        if (curOffset < offset) { // datapacker buffer's offset end < offset, then clear all buffers
+            dataPacker_->Flush();
+            curOffset = offset; // next time get data from offset
+        }
+        AVBufferPtr bufferPtr = std::make_shared<AVBuffer>();
+        bufferPtr->AllocMemory(pluginAllocator_, size);
+        if (inPorts_.front()->PullData(curOffset, size, bufferPtr) == ErrorCode::SUCCESS) {
+            dataPacker_->PushData(std::move(bufferPtr), curOffset);
+            return true;
+        }
+        return false;
     };
     peekRange_ = [this](uint64_t offset, size_t size, AVBufferPtr& bufferPtr) -> bool {
-        return inPorts_.front()->PullData(offset, size, bufferPtr) == ErrorCode::SUCCESS;
+        if (checkRange_(offset, size)) {
+            return dataPacker_->PeekRange(offset, size, bufferPtr);
+        }
+        return false;
     };
-    getRange_ = peekRange_;
+    getRange_ = [this](uint64_t offset, size_t size, AVBufferPtr& bufferPtr) -> bool {
+        if (checkRange_(offset, size)) {
+            auto ret = dataPacker_->GetRange(offset, size, bufferPtr);
+            return ret;
+        }
+        return false;
+    };
     typeFinder_->Init(uriSuffix_, mediaDataSize_, checkRange_, peekRange_);
     MediaTypeFound(typeFinder_->FindMediaType());
 }
