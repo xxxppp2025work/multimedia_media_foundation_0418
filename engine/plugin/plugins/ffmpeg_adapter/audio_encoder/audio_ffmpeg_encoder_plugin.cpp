@@ -344,20 +344,25 @@ Status AudioFfmpegEncoderPlugin::QueueOutputBuffer(const std::shared_ptr<Buffer>
         return Status::ERROR_INVALID_PARAMETER;
     }
     outBuffer_ = outputBuffer;
-    return Status::OK;
+    return SendOutputBuffer();
+}
+
+Status AudioFfmpegEncoderPlugin::SendOutputBuffer()
+{
+    MEDIA_LOG_D("send output buffer");
+    Status status = ReceiveBuffer();
+    if (status == Status::OK || status == Status::END_OF_STREAM) {
+        dataCallback_->OnOutputBufferDone(outBuffer_);
+    } else if (status != Plugin::Status::ERROR_NOT_ENOUGH_DATA) {
+        MEDIA_LOG_E("Dequeue pcm frame from plugin fail: %" PUBLIC_LOG_D32, static_cast<int32_t>(status));
+    }
+    outBuffer_.reset();
+    return status;
 }
 
 Status AudioFfmpegEncoderPlugin::DequeueOutputBuffer(std::shared_ptr<Buffer>& outputBuffers, int32_t timeoutMs)
 {
-    MEDIA_LOG_D("dequeue output buffer");
-    (void)timeoutMs;
-    Status status = ReceiveBuffer();
-    outputBuffers.reset();
-    if (status == Status::OK || status == Status::END_OF_STREAM) {
-        outputBuffers = outBuffer_;
-    }
-    outBuffer_.reset();
-    return status;
+    return Status::ERROR_INVALID_OPERATION;
 }
 
 void AudioFfmpegEncoderPlugin::FillInFrameCache(const std::shared_ptr<Memory>& mem)

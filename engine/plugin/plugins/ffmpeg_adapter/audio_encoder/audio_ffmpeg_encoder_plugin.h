@@ -82,6 +82,7 @@ public:
 
     Status SetDataCallback(DataCallback* dataCallback) override
     {
+        dataCallback_ = dataCallback;
         return Status::OK;
     }
 
@@ -102,6 +103,8 @@ private:
 
     void FillInFrameCache(const std::shared_ptr<Memory>& mem);
 
+    Status SendOutputBuffer();
+
     mutable OSAL::Mutex parameterMutex_ {};
     std::map<Tag, ValueType> audioParameter_ {};
 
@@ -118,6 +121,7 @@ private:
     std::shared_ptr<SwrContext> swrCtx_ {nullptr};
     std::vector<uint8_t> resampleCache_ {};
     std::vector<uint8_t*> resampleChannelAddr_ {};
+    DataCallback* dataCallback_;
 };
 } // Ffmpeg
 } // namespace Plugin
