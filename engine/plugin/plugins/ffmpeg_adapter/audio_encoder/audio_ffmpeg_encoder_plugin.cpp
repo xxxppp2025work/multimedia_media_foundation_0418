@@ -329,13 +329,6 @@ Status AudioFfmpegEncoderPlugin::QueueInputBuffer(const std::shared_ptr<Buffer>&
     return ret;
 }
 
-Status AudioFfmpegEncoderPlugin::DequeueInputBuffer(std::shared_ptr<Buffer>& inputBuffer, int32_t timeoutMs)
-{
-    MEDIA_LOG_D("dequeue input buffer");
-    (void)timeoutMs;
-    return Status::OK;
-}
-
 Status AudioFfmpegEncoderPlugin::QueueOutputBuffer(const std::shared_ptr<Buffer>& outputBuffer, int32_t timeoutMs)
 {
     MEDIA_LOG_D("queue output buffer");
@@ -358,11 +351,6 @@ Status AudioFfmpegEncoderPlugin::SendOutputBuffer()
     }
     outBuffer_.reset();
     return status;
-}
-
-Status AudioFfmpegEncoderPlugin::DequeueOutputBuffer(std::shared_ptr<Buffer>& outputBuffers, int32_t timeoutMs)
-{
-    return Status::ERROR_INVALID_OPERATION;
 }
 
 void AudioFfmpegEncoderPlugin::FillInFrameCache(const std::shared_ptr<Memory>& mem)
