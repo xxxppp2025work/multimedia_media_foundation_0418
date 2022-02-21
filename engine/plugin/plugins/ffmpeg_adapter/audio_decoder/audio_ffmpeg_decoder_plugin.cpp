@@ -276,13 +276,16 @@ Status AudioFfmpegDecoderPlugin::Prepare()
             OSAL::ScopedLock lock1(parameterMutex_);
             if (FindInParameterMapThenAssignLocked<uint32_t>(Tag::AUDIO_CHANNELS, tmp)) {
                 avCodecContext_->channels = tmp;
+                MEDIA_LOG_D("avCodecContext_->channels %" PUBLIC_LOG "d",avCodecContext_->channels);
             }
             if (FindInParameterMapThenAssignLocked<uint32_t>(Tag::AUDIO_SAMPLE_RATE, tmp)) {
                 avCodecContext_->sample_rate = tmp;
+                MEDIA_LOG_D("avCodecContext_->sample_rate %" PUBLIC_LOG "d",avCodecContext_->sample_rate);
             }
             int64_t bitRate = 0;
             if (FindInParameterMapThenAssignLocked<int64_t>(Tag::MEDIA_BITRATE, bitRate)) {
                 avCodecContext_->bit_rate = bitRate;
+                MEDIA_LOG_D("avCodecContext_->bit_rate %" PUBLIC_LOG "d",avCodecContext_->bit_rate);
             }
             AudioSampleFormat audioSampleFormat = AudioSampleFormat::S8;
             if (FindInParameterMapThenAssignLocked(Tag::AUDIO_SAMPLE_FORMAT, audioSampleFormat)) {
@@ -290,6 +293,7 @@ Status AudioFfmpegDecoderPlugin::Prepare()
                 if (ite != g_reverseFormatMap.end()) {
                     avCodecContext_->sample_fmt = ite->second;
                     avCodecContext_->request_sample_fmt = avCodecContext_->sample_fmt;
+                    MEDIA_LOG_D("avCodecContext_->sample_fmt %" PUBLIC_LOG "d",avCodecContext_->sample_fmt);
                 }
             }
             InitCodecContextExtraDataLocked();
@@ -313,6 +317,7 @@ void AudioFfmpegDecoderPlugin::InitCodecContextExtraDataLocked()
     }
     auto codecConfig = Plugin::AnyCast<std::vector<uint8_t>>(it->second);
     int configSize = codecConfig.size();
+
     if (configSize > 0) {
         auto allocSize = AlignUp(configSize + AV_INPUT_BUFFER_PADDING_SIZE, 16); // 16
         avCodecContext_->extradata = static_cast<uint8_t*>(av_mallocz(allocSize));

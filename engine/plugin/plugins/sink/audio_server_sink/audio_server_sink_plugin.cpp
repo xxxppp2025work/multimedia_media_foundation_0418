@@ -52,7 +52,23 @@ const std::pair<OHOS::AudioStandard::AudioChannel, uint32_t> g_auChannelsMap[] =
     {OHOS::AudioStandard::STEREO, 2},
 };
 
-bool SampleRateEnum2Num (OHOS::AudioStandard::AudioSamplingRate enumVal, uint32_t& numVal)
+std::map<AVSampleFormat, AudioSampleFormat> g_formatMap = {
+     {AV_SAMPLE_FMT_U8, AudioSampleFormat::U8},   {AV_SAMPLE_FMT_U8P, AudioSampleFormat::U8P},
+     {AV_SAMPLE_FMT_S16, AudioSampleFormat::S16}, {AV_SAMPLE_FMT_S16P, AudioSampleFormat::S16P},
+     {AV_SAMPLE_FMT_S32, AudioSampleFormat::S32}, {AV_SAMPLE_FMT_S32P, AudioSampleFormat::S32P},
+     {AV_SAMPLE_FMT_FLT, AudioSampleFormat::F32}, {AV_SAMPLE_FMT_FLTP, AudioSampleFormat::F32P},
+     {AV_SAMPLE_FMT_DBL, AudioSampleFormat::F64}, {AV_SAMPLE_FMT_DBLP, AudioSampleFormat::F64P},
+};
+
+std::map<AudioSampleFormat, AVSampleFormat> g_reverseFormatMap = {
+      {AudioSampleFormat::U8, AV_SAMPLE_FMT_U8},   {AudioSampleFormat::U8P, AV_SAMPLE_FMT_U8P},
+      {AudioSampleFormat::S16, AV_SAMPLE_FMT_S16}, {AudioSampleFormat::S16P, AV_SAMPLE_FMT_S16P},
+      {AudioSampleFormat::S32, AV_SAMPLE_FMT_S32}, {AudioSampleFormat::S32P, AV_SAMPLE_FMT_S32P},
+      {AudioSampleFormat::F32, AV_SAMPLE_FMT_FLT}, {AudioSampleFormat::F32P, AV_SAMPLE_FMT_FLTP},
+      {AudioSampleFormat::F64, AV_SAMPLE_FMT_DBL}, {AudioSampleFormat::F64P, AV_SAMPLE_FMT_DBLP},
+};
+
+bool SampleRateEnum2Num(OHOS::AudioStandard::AudioSamplingRate enumVal, uint32_t& numVal)
 {
     for (const auto& item : g_auSampleRateMap) {
         if (item.first == enumVal) {
@@ -97,7 +113,7 @@ bool ChannelNumNum2Enum(uint32_t numVal, OHOS::AudioStandard::AudioChannel& enum
     return false;
 }
 
-bool SampleFmt2PluginFmt(OHOS::AudioStandard::AudioSampleFormat aFmt, AudioSampleFormat& pFmt)
+bool StdSampleFmt2PluginFmt(OHOS::AudioStandard::AudioSampleFormat aFmt, AudioSampleFormat& pFmt)
 {
     for (const auto& item : g_aduFmtMap) {
         if (item.first == aFmt) {
@@ -160,19 +176,38 @@ void UpdateSupportedChannels(Capability& inCaps)
 
 void UpdateSupportedSampleFormat(Capability& inCaps)
 {
-    auto supportedFormatsList = OHOS::AudioStandard::AudioRenderer::GetSupportedFormats();
-    if (!supportedFormatsList.empty()) {
-        DiscreteCapability<AudioSampleFormat> values;
-        for (const auto& fmt : supportedFormatsList) {
-            auto pFmt = AudioSampleFormat::U8;
-            if (SampleFmt2PluginFmt(fmt, pFmt)) {
-                values.emplace_back(pFmt);
-            }
-        }
-        if (!values.empty()) {
-            inCaps.AppendDiscreteKeys<AudioSampleFormat>(Capability::Key::AUDIO_SAMPLE_FORMAT, values);
-        }
-    }
+    DiscreteCapability<AudioSampleFormat> values;
+    values.emplace_back(AudioSampleFormat::S8);
+    values.emplace_back(AudioSampleFormat::U8);
+    values.emplace_back(AudioSampleFormat::S8P);
+    values.emplace_back(AudioSampleFormat::U8P);
+
+    values.emplace_back(AudioSampleFormat::S16);
+    values.emplace_back(AudioSampleFormat::U16);
+    values.emplace_back(AudioSampleFormat::S16P);
+    values.emplace_back(AudioSampleFormat::U16P);
+
+    values.emplace_back(AudioSampleFormat::S24);
+    values.emplace_back(AudioSampleFormat::U24);
+    values.emplace_back(AudioSampleFormat::S24P);
+    values.emplace_back(AudioSampleFormat::U24P);
+
+    values.emplace_back(AudioSampleFormat::S32);
+    values.emplace_back(AudioSampleFormat::U32);
+    values.emplace_back(AudioSampleFormat::S32P);
+    values.emplace_back(AudioSampleFormat::U32P);
+
+    values.emplace_back(AudioSampleFormat::S64);
+    values.emplace_back(AudioSampleFormat::U64);
+    values.emplace_back(AudioSampleFormat::S64P);
+    values.emplace_back(AudioSampleFormat::U64P);
+
+    values.emplace_back(AudioSampleFormat::F32);
+    values.emplace_back(AudioSampleFormat::F32P);
+    values.emplace_back(AudioSampleFormat::F64);
+    values.emplace_back(AudioSampleFormat::F64P);
+
+    inCaps.AppendDiscreteKeys<AudioSampleFormat>(Capability::Key::AUDIO_SAMPLE_FORMAT, values);
 }
 
 Status AudioServerSinkRegister(const std::shared_ptr<Register>& reg)
@@ -252,12 +287,6 @@ Status AudioServerSinkPlugin::Prepare()
         MEDIA_LOG_E("audioRenderer_ do not support pcm encoding");
         return Status::ERROR_UNKNOWN;
     }
-    if (audioRenderer_->SetParams(params)) {
-        MEDIA_LOG_I("audioRenderer_ SetParams() success");
-    } else {
-        MEDIA_LOG_E("audioRenderer_ SetParams() fail");
-        return Status::ERROR_UNKNOWN;
-    }
     return Status::OK;
 }
 
@@ -272,13 +301,98 @@ Status AudioServerSinkPlugin::Reset()
         MEDIA_LOG_I("Stop audioRenderer_ success");
     }
     bitRate_ = 0;
+
+    needReformat_ = false;
+    srcFfmpegFmt_ = AVSampleFormat::AV_SAMPLE_FMT_NONE;
+    srcFrameSize_ = 0;
+    srcBytesPerSample_ = 0;
+    resampleCache_.clear();
+    resampleChannelAddr_.clear();
     return Status::OK;
+}
+
+bool AudioServerSinkPlugin::CheckReformat()
+{
+    auto supportedFormatsList = OHOS::AudioStandard::AudioRenderer::GetSupportedFormats();
+    if (!supportedFormatsList.empty()) {
+        for (const auto& fmt : supportedFormatsList) {
+            auto pFmt = AudioSampleFormat::U8;
+            if (StdSampleFmt2PluginFmt(fmt, pFmt)) {
+                if (pFmt == srcPluginFmt_) {
+                    return false;
+                }
+            }
+        }
+    }
+    return true;
 }
 
 Status AudioServerSinkPlugin::Start()
 {
     MEDIA_LOG_I("Start entered.");
     if (audioRenderer_ != nullptr) {
+        SwrContext* swrContext = swr_alloc();
+        if (swrContext == nullptr) {
+            MEDIA_LOG_E("cannot allocate swr context");
+            return Status::ERROR_NO_MEMORY;
+        }
+        int64_t layout {0};
+        if(rendererParams_.channelCount == 1) {
+            layout = AV_CH_LAYOUT_MONO;
+        } else if(rendererParams_.channelCount == 2) {
+            layout = AV_CH_LAYOUT_STEREO;
+        }
+
+        swrContext = swr_alloc_set_opts(swrContext, layout, AV_SAMPLE_FMT_S16,
+                                        rendererParams_.sampleRate, layout, srcFfmpegFmt_, rendererParams_.sampleRate,
+                                        0, nullptr);
+        if (swrContext == nullptr) {
+            MEDIA_LOG_E(" swr_alloc_set_opts set fail");
+            return Status::ERROR_NO_MEMORY;
+        }
+        if (swr_init(swrContext) != 0) {
+            MEDIA_LOG_E("swr init error");
+            return Status::ERROR_UNKNOWN;
+        }
+        swrCtx_ = std::shared_ptr<SwrContext>(swrContext, [](SwrContext* ptr) {
+            if (ptr) {
+                swr_free(&ptr);
+            }
+        });
+        if (srcFrameSize_ == 0)
+        {
+            if (aacProfile_ == AudioAacProfile::LC) {
+                srcFrameSize_ = 1024;
+            } else if(aacProfile_ == AudioAacProfile::HE_PS) {
+                srcFrameSize_ = 2048;
+            } else { // mp3
+                srcFrameSize_ = 1152;
+            }
+        }
+        srcBytesPerSample_ = av_get_bytes_per_sample(srcFfmpegFmt_) * rendererParams_.channelCount;
+        if (needReformat_) {
+            auto resampleSize = av_samples_get_buffer_size(nullptr, rendererParams_.channelCount,
+                                                           srcFrameSize_, AV_SAMPLE_FMT_S16, 0);
+            resampleCache_ .reserve(resampleSize);
+            resampleChannelAddr_.reserve(rendererParams_.channelCount);
+            auto tmp = resampleChannelAddr_.data();
+            av_samples_fill_arrays(tmp, nullptr, resampleCache_.data(), rendererParams_.channelCount,
+                                   srcFrameSize_, srcFfmpegFmt_, 0);
+        }
+        auto supportedEncodingTypes = AudioStandard::AudioRenderer::GetSupportedEncodingTypes();
+        for (auto& supportedEncodingType : supportedEncodingTypes) {
+            if (supportedEncodingType == AudioStandard::ENCODING_PCM) {
+                rendererParams_.encodingType = AudioStandard::ENCODING_PCM;
+                break;
+            }
+        }
+        int ret = audioRenderer_->SetParams(rendererParams_);
+        if (ret == 0) {
+            MEDIA_LOG_I("audioRenderer_ SetParams() success");
+        } else {
+            MEDIA_LOG_E("audioRenderer_ SetParams() fail");
+            return Status::ERROR_UNKNOWN;
+        }
         if (audioRenderer_->Start()) {
             MEDIA_LOG_I("audioRenderer_ Start() success");
             return Status::OK;
@@ -395,22 +509,22 @@ bool AudioServerSinkPlugin::AssignChannelNumIfSupported(uint32_t channelNum)
     return false;
 }
 
-bool AudioServerSinkPlugin::AssignSampleFmtIfSupported(Plugin::AudioSampleFormat sampleFormat)
+bool AudioServerSinkPlugin::AssignSampleFmtIfSupported(Plugin::AudioSampleFormat pluginFormat)
 {
-    AudioStandard::AudioSampleFormat aFmt = AudioStandard::AudioSampleFormat::INVALID_WIDTH;
-    if (!PluginFmt2SampleFmt(sampleFormat, aFmt)) {
-        MEDIA_LOG_E("sample format %" PUBLIC_LOG "hhu not supported", sampleFormat);
+    AudioStandard::AudioSampleFormat stdFmt = AudioStandard::AudioSampleFormat::INVALID_WIDTH;
+    if (!PluginFmt2SampleFmt(pluginFormat, stdFmt)) {
+        MEDIA_LOG_E("sample format %" PUBLIC_LOG "hhu not supported", pluginFormat);
         return false;
     }
-    auto supportedFormatsList = OHOS::AudioStandard::AudioRenderer::GetSupportedFormats();
-    if (supportedFormatsList.empty()) {
+    auto supportedStdFormatsList = OHOS::AudioStandard::AudioRenderer::GetSupportedFormats();
+    if (supportedStdFormatsList.empty()) {
         MEDIA_LOG_E("GetSupportedFormats() fail");
         return false;
     }
-    for (const auto& fmt : supportedFormatsList) {
-        if (fmt == aFmt) {
+    for (const auto& fmt : supportedStdFormatsList) {
+        if (fmt == stdFmt) {
             rendererParams_.sampleFormat = fmt;
-            MEDIA_LOG_D("sampleFormat: %" PUBLIC_LOG "u", rendererParams_.sampleFormat);
+            MEDIA_LOG_D("pluginFormat: %" PUBLIC_LOG "u", rendererParams_.sampleFormat);
             return true;
         }
     }
@@ -448,10 +562,27 @@ Status AudioServerSinkPlugin::SetParameter(Tag tag, const ValueType& value)
         }
         case Tag::AUDIO_SAMPLE_FORMAT: {
             if (value.SameTypeWith(typeid(AudioSampleFormat))) {
-                if (!AssignSampleFmtIfSupported(Plugin::AnyCast<AudioSampleFormat>(value))) {
-                    MEDIA_LOG_E("sampleFormat is not supported by audio renderer");
-                    return Status::ERROR_INVALID_PARAMETER;
+                srcPluginFmt_ = Plugin::AnyCast<AudioSampleFormat>(value);
+                auto iter = g_reverseFormatMap.find(srcPluginFmt_);
+                if (iter != g_reverseFormatMap.end()) {
+                    srcFfmpegFmt_ = g_reverseFormatMap.find(srcPluginFmt_)->second;
                 }
+                needReformat_ = CheckReformat();
+                if (needReformat_) {
+                    rendererParams_.sampleFormat = AudioStandard::AudioSampleFormat::SAMPLE_S16LE;
+                } else {
+                    if (!AssignSampleFmtIfSupported(srcPluginFmt_)) {
+                        MEDIA_LOG_E("sampleFormat is not supported by audio renderer");
+                        return Status::ERROR_INVALID_PARAMETER;
+                    }
+                }
+            }
+            break;
+        }
+        case Tag::AUDIO_SAMPLE_PER_FRAME: {
+            if (value.SameTypeWith(typeid(uint32_t))) {
+                srcFrameSize_ = Plugin::AnyCast<uint32_t>(value);
+                MEDIA_LOG_I("SetParameter srcFrameSize_ = %" PUBLIC_LOG "d", srcFrameSize_);
             }
             break;
         }
@@ -519,8 +650,33 @@ Status AudioServerSinkPlugin::Write(const std::shared_ptr<Buffer>& input)
         return Status::ERROR_UNKNOWN;
     }
     auto mem = input->GetMemory();
-    int32_t ret = audioRenderer_->Write(const_cast<uint8_t *>(mem->GetReadOnlyData()), mem->GetSize());
-    return (ret > 0) ? Status::ERROR_UNKNOWN : Status::OK;
+    uint8_t* sampleData = nullptr;
+    int32_t nbSamples = 0;
+    int32_t ret = 0;
+    if (needReformat_) {
+        std::vector<const uint8_t*> inputData(rendererParams_.channelCount);
+        size_t lineSize = mem->GetSize() / rendererParams_.channelCount;
+        inputData[0] = mem->GetReadOnlyData();
+        if (av_sample_fmt_is_planar(srcFfmpegFmt_)) {
+
+            for (int i = 1; i < rendererParams_.channelCount; ++i) {
+                inputData[i] = inputData[i-1] + lineSize;
+            }
+        }
+        auto res = swr_convert(swrCtx_.get(), resampleChannelAddr_.data(), srcFrameSize_,
+                               inputData.data(), srcFrameSize_);
+        if (res < 0) {
+            MEDIA_LOG_E("resample input failed");
+            nbSamples = 0;
+        } else {
+            sampleData = resampleCache_.data();
+            nbSamples = res;
+        }
+        ret = audioRenderer_->Write(const_cast<uint8_t *>(sampleData), nbSamples);
+    } else {
+        ret = audioRenderer_->Write(const_cast<uint8_t *>(mem->GetReadOnlyData()), mem->GetSize());
+    }
+    return (ret > 0) ? Status::OK : Status::ERROR_UNKNOWN;
 }
 
 Status AudioServerSinkPlugin::Flush()

@@ -25,6 +25,14 @@
 #include "plugin/interface/audio_sink_plugin.h"
 #include "timestamp.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+#include "libswresample/swresample.h"
+#ifdef __cplusplus
+};
+#endif
+
 namespace OHOS {
 namespace Media {
 namespace AuSrSinkPlugin {
@@ -115,11 +123,22 @@ public:
 private:
     bool AssignSampleRateIfSupported(uint32_t sampleRate);
     bool AssignChannelNumIfSupported(uint32_t channelNum);
-    bool AssignSampleFmtIfSupported(Plugin::AudioSampleFormat sampleFormat);
+    bool AssignSampleFmtIfSupported(Plugin::AudioSampleFormat pluginFormat);
+    bool CheckReformat();
 
     std::unique_ptr<AudioStandard::AudioRenderer> audioRenderer_;
     AudioStandard::AudioRendererParams rendererParams_ {};
     int64_t bitRate_ {0};
+
+    bool needReformat_ {false};
+    uint32_t srcFrameSize_ {0};
+    uint32_t srcBytesPerSample_ {0};
+    Plugin::AudioSampleFormat srcPluginFmt_;
+    AVSampleFormat srcFfmpegFmt_ {AVSampleFormat::AV_SAMPLE_FMT_NONE};
+    std::shared_ptr<SwrContext> swrCtx_ {nullptr};
+    std::vector<uint8_t> resampleCache_ {};
+    std::vector<uint8_t*> resampleChannelAddr_ {};
+    Plugin::AudioAacProfile aacProfile_ {0};
 };
 } // namespace AuSrSinkPlugin
 } // namespace Media
