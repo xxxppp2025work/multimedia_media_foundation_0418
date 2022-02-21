@@ -346,8 +346,6 @@ Status AudioFfmpegEncoderPlugin::SendOutputBuffer()
     Status status = ReceiveBuffer();
     if (status == Status::OK || status == Status::END_OF_STREAM) {
         dataCallback_->OnOutputBufferDone(outBuffer_);
-    } else if (status != Plugin::Status::ERROR_NOT_ENOUGH_DATA) {
-        MEDIA_LOG_E("Dequeue pcm frame from plugin fail: %" PUBLIC_LOG_D32, static_cast<int32_t>(status));
     }
     outBuffer_.reset();
     return status;

@@ -117,7 +117,7 @@ private:
     std::shared_ptr<SwrContext> swrCtx_ {nullptr};
     std::vector<uint8_t> resampleCache_ {};
     std::vector<uint8_t*> resampleChannelAddr_ {};
-    DataCallback* dataCallback_;
+    DataCallback* dataCallback_ {nullptr};
 };
 } // Ffmpeg
 } // namespace Plugin

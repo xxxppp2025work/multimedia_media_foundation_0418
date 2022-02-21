@@ -113,7 +113,7 @@ private:
     std::vector<uint8_t> paddedBuffer_ {};
     size_t paddedBufferSize_ {0};
     std::shared_ptr<Buffer> outBuffer_ {nullptr};
-    DataCallback* dataCallback_;
+    DataCallback* dataCallback_ {nullptr};
 };
 } // namespace Ffmpeg
 } // namespace Plugin
