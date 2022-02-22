@@ -60,7 +60,7 @@ inline static const uint8_t* AudioBufferReadOnlyData(AVBufferPtr& ptr)
 
 void DataPacker::PushData(AVBufferPtr bufferPtr, uint64_t offset)
 {
-    MEDIA_LOG_D("DataPacker PushData begin... buffer (offset %" PUBLIC_LOG_U64 ", size %" PUBLIC_LOG_U32 ")",
+    MEDIA_LOG_D("DataPacker PushData begin... buffer (offset  " PUBLIC_LOG_U64 ", size  " PUBLIC_LOG_U32 ")",
                 offset, AudioBufferSize(bufferPtr));
     OSAL::ScopedLock lock(mutex_);
     size_ += AudioBufferSize(bufferPtr);
@@ -70,7 +70,7 @@ void DataPacker::PushData(AVBufferPtr bufferPtr, uint64_t offset)
         pts_ = bufferPtr->pts;
     }
     que_.emplace_back(std::move(bufferPtr));
-    MEDIA_LOG_D("DataPacker PushData end... dataPacker (offset %" PUBLIC_LOG_U64 ", size %" PUBLIC_LOG_U32 ")",
+    MEDIA_LOG_D("DataPacker PushData end... dataPacker (offset  " PUBLIC_LOG_U64 ", size  " PUBLIC_LOG_U32 ")",
                 bufferOffset_, size_.load());
 }
 
@@ -89,27 +89,27 @@ bool DataPacker::IsDataAvailable(uint64_t offset, uint32_t size, uint64_t &curOf
     uint64_t curOffsetEnd = bufferOffset_ + AudioBufferSize(que_.front());
     if (bufCnt == 1) {
         curOffset = curOffsetEnd;
-        MEDIA_LOG_D("IsDataAvailable bufCnt == 1, result %" PUBLIC_LOG_D32, offsetEnd <= curOffsetEnd);
+        MEDIA_LOG_D("IsDataAvailable bufCnt == 1, result  " PUBLIC_LOG_D32, offsetEnd <= curOffsetEnd);
         return offsetEnd <= curOffsetEnd;
     }
     auto preOffsetEnd = curOffsetEnd;
     for (size_t i = 1; i < bufCnt; ++i) {
         curOffsetEnd = preOffsetEnd + AudioBufferSize(que_[i]);
         if (curOffsetEnd >= offsetEnd) {
-            MEDIA_LOG_D("IsDataAvailable true, last buffer index %" PUBLIC_LOG_ZU ", offsetEnd %" PUBLIC_LOG_U64
-                ", curOffsetEnd %" PUBLIC_LOG_U64, i, offsetEnd, curOffsetEnd);
+            MEDIA_LOG_D("IsDataAvailable true, last buffer index  " PUBLIC_LOG_ZU ", offsetEnd  " PUBLIC_LOG_U64
+                ", curOffsetEnd  " PUBLIC_LOG_U64, i, offsetEnd, curOffsetEnd);
             return true;
         } else {
             preOffsetEnd = curOffsetEnd;
         }
     }
     if (preOffsetEnd >= offsetEnd) {
-        MEDIA_LOG_D("IsDataAvailable true, use all buffers, last buffer index %" PUBLIC_LOG_ZU ", offsetEnd %"
-            PUBLIC_LOG_U64 ", curOffsetEnd %" PUBLIC_LOG_U64, bufCnt - 1, offsetEnd, curOffsetEnd);
+        MEDIA_LOG_D("IsDataAvailable true, use all buffers, last buffer index  " PUBLIC_LOG_ZU ", offsetEnd  "
+            PUBLIC_LOG_U64 ", curOffsetEnd  " PUBLIC_LOG_U64, bufCnt - 1, offsetEnd, curOffsetEnd);
         return true;
     }
     curOffset = preOffsetEnd;
-    MEDIA_LOG_D("IsDataAvailable false, offsetEnd %" PUBLIC_LOG_U64 ", curOffsetEnd %" PUBLIC_LOG_U64,
+    MEDIA_LOG_D("IsDataAvailable false, offsetEnd  " PUBLIC_LOG_U64 ", curOffsetEnd  " PUBLIC_LOG_U64,
                 offsetEnd, curOffsetEnd);
     return false;
 }
@@ -126,7 +126,7 @@ bool DataPacker::PeekRange(uint64_t offset, uint32_t size, AVBufferPtr& bufferPt
 // bufferPtr - 出参
 bool DataPacker::PeekRangeInternal(uint64_t offset, uint32_t size, AVBufferPtr& bufferPtr)
 {
-    MEDIA_LOG_D("DataPacker PeekRange(offset, size) = (%" PUBLIC_LOG PRIu64 ", %"
+    MEDIA_LOG_D("DataPacker PeekRange(offset, size) = ( " PUBLIC_LOG PRIu64 ",  "
                 PUBLIC_LOG PRIu32 ")...", offset, size);
     FALSE_RETURN_V(bufferPtr != nullptr, false);
     assembler_.resize(size);
@@ -221,7 +221,7 @@ bool DataPacker::RepackBuffers(uint64_t offset, uint32_t size, AVBufferPtr& buff
 // 在调用当前接口前需要先调用IsDataAvailable()
 bool DataPacker::GetRange(uint64_t offset, uint32_t size, AVBufferPtr& bufferPtr)
 {
-    MEDIA_LOG_D("DataPacker GetRange(offset, size) = (%" PUBLIC_LOG PRIu64 ", %"
+    MEDIA_LOG_D("DataPacker GetRange(offset, size) = ( " PUBLIC_LOG PRIu64 ",  "
                 PUBLIC_LOG PRIu32 ")...", offset, size);
     OSAL::ScopedLock lock(mutex_);
     if (!bufferPtr) {
@@ -236,7 +236,7 @@ bool DataPacker::GetRange(uint64_t offset, uint32_t size, AVBufferPtr& bufferPtr
 
 AVBufferPtr DataPacker::WrapAssemblerBuffer(uint64_t offset)
 {
-    MEDIA_LOG_D("DataPacker WrapAssemblerBuffer, offset = %" PUBLIC_LOG PRIu64, offset);
+    MEDIA_LOG_D("DataPacker WrapAssemblerBuffer, offset =  " PUBLIC_LOG PRIu64, offset);
     (void)offset;
     auto bufferPtr = std::make_shared<AVBuffer>();
     auto dataPtr = std::shared_ptr<uint8_t>(assembler_.data(), [this](void* ptr) { assembler_.resize(0); });
