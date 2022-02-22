@@ -17,11 +17,6 @@
 #define HISTREAMER_FOUNDATION_LOG_H
 
 #include <cinttypes>
-#include <pthread.h>
-#include <string>
-#include <vector>
-
-#include "error_code.h"
 
 #ifdef MEDIA_OHOS
 #ifndef LOG_DOMAIN

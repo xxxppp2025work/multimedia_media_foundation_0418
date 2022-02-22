@@ -16,14 +16,14 @@
 #define HST_LOG_TAG "AudioDecoderFilter"
 
 #include "audio_decoder_filter.h"
-#include "utils/constants.h"
-#include "utils/memory_helper.h"
-#include "factory/filter_factory.h"
 #include "common/plugin_utils.h"
+#include "foundation/cpp_ext/memory_ext.h"
+#include "factory/filter_factory.h"
+#include "filters/common/dump_buffer.h"
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/core/plugin_manager.h"
 #include "utils/steady_clock.h"
-#include "filters/common/dump_buffer.h"
+#include "utils/constants.h"
 
 namespace {
 constexpr int32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 5;
@@ -176,7 +176,7 @@ ErrorCode AudioDecoderFilter::ConfigureToStartPluginLocked(const std::shared_ptr
     } else {
         MEDIA_LOG_I("using plugin output allocator");
         for (size_t cnt = 0; cnt < bufferCnt; cnt++) {
-            auto buf = MemoryHelper::make_unique<AVBuffer>();
+            auto buf = CppExt::make_unique<AVBuffer>();
             buf->AllocMemory(outAllocator, bufferSize);
             outBufferPool_->Append(std::move(buf));
         }
@@ -268,7 +268,7 @@ ErrorCode AudioDecoderFilter::HandleFrame(const std::shared_ptr<AVBuffer>& buffe
     MEDIA_LOG_D("HandleFrame called");
     auto ret = TranslatePluginStatus(plugin_->QueueInputBuffer(buffer, 0));
     if (ret != ErrorCode::SUCCESS && ret != ErrorCode::ERROR_TIMED_OUT) {
-        MEDIA_LOG_E("Queue input buffer to plugin fail: " PUBLIC_LOG "d", to_underlying(ret));
+        MEDIA_LOG_E("Queue input buffer to plugin fail: " PUBLIC_LOG "d", CppExt::to_underlying(ret));
     }
     return ret;
 }
@@ -285,7 +285,7 @@ ErrorCode AudioDecoderFilter::FinishFrame()
     auto status = plugin_->QueueOutputBuffer(outBuffer, 0);
     if (status != Plugin::Status::OK && status != Plugin::Status::END_OF_STREAM) {
         if (status != Plugin::Status::ERROR_NOT_ENOUGH_DATA) {
-            MEDIA_LOG_E("Dequeue pcm frame from plugin fail: " PUBLIC_LOG_D32, static_cast<int32_t>((status)));
+            MEDIA_LOG_E("Queue output buffer to plugin fail: " PUBLIC_LOG_D32, static_cast<int32_t>((status)));
         }
     }
     MEDIA_LOG_D("end finish frame");
@@ -294,12 +294,13 @@ ErrorCode AudioDecoderFilter::FinishFrame()
 
 void AudioDecoderFilter::OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& input)
 {
-    MEDIA_LOG_I("AudioDecoderFilter::OnInputBufferDone");
+    MEDIA_LOG_D("AudioDecoderFilter::OnInputBufferDone");
 }
 
 void AudioDecoderFilter::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output)
 {
     MEDIA_LOG_D("begin");
+    FALSE_RETURN(output != nullptr);
 
     // push to port
     auto oPort = outPorts_[0];

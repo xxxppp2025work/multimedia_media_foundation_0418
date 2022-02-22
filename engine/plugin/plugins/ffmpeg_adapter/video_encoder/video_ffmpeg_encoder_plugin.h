@@ -72,11 +72,7 @@ public:
 
     Status QueueInputBuffer(const std::shared_ptr<Buffer>& inputBuffer, int32_t timeoutMs) override;
 
-    Status DequeueInputBuffer(std::shared_ptr<Buffer>& inputBuffer, int32_t timeoutMs) override;
-
     Status QueueOutputBuffer(const std::shared_ptr<Buffer>& outputBuffer, int32_t timeoutMs) override;
-
-    Status DequeueOutputBuffer(std::shared_ptr<Buffer>& outputBuffer, int32_t timeoutMs) override;
 
     Status Flush() override;
 
@@ -127,10 +123,10 @@ private:
     std::shared_ptr<AVPacket> cachedPacket_;
     DataCallback* dataCb_ {};
 
-    uint32_t width_;
-    uint32_t height_;
-    uint64_t frameRate_;
-    VideoPixelFormat pixelFormat_;
+    uint32_t width_ {0};
+    uint32_t height_ {0};
+    uint64_t frameRate_ {0};
+    VideoPixelFormat pixelFormat_ {};
 
     mutable OSAL::Mutex avMutex_ {};
     State state_ {State::CREATED};
