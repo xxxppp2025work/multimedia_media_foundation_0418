@@ -61,6 +61,9 @@ Plugin::Status DemuxerFilter::DataSourceImpl::ReadAt(int64_t offset, std::shared
                     "d, offset: %" PUBLIC_LOG PRId64, !buffer, static_cast<int>(expectedLen), offset);
         return Plugin::Status::ERROR_UNKNOWN;
     }
+    if (filter.isLivePlayFinished_) {
+        return Plugin::Status::END_OF_STREAM;
+    }
     Plugin::Status rtv = Plugin::Status::OK;
     switch (filter.pluginState_.load()) {
         case DemuxerState::DEMUXER_STATE_NULL:
@@ -111,6 +114,7 @@ DemuxerFilter::DemuxerFilter(std::string name)
       mediaMetaData_()
 {
     filterType_ = FilterType::DEMUXER;
+    dataPacker_ = std::make_shared<DataPacker>();
     MEDIA_LOG_D("ctor called");
 }
 
@@ -174,9 +178,7 @@ ErrorCode DemuxerFilter::Pause()
 void DemuxerFilter::FlushStart()
 {
     MEDIA_LOG_I("FlushStart entered");
-    if (dataPacker_) {
-        dataPacker_->Flush();
-    }
+    dataPacker_->Flush();
     if (task_) {
         task_->Pause();
     }
@@ -193,6 +195,7 @@ ErrorCode DemuxerFilter::Prepare()
     DUMP_BUFFER2FILE_PREPARE();
 
     pluginState_ = DemuxerState::DEMUXER_STATE_NULL;
+    isLivePlayFinished_ = false;
     Pipeline::WorkMode mode;
     GetInPort(PORT_NAME_DEFAULT)->Activate({Pipeline::WorkMode::PULL, Pipeline::WorkMode::PUSH}, mode);
     if (mode == Pipeline::WorkMode::PULL) {
@@ -207,7 +210,9 @@ ErrorCode DemuxerFilter::Prepare()
 ErrorCode DemuxerFilter::PushData(const std::string& inPort, const AVBufferPtr& buffer, int64_t offset)
 {
     MEDIA_LOG_D("PushData for port: %" PUBLIC_LOG "s", inPort.c_str());
-    if (dataPacker_) {
+    if (buffer->flag & BUFFER_FLAG_EOS) {
+        isLivePlayFinished_ = true;
+    } else {
         dataPacker_->PushData(std::move(buffer), offset);
     }
     return ErrorCode::SUCCESS;
@@ -320,9 +325,6 @@ void DemuxerFilter::ActivatePullMode()
         task_ = std::make_shared<OSAL::Task>("DemuxerFilter");
     }
     task_->RegisterHandler([this] { DemuxerLoop(); });
-    if (!dataPacker_) {
-        dataPacker_ = std::make_shared<DataPacker>();
-    }
     checkRange_ = [this](uint64_t offset, uint32_t size) {
         uint64_t curOffset = offset;
         if (dataPacker_->IsDataAvailable(offset, size, curOffset)) {
@@ -363,9 +365,6 @@ void DemuxerFilter::ActivatePushMode()
 {
     MEDIA_LOG_D("ActivatePushMode called");
     InitTypeFinder();
-    if (!dataPacker_) {
-        dataPacker_ = std::make_shared<DataPacker>();
-    }
     checkRange_ = [this](uint64_t offset, uint32_t size) {
         uint64_t curOffset = offset;
         return dataPacker_->IsDataAvailable(offset, size, curOffset);
