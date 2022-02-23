@@ -16,19 +16,34 @@ if (!hst_is_lite_sys) {
   group("plugin_audio_server_sink") {
     deps = [ ":histreamer_plugin_AudioServerSink" ]
   }
+config("plugin_ffmpeg_adapter_config") {
+  include_dirs = [ "//third_party/ffmpeg" ]
 
+}
   source_set("audio_server_sink") {
     sources = [ "audio_server_sink_plugin.cpp" ]
+    public_configs = [ ":plugin_ffmpeg_adapter_config" ]
     public_deps = [
       "//foundation/multimedia/audio_standard/interfaces/inner_api/native/audiorenderer:audio_renderer",
       "//foundation/multimedia/histreamer/engine/foundation:histreamer_foundation",
       "//foundation/multimedia/histreamer/engine/plugin:histreamer_plugin_intf",
       "//foundation/multimedia/histreamer/engine/utils:histreamer_utils",
     ]
-    public_configs = [
-      "//foundation/multimedia/histreamer:histreamer_presets",
-      "//foundation/multimedia/audio_standard/interfaces/inner_api/native/audiorenderer:audio_renderer_config",
+    public_deps += [ "//third_party/ffmpeg:libohosffmpeg" ]
+    configs += [ "//foundation/multimedia/audio_standard/interfaces/inner_api/native/audiorenderer:audio_renderer_config" ]
+    configs -= [
+      "//build/config/compiler:no_rtti",
+      "//build/config/compiler:no_exceptions",
     ]
+    cflags = [
+      "-fPIC",
+      "-Wall",
+    ]
+    cflags += [
+      "-frtti",
+      "-fexceptions",
+    ]
+    cflags_cc = cflags
   }
 
   # only for standard
