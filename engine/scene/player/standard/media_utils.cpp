@@ -73,5 +73,36 @@ PlayerStates TransStateId2PlayerState(StateId state)
     }
     return playerState;
 }
+
+PlayerSeekMode TransformSeekMode(Plugin::SeekMode mode)
+{
+    switch (mode) {
+        case Plugin::SeekMode::SEEK_NEXT_SYNC:
+            return PlayerSeekMode::SEEK_NEXT_SYNC;
+        case Plugin::SeekMode::SEEK_PREVIOUS_SYNC:
+            return PlayerSeekMode::SEEK_PREVIOUS_SYNC;
+            //Don't know how to map to Plugin::SeekMode
+        case Plugin::SeekMode::SEEK_CLOSEST_SYNC:
+            return PlayerSeekMode::SEEK_CLOSEST_SYNC;
+        case Plugin::SeekMode::SEEK_CLOSEST:
+            return PlayerSeekMode::SEEK_CLOSEST;
+    }
+}
+
+Plugin::SeekMode TransformSeekMode(PlayerSeekMode mode)
+{
+    switch (mode) {
+        case PlayerSeekMode::SEEK_NEXT_SYNC:
+            return Plugin::SeekMode::SEEK_NEXT_SYNC;
+        case PlayerSeekMode::SEEK_PREVIOUS_SYNC:
+            return Plugin::SeekMode::SEEK_PREVIOUS_SYNC;
+            //Don't know how to map to Plugin::SeekMode
+        case PlayerSeekMode::SEEK_CLOSEST_SYNC:
+            return Plugin::SeekMode::SEEK_CLOSEST_SYNC;
+        case PlayerSeekMode::SEEK_CLOSEST:
+            return Plugin::SeekMode::SEEK_CLOSEST;
+    }
+}
+
 }  // namespace Media
 }  // namespace OHOS

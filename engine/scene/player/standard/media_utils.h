@@ -24,6 +24,8 @@ namespace OHOS {
 namespace Media {
 int TransErrorCode(ErrorCode errorCode);
 PlayerStates TransStateId2PlayerState(StateId state);
+PlayerSeekMode TransformSeekMode(Plugin::SeekMode mode);
+Plugin::SeekMode TransformSeekMode(PlayerSeekMode mode);
 }  // namespace Media
 }  // namespace OHOS
 

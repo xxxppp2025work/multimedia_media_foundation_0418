@@ -348,7 +348,7 @@ ErrorCode HiPlayerImpl::DoStop()
     return ret;
 }
 
-ErrorCode HiPlayerImpl::DoSeek(bool allowed, int64_t hstTime)
+ErrorCode HiPlayerImpl::DoSeek(bool allowed, int64_t hstTime, PlayerSeekMode mode)
 {
     PROFILE_BEGIN();
     auto rtv = allowed && hstTime >= 0 ? ErrorCode::SUCCESS : ErrorCode::ERROR_INVALID_OPERATION;
@@ -359,7 +359,7 @@ ErrorCode HiPlayerImpl::DoSeek(bool allowed, int64_t hstTime)
         pipeline_->FlushEnd();
         PROFILE_END("Flush end");
         PROFILE_RESET();
-        rtv = demuxer_->SeekTo(hstTime);
+        rtv = demuxer_->SeekTo(hstTime, TransformSeekMode(mode));
         if (rtv == ErrorCode::SUCCESS) {
             mediaStats_.ReceiveEvent(EventType::EVENT_AUDIO_PROGRESS, hstTime);
             mediaStats_.ReceiveEvent(EventType::EVENT_VIDEO_PROGRESS, hstTime);

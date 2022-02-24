@@ -19,6 +19,7 @@
 #include <memory>
 #include "pipeline/core/error_code.h"
 #include "plugin/common/media_source.h"
+#include "player.h"
 
 namespace OHOS {
 namespace Media {
@@ -61,10 +62,11 @@ public:
         return ErrorCode::SUCCESS;
     }
 
-    virtual ErrorCode DoSeek(bool allowed, int64_t hstTime)
+    virtual ErrorCode DoSeek(bool allowed, int64_t hstTime, PlayerSeekMode mode)
     {
         (void)allowed;
         (void)hstTime;
+        (void)mode;
         return ErrorCode::SUCCESS;
     }
 

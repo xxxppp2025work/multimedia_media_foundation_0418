@@ -18,6 +18,7 @@
 #include "state.h"
 #include "pipeline/core/event.h"
 #include "foundation/log.h"
+#include "standard/media_utils.h"
 
 namespace OHOS {
 namespace Media {
@@ -68,10 +69,10 @@ std::tuple<ErrorCode, Action> State::Resume()
 {
     return {ErrorCode::ERROR_INVALID_OPERATION, Action::ACTION_BUTT};
 }
-std::tuple<ErrorCode, Action> State::Seek(const Plugin::Any& param)
+std::tuple<ErrorCode, Action> State::Seek(const Plugin::Any& param, Plugin::SeekMode mode)
 {
     (void)param;
-    executor_.DoSeek(false, 0);
+    executor_.DoSeek(false, 0, TransformSeekMode(mode));
     return {ErrorCode::ERROR_INVALID_OPERATION, Action::ACTION_BUTT};
 }
 std::tuple<ErrorCode, Action> State::SetAttribute()
@@ -104,7 +105,7 @@ std::tuple<ErrorCode, Action> State::DispatchIntent(Intent intent, const Plugin:
             std::tie(rtv, nextAction) = SetSource(param);
             break;
         case Intent::SEEK:
-            std::tie(rtv, nextAction) = Seek(param);
+            std::tie(rtv, nextAction) = Seek(param, Plugin::SeekMode::SEEK_CLOSEST);
             break;
         case Intent::PLAY:
             std::tie(rtv, nextAction) = Play();
@@ -137,5 +138,6 @@ std::tuple<ErrorCode, Action> State::DispatchIntent(Intent intent, const Plugin:
                 intentDesc_.at(intent).c_str(), name_.c_str(), actionDesc_.at(nextAction).c_str());
     return {rtv, nextAction};
 }
+
 } // namespace Media
 } // namespace OHOS

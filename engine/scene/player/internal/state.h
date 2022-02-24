@@ -24,6 +24,7 @@
 #include "foundation/log.h"
 #include "pipeline/core/error_code.h"
 #include "play_executor.h"
+#include "player.h"
 
 namespace OHOS {
 namespace Media {
@@ -74,7 +75,7 @@ public:
     virtual std::tuple<ErrorCode, Action> Stop();
     virtual std::tuple<ErrorCode, Action> Pause();
     virtual std::tuple<ErrorCode, Action> Resume();
-    virtual std::tuple<ErrorCode, Action> Seek(const Plugin::Any& param);
+    virtual std::tuple<ErrorCode, Action> Seek(const Plugin::Any& param, Plugin::SeekMode mode);
     virtual std::tuple<ErrorCode, Action> SetAttribute();
     virtual std::tuple<ErrorCode, Action> OnReady();
     virtual std::tuple<ErrorCode, Action> OnError(const Plugin::Any& param) final;
