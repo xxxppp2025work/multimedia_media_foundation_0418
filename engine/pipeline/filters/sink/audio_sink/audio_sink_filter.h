@@ -18,14 +18,13 @@
 
 #include <atomic>
 
-#include "foundation/error_code.h"
 #include "osal/thread/condition_variable.h"
 #include "osal/thread/mutex.h"
 #include "pipeline/core/clock_provider.h"
+#include "pipeline/core/error_code.h"
 #include "pipeline/core/filter_base.h"
 #include "plugin/core/audio_sink.h"
 #include "plugin/core/plugin_info.h"
-#include "utils/utils.h"
 
 namespace OHOS {
 namespace Media {
@@ -56,7 +55,7 @@ public:
      * @param offset always ignore this parameter
      * @return
      */
-    ErrorCode PushData(const std::string& inPort, AVBufferPtr buffer, int64_t offset) override;
+    ErrorCode PushData(const std::string& inPort, const AVBufferPtr& buffer, int64_t offset) override;
 
     ErrorCode Start() override;
     ErrorCode Stop() override;
