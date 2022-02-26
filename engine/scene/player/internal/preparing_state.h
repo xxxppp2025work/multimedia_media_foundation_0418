@@ -17,8 +17,8 @@
 #define HISTREAMER_HIPLAYER_PREPARE_STATE_H
 
 #include <memory>
-#include "foundation/error_code.h"
 #include "foundation/log.h"
+#include "pipeline/core/error_code.h"
 #include "play_executor.h"
 #include "state.h"
 
@@ -34,7 +34,7 @@ public:
 
     std::tuple<ErrorCode, Action> Enter(Intent intent) override
     {
-        MEDIA_LOG_D("Enter state: %" PUBLIC_LOG "s", name_.c_str());
+        MEDIA_LOG_D("Enter state: " PUBLIC_LOG "s", name_.c_str());
         (void)intent;
         Action nextAction = Action::ACTION_BUTT;
         auto rtv = executor_.PrepareFilters();
