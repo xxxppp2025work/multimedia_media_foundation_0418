@@ -51,8 +51,6 @@ public:
 
     Media::Plugin::Status Stop() override;
 
-    bool IsParameterSupported(Media::Plugin::Tag tag) override;
-
     Media::Plugin::Status GetParameter(Media::Plugin::Tag tag, Media::Plugin::ValueType& value) override;
 
     Media::Plugin::Status SetParameter(Media::Plugin::Tag tag, const Media::Plugin::ValueType& value) override;
@@ -77,7 +75,7 @@ public:
 
     Media::Plugin::Status Resume() override;
 
-    Media::Plugin::Status GetLatency(uint64_t& ms) override;
+    Media::Plugin::Status GetLatency(uint64_t& hstTime) override;
 
     Media::Plugin::Status GetFrameSize(size_t& size) override;
 
