@@ -62,6 +62,8 @@ protected:
         return err;
     }
 
+    Plugin::ThreadMode threadMode_ {Plugin::ThreadMode::SYNC};
+
     std::shared_ptr<Plugin::Codec> plugin_ {};
 };
 } // namespace Pipeline
