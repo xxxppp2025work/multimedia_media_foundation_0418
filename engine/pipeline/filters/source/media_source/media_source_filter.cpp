@@ -317,6 +317,14 @@ bool MediaSourceFilter::GetProtocolByUri()
             uri_ = fullPath;
         }
     }
+    if (g_protocolStringToType[protocol_] == ProtocolType::FILE) {
+        MEDIA_LOG_D("GetProtocolByUri before " PUBLIC_LOG_S,uri_.c_str());
+        auto posPath = uri_.find("file://");
+        if(posPath != std::string::npos) {
+            uri_ = uri_.substr(posPath + strlen("file://"), uri_.length() - posPath - strlen("file://"));
+        }
+    }
+    MEDIA_LOG_D("GetProtocolByUri end " PUBLIC_LOG_S,uri_.c_str());
     return ret;
 }
 
