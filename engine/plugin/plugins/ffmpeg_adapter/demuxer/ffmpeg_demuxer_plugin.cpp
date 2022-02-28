@@ -508,13 +508,9 @@ int ConvertSeekModeToFFmpeg(SeekMode mode)
             seekFlag = AVSEEK_FLAG_BACKWARD;
             break;
         case SeekMode::SEEK_NEXT_SYNC:
-            seekFlag = 0;
-            break;
         case SeekMode::SEEK_CLOSEST_SYNC:
-            seekFlag = AVSEEK_FLAG_BACKWARD;
-            break;
         case SeekMode::SEEK_CLOSEST:
-            seekFlag = AVSEEK_FLAG_BACKWARD;
+            seekFlag = 0;
             break;
         default:
             MEDIA_LOG_W("unsupported seekmode: " PUBLIC_LOG "d, using backward mode instead.",

@@ -19,11 +19,15 @@
 #include <memory>
 #include "pipeline/core/error_code.h"
 #include "plugin/common/media_source.h"
-#include "player.h"
 
 namespace OHOS {
 namespace Media {
 using MediaSource = Plugin::MediaSource;
+
+struct SeekInfo {
+    int64_t hstTime;
+    Plugin::SeekMode mode;
+};
 
 class PlayExecutor {
 public:
@@ -62,7 +66,7 @@ public:
         return ErrorCode::SUCCESS;
     }
 
-    virtual ErrorCode DoSeek(bool allowed, int64_t hstTime, PlayerSeekMode mode)
+    virtual ErrorCode DoSeek(bool allowed, int64_t hstTime, Plugin::SeekMode mode)
     {
         (void)allowed;
         (void)hstTime;

@@ -21,7 +21,6 @@
 #include "pipeline/core/error_code.h"
 #include "play_executor.h"
 #include "state.h"
-#include "standard/media_utils.h"
 
 namespace OHOS {
 namespace Media {
@@ -50,12 +49,13 @@ public:
         return {ErrorCode::SUCCESS, Action::ACTION_BUTT};
     }
 
-    std::tuple<ErrorCode, Action> Seek(const Plugin::Any& param, Plugin::SeekMode mode) override
+    std::tuple<ErrorCode, Action> Seek(const Plugin::Any& param) override
     {
         MEDIA_LOG_D("Seek in playing state.");
         std::tuple<ErrorCode, Action> err {ErrorCode::ERROR_INVALID_PARAMETER_TYPE, Action::ACTION_BUTT};
-        FALSE_RETURN_V(param.SameTypeWith(typeid(int64_t)), err);
-        auto ret = executor_.DoSeek(true, Plugin::AnyCast<int64_t>(param), TransformSeekMode(mode));
+        FALSE_RETURN_V(param.SameTypeWith(typeid(SeekInfo)), err);
+        auto info = Plugin::AnyCast<SeekInfo>(param);
+        auto ret = executor_.DoSeek(true, info.hstTime, info.mode);
         return {ret, Action::ACTION_BUTT};
     }
 
