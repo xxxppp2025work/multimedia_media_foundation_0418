@@ -27,9 +27,8 @@
 #include "osal/thread/mutex.h"
 #include "osal/thread/task.h"
 #include "utils/blocking_queue.h"
-#include "utils/utils.h"
-#include "foundation/error_code.h"
 #include "pipeline/core/clock_provider.h"
+#include "pipeline/core/error_code.h"
 #include "pipeline/core/filter_base.h"
 #include "plugin/core/plugin_info.h"
 #include "plugin/core/video_sink.h"
@@ -64,7 +63,7 @@ public:
      * @param offset always ignore this parameter
      * @return
      */
-    ErrorCode PushData(const std::string& inPort, AVBufferPtr buffer, int64_t offset) override;
+    ErrorCode PushData(const std::string& inPort, const AVBufferPtr& buffer, int64_t offset) override;
 
     ErrorCode Start() override;
     ErrorCode Stop() override;
