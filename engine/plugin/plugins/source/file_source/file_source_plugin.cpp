@@ -231,7 +231,7 @@ Status FileSourcePlugin::ParseFileName(const std::string& uri)
         }
         pos += 5; // 5: offset
         if (uri.find("///", pos) != std::string::npos) {
-            pos += 3; // 3: offset
+            pos += 2; // 2: offset
         } else if (uri.find("//", pos) != std::string::npos) {
             pos += 2;                 // 2: offset
             pos = uri.find('/', pos); // skip host name
@@ -245,6 +245,12 @@ Status FileSourcePlugin::ParseFileName(const std::string& uri)
     } else {
         fileName_ = uri;
     }
+#ifdef WIN32
+    auto pos = fileName_.find('|') ;
+    if (pos != std::string::npos) {
+        fileName_[pos+1] = ':';
+    }
+#endif
     MEDIA_LOG_D("fileName_: " PUBLIC_LOG "s", fileName_.c_str());
     return Status::OK;
 }
