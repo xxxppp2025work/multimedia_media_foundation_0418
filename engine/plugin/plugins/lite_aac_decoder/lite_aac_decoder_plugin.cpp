@@ -62,18 +62,13 @@ void UpdateInCaps(CodecPluginDef& definition)
 {
     CapabilityBuilder capBuilder;
     capBuilder.SetMime(OHOS::Media::MEDIA_MIME_AUDIO_AAC);
-    DiscreteCapability<uint32_t> values { 96000, 88200, 64000, 48000, 44100, 32000, 24000,
-                                          22050, 16000, 12000, 11025, 8000, 7350 };
-    capBuilder.SetAudioSampleRateList(values);
-    DiscreteCapability<AudioChannelLayout> channelLayoutValues {AudioChannelLayout::MONO,
-                                                                AudioChannelLayout::STEREO};
-    capBuilder.SetAudioChannelLayoutList(channelLayoutValues);
-    DiscreteCapability<AudioSampleFormat> sampleFmtValues {AudioSampleFormat::S16};
-    capBuilder.SetAudioSampleFormatList(sampleFmtValues);
-    DiscreteCapability<AudioAacProfile> aacProfileValues {AudioAacProfile::LC};
-    capBuilder.SetAudioAacProfileList(aacProfileValues);
-    DiscreteCapability<AudioAacStreamFormat> aacStreamFmtValues {AudioAacStreamFormat::MP4ADTS};
-    capBuilder.SetAudioAacStreamFormatList(aacStreamFmtValues)s);
+    capBuilder.SetAudioSampleRateList({ 96000, 88200, 64000, 48000, 44100, 32000, 24000,
+                                        22050, 16000, 12000, 11025, 8000, 7350 });
+    capBuilder.SetAudioChannelLayoutList({AudioChannelLayout::MONO,
+                                          AudioChannelLayout::STEREO});
+    capBuilder.SetAudioSampleFormatList({AudioSampleFormat::S16});
+    capBuilder.SetAudioAacProfileList({AudioAacProfile::LC});
+    capBuilder.SetAudioAacStreamFormatList({AudioAacStreamFormat::MP4ADTS});
     definition.inCaps.push_back(capBuilder.Build());
 }
 

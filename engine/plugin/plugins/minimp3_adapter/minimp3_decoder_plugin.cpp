@@ -263,14 +263,13 @@ Status RegisterDecoderPlugin(const std::shared_ptr<Register>& reg)
 void UpdateInCaps(CodecPluginDef& definition)
 {
     CapabilityBuilder capBuilder;
-    capBuilder.SetMime("audio/unknown");
     capBuilder.SetMime(OHOS::Media::MEDIA_MIME_AUDIO_MPEG)
-            .SetAudioMpegVersion(1)
-            .SetAudioMpegLayerRange(1,3); // 3
+        .SetAudioMpegVersion(1)
+        .SetAudioMpegLayerRange(1,3); // 3
     DiscreteCapability<uint32_t> values = {8000, 16000, 22050, 44100, 48000, 32000}; // 8000, 16000 etc. sample rates
     capBuilder.SetAudioSampleRateList(values);
     DiscreteCapability<AudioChannelLayout> channelLayoutValues = {
-            AudioChannelLayout::MONO, AudioChannelLayout::STEREO};
+        AudioChannelLayout::MONO, AudioChannelLayout::STEREO};
     capBuilder.SetAudioChannelLayoutList(channelLayoutValues);
     definition.inCaps.push_back(capBuilder.Build());
 }
