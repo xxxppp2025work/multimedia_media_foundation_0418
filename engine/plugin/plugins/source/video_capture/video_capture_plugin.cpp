@@ -203,7 +203,7 @@ Status VideoCapturePlugin::SetParameter(Tag tag, const ValueType& value)
         }
         case Tag::VIDEO_CAPTURE_RATE: {
             if (value.SameTypeWith(typeid(double))) {
-                captureRate_ = Plugin::AnyCast<uint32_t>(value);
+                captureRate_ = Plugin::AnyCast<double>(value);
             }
             break;
         }
