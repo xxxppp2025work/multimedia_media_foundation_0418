@@ -45,7 +45,7 @@ set(SRC
         ${UT_TEST_PLUGINS}
         ${3RDPARTY_SRCS}
         ../main.cpp
-        )
+        ../../engine/pipeline/filters/codec/async_codec_filter.cpp ../../engine/pipeline/filters/codec/async_codec_filter.h ../../engine/pipeline/filters/codec/sync_codec_filter.cpp ../../engine/pipeline/filters/codec/sync_codec_filter.h ../../engine/pipeline/filters/codec/audio_decoder/audio_async_decoder_filter.cpp ../../engine/pipeline/filters/codec/audio_decoder/audio_async_decoder_filter.h ../../engine/pipeline/filters/codec/audio_decoder/audio_sync_decoder_filter.cpp ../../engine/pipeline/filters/codec/audio_decoder/audio_sync_decoder_filter.h ../../engine/pipeline/filters/codec/video_decoder/video_async_decoder_filter.cpp ../../engine/pipeline/filters/codec/video_decoder/video_async_decoder_filter.h)
 
 add_executable(HiStreamerUtTests ${SRC})
 
