@@ -17,12 +17,13 @@
 
 #include "sdl_audio_sink_plugin.h"
 #include <functional>
+#include "foundation/cpp_ext/memory_ext.h"
 #include "foundation/log.h"
+#include "foundation/pre_defines.h"
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/common/plugin_buffer.h"
 #include "plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
 #include "utils/constants.h"
-#include "utils/utils.h"
 
 namespace {
 using namespace OHOS::Media::Plugin;
@@ -138,7 +139,7 @@ Status SdlAudioSinkPlugin::Prepare()
     int outChannels = av_get_channel_layout_nb_channels(outChannelLayout);
     avFrameSize_ = av_samples_get_buffer_size(nullptr, outChannels, samplesPerFrame_, outSampleFmt, 1);
 
-    rb = MemoryHelper::make_unique<RingBuffer>(avFrameSize_ * 10); // 最大缓存10帧
+    rb = CppExt::make_unique<RingBuffer>(avFrameSize_ * 10); // 最大缓存10帧
     rb->Init();
 
     wantedSpec_.freq = sampleRate_;
@@ -148,7 +149,7 @@ Status SdlAudioSinkPlugin::Prepare()
     wantedSpec_.silence = 0;
     wantedSpec_.callback = SDLAudioCallback;
     if (SDL_OpenAudio(&wantedSpec_, nullptr) < 0) {
-        MEDIA_LOG_E("sdl cannot open audio with error: %" PUBLIC_LOG "s", SDL_GetError());
+        MEDIA_LOG_E("sdl cannot open audio with error: " PUBLIC_LOG "s", SDL_GetError());
         return Status::ERROR_UNKNOWN;
     }
 
@@ -158,9 +159,9 @@ Status SdlAudioSinkPlugin::Prepare()
         return Status::ERROR_NO_MEMORY;
     }
     AVSampleFormat sampleFormat = TranslateFormat(audioFormat_);
-    MEDIA_LOG_I("configure swr with outChannelLayout 0x%" PUBLIC_LOG "lx, outSampleFmt %" PUBLIC_LOG "d, "
-                "outSampleRate %" PUBLIC_LOG "d inChannelLayout 0x%" PUBLIC_LOG "lx, "
-                "inSampleFormat %" PUBLIC_LOG "d, inSampleRate %" PUBLIC_LOG "d",
+    MEDIA_LOG_I("configure swr with outChannelLayout 0x" PUBLIC_LOG "lx, outSampleFmt " PUBLIC_LOG "d, "
+                "outSampleRate " PUBLIC_LOG "d inChannelLayout 0x" PUBLIC_LOG "lx, "
+                "inSampleFormat " PUBLIC_LOG "d, inSampleRate " PUBLIC_LOG "d",
                 outChannelLayout, outSampleFmt, sampleRate_, channelMask_, sampleFormat, sampleRate_);
     swrContext = swr_alloc_set_opts(swrContext, outChannelLayout, outSampleFmt, sampleRate_, channelMask_, sampleFormat,
                                     sampleRate_, 0, nullptr);
@@ -197,12 +198,6 @@ Status SdlAudioSinkPlugin::Stop()
     SDL_CloseAudio();
     SDL_Quit();
     return Status::OK;
-}
-
-bool SdlAudioSinkPlugin::IsParameterSupported(Tag tag)
-{
-    UNUSED_VARIABLE(tag);
-    return false;
 }
 
 Status SdlAudioSinkPlugin::GetParameter(Tag tag, ValueType& value)
@@ -377,7 +372,7 @@ void SdlAudioSinkPlugin::AudioCallback(void* userdata, uint8_t* stream, int len)
     SDL_memset(stream, 0, len);
     SDL_MixAudio(stream, mixCache_.data(), realLen, volume_);
     SDL_PauseAudio(0);
-    MEDIA_LOG_D("sdl audio callback end with %" PUBLIC_LOG "zu", realLen);
+    MEDIA_LOG_D("sdl audio callback end with " PUBLIC_LOG "zu", realLen);
 }
 } // namespace Plugin
 } // namespace Media
