@@ -62,7 +62,7 @@ protected:
         return err;
     }
 
-    Plugin::ThreadMode threadMode_ {Plugin::ThreadMode::SYNC};
+    Plugin::ThreadMode threadMode_ {Plugin::ThreadMode::ASYNC};
 
     std::shared_ptr<Plugin::Codec> plugin_ {};
 };
