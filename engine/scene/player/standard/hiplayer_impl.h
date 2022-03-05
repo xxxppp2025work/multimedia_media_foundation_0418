@@ -32,7 +32,8 @@
 //#include "pipeline/filters/codec/audio_decoder/audio_decoder_filter.h"
 #include "pipeline/filters/codec/audio_decoder/audio_async_decoder_filter.h"
 #ifdef VIDEO_SUPPORT
-#include "pipeline/filters/codec/video_decoder/video_decoder_filter.h"
+//#include "pipeline/filters/codec/video_decoder/video_decoder_filter.h"
+#include "pipeline/filters/codec/video_decoder/video_async_decoder_filter.h"
 #include "pipeline/filters/sink/video_sink/video_sink_filter.h"
 #endif
 #include "pipeline/filters/sink/audio_sink/audio_sink_filter.h"
@@ -129,7 +130,8 @@ private:
     std::shared_ptr<Pipeline::AudioAsyncDecoderFilter> audioDecoder_;
     std::shared_ptr<Pipeline::AudioSinkFilter> audioSink_;
 #ifdef VIDEO_SUPPORT
-    std::shared_ptr<Pipeline::VideoDecoderFilter> videoDecoder_;
+    std::shared_ptr<Pipeline::VideoAsyncDecoderFilter> videoDecoder_;
+    //std::shared_ptr<Pipeline::VideoDecoderFilter> videoDecoder_;
     std::shared_ptr<Pipeline::VideoSinkFilter> videoSink_;
 #endif
     std::unordered_map<std::string, std::shared_ptr<Pipeline::AudioAsyncDecoderFilter>> audioDecoderMap_;
