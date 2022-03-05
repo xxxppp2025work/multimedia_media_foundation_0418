@@ -438,7 +438,7 @@ ErrorCode HiPlayerImpl::SetVolume(float volume)
 PFilter HiPlayerImpl::CreateAudioDecoder(const std::string& desc)
 {
     if (!audioDecoderMap_[desc]) {
-        audioDecoderMap_[desc] = FilterFactory::Instance().CreateFilterWithType<AudioDecoderFilter>(
+        audioDecoderMap_[desc] = FilterFactory::Instance().CreateFilterWithType<AudioAsyncDecoderFilter>(
             "builtin.player.audiodecoder", "audiodecoder-" + desc);
         // set parameters to decoder.
     }
