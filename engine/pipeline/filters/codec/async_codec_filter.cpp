@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2022 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -24,8 +24,6 @@
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
-static int32_t RETRY_TIMES = 3;
-static uint32_t DEFAULT_TRY_DECODE_TIME = 10;
 const uint32_t DEFAULT_OUT_BUFFER_POOL_SIZE_VIDEO = 8;
 
 AsyncCodecFilter::AsyncCodecFilter(const std::string &name): CodecFilterBase(name)
@@ -103,36 +101,35 @@ ErrorCode AsyncCodecFilter::Prepare()
         pushTask_ = std::make_shared<OHOS::Media::OSAL::Task>("decPushThread");
         pushTask_->RegisterHandler([this] { FinishFrame(); });
     }
+
     auto err = FilterBase::Prepare();
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(err, "Async codec prepare error because of filter base prepare error");
     return ErrorCode::SUCCESS;
 }
 
 bool AsyncCodecFilter::Negotiate(const std::string& inPort,
-                                        const std::shared_ptr<const Plugin::Capability>& upstreamCap,
-                                        Plugin::Capability& negotiatedCap,
-                                        const Plugin::TagMap& upstreamParams,
-                                        Plugin::TagMap& downstreamParams)
+                                 const std::shared_ptr<const Plugin::Capability>& upstreamCap,
+                                 Plugin::Capability& negotiatedCap,
+                                 const Plugin::TagMap& upstreamParams,
+                                 Plugin::TagMap& downstreamParams)
 {
-    PROFILE_BEGIN("audio/video async codec negotiate start");
+    PROFILE_BEGIN("async codec negotiate start");
     FALSE_RET_V_MSG_W(state_ == FilterState::PREPARING, false, "filter is not preparing when negotiate");
     auto targetOutPort = GetRouteOutPort(inPort);
     FALSE_RET_V_MSG_W(targetOutPort != nullptr, false, "decoder outPort is not found");
     std::shared_ptr<Plugin::PluginInfo> selectedPluginInfo = nullptr;
     bool atLeastOutCapMatched = false;
     auto candidatePlugins = FindAvailablePlugins(*upstreamCap, Plugin::PluginType::CODEC);
-    // video need to get the max buffer num from plugin capability when use hdi as codec plugin interfaces
+
+    // if video, need to get the max buffer num from plugin capability when use hdi as codec plugin interfaces
     Plugin::TagMap proposeParams = upstreamParams;
     proposeParams.insert({Plugin::Tag::VIDEO_MAX_SURFACE_NUM,
                           static_cast<uint32_t>(DEFAULT_OUT_BUFFER_POOL_SIZE_VIDEO)});
+
     for (const auto& candidate : candidatePlugins) {
         FALSE_LOG_MSG_E(!candidate.first->outCaps.empty(),
                         "plugin " PUBLIC_LOG_S " has no out caps", candidate.first->name.c_str());
         for (const auto& outCap : candidate.first->outCaps) { // each codec plugin should have at least one out cap
-            if (outCap.keys.count(Capability::Key::AUDIO_SAMPLE_FORMAT) == 0) {
-                MEDIA_LOG_W("decoder plugin must specify sample format in out caps");
-                continue;
-            }
             auto thisOut = std::make_shared<Plugin::Capability>();
             if (!MergeCapabilityKeys(*upstreamCap, outCap, *thisOut)) {
                 MEDIA_LOG_W("one of out cap of plugin " PUBLIC_LOG_S " mismatch upstream cap",
@@ -162,43 +159,10 @@ bool AsyncCodecFilter::Negotiate(const std::string& inPort,
                                                         [](const std::string& name)-> std::shared_ptr<Plugin::Codec> {
                                                             return Plugin::PluginManager::Instance().CreateCodecPlugin(name);
                                                         });
-    PROFILE_END("audio/video decoder negotiate end");
+    PROFILE_END("decoder negotiate end");
     return res;
 }
 
-bool AsyncCodecFilter::Configure(const std::string &inPort, const std::shared_ptr<const Plugin::Meta> &upstreamMeta)
-{
-    PROFILE_BEGIN("Async codec configure begin");
-    MEDIA_LOG_I("receive upstream meta " PUBLIC_LOG_S, Meta2String(*upstreamMeta).c_str());
-    FALSE_RET_V_MSG_E(plugin_ != nullptr && pluginInfo_ != nullptr, false,
-                      "can't configure decoder when no plugin available");
-    if (upstreamMeta->GetString(Plugin::MetaID::MIME, vdecFormat_.mime)) {
-        MEDIA_LOG_D("mime: " PUBLIC_LOG "s", vdecFormat_.mime.c_str());
-    }
-    auto thisMeta = std::make_shared<Plugin::Meta>();
-    FALSE_RET_V_MSG_E(MergeMetaWithCapability(*upstreamMeta, capNegWithDownstream_, *thisMeta), false,
-                      "can't configure decoder plugin since meta is not compatible with negotiated caps");
-    auto targetOutPort = GetRouteOutPort(inPort);
-    FALSE_RET_V_MSG_E(targetOutPort != nullptr, false, "encoder out port is not found");
-    FALSE_RET_V_MSG_E(targetOutPort->Configure(thisMeta), false, "fail to configure downstream");
-    auto err = ConfigureToStartPluginLocked(thisMeta);
-    if (err != ErrorCode::SUCCESS) {
-        MEDIA_LOG_E("decoder configure error");
-        OnEvent({name_, EventType::EVENT_ERROR, err});
-        return false;
-    }
-    if (handleFrameTask_) {
-        handleFrameTask_->Start();
-    }
-    if (pushTask_) {
-        pushTask_->Start();
-    }
-    state_ = FilterState::READY;
-    OnEvent({name_, EventType::EVENT_READY, err});
-    MEDIA_LOG_I("audio decoder send EVENT_READY");
-    PROFILE_END("Audio decoder configure end");
-    return true;
-}
 std::shared_ptr<Allocator> AsyncCodecFilter::DecideOutPutAllocator()
 {
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
@@ -279,7 +243,7 @@ void AsyncCodecFilter::FlushEnd()
 
 ErrorCode AsyncCodecFilter::Stop()
 {
-    MEDIA_LOG_I("AudioDecoderFilter stop start.");
+    MEDIA_LOG_D("AsyncCodecFilter stop start.");
     // 先改变底层状态 然后停掉上层线程 否则会产生死锁
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->Flush()), "Flush plugin fail");
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->Stop()), "Stop plugin fail");
@@ -291,7 +255,7 @@ ErrorCode AsyncCodecFilter::Stop()
         handleFrameTask_->Pause();
     }
     outBufPool_.reset();
-    MEDIA_LOG_I("AudioDecoderFilter stop end.");
+    MEDIA_LOG_D("AsyncCodecFilter stop end.");
     return FilterBase::Stop();
 }
 
@@ -305,33 +269,6 @@ void AsyncCodecFilter::HandleFrame()
     }
     HandleOneFrame(oneBuffer);
     MEDIA_LOG_D("HandleFrame finished");
-}
-
-void AsyncCodecFilter::HandleOneFrame(const std::shared_ptr<AVBuffer>& data)
-{
-    MEDIA_LOG_D("HandleOneFrame called");
-    Plugin::Status status = Plugin::Status::OK;
-    int32_t retryCnt = 0;
-    do {
-        status = plugin_->QueueInputBuffer(data, 0);
-        if (status == Plugin::Status::OK) {
-            break;
-        }
-        if (status == Plugin::Status::ERROR_TIMED_OUT) {
-            MEDIA_LOG_I("queue input buffer timeout, will retry");
-        }
-        retryCnt++;
-        if (retryCnt <= RETRY_TIMES) {
-            OSAL::SleepFor(DEFAULT_TRY_DECODE_TIME);
-        } else {
-            break;
-        }
-        MEDIA_LOG_D("Send data to plugin error: " PUBLIC_LOG "d", ret);
-    } while (true);
-    if (status != Plugin::Status::OK) {
-        MEDIA_LOG_W("queue input buffer with error %d, ignore this buffer", status);
-    }
-    MEDIA_LOG_D("HandleOneFrame finished");
 }
 
 void AsyncCodecFilter::FinishFrame()
@@ -357,33 +294,6 @@ void AsyncCodecFilter::FinishFrame()
     MEDIA_LOG_D("Async end finish frame");
 }
 
-ErrorCode AsyncCodecFilter::ConfigureVideoPluginParams()
-{
-    if (SetPluginParameterLocked(Tag::VIDEO_WIDTH, vdecFormat_.width) != ErrorCode::SUCCESS) {
-        MEDIA_LOG_W("Set width to plugin fail");
-        return ErrorCode::ERROR_UNKNOWN;
-    }
-    if (SetPluginParameterLocked(Tag::VIDEO_HEIGHT, vdecFormat_.height) != ErrorCode::SUCCESS) {
-        MEDIA_LOG_W("Set height to plugin fail");
-        return ErrorCode::ERROR_UNKNOWN;
-    }
-    if (SetPluginParameterLocked(Tag::VIDEO_PIXEL_FORMAT, vdecFormat_.format) != ErrorCode::SUCCESS) {
-        MEDIA_LOG_W("Set pixel format to plugin fail");
-        return ErrorCode::ERROR_UNKNOWN;
-    }
-    // Optional: codec extra data
-    if (vdecFormat_.codecConfig.size() > 0) {
-        if (SetPluginParameterLocked(Tag::MEDIA_CODEC_CONFIG, std::move(vdecFormat_.codecConfig)) !=
-            ErrorCode::SUCCESS) {
-            MEDIA_LOG_W("Set bitrate to plugin fail");
-        }
-    }
-    MEDIA_LOG_D("ConfigurePluginParams success, mime: " PUBLIC_LOG "s, width: " PUBLIC_LOG "u, height: "
-                        PUBLIC_LOG "u, format: " PUBLIC_LOG "u",
-                vdecFormat_.mime.c_str(), vdecFormat_.width, vdecFormat_.height, vdecFormat_.format);
-    return ErrorCode::SUCCESS;
-}
-
 ErrorCode AsyncCodecFilter::ConfigurePlugin()
 {
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->SetCallback(this)),
@@ -392,10 +302,15 @@ ErrorCode AsyncCodecFilter::ConfigurePlugin()
                                    "Set plugin callback fail");
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->SetParameter(Tag::THREAD_MODE, threadMode_)),
                                    "Set plugin callback fail");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(ConfigureVideoPluginParams(), "Configure plugin params error");
+    RETURN_ERR_MESSAGE_LOG_IF_FAIL(ConfigurePluginParams(), "Configure plugin params error");
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(QueueAllBufferInPoolToPluginLocked(), "Configure plugin output buffers error");
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->Prepare()), "Prepare plugin fail");
     return TranslatePluginStatus(plugin_->Start());
+}
+
+ErrorCode AsyncCodecFilter::ConfigurePluginParams()
+{
+    return ErrorCode::SUCCESS;
 }
 
 void AsyncCodecFilter::OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& input)

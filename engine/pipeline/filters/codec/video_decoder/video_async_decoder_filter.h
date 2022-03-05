@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2022 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -30,12 +30,26 @@ public:
 
     ErrorCode Prepare() override;
 
+    bool Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta) override;
+
+    void HandleOneFrame(const std::shared_ptr<AVBuffer>& data) override;
+
+    ErrorCode ConfigurePluginParams() override;
 private:
+    struct VideoDecoderFormat {
+        std::string mime;
+        uint32_t width;
+        uint32_t height;
+        Plugin::VideoPixelFormat format;
+        std::vector<uint8_t> codecConfig;
+    };
     ErrorCode SetVideoDecoderFormat(const std::shared_ptr<const Plugin::Meta>& meta);
 
     ErrorCode AllocateOutputBuffers(const std::shared_ptr<const Plugin::Meta>& meta) override;
 
     ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta>& meta) override;
+
+    VideoDecoderFormat vdecFormat_ {};
 };
 }
 }

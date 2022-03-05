@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2022 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -38,8 +38,6 @@ public:
                    const Plugin::TagMap& upstreamParams,
                    Plugin::TagMap& downstreamParams) override;
 
-    bool Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta) override;
-
     /**
      *
      * @param inPort
@@ -53,25 +51,18 @@ public:
 
     void FlushEnd() override;
 
-    ErrorCode QueueAllBufferInPoolToPluginLocked();
-
     void HandleFrame();
 
-    void HandleOneFrame(const std::shared_ptr<AVBuffer> &data);
+    virtual void HandleOneFrame(const std::shared_ptr<AVBuffer> &data) = 0;
 
     void FinishFrame();
 
-protected:
-    struct VideoDecoderFormat {
-        std::string mime;
-        uint32_t width;
-        uint32_t height;
-        Plugin::VideoPixelFormat format;
-        std::vector<uint8_t> codecConfig;
-    };
-
     ErrorCode ConfigurePlugin();
 
+    virtual ErrorCode ConfigurePluginParams();
+
+    ErrorCode QueueAllBufferInPoolToPluginLocked();
+protected:
     std::shared_ptr<Allocator> DecideOutPutAllocator();
 
     void OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& input) override;
@@ -93,14 +84,11 @@ protected:
     std::shared_ptr<OHOS::Media::BlockingQueue<OHOS::Media::AVBufferPtr>> outBufQue_ {nullptr}; // PCM data
 
     Plugin::TagMap sinkParams_;
-    VideoDecoderFormat vdecFormat_;
 
 private:
     virtual ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta> &meta) = 0;
 
     virtual ErrorCode AllocateOutputBuffers(const std::shared_ptr<const Plugin::Meta>& meta) = 0;
-
-    ErrorCode ConfigureVideoPluginParams();
 
     bool isFlushing_ {false};
 };
