@@ -20,14 +20,19 @@
 #include "foundation/cpp_ext/memory_ext.h"
 #include "factory/filter_factory.h"
 #include "filters/common/dump_buffer.h"
+#include "osal/utils/util.h"
+#include "plugin_attr_desc.h"
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/core/plugin_manager.h"
 #include "utils/steady_clock.h"
 #include "utils/constants.h"
 
 namespace {
+constexpr int32_t DEFAULT_IN_BUFFER_POOL_SIZE = 5;
 constexpr int32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 5;
 constexpr int32_t MAX_OUT_DECODED_DATA_SIZE_PER_FRAME = 20 * 1024; // 20kB
+constexpr int32_t RETRY_TIMES = 3;
+constexpr int32_t RETRY_DELAY = 10; // 10ms
 
 uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta)
 {
@@ -65,6 +70,23 @@ AudioDecoderFilter::~AudioDecoderFilter()
     Release();
 }
 
+ErrorCode AudioDecoderFilter::QueueAllBufferInPoolToPluginLocked()
+{
+    ErrorCode err = ErrorCode::SUCCESS;
+    while (!outBufferPool_->Empty()) {
+        auto ptr = outBufferPool_->AllocateBuffer();
+        if (ptr == nullptr) {
+            MEDIA_LOG_W("cannot allocate buffer in buffer pool");
+            continue;
+        }
+        err = TranslatePluginStatus(plugin_->QueueOutputBuffer(ptr, -1));
+        if (err != ErrorCode::SUCCESS) {
+            MEDIA_LOG_E("queue output buffer error");
+        }
+    }
+    return err;
+}
+
 ErrorCode AudioDecoderFilter::Start()
 {
     MEDIA_LOG_I("audio decoder start called");
@@ -72,7 +94,51 @@ ErrorCode AudioDecoderFilter::Start()
         MEDIA_LOG_W("call decoder start() when state is not ready or working");
         return ErrorCode::ERROR_INVALID_OPERATION;
     }
+    MEDIA_LOG_I("Audio decoder thread mode: " PUBLIC_LOG_S, GetThreadModeNameStr(threadMode_));
     return FilterBase::Start();
+}
+
+ErrorCode AudioDecoderFilter::Prepare()
+{
+    MEDIA_LOG_I("audio decoder prepare called");
+    if (state_ != FilterState::INITIALIZED) {
+        MEDIA_LOG_W("decoder filter is not in init state");
+        return ErrorCode::ERROR_INVALID_OPERATION;
+    }
+    if (!outBufferQ_) {
+        outBufferQ_ = std::make_shared<BlockingQueue<AVBufferPtr>>("adecOutBuffQueue",
+                                                                   DEFAULT_OUT_BUFFER_POOL_SIZE);
+    } else {
+        outBufferQ_->SetActive(true);
+    }
+    if (!pushTask_) {
+        pushTask_ = std::make_shared<OHOS::Media::OSAL::Task>("adecPushThread");
+        pushTask_->RegisterHandler([this] { FinishFrameAsync(); });
+    }
+    if (threadMode_ == Plugin::ThreadMode::ASYNC) {
+        if (!inBufferQ_) {
+            inBufferQ_ = std::make_shared<BlockingQueue<AVBufferPtr>>("adecFilterInBufQue",
+                                                                      DEFAULT_IN_BUFFER_POOL_SIZE);
+        } else {
+            inBufferQ_->SetActive(true);
+        }
+        if (!handleFrameTask_) {
+            handleFrameTask_ = std::make_shared<OHOS::Media::OSAL::Task>("adecHandleFrameThread");
+            handleFrameTask_->RegisterHandler([this] { HandleFrameAsync(); });
+        }
+    } else {
+        if (inBufferQ_) {
+            inBufferQ_->SetActive(false);
+            inBufferQ_.reset();
+        }
+        if (handleFrameTask_) {
+            handleFrameTask_->Stop();
+            handleFrameTask_.reset();
+        }
+    }
+    auto err = FilterBase::Prepare();
+    RETURN_ERR_MESSAGE_LOG_IF_FAIL(err, "Audio Decoder prepare error because of filter base prepare error");
+    return ErrorCode::SUCCESS;
 }
 
 bool AudioDecoderFilter::Negotiate(const std::string& inPort,
@@ -123,6 +189,7 @@ bool AudioDecoderFilter::Negotiate(const std::string& inPort,
         });
     plugin_->SetCallback(this);
     plugin_->SetDataCallback(this);
+    plugin_->SetParameter(Tag::THREAD_MODE, threadMode_);
     PROFILE_END("Audio Decoder Negotiate end");
     return res;
 }
@@ -145,6 +212,12 @@ bool AudioDecoderFilter::Configure(const std::string &inPort, const std::shared_
         OnEvent({name_, EventType::EVENT_ERROR, err});
         return false;
     }
+
+    if (threadMode_ == Plugin::ThreadMode::ASYNC && handleFrameTask_ != nullptr) {
+        handleFrameTask_->Start();
+        pushTask_->Start();
+    }
+
     state_ = FilterState::READY;
     OnEvent({name_, EventType::EVENT_READY, err});
     MEDIA_LOG_I("audio decoder send EVENT_READY");
@@ -184,6 +257,12 @@ ErrorCode AudioDecoderFilter::ConfigureToStartPluginLocked(const std::shared_ptr
 
     err = TranslatePluginStatus(plugin_->Prepare());
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(err, "decoder prepare failed");
+
+    if (threadMode_ == Plugin::ThreadMode::ASYNC) {
+        err = QueueAllBufferInPoolToPluginLocked();
+        RETURN_ERR_MESSAGE_LOG_IF_FAIL(err, "queue out buffer to plugin failed");
+    }
+
     err = TranslatePluginStatus(plugin_->Start());
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(err, "decoder start failed");
 
@@ -203,6 +282,12 @@ ErrorCode AudioDecoderFilter::PushData(const std::string &inPort, const AVBuffer
     }
 
     DUMP_BUFFER2FILE("decoder_input.data", buffer);
+
+    // async
+    if (threadMode_ == Plugin::ThreadMode::ASYNC) {
+        inBufferQ_->Push(buffer);
+        return ErrorCode::SUCCESS;
+    }
 
     ErrorCode handleFrameRes;
     int8_t retryCnt = 0;
@@ -224,6 +309,18 @@ void AudioDecoderFilter::FlushStart()
 {
     MEDIA_LOG_I("FlushStart entered.");
     isFlushing_ = true;
+    if (threadMode_ == Plugin::ThreadMode::ASYNC && handleFrameTask_ != nullptr) {
+        if (inBufferQ_) {
+            inBufferQ_->SetActive(false);
+        }
+        if (threadMode_ == Plugin::ThreadMode::ASYNC && handleFrameTask_ != nullptr) {
+            handleFrameTask_->PauseAsync();
+        }
+        if (outBufferQ_) {
+            outBufferQ_->SetActive(false);
+        }
+        pushTask_->PauseAsync();
+    }
     if (plugin_ != nullptr) {
         auto err = TranslatePluginStatus(plugin_->Flush());
         if (err != ErrorCode::SUCCESS) {
@@ -237,6 +334,19 @@ void AudioDecoderFilter::FlushEnd()
 {
     MEDIA_LOG_I("FlushEnd entered");
     isFlushing_ = false;
+    if (threadMode_ == Plugin::ThreadMode::ASYNC && handleFrameTask_ != nullptr) {
+        if (inBufferQ_) {
+            inBufferQ_->SetActive(true);
+        }
+        handleFrameTask_->Start();
+        if (outBufferQ_) {
+            outBufferQ_->SetActive(true);
+        }
+        pushTask_->Start();
+        if (plugin_ != nullptr) {
+            QueueAllBufferInPoolToPluginLocked();
+        }
+    }
 }
 
 ErrorCode AudioDecoderFilter::Stop()
@@ -250,6 +360,15 @@ ErrorCode AudioDecoderFilter::Stop()
         err = TranslatePluginStatus(plugin_->Stop());
         RETURN_ERR_MESSAGE_LOG_IF_FAIL(err, "decoder stop error");
     }
+    outBufferQ_->SetActive(false);
+    pushTask_->Pause();
+
+    if (threadMode_ == Plugin::ThreadMode::ASYNC && handleFrameTask_ != nullptr) {
+        inBufferQ_->SetActive(false);
+        handleFrameTask_->Pause();
+    }
+
+    outBufferPool_.reset();
     MEDIA_LOG_I("AudioDecoderFilter stop end.");
     return FilterBase::Stop();
 }
@@ -260,7 +379,83 @@ ErrorCode AudioDecoderFilter::Release()
         plugin_->Stop();
         plugin_->Deinit();
     }
+    if (threadMode_ == Plugin::ThreadMode::ASYNC && handleFrameTask_ != nullptr) {
+        handleFrameTask_->Stop();
+        handleFrameTask_.reset();
+
+        if (inBufferQ_ != nullptr) {
+            inBufferQ_->SetActive(false);
+        }
+        // 先停止线程 然后释放bufferQ 如果顺序反过来 可能导致线程访问已经释放的锁
+        if (pushTask_ != nullptr) {
+            pushTask_->Stop();
+            pushTask_.reset();
+        }
+
+        if (outBufferQ_ != nullptr) {
+            outBufferQ_->SetActive(false);
+        }
+    }
     return ErrorCode::SUCCESS;
+}
+
+void AudioDecoderFilter::HandleFrameAsync()
+{
+    MEDIA_LOG_D("HandleFrame called");
+    auto oneBuffer = inBufferQ_->Pop();
+    if (oneBuffer == nullptr) {
+        MEDIA_LOG_W("decoder find nullptr in esBufferQ");
+        return;
+    }
+    HandleOneFrameAsync(oneBuffer);
+    MEDIA_LOG_D("HandleFrame finished");
+}
+
+void AudioDecoderFilter::HandleOneFrameAsync(const std::shared_ptr<AVBuffer>& data)
+{
+    MEDIA_LOG_D("HandleOneFrameAsync called");
+    Plugin::Status status = Plugin::Status::OK;
+    int32_t retryCnt = 0;
+    do {
+        status = plugin_->QueueInputBuffer(data, 0);
+        if (status != Plugin::Status::ERROR_TIMED_OUT) {
+            break;
+        }
+        MEDIA_LOG_I("queue input buffer timeout, will retry");
+        retryCnt++;
+        if (retryCnt <= RETRY_TIMES) {
+            OSAL::SleepFor(RETRY_DELAY);
+        } else {
+            break;
+        }
+    } while (true);
+    if (status != Plugin::Status::OK) {
+        MEDIA_LOG_W("queue input buffer with error %d, ignore this buffer", status);
+    }
+    MEDIA_LOG_D("HandleOneFrameAsync finished");
+}
+
+void AudioDecoderFilter::FinishFrameAsync()
+{
+    MEDIA_LOG_D("Async begin finish frame");
+    // get buffer from plugin
+    auto ptr = outBufferQ_->Pop();
+    if (ptr) {
+        // push to port
+        auto oPort = outPorts_[0];
+        if (oPort->GetWorkMode() == WorkMode::PUSH) {
+            oPort->PushData(ptr, -1);
+        } else {
+            MEDIA_LOG_W("decoder out port works in pull mode");
+        }
+        ptr.reset(); // 释放buffer 如果没有被缓存使其回到buffer pool 如果被sink缓存 则从buffer pool拿其他的buffer
+        auto oPtr = outBufferPool_->AllocateBuffer();
+        if (oPtr != nullptr) {
+            oPtr->Reset();
+            plugin_->QueueOutputBuffer(oPtr, -1);
+        }
+    }
+    MEDIA_LOG_D("Async end finish frame");
 }
 
 ErrorCode AudioDecoderFilter::HandleFrame(const std::shared_ptr<AVBuffer>& buffer)
@@ -301,12 +496,16 @@ void AudioDecoderFilter::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer
 {
     MEDIA_LOG_D("begin");
     FALSE_RETURN(output != nullptr);
+    if (threadMode_ == Plugin::ThreadMode::ASYNC) {
+        outBufferQ_->Push(output);
+        return;
+    }
 
     // push to port
     auto oPort = outPorts_[0];
     if (oPort->GetWorkMode() == WorkMode::PUSH) {
         DUMP_BUFFER2FILE("decoder_output.data", output);
-       oPort->PushData(output, -1);
+        oPort->PushData(output, -1);
     } else {
        MEDIA_LOG_W("decoder out port works in pull mode");
     }

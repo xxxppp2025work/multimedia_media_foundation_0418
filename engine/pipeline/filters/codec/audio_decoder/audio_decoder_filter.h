@@ -26,6 +26,8 @@ public:
     explicit AudioDecoderFilter(const std::string &name);
     ~AudioDecoderFilter() override;
 
+    ErrorCode Prepare();
+
     ErrorCode Start() override;
 
     ErrorCode Stop() override;
@@ -56,11 +58,18 @@ private:
 
     ErrorCode HandleFrame(const std::shared_ptr<AVBuffer>& buffer);
 
+    void HandleFrameAsync();
+
+    void HandleOneFrameAsync(const std::shared_ptr<AVBuffer> &data);
+
+    void FinishFrameAsync();
+    
     ErrorCode FinishFrame();
 
     ErrorCode Release();
 
     void OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& input) override;
+
     void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) override;
 private:
     std::shared_ptr<BufferPool<AVBuffer>> outBufferPool_ {};
@@ -68,6 +77,14 @@ private:
 
     Capability capNegWithDownstream_;
     Capability capNegWithUpstream_;
+
+    // used to support async mode
+    ErrorCode QueueAllBufferInPoolToPluginLocked();
+    std::shared_ptr<OHOS::Media::BlockingQueue<OHOS::Media::AVBufferPtr>> inBufferQ_;
+    std::shared_ptr<OHOS::Media::BlockingQueue<OHOS::Media::AVBufferPtr>> outBufferQ_; // PCM data
+    std::shared_ptr<OHOS::Media::OSAL::Task> handleFrameTask_ {}; // dequeue from es bufferQ then enqueue to plugin
+    // this task will dequeue from the plugin and then push to downstream
+    std::shared_ptr<OHOS::Media::OSAL::Task> pushTask_ {nullptr};
 };
 } // Pipeline
 } // Media

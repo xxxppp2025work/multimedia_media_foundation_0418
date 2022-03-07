@@ -438,7 +438,7 @@ ErrorCode HiPlayerImpl::SetVolume(float volume)
 PFilter HiPlayerImpl::CreateAudioDecoder(const std::string& desc)
 {
     if (!audioDecoderMap_[desc]) {
-        audioDecoderMap_[desc] = FilterFactory::Instance().CreateFilterWithType<AudioDecoderFilter>(
+        audioDecoderMap_[desc] = FilterFactory::Instance().CreateFilterWithType<AudioAsyncDecoderFilter>(
             "builtin.player.audiodecoder", "audiodecoder-" + desc);
         // set parameters to decoder.
     }
@@ -604,7 +604,8 @@ ErrorCode HiPlayerImpl::NewVideoPortFound(Filter* filter, const Plugin::Any& par
     for (const auto& portDesc : param.ports) {
         if (portDesc.name.compare(0, 5, "video") == 0) { // 5 is length of "video"
             MEDIA_LOG_I("port name " PUBLIC_LOG_S, portDesc.name.c_str());
-            videoDecoder_ = FilterFactory::Instance().CreateFilterWithType<VideoDecoderFilter>(
+            //videoDecoder_ = FilterFactory::Instance().CreateFilterWithType<VideoAsyncDecoderFilter>(
+            videoDecoder_ = FilterFactory::Instance().CreateFilterWithType<VideoAsyncDecoderFilter>(
                 "builtin.player.videodecoder", "videodecoder-" + portDesc.name);
             if (pipeline_->AddFilters({videoDecoder_.get()}) == ErrorCode::SUCCESS) {
                 // link demuxer and video decoder
