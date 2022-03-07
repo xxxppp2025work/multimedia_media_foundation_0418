@@ -17,6 +17,7 @@
 #define HISTREAMER_PIPELINE_FILTER_ASYNC_CODEC_H
 
 #include "pipeline/filters/codec/codec_filter_base.h"
+#include "pipeline/filters/codec/async_codec_filter.h"
 
 namespace OHOS {
 namespace Media {
@@ -38,6 +39,8 @@ public:
                    const Plugin::TagMap& upstreamParams,
                    Plugin::TagMap& downstreamParams) override;
 
+    bool Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta) override;
+
     /**
      *
      * @param inPort
@@ -53,8 +56,6 @@ public:
 
     void HandleFrame();
 
-    virtual void HandleOneFrame(const std::shared_ptr<AVBuffer> &data) = 0;
-
     void FinishFrame();
 
     ErrorCode ConfigurePlugin();
@@ -62,6 +63,9 @@ public:
     virtual ErrorCode ConfigurePluginParams();
 
     ErrorCode QueueAllBufferInPoolToPluginLocked();
+
+    void HandleOneFrame(const std::shared_ptr<AVBuffer>& data);
+
 protected:
     std::shared_ptr<Allocator> DecideOutPutAllocator();
 

@@ -64,40 +64,6 @@ ErrorCode VideoAsyncDecoderFilter::Prepare()
     return ErrorCode::SUCCESS;
 }
 
-bool VideoAsyncDecoderFilter::Configure(const std::string &inPort, const std::shared_ptr<const Plugin::Meta> &upstreamMeta)
-{
-    PROFILE_BEGIN("async codec configure begin");
-    MEDIA_LOG_I("receive upstream meta " PUBLIC_LOG_S, Meta2String(*upstreamMeta).c_str());
-    FALSE_RET_V_MSG_E(plugin_ != nullptr && pluginInfo_ != nullptr, false,
-                      "can't configure decoder when no plugin available");
-    if (upstreamMeta->GetString(Plugin::MetaID::MIME, vdecFormat_.mime)) {
-        MEDIA_LOG_I("mime: " PUBLIC_LOG "s", vdecFormat_.mime.c_str());
-    }
-    auto thisMeta = std::make_shared<Plugin::Meta>();
-    FALSE_RET_V_MSG_E(MergeMetaWithCapability(*upstreamMeta, capNegWithDownstream_, *thisMeta), false,
-                      "can't configure decoder plugin since meta is not compatible with negotiated caps");
-    auto targetOutPort = GetRouteOutPort(inPort);
-    FALSE_RET_V_MSG_E(targetOutPort != nullptr, false, "encoder out port is not found");
-    FALSE_RET_V_MSG_E(targetOutPort->Configure(thisMeta), false, "fail to configure downstream");
-    auto err = ConfigureToStartPluginLocked(thisMeta);
-    if (err != ErrorCode::SUCCESS) {
-        MEDIA_LOG_E("decoder configure error");
-        OnEvent({name_, EventType::EVENT_ERROR, err});
-        return false;
-    }
-    if (handleFrameTask_) {
-        handleFrameTask_->Start();
-    }
-    if (pushTask_) {
-        pushTask_->Start();
-    }
-    state_ = FilterState::READY;
-    OnEvent({name_, EventType::EVENT_READY, err});
-    MEDIA_LOG_I("decoder send EVENT_READY");
-    PROFILE_END("decoder configure end");
-    return true;
-}
-
 ErrorCode VideoAsyncDecoderFilter::ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta>& meta)
 {
     MEDIA_LOG_D("video decoder configure called");
@@ -165,21 +131,6 @@ ErrorCode VideoAsyncDecoderFilter::SetVideoDecoderFormat(const std::shared_ptr<c
         MEDIA_LOG_D("Do not have codec extra data");
     }
     return ErrorCode::SUCCESS;
-}
-
-void VideoAsyncDecoderFilter::HandleOneFrame(const std::shared_ptr<AVBuffer>& data)
-{
-    MEDIA_LOG_D("HandleOneFrame called");
-    Plugin::Status status = Plugin::Status::OK;
-    do {
-        status = plugin_->QueueInputBuffer(data, 0);
-        if (status == Plugin::Status::OK) {
-            break;
-        }
-        MEDIA_LOG_D("Send data to plugin error: " PUBLIC_LOG "d", ret);
-        OSAL::SleepFor(DEFAULT_TRY_DECODE_TIME);
-    } while (true);
-    MEDIA_LOG_D("HandleOneFrame finished");
 }
 
 ErrorCode VideoAsyncDecoderFilter::ConfigurePluginParams()

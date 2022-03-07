@@ -604,18 +604,18 @@ ErrorCode HiPlayerImpl::NewVideoPortFound(Filter* filter, const Plugin::Any& par
         if (portDesc.name.compare(0, 5, "video") == 0) { // 5 is length of "video"
             MEDIA_LOG_I("port name " PUBLIC_LOG_S, portDesc.name.c_str());
             //videoDecoder_ = FilterFactory::Instance().CreateFilterWithType<VideoAsyncDecoderFilter>(
-            videoDecoder_ = FilterFactory::Instance().CreateFilterWithType<VideoAsyncDecoderFilter>(
+            videooAsyncDecoder_ = FilterFactory::Instance().CreateFilterWithType<VideoAsyncDecoderFilter>(
                 "builtin.player.videodecoder", "videodecoder-" + portDesc.name);
-            if (pipeline_->AddFilters({videoDecoder_.get()}) == ErrorCode::SUCCESS) {
+            if (pipeline_->AddFilters({videooAsyncDecoder_.get()}) == ErrorCode::SUCCESS) {
                 // link demuxer and video decoder
                 auto fromPort = filter->GetOutPort(portDesc.name);
-                auto toPort = videoDecoder_->GetInPort(PORT_NAME_DEFAULT);
+                auto toPort = videooAsyncDecoder_->GetInPort(PORT_NAME_DEFAULT);
                 FAIL_LOG(pipeline_->LinkPorts(fromPort, toPort));  // link ports
-                newFilters.emplace_back(videoDecoder_.get());
+                newFilters.emplace_back(videooAsyncDecoder_.get());
 
                 // link video decoder and video sink
                 if (pipeline_->AddFilters({videoSink_.get()}) == ErrorCode::SUCCESS) {
-                    fromPort = videoDecoder_->GetOutPort(PORT_NAME_DEFAULT);
+                    fromPort = videooAsyncDecoder_->GetOutPort(PORT_NAME_DEFAULT);
                     toPort = videoSink_->GetInPort(PORT_NAME_DEFAULT);
                     FAIL_LOG(pipeline_->LinkPorts(fromPort, toPort));  // link ports
                     newFilters.push_back(videoSink_.get());

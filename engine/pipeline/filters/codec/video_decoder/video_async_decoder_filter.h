@@ -30,10 +30,6 @@ public:
 
     ErrorCode Prepare() override;
 
-    bool Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta) override;
-
-    void HandleOneFrame(const std::shared_ptr<AVBuffer>& data) override;
-
     ErrorCode ConfigurePluginParams() override;
 private:
     struct VideoDecoderFormat {

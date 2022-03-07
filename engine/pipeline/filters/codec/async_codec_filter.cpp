@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "factory/filter_factory.h"
+#include "common/plugin_utils.h"
 #include "async_codec_filter.h"
 #include "filters/common/dump_buffer.h"
 #include "foundation/cpp_ext/memory_ext.h"
@@ -20,11 +22,11 @@
 #include "plugin/common/surface_allocator.h"
 #include "utils/steady_clock.h"
 
-
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
 const uint32_t DEFAULT_OUT_BUFFER_POOL_SIZE_VIDEO = 8;
+const uint32_t DEFAULT_TRY_DECODE_TIME = 10;
 
 AsyncCodecFilter::AsyncCodecFilter(const std::string &name): CodecFilterBase(name)
 {
@@ -161,6 +163,38 @@ bool AsyncCodecFilter::Negotiate(const std::string& inPort,
                                                         });
     PROFILE_END("decoder negotiate end");
     return res;
+}
+
+bool AsyncCodecFilter::Configure(const std::string &inPort, const std::shared_ptr<const Plugin::Meta> &upstreamMeta)
+{
+    PROFILE_BEGIN("async codec configure begin");
+    MEDIA_LOG_I("receive upstream meta " PUBLIC_LOG_S, Meta2String(*upstreamMeta).c_str());
+    FALSE_RET_V_MSG_E(plugin_ != nullptr && pluginInfo_ != nullptr, false,
+                      "can't configure decoder when no plugin available");
+
+    auto thisMeta = std::make_shared<Plugin::Meta>();
+    FALSE_RET_V_MSG_E(MergeMetaWithCapability(*upstreamMeta, capNegWithDownstream_, *thisMeta), false,
+                      "can't configure decoder plugin since meta is not compatible with negotiated caps");
+    auto targetOutPort = GetRouteOutPort(inPort);
+    FALSE_RET_V_MSG_E(targetOutPort != nullptr, false, "encoder out port is not found");
+    FALSE_RET_V_MSG_E(targetOutPort->Configure(thisMeta), false, "fail to configure downstream");
+    auto err = ConfigureToStartPluginLocked(thisMeta);
+    if (err != ErrorCode::SUCCESS) {
+        MEDIA_LOG_E("decoder configure error");
+        OnEvent({name_, EventType::EVENT_ERROR, err});
+        return false;
+    }
+    if (handleFrameTask_) {
+        handleFrameTask_->Start();
+    }
+    if (pushTask_) {
+        pushTask_->Start();
+    }
+    state_ = FilterState::READY;
+    OnEvent({name_, EventType::EVENT_READY, err});
+    MEDIA_LOG_I("decoder send EVENT_READY");
+    PROFILE_END("decoder configure end");
+    return true;
 }
 
 std::shared_ptr<Allocator> AsyncCodecFilter::DecideOutPutAllocator()
@@ -300,7 +334,7 @@ ErrorCode AsyncCodecFilter::ConfigurePlugin()
                                    "Set plugin callback fail");
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->SetDataCallback(this)),
                                    "Set plugin callback fail");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->SetParameter(Tag::THREAD_MODE, threadMode_)),
+    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->SetParameter(Tag::THREAD_MODE, Plugin::ThreadMode::ASYNC)),
                                    "Set plugin callback fail");
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(ConfigurePluginParams(), "Configure plugin params error");
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(QueueAllBufferInPoolToPluginLocked(), "Configure plugin output buffers error");
@@ -321,6 +355,21 @@ void AsyncCodecFilter::OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& 
 void AsyncCodecFilter::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output)
 {
     outBufQue_->Push(output);
+}
+
+void AsyncCodecFilter::HandleOneFrame(const std::shared_ptr<OHOS::Media::AVBuffer>& data)
+{
+    MEDIA_LOG_D("HandleOneFrame called");
+    Plugin::Status status = Plugin::Status::OK;
+    do {
+        status = plugin_->QueueInputBuffer(data, 0);
+        if (status == Plugin::Status::OK) {
+            break;
+        }
+        MEDIA_LOG_D("Send data to plugin error: " PUBLIC_LOG "d", status);
+        OSAL::SleepFor(DEFAULT_TRY_DECODE_TIME);
+    } while (true);
+    MEDIA_LOG_D("HandleOneFrame finished");
 }
 } // Pipeline
 } // Media

@@ -28,8 +28,6 @@ namespace {
 constexpr int32_t DEFAULT_IN_BUFFER_POOL_SIZE = 5;
 constexpr int32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 5;
 constexpr int32_t MAX_OUT_DECODED_DATA_SIZE_PER_FRAME = 20 * 1024; // 20kB
-constexpr int32_t RETRY_TIMES = 3;
-constexpr uint32_t DEFAULT_TRY_DECODE_TIME = 10;
 
 uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta)
 {
@@ -86,38 +84,6 @@ ErrorCode AudioAsyncDecoderFilter::Prepare()
     return ErrorCode::SUCCESS;
 }
 
-bool AudioAsyncDecoderFilter::Configure(const std::string &inPort, const std::shared_ptr<const Plugin::Meta> &upstreamMeta)
-{
-    PROFILE_BEGIN("async codec configure begin");
-    MEDIA_LOG_I("receive upstream meta " PUBLIC_LOG_S, Meta2String(*upstreamMeta).c_str());
-    FALSE_RET_V_MSG_E(plugin_ != nullptr && pluginInfo_ != nullptr, false,
-                      "can't configure decoder when no plugin available");
-
-    auto thisMeta = std::make_shared<Plugin::Meta>();
-    FALSE_RET_V_MSG_E(MergeMetaWithCapability(*upstreamMeta, capNegWithDownstream_, *thisMeta), false,
-                      "can't configure decoder plugin since meta is not compatible with negotiated caps");
-    auto targetOutPort = GetRouteOutPort(inPort);
-    FALSE_RET_V_MSG_E(targetOutPort != nullptr, false, "encoder out port is not found");
-    FALSE_RET_V_MSG_E(targetOutPort->Configure(thisMeta), false, "fail to configure downstream");
-    auto err = ConfigureToStartPluginLocked(thisMeta);
-    if (err != ErrorCode::SUCCESS) {
-        MEDIA_LOG_E("decoder configure error");
-        OnEvent({name_, EventType::EVENT_ERROR, err});
-        return false;
-    }
-    if (handleFrameTask_) {
-        handleFrameTask_->Start();
-    }
-    if (pushTask_) {
-        pushTask_->Start();
-    }
-    state_ = FilterState::READY;
-    OnEvent({name_, EventType::EVENT_READY, err});
-    MEDIA_LOG_I("decoder send EVENT_READY");
-    PROFILE_END("decoder configure end");
-    return true;
-}
-
 ErrorCode AudioAsyncDecoderFilter::ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta>& meta)
 {
     MEDIA_LOG_D("audio decoder configure called");
@@ -155,29 +121,6 @@ ErrorCode AudioAsyncDecoderFilter::AllocateOutputBuffers(const std::shared_ptr<c
     return ErrorCode::SUCCESS;
 }
 
-void AudioAsyncDecoderFilter::HandleOneFrame(const std::shared_ptr<AVBuffer>& data)
-{
-    MEDIA_LOG_D("HandleOneFrame called");
-    Plugin::Status status = Plugin::Status::OK;
-    int32_t retryCnt = 0;
-    do {
-        status = plugin_->QueueInputBuffer(data, 0);
-        if (status == Plugin::Status::OK) {
-            break;
-        }
-        if (status == Plugin::Status::ERROR_TIMED_OUT) {
-            MEDIA_LOG_I("queue input buffer timeout, will retry");
-        }
-        retryCnt++;
-        if (retryCnt <= RETRY_TIMES) {
-            OSAL::SleepFor(DEFAULT_TRY_DECODE_TIME);
-        } else {
-            break;
-        }
-        MEDIA_LOG_D("Send data to plugin error: " PUBLIC_LOG "d", ret);
-    } while (true);
-    MEDIA_LOG_D("HandleOneFrame finished");
-}
 } // Pipeline
 } // Media
 } // OHOS
