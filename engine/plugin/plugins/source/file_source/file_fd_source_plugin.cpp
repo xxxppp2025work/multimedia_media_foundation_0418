@@ -27,19 +27,19 @@
 #endif
 #include <sys/stat.h>
 #include "foundation/log.h"
-#include "utils/util.h"
+#include "foundation/osal/filesystem/file_system.h"
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace FileFdSource {
 namespace {
-size_t GetFileSize(const int32_t& fd)
+uint64_t GetFileSize(int32_t fd)
 {
-    size_t fileSize = 0;
+    uint64_t fileSize = 0;
     struct stat s {};
     if(fstat(fd, &s) ==0) {
-        fileSize = static_cast<size_t>(s.st_size);
+        fileSize = static_cast<uint64_t>(s.st_size);
         return fileSize;
     }
     return fileSize;
@@ -61,7 +61,7 @@ Status FileFdSourceRegister(const std::shared_ptr<Register>& reg)
 PLUGIN_DEFINITION(FileFdSource, LicenseType::APACHE_V2, FileFdSourceRegister, [] {});
 
 FileFdSourcePlugin::FileFdSourcePlugin(std::string name)
-        : SourcePlugin(std::move(name)), fileSize_(0), isSeekable_(true), position_(0)
+    : SourcePlugin(std::move(name))
 {
 }
 
@@ -88,7 +88,6 @@ Status FileFdSourcePlugin::Read(std::shared_ptr<Buffer>& buffer, size_t expected
         buffer = std::make_shared<Buffer>();
     }
     std::shared_ptr<Memory> bufData;
-    // There is no buffer, so alloc it
     if (buffer->IsEmpty()) {
         bufData = buffer->AllocMemory(GetAllocator(), expectedLen);
     } else {
@@ -120,18 +119,18 @@ bool FileFdSourcePlugin::IsSeekable()
 
 Status FileFdSourcePlugin::SeekTo(uint64_t offset)
 {
-    FALSE_RET_V_MSG_E(fd_ != -1, Status::ERROR_WRONG_STATE, "no valid fd.");
-    int64_t ret = lseek(fd_, offset, SEEK_SET);
+    FALSE_RET_V_MSG_E(fd_ != -1 && isSeekable_, Status::ERROR_WRONG_STATE, "no valid fd or no seekable.");
+    int32_t ret = lseek(fd_, offset, SEEK_SET);
     if (ret == -1) {
         MEDIA_LOG_E("seek to " PUBLIC_LOG_U64 " failed due to " PUBLIC_LOG_S, offset, strerror(errno));
         return Status::ERROR_UNKNOWN;
     }
     position_ = offset;
-    MEDIA_LOG_I("now seek to " PUBLIC_LOG_D64, ret);
+    MEDIA_LOG_D("now seek to " PUBLIC_LOG_D32, ret);
     return Status::OK;
 }
 
-//uri format:fd://xxxx?offset=xxxx&size=xxx or fd://xxxx"
+//uri format:fd://xxxx?offset=xxxx&size=xxx or fd://xxxx
 Status FileFdSourcePlugin::ParseUriInfo(const std::string& uri) {
     if (uri.empty()) {
         MEDIA_LOG_E("uri is empty");
@@ -139,21 +138,28 @@ Status FileFdSourcePlugin::ParseUriInfo(const std::string& uri) {
     }
     MEDIA_LOG_D("uri: " PUBLIC_LOG_S, uri.c_str());
     std::smatch fdUriMatch;
-    if (!std::regex_match(uri, fdUriMatch, std::regex("^fd://(.*)?offset=(.*)&size=(.*)")) ||
-        !std::regex_match(uri, fdUriMatch, std::regex("^fd://(.*)"))) {
-        MEDIA_LOG_E("Invalid fd uri format: " PUBLIC_LOG_S, uri.c_str());
-        return Status::ERROR_INVALID_PARAMETER;
-    }
-    fd_ = _atoi64(fdUriMatch[1].str().c_str()); // 1: sub match fd subscript
+    FALSE_RET_V_MSG_E(std::regex_match(uri, fdUriMatch, std::regex("^fd://(.*)?offset=(.*)&size=(.*)")) ||
+        std::regex_match(uri, fdUriMatch, std::regex("^fd://(.*)")),
+        Status::ERROR_INVALID_PARAMETER, "Invalid fd uri format: " PUBLIC_LOG_S, uri.c_str());
+    fd_ = std::stoi(fdUriMatch[1].str()); // 1: sub match fd subscript
+    FALSE_RET_V_MSG_E(fd_ != -1 && OSAL::FileSystem::IsRegularFile(fd_),
+                      Status::ERROR_INVALID_PARAMETER, "Invalid fd: " PUBLIC_LOG_D32, fd_);
     fileSize_ = GetFileSize(fd_);
     if (fdUriMatch.size() == 4) { // 4：4 sub match
-        offset_ = _atoi64(fdUriMatch[2].str().c_str()); // 2: sub match offset subscript
-        size_ = _atoi64(fdUriMatch[3].str().c_str()); // 3: sub match size subscript
+        offset_ = std::stoll(fdUriMatch[2].str()); // 2: sub match offset subscript
+        if (offset_ > fileSize_) {
+            offset_ = fileSize_;
+        }
+        size_ = std::stoll(fdUriMatch[3].str()); // 3: sub match size subscript
+        if ((offset_ + size_) > fileSize_) {
+            size_ = fileSize_ - offset_;
+        }
     } else {
         size_ = fileSize_;
     }
     position_ = offset_;
-    MEDIA_LOG_D("fd: " PUBLIC_LOG_S, "offset: " PUBLIC_LOG_S, "size: " PUBLIC_LOG_S, fd_, offset_, size_);
+    isSeekable_ = OSAL::FileSystem::IsSeekable(fd_);
+    MEDIA_LOG_D("fd: " PUBLIC_LOG_D32 ", offset: " PUBLIC_LOG_D64 ", size: " PUBLIC_LOG_D64, fd_, offset_, size_);
     return Status::OK;
 }
 } // namespace FileFdSource
