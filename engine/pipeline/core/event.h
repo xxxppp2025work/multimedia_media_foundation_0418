@@ -17,6 +17,7 @@
 #define HISTREAMER_PIPELINE_CORE_EVENT_H
 
 #include <string>
+#include <unordered_map>
 #include "plugin/common/any.h"
 
 namespace OHOS {
@@ -33,6 +34,19 @@ enum struct EventType : uint32_t {
     EVENT_BUFFERING,
     EVENT_BUFFER_PROGRESS,
     EVENT_DECODER_ERROR,
+};
+
+static const std::unordered_map<EventType, std::string> g_EventTypeMap = {
+        {EventType::EVENT_READY, "EVENT_READY"},
+        {EventType::EVENT_AUDIO_PROGRESS, "EVENT_AUDIO_PROGRESS"},
+        {EventType::EVENT_VIDEO_PROGRESS, "EVENT_VIDEO_PROGRESS"},
+        {EventType::EVENT_COMPLETE, "EVENT_COMPLETE"},
+        {EventType::EVENT_ERROR, "EVENT_ERROR"},
+        {EventType::EVENT_PLUGIN_ERROR, "EVENT_PLUGIN_ERROR"},
+        {EventType::EVENT_PLUGIN_EVENT, "EVENT_PLUGIN_EVENT"},
+        {EventType::EVENT_BUFFERING, "EVENT_BUFFERING"},
+        {EventType::EVENT_BUFFER_PROGRESS, "EVENT_BUFFER_PROGRESS"},
+        {EventType::EVENT_DECODER_ERROR, "EVENT_DECODER_ERROR"}
 };
 
 struct Event {
