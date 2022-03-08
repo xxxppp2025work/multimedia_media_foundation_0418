@@ -100,9 +100,9 @@ DemuxerFilter::DemuxerFilter(std::string name)
     : FilterBase(std::move(name)),
       uriSuffix_(),
       mediaDataSize_(0),
-      task_(nullptr),
+      task_(std::make_shared<OSAL::Task>("DemuxerFilter")),
       typeFinder_(nullptr),
-      dataPacker_(nullptr),
+      dataPacker_(std::make_shared<DataPacker>()),
       pluginName_(),
       plugin_(nullptr),
       pluginState_(DemuxerState::DEMUXER_STATE_NULL),
@@ -111,8 +111,6 @@ DemuxerFilter::DemuxerFilter(std::string name)
       mediaMetaData_()
 {
     filterType_ = FilterType::DEMUXER;
-    dataPacker_ = std::make_shared<DataPacker>();
-    task_ = std::make_shared<OSAL::Task>("DemuxerFilter");
     MEDIA_LOG_D("ctor called");
 }
 
