@@ -28,24 +28,15 @@ public:
     explicit VideoAsyncDecoderFilter(const std::string &name);
     ~VideoAsyncDecoderFilter() override;
 
-    ErrorCode Prepare() override;
+    uint32_t GetInBufferPoolSize() override;
 
-    ErrorCode ConfigurePluginParams() override;
-private:
-    struct VideoDecoderFormat {
-        std::string mime;
-        uint32_t width;
-        uint32_t height;
-        Plugin::VideoPixelFormat format;
-        std::vector<uint8_t> codecConfig;
-    };
-    ErrorCode SetVideoDecoderFormat(const std::shared_ptr<const Plugin::Meta>& meta);
+    uint32_t GetOutBufferPoolSize() override;
 
-    ErrorCode AllocateOutputBuffers(const std::shared_ptr<const Plugin::Meta>& meta) override;
+    uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta) override;
 
-    ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta>& meta) override;
+    Plugin::TagMap GetNegotiateParams(const Plugin::TagMap& upstreamParams) override;
 
-    VideoDecoderFormat vdecFormat_ {};
+    std::shared_ptr<Allocator> GetAllocator() override;
 };
 }
 }

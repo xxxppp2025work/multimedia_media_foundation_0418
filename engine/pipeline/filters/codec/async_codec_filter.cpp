@@ -25,8 +25,8 @@
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
-const uint32_t DEFAULT_OUT_BUFFER_POOL_SIZE_VIDEO = 8;
 const uint32_t DEFAULT_TRY_DECODE_TIME = 10;
+const int32_t MAX_OUT_DECODED_DATA_SIZE_PER_FRAME = 20 * 1024; // 20kB
 
 AsyncCodecFilter::AsyncCodecFilter(const std::string &name): CodecFilterBase(name)
 {
@@ -95,6 +95,16 @@ ErrorCode AsyncCodecFilter::Prepare()
         MEDIA_LOG_W("decoder filter is not in init state");
         return ErrorCode::ERROR_INVALID_OPERATION;
     }
+    if (!outBufQue_) {
+        outBufQue_ = std::make_shared<BlockingQueue<AVBufferPtr>>("asyncDecFilterOutBufQue", GetOutBufferPoolSize());
+    } else {
+        outBufQue_->SetActive(true);
+    }
+    if (!inBufQue_) {
+        inBufQue_ = std::make_shared<BlockingQueue<AVBufferPtr>>("asyncDecFilterInBufQue", GetInBufferPoolSize());
+    } else {
+        inBufQue_->SetActive(true);
+    }
     if (!handleFrameTask_) {
         handleFrameTask_ = std::make_shared<OHOS::Media::OSAL::Task>("decHandleFrameThread");
         handleFrameTask_->RegisterHandler([this] { HandleFrame(); });
@@ -107,6 +117,11 @@ ErrorCode AsyncCodecFilter::Prepare()
     auto err = FilterBase::Prepare();
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(err, "Async codec prepare error because of filter base prepare error");
     return ErrorCode::SUCCESS;
+}
+
+Plugin::TagMap AsyncCodecFilter::GetNegotiateParams(const Plugin::TagMap& upstreamParams)
+{
+    return upstreamParams;
 }
 
 bool AsyncCodecFilter::Negotiate(const std::string& inPort,
@@ -123,11 +138,7 @@ bool AsyncCodecFilter::Negotiate(const std::string& inPort,
     bool atLeastOutCapMatched = false;
     auto candidatePlugins = FindAvailablePlugins(*upstreamCap, Plugin::PluginType::CODEC);
 
-    // if video, need to get the max buffer num from plugin capability when use hdi as codec plugin interfaces
-    Plugin::TagMap proposeParams = upstreamParams;
-    proposeParams.insert({Plugin::Tag::VIDEO_MAX_SURFACE_NUM,
-                          static_cast<uint32_t>(DEFAULT_OUT_BUFFER_POOL_SIZE_VIDEO)});
-
+    Plugin::TagMap proposeParams = GetNegotiateParams(upstreamParams);
     for (const auto& candidate : candidatePlugins) {
         FALSE_LOG_MSG_E(!candidate.first->outCaps.empty(),
                         "plugin " PUBLIC_LOG_S " has no out caps", candidate.first->name.c_str());
@@ -155,12 +166,12 @@ bool AsyncCodecFilter::Negotiate(const std::string& inPort,
         }
     }
     FALSE_RET_V_MSG_E(atLeastOutCapMatched && selectedPluginInfo != nullptr, false,
-                      "can't find available decoder plugin with " PUBLIC_LOG_S, Capability2String(*upstreamCap).c_str());
+        "can't find available decoder plugin with " PUBLIC_LOG_S, Capability2String(*upstreamCap).c_str());
 
     auto res = UpdateAndInitPluginByInfo<Plugin::Codec>(plugin_, pluginInfo_, selectedPluginInfo,
-                                                        [](const std::string& name)-> std::shared_ptr<Plugin::Codec> {
-                                                            return Plugin::PluginManager::Instance().CreateCodecPlugin(name);
-                                                        });
+        [](const std::string& name)-> std::shared_ptr<Plugin::Codec> {
+        return Plugin::PluginManager::Instance().CreateCodecPlugin(name);
+    });
     PROFILE_END("decoder negotiate end");
     return res;
 }
@@ -191,40 +202,29 @@ bool AsyncCodecFilter::Configure(const std::string &inPort, const std::shared_pt
         pushTask_->Start();
     }
     state_ = FilterState::READY;
-    OnEvent({name_, EventType::EVENT_READY, err});
+    OnEvent({name_, EventType::EVENT_READY});
     MEDIA_LOG_I("decoder send EVENT_READY");
     PROFILE_END("decoder configure end");
     return true;
 }
 
-std::shared_ptr<Allocator> AsyncCodecFilter::DecideOutPutAllocator()
+std::shared_ptr<Allocator> AsyncCodecFilter::GetAllocator()
 {
-#if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
-    // Use sink allocator first, zero copy while passing data
-    Plugin::Tag tag = Plugin::Tag::BUFFER_ALLOCATOR;
-    auto ite = sinkParams_.find(tag);
-    if (ite != std::end(sinkParams_)) {
-        if (ite->second.SameTypeWith(typeid(std::shared_ptr<Plugin::SurfaceAllocator>))) {
-            return Plugin::AnyCast<std::shared_ptr<Plugin::SurfaceAllocator>>(ite->second);
-        }
-    }
-#endif
     return plugin_->GetAllocator();
 }
 
 ErrorCode AsyncCodecFilter::PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset)
 {
     if (state_ != FilterState::READY && state_ != FilterState::PAUSED && state_ != FilterState::RUNNING) {
-        MEDIA_LOG_W("pushing data to decoder when state is " PUBLIC_LOG "d", static_cast<int>(state_.load()));
+        MEDIA_LOG_W("pushing data to decoder when state is " PUBLIC_LOG_D32, static_cast<int>(state_.load()));
         return ErrorCode::ERROR_INVALID_OPERATION;
     }
     if (isFlushing_) {
-        MEDIA_LOG_I("decoder is flushing, discarding this data from port " PUBLIC_LOG "s", inPort.c_str());
+        MEDIA_LOG_I("decoder is flushing, discarding this data from port " PUBLIC_LOG_S, inPort.c_str());
         return ErrorCode::SUCCESS;
     }
 
     DUMP_BUFFER2FILE("decoder_input.data", buffer);
-
     inBufQue_->Push(buffer);
     return ErrorCode::SUCCESS;
 }
@@ -278,6 +278,7 @@ void AsyncCodecFilter::FlushEnd()
 ErrorCode AsyncCodecFilter::Stop()
 {
     MEDIA_LOG_D("AsyncCodecFilter stop start.");
+
     // 先改变底层状态 然后停掉上层线程 否则会产生死锁
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->Flush()), "Flush plugin fail");
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->Stop()), "Stop plugin fail");
@@ -308,6 +309,7 @@ void AsyncCodecFilter::HandleFrame()
 void AsyncCodecFilter::FinishFrame()
 {
     MEDIA_LOG_D("Async begin finish frame");
+
     // get buffer from plugin
     auto ptr = outBufQue_->Pop();
     if (ptr) {
@@ -318,7 +320,9 @@ void AsyncCodecFilter::FinishFrame()
         } else {
             MEDIA_LOG_W("decoder out port works in pull mode");
         }
-        ptr.reset(); // 释放buffer 如果没有被缓存使其回到buffer pool 如果被sink缓存 则从buffer pool拿其他的buffer
+
+        // 释放buffer 如果没有被缓存使其回到buffer pool 如果被sink缓存 则从buffer pool拿其他的buffer
+        ptr.reset();
         auto oPtr = outBufPool_->AllocateBuffer();
         if (oPtr != nullptr) {
             oPtr->Reset();
@@ -336,14 +340,45 @@ ErrorCode AsyncCodecFilter::ConfigurePlugin()
                                    "Set plugin callback fail");
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->SetParameter(Tag::THREAD_MODE, Plugin::ThreadMode::ASYNC)),
                                    "Set plugin callback fail");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(ConfigurePluginParams(), "Configure plugin params error");
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(QueueAllBufferInPoolToPluginLocked(), "Configure plugin output buffers error");
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->Prepare()), "Prepare plugin fail");
     return TranslatePluginStatus(plugin_->Start());
 }
 
-ErrorCode AsyncCodecFilter::ConfigurePluginParams()
+ErrorCode AsyncCodecFilter::ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta>& meta)
 {
+    MEDIA_LOG_D("video decoder configure called");
+    RETURN_ERR_MESSAGE_LOG_IF_FAIL(ConfigPluginWithMeta(*plugin_, *meta), "configure decoder plugin error");
+    RETURN_ERR_MESSAGE_LOG_IF_FAIL(AllocateOutputBuffers(meta), "Alloc output buffers fail");
+    RETURN_ERR_MESSAGE_LOG_IF_FAIL(ConfigurePlugin(), "Config plugin fail");
+    return ErrorCode::SUCCESS;
+}
+
+ErrorCode AsyncCodecFilter::AllocateOutputBuffers(const std::shared_ptr<const Plugin::Meta>& meta)
+{
+    uint32_t bufferCnt = 0;
+    if (GetPluginParameterLocked(Tag::REQUIRED_OUT_BUFFER_CNT, bufferCnt) != ErrorCode::SUCCESS) {
+        bufferCnt = GetOutBufferPoolSize();
+    }
+
+    // 每次重新创建bufferPool
+    outBufPool_ = std::make_shared<BufferPool<AVBuffer>>(bufferCnt);
+    uint32_t bufferSize = CalculateBufferSize(meta);
+    if (bufferSize == 0) {
+        bufferSize = MAX_OUT_DECODED_DATA_SIZE_PER_FRAME;
+    }
+    std::shared_ptr<Allocator> outAllocator = GetAllocator();
+    if (outAllocator == nullptr) {
+        MEDIA_LOG_I("plugin doest not support out allocator, using framework allocator");
+        outBufPool_->Init(bufferSize, bufferMetaType_);
+    } else {
+        MEDIA_LOG_I("using plugin output allocator");
+        for (size_t cnt = 0; cnt < bufferCnt; cnt++) {
+            auto buf = CppExt::make_unique<AVBuffer>(bufferMetaType_);
+            buf->AllocMemory(outAllocator, bufferSize);
+            outBufPool_->Append(std::move(buf));
+        }
+    }
     return ErrorCode::SUCCESS;
 }
 
@@ -363,10 +398,10 @@ void AsyncCodecFilter::HandleOneFrame(const std::shared_ptr<OHOS::Media::AVBuffe
     Plugin::Status status = Plugin::Status::OK;
     do {
         status = plugin_->QueueInputBuffer(data, 0);
-        if (status == Plugin::Status::OK) {
+        if (status == Plugin::Status::OK || status == Plugin::Status::END_OF_STREAM) {
             break;
         }
-        MEDIA_LOG_D("Send data to plugin error: " PUBLIC_LOG "d", status);
+        MEDIA_LOG_D("Send data to plugin error: " PUBLIC_LOG_D32, status);
         OSAL::SleepFor(DEFAULT_TRY_DECODE_TIME);
     } while (true);
     MEDIA_LOG_D("HandleOneFrame finished");

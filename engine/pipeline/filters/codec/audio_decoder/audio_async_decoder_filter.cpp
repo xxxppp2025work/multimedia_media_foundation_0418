@@ -27,9 +27,36 @@
 namespace {
 constexpr int32_t DEFAULT_IN_BUFFER_POOL_SIZE = 5;
 constexpr int32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 5;
-constexpr int32_t MAX_OUT_DECODED_DATA_SIZE_PER_FRAME = 20 * 1024; // 20kB
+};
 
-uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta)
+namespace OHOS {
+namespace Media {
+namespace Pipeline {
+static AutoRegisterFilter<AudioAsyncDecoderFilter> g_registerFilterHelper("builtin.player.audiodecoder");
+
+AudioAsyncDecoderFilter::AudioAsyncDecoderFilter(const std::string &name): AsyncCodecFilter(name)
+{
+    filterType_ = FilterType::AUDIO_DECODER;
+    bufferMetaType_ = Plugin::BufferMetaType::AUDIO;
+    MEDIA_LOG_D("audio async codec ctor called");
+}
+
+AudioAsyncDecoderFilter::~AudioAsyncDecoderFilter()
+{
+    MEDIA_LOG_D("audio async codec dtor called");
+}
+
+uint32_t AudioAsyncDecoderFilter::GetInBufferPoolSize()
+{
+    return DEFAULT_IN_BUFFER_POOL_SIZE;
+}
+
+uint32_t AudioAsyncDecoderFilter::GetOutBufferPoolSize()
+{
+    return DEFAULT_OUT_BUFFER_POOL_SIZE;
+}
+
+uint32_t AudioAsyncDecoderFilter::CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta>& meta)
 {
     using namespace OHOS::Media;
     uint32_t samplesPerFrame;
@@ -46,81 +73,6 @@ uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Me
     }
     return Pipeline::GetBytesPerSample(format) * samplesPerFrame * channels;
 }
-};
-
-namespace OHOS {
-namespace Media {
-namespace Pipeline {
-static AutoRegisterFilter<AudioAsyncDecoderFilter> g_registerFilterHelper("builtin.player.audiodecoder");
-
-AudioAsyncDecoderFilter::AudioAsyncDecoderFilter(const std::string &name): AsyncCodecFilter(name)
-{
-    filterType_ = FilterType::AUDIO_DECODER;
-    MEDIA_LOG_D("audio async codec ctor called");
-}
-
-AudioAsyncDecoderFilter::~AudioAsyncDecoderFilter()
-{
-    MEDIA_LOG_D("audio async codec dtor called");
-}
-
-ErrorCode AudioAsyncDecoderFilter::Prepare()
-{
-    MEDIA_LOG_D("audio async decoder prepare called");
-    if (!outBufQue_) {
-        outBufQue_ = std::make_shared<BlockingQueue<AVBufferPtr>>("adecOutBuffQueue",
-                                                                   DEFAULT_OUT_BUFFER_POOL_SIZE);
-    } else {
-        outBufQue_->SetActive(true);
-    }
-    if (!inBufQue_) {
-        inBufQue_ = std::make_shared<BlockingQueue<AVBufferPtr>>("adecFilterInBufQue",
-                                                                  DEFAULT_IN_BUFFER_POOL_SIZE);
-    } else {
-        inBufQue_->SetActive(true);
-    }
-    auto err = AsyncCodecFilter::Prepare();
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(err, "Audio async prepare error because of async codec prepare error");
-    return ErrorCode::SUCCESS;
-}
-
-ErrorCode AudioAsyncDecoderFilter::ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta>& meta)
-{
-    MEDIA_LOG_D("audio decoder configure called");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(ConfigPluginWithMeta(*plugin_, *meta), "configure decoder plugin error");
-	RETURN_ERR_MESSAGE_LOG_IF_FAIL(AllocateOutputBuffers(meta), "Alloc output buffers fail");
-	RETURN_ERR_MESSAGE_LOG_IF_FAIL(ConfigurePlugin(), "Config plugin fail");
-    return ErrorCode::SUCCESS;
-}
-
-ErrorCode AudioAsyncDecoderFilter::AllocateOutputBuffers(const std::shared_ptr<const Plugin::Meta>& meta)
-{
-    uint32_t bufferCnt = 0;
-    if (GetPluginParameterLocked(Tag::REQUIRED_OUT_BUFFER_CNT, bufferCnt) != ErrorCode::SUCCESS) {
-        bufferCnt = DEFAULT_OUT_BUFFER_POOL_SIZE;
-    }
-
-    // 每次重新创建bufferPool
-    outBufPool_ = std::make_shared<BufferPool<AVBuffer>>(bufferCnt);
-    auto bufferSize = CalculateBufferSize(meta);
-    if (bufferSize == 0) {
-        bufferSize = MAX_OUT_DECODED_DATA_SIZE_PER_FRAME;
-    }
-    std::shared_ptr<Allocator> outAllocator = DecideOutPutAllocator();
-    if (outAllocator == nullptr) {
-        MEDIA_LOG_I("plugin doest not support out allocator, using framework allocator");
-        outBufPool_->Init(bufferSize);
-    } else {
-        MEDIA_LOG_I("using plugin output allocator");
-        for (size_t cnt = 0; cnt < bufferCnt; cnt++) {
-            auto buf = CppExt::make_unique<AVBuffer>();
-            buf->AllocMemory(outAllocator, bufferSize);
-            outBufPool_->Append(std::move(buf));
-        }
-    }
-    return ErrorCode::SUCCESS;
-}
-
 } // Pipeline
 } // Media
 } // OHOS

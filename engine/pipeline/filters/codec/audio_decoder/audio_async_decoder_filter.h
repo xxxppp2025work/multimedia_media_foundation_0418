@@ -26,12 +26,14 @@ public:
     explicit AudioAsyncDecoderFilter(const std::string &name);
     ~AudioAsyncDecoderFilter() override;
 
-    ErrorCode Prepare() override;
+    uint32_t GetInBufferPoolSize() override;
+
+    uint32_t GetOutBufferPoolSize() override;
+
+    uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta) override;
 
 private:
-    ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta> &meta) override;
 
-    ErrorCode AllocateOutputBuffers(const std::shared_ptr<const Plugin::Meta>& meta) override;
 };
 } // namespace Pipeline
 } // namespace Media

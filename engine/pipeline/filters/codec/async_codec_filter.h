@@ -41,13 +41,6 @@ public:
 
     bool Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta) override;
 
-    /**
-     *
-     * @param inPort
-     * @param buffer
-     * @param offset always ignore this parameter
-     * @return
-     */
     ErrorCode PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset) override;
 
     void FlushStart() override;
@@ -60,15 +53,24 @@ public:
 
     ErrorCode ConfigurePlugin();
 
-    virtual ErrorCode ConfigurePluginParams();
-
     ErrorCode QueueAllBufferInPoolToPluginLocked();
 
     void HandleOneFrame(const std::shared_ptr<AVBuffer>& data);
 
-protected:
-    std::shared_ptr<Allocator> DecideOutPutAllocator();
+    virtual uint32_t GetInBufferPoolSize() = 0;
 
+    virtual uint32_t GetOutBufferPoolSize() = 0;
+
+    virtual uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta) = 0;
+
+    ErrorCode AllocateOutputBuffers(const std::shared_ptr<const Plugin::Meta>& meta);
+
+    ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta> &meta);
+
+    virtual Plugin::TagMap GetNegotiateParams(const Plugin::TagMap& upstreamParams);
+
+    virtual std::shared_ptr<Allocator> GetAllocator();
+protected:
     void OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& input) override;
 
     void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) override;
@@ -89,11 +91,8 @@ protected:
 
     Plugin::TagMap sinkParams_;
 
+    Plugin::BufferMetaType bufferMetaType_ = {};
 private:
-    virtual ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta> &meta) = 0;
-
-    virtual ErrorCode AllocateOutputBuffers(const std::shared_ptr<const Plugin::Meta>& meta) = 0;
-
     bool isFlushing_ {false};
 };
 } // namespace Pipeline

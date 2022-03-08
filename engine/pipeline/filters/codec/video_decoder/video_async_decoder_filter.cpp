@@ -21,6 +21,7 @@
 #include "factory/filter_factory.h"
 #include "foundation/cpp_ext/memory_ext.h"
 #include "osal/utils/util.h"
+#include "plugin/common/surface_allocator.h"
 #include "utils/steady_clock.h"
 
 namespace OHOS {
@@ -31,14 +32,15 @@ const uint32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 8;
 const float VIDEO_PIX_DEPTH = 1.5;
 static uint32_t VIDEO_ALIGN_SIZE = 16;
 static uint32_t DEFAULT_TRY_DECODE_TIME = 10;
+const int32_t MAX_OUT_DECODED_DATA_SIZE_PER_FRAME = 20 * 1024; // 20kB
 
 static AutoRegisterFilter<VideoAsyncDecoderFilter> g_registerFilterHelper("builtin.player.videodecoder");
 
 VideoAsyncDecoderFilter::VideoAsyncDecoderFilter(const std::string& name) : AsyncCodecFilter(name)
 {
     MEDIA_LOG_I("video decoder ctor called");
-    vdecFormat_.width = 0;
-    vdecFormat_.height = 0;
+    filterType_ = FilterType::VIDEO_DECODER;
+    bufferMetaType_ = Plugin::BufferMetaType::VIDEO;
 }
 
 VideoAsyncDecoderFilter::~VideoAsyncDecoderFilter()
@@ -46,118 +48,73 @@ VideoAsyncDecoderFilter::~VideoAsyncDecoderFilter()
     MEDIA_LOG_D("video decoder dtor called");
 }
 
-ErrorCode VideoAsyncDecoderFilter::Prepare()
+uint32_t VideoAsyncDecoderFilter::GetInBufferPoolSize()
 {
-    MEDIA_LOG_D("video async decoder prepare called");
-    if (!outBufQue_) {
-        outBufQue_ = std::make_shared<BlockingQueue<AVBufferPtr>>("vdecFilterOutBufQue", DEFAULT_OUT_BUFFER_POOL_SIZE);
-    } else {
-        outBufQue_->SetActive(true);
-    }
-    if (!inBufQue_) {
-        inBufQue_ = std::make_shared<BlockingQueue<AVBufferPtr>>("vdecFilterInBufQue", DEFAULT_IN_BUFFER_POOL_SIZE);
-    } else {
-        inBufQue_->SetActive(true);
-    }
-    auto err = AsyncCodecFilter::Prepare();
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(err, "Video async prepare error because of async codec prepare error");
-    return ErrorCode::SUCCESS;
+    return DEFAULT_IN_BUFFER_POOL_SIZE;
 }
 
-ErrorCode VideoAsyncDecoderFilter::ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta>& meta)
+uint32_t VideoAsyncDecoderFilter::GetOutBufferPoolSize()
 {
-    MEDIA_LOG_D("video decoder configure called");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(SetVideoDecoderFormat(meta), "Set video decoder format fail");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(AllocateOutputBuffers(meta), "Alloc output buffers fail");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(ConfigurePlugin(), "Config plugin fail");
-    return ErrorCode::SUCCESS;
+    return DEFAULT_OUT_BUFFER_POOL_SIZE;
 }
 
-ErrorCode VideoAsyncDecoderFilter::AllocateOutputBuffers(const std::shared_ptr<const Plugin::Meta>& meta)
+uint32_t VideoAsyncDecoderFilter::CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta>& meta)
 {
-    uint32_t bufferCnt = 0;
-    if (GetPluginParameterLocked(Tag::REQUIRED_OUT_BUFFER_CNT, bufferCnt) != ErrorCode::SUCCESS) {
-        bufferCnt = DEFAULT_OUT_BUFFER_POOL_SIZE;
-    }
-
-    // 每次重新创建bufferPool
-    outBufPool_ = std::make_shared<BufferPool<AVBuffer>>(bufferCnt);
-    // YUV420: size = stride * height * 1.5
     uint32_t bufferSize = 0;
-    uint32_t stride = Plugin::AlignUp(vdecFormat_.width, VIDEO_ALIGN_SIZE);
-    if (vdecFormat_.format == Plugin::VideoPixelFormat::YUV420P ||
-        vdecFormat_.format == Plugin::VideoPixelFormat::NV21 ||
-        vdecFormat_.format == Plugin::VideoPixelFormat::NV12) {
+    uint32_t vdecWidth;
+    uint32_t vdecHeight;
+    Plugin::VideoPixelFormat vdecFormat;
+
+    if (!meta->GetUint32(Plugin::MetaID::VIDEO_WIDTH, vdecWidth)) {
+        MEDIA_LOG_E("Get video width fail");
+        return 0;
+    }
+    if (!meta->GetUint32(Plugin::MetaID::VIDEO_HEIGHT, vdecHeight)) {
+        MEDIA_LOG_E("Get video width height");
+        return 0;
+    }
+    if (!meta->GetData<Plugin::VideoPixelFormat>(Plugin::MetaID::VIDEO_PIXEL_FORMAT, vdecFormat)) {
+        MEDIA_LOG_E("Get video pixel format fail");
+        return 0;
+    }
+
+    // YUV420: size = stride * height * 1.5
+    uint32_t stride = Plugin::AlignUp(vdecWidth, VIDEO_ALIGN_SIZE);
+    if (vdecFormat == Plugin::VideoPixelFormat::YUV420P ||
+        vdecFormat == Plugin::VideoPixelFormat::NV21 ||
+        vdecFormat == Plugin::VideoPixelFormat::NV12) {
         bufferSize = static_cast<uint32_t>(Plugin::AlignUp(stride, VIDEO_ALIGN_SIZE) *
-                                           Plugin::AlignUp(vdecFormat_.height, VIDEO_ALIGN_SIZE) * VIDEO_PIX_DEPTH);
-        MEDIA_LOG_D("Output buffer size: " PUBLIC_LOG "u", bufferSize);
+                                           Plugin::AlignUp(vdecHeight, VIDEO_ALIGN_SIZE) * VIDEO_PIX_DEPTH);
+        MEDIA_LOG_D("Output buffer size: " PUBLIC_LOG_U32, bufferSize);
     } else {
         // need to check video sink support and calc buffer size
-        MEDIA_LOG_E("Unsupported video pixel format: " PUBLIC_LOG "u", vdecFormat_.format);
-        return ErrorCode::ERROR_UNIMPLEMENTED;
+        MEDIA_LOG_E("Unsupported video pixel format: " PUBLIC_LOG_U32, vdecFormat);
     }
-
-    std::shared_ptr<Allocator> outAllocator = DecideOutPutAllocator();
-    if (outAllocator == nullptr) {
-        MEDIA_LOG_I("plugin doest not support out allocator, using framework allocator");
-        outBufPool_->Init(bufferSize, Plugin::BufferMetaType::VIDEO);
-    } else {
-        MEDIA_LOG_I("using plugin output allocator");
-        for (size_t cnt = 0; cnt < bufferCnt; cnt++) {
-            auto buf = CppExt::make_unique<AVBuffer>(Plugin::BufferMetaType::VIDEO);
-            buf->AllocMemory(outAllocator, bufferSize);
-            outBufPool_->Append(std::move(buf));
-        }
-    }
-    return ErrorCode::SUCCESS;
+    return bufferSize;
 }
 
-ErrorCode VideoAsyncDecoderFilter::SetVideoDecoderFormat(const std::shared_ptr<const Plugin::Meta>& meta)
+Plugin::TagMap VideoAsyncDecoderFilter::GetNegotiateParams(const Plugin::TagMap& upstreamParams)
 {
-    if (!meta->GetData<Plugin::VideoPixelFormat>(Plugin::MetaID::VIDEO_PIXEL_FORMAT, vdecFormat_.format)) {
-        MEDIA_LOG_E("Get video pixel format fail");
-        return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
-    }
-    if (!meta->GetUint32(Plugin::MetaID::VIDEO_WIDTH, vdecFormat_.width)) {
-        MEDIA_LOG_E("Get video width fail");
-        return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
-    }
-    if (!meta->GetUint32(Plugin::MetaID::VIDEO_HEIGHT, vdecFormat_.height)) {
-        MEDIA_LOG_E("Get video width height");
-        return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
-    }
-    // Optional: codec extra data
-    if (!meta->GetData<std::vector<uint8_t>>(Plugin::MetaID::MEDIA_CODEC_CONFIG, vdecFormat_.codecConfig)) {
-        MEDIA_LOG_D("Do not have codec extra data");
-    }
-    return ErrorCode::SUCCESS;
+    // video, need to get the max buffer num from plugin capability when use hdi as codec plugin interfaces
+    Plugin::TagMap proposeParams = upstreamParams;
+    proposeParams.insert({Plugin::Tag::VIDEO_MAX_SURFACE_NUM,
+                          static_cast<uint32_t>(GetOutBufferPoolSize())});
+    return proposeParams;
 }
 
-ErrorCode VideoAsyncDecoderFilter::ConfigurePluginParams()
+std::shared_ptr<Allocator> VideoAsyncDecoderFilter::GetAllocator()
 {
-    if (SetPluginParameterLocked(Tag::VIDEO_WIDTH, vdecFormat_.width) != ErrorCode::SUCCESS) {
-        MEDIA_LOG_W("Set width to plugin fail");
-        return ErrorCode::ERROR_UNKNOWN;
-    }
-    if (SetPluginParameterLocked(Tag::VIDEO_HEIGHT, vdecFormat_.height) != ErrorCode::SUCCESS) {
-        MEDIA_LOG_W("Set height to plugin fail");
-        return ErrorCode::ERROR_UNKNOWN;
-    }
-    if (SetPluginParameterLocked(Tag::VIDEO_PIXEL_FORMAT, vdecFormat_.format) != ErrorCode::SUCCESS) {
-        MEDIA_LOG_W("Set pixel format to plugin fail");
-        return ErrorCode::ERROR_UNKNOWN;
-    }
-    // Optional: codec extra data
-    if (vdecFormat_.codecConfig.size() > 0) {
-        if (SetPluginParameterLocked(Tag::MEDIA_CODEC_CONFIG, std::move(vdecFormat_.codecConfig)) !=
-            ErrorCode::SUCCESS) {
-            MEDIA_LOG_W("Set bitrate to plugin fail");
+#if !defined(OHOS_LITE)
+    // Use sink allocator first, zero copy while passing data
+    Plugin::Tag tag = Plugin::Tag::BUFFER_ALLOCATOR;
+    auto ite = sinkParams_.find(tag);
+    if (ite != std::end(sinkParams_)) {
+        if (ite->second.SameTypeWith(typeid(std::shared_ptr<Plugin::SurfaceAllocator>))) {
+            return Plugin::AnyCast<std::shared_ptr<Plugin::SurfaceAllocator>>(ite->second);
         }
     }
-    MEDIA_LOG_D("ConfigurePluginParams success, mime: " PUBLIC_LOG "s, width: " PUBLIC_LOG "u, height: "
-                        PUBLIC_LOG "u, format: " PUBLIC_LOG "u",
-                vdecFormat_.mime.c_str(), vdecFormat_.width, vdecFormat_.height, vdecFormat_.format);
-    return ErrorCode::SUCCESS;
+#endif
+    return plugin_->GetAllocator();
 }
 } // namespace Pipeline
 } // namespace Media

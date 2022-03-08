@@ -508,6 +508,8 @@ Status AudioFfmpegDecoderPlugin::SendBufferLocked(const std::shared_ptr<Buffer>&
         return Status::OK;
     } else if (ret == AVERROR(EAGAIN)) {
         return Status::ERROR_AGAIN;
+    } else if (ret == AVERROR_EOF) {  // AVStrError(ret).c_str() == "End of file"
+        return Status::END_OF_STREAM;
     } else {
         MEDIA_LOG_E("send buffer error " PUBLIC_LOG_S, AVStrError(ret).c_str());
         return Status::ERROR_UNKNOWN;
