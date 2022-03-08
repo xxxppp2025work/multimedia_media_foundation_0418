@@ -24,50 +24,26 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace FileFdSource {
-class FileFdSourceAllocator : public Allocator {
-public:
-    FileFdSourceAllocator() = default;
-    ~FileFdSourceAllocator() override = default;
-
-    void* Alloc(size_t size) override;
-    void Free(void* ptr) override; // NOLINT: void*
-};
-
 class FileFdSourcePlugin : public SourcePlugin {
 public:
     explicit FileFdSourcePlugin(std::string name);
-    ~FileFdSourcePlugin() override;
-
-    Status Init() override;
-    Status Deinit() override;
-    Status Prepare() override;
-    Status Reset() override;
-    Status GetParameter(Tag tag, ValueType& value) override;
-    Status SetParameter(Tag tag, const ValueType& value) override;
-    std::shared_ptr<Allocator> GetAllocator() override;
-    Status SetCallback(Callback* cb) override;
+    ~FileFdSourcePlugin() = default;
+    Status SetCallback(Callback* cb);
     Status SetSource(std::shared_ptr<MediaSource> source) override;
     Status Read(std::shared_ptr<Buffer>& buffer, size_t expectedLen) override;
     Status GetSize(size_t& size) override;
     bool IsSeekable() override;
     Status SeekTo(uint64_t offset) override;
-
 private:
     //uri info
-    int32_t fd_;
-    int64_t offset_;
-    int64_t size_;
+    int32_t fd_ {-1};
+    int64_t offset_ {0};
+    int64_t size_ {0};
 
-    size_t fileSize_;
-    std::FILE* fp_;
+    size_t fileSize_{0};
     bool isSeekable_;
-    uint64_t position_;
-    std::shared_ptr<FileFdSourceAllocator> mAllocator_ {nullptr};
-
+    uint64_t position_{0};
     Status ParseUriInfo(const std::string& uri);
-    Status CheckFileStat();
-    Status OpenFile();
-    void CloseFile();
 };
 } // namespace FileSource
 } // namespace Plugin

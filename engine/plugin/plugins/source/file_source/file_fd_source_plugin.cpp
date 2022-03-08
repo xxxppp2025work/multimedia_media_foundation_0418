@@ -16,8 +16,18 @@
 #define HST_LOG_TAG "FileFdSourcePlugin"
 
 #include "file_fd_source_plugin.h"
+#include <cerrno>
+#include <cstring>
+#include <regex>
+#ifdef WIN32
+#include <fcntl.h>
+#else
+#include <sys/types.h>
+#include <unistd.h>
+#endif
 #include <sys/stat.h>
 #include "foundation/log.h"
+#include "utils/util.h"
 
 namespace OHOS {
 namespace Media {
@@ -27,19 +37,14 @@ namespace {
 size_t GetFileSize(const int32_t& fd)
 {
     size_t fileSize = 0;
-    struct stat* statPtr = nullptr;
-    if(fstat(fd, statPtr) !=0) {
-        fileSize = static_cast<size_t>(statPtr->st_size);
+    struct stat s {};
+    if(fstat(fd, &s) ==0) {
+        fileSize = static_cast<size_t>(s.st_size);
         return fileSize;
     }
     return fileSize;
 }
 }
-std::shared_ptr<SourcePlugin> FileFdSourcePluginCreator(const std::string& name)
-{
-    return std::make_shared<FileFdSourcePlugin>(name);
-}
-
 Status FileFdSourceRegister(const std::shared_ptr<Register>& reg)
 {
     SourcePluginDef definition;
@@ -47,85 +52,17 @@ Status FileFdSourceRegister(const std::shared_ptr<Register>& reg)
     definition.description = "File Fd source";
     definition.rank = 100; // 100: max rank
     definition.protocol.emplace_back(ProtocolType::FD);
-    definition.creator = FileFdSourcePluginCreator;
+    definition.creator = [](const std::string& name) -> std::shared_ptr<SourcePlugin> {
+        return std::make_shared<FileFdSourcePlugin>(name);
+    };
     return reg->AddPlugin(definition);
 }
 
 PLUGIN_DEFINITION(FileFdSource, LicenseType::APACHE_V2, FileFdSourceRegister, [] {});
 
-void* FileFdSourceAllocator::Alloc(size_t size)
-{
-    if (size == 0) {
-        return nullptr;
-    }
-    return static_cast<void*>(new (std::nothrow) uint8_t[size]);
-}
-
-void FileFdSourceAllocator::Free(void* ptr) // NOLINT: void*
-{
-    if (ptr != nullptr) {
-        delete[](uint8_t*) ptr;
-    }
-}
-
 FileFdSourcePlugin::FileFdSourcePlugin(std::string name)
-        : SourcePlugin(std::move(name)), fileSize_(0), fp_(nullptr), isSeekable_(true), position_(0)
+        : SourcePlugin(std::move(name)), fileSize_(0), isSeekable_(true), position_(0)
 {
-    MEDIA_LOG_D("IN");
-}
-
-FileFdSourcePlugin::~FileFdSourcePlugin()
-{
-    MEDIA_LOG_D("IN");
-    if (fp_) {
-        std::fclose(fp_);
-        fp_ = nullptr;
-    }
-}
-
-Status FileFdSourcePlugin::Init()
-{
-    MEDIA_LOG_D("IN");
-    mAllocator_ = std::make_shared<FileFdSourceAllocator>();
-    return Status::OK;
-}
-
-Status FileFdSourcePlugin::Deinit()
-{
-    MEDIA_LOG_D("IN");
-    CloseFile();
-    return Status::OK;
-}
-
-Status FileFdSourcePlugin::Prepare()
-{
-    MEDIA_LOG_D("IN");
-    return Status::OK;
-}
-
-Status FileFdSourcePlugin::Reset()
-{
-    MEDIA_LOG_D("IN");
-    CloseFile();
-    return Status::OK;
-}
-
-Status FileFdSourcePlugin::GetParameter(Tag tag, ValueType& value)
-{
-    MEDIA_LOG_D("IN");
-    return Status::ERROR_UNIMPLEMENTED;
-}
-
-Status FileFdSourcePlugin::SetParameter(Tag tag, const ValueType& value)
-{
-    MEDIA_LOG_D("IN");
-    return Status::ERROR_UNIMPLEMENTED;
-}
-
-std::shared_ptr<Allocator> FileFdSourcePlugin::GetAllocator()
-{
-    MEDIA_LOG_D("IN");
-    return mAllocator_;
 }
 
 Status FileFdSourcePlugin::SetCallback(Callback* cb)
@@ -142,18 +79,15 @@ Status FileFdSourcePlugin::SetSource(std::shared_ptr<MediaSource> source)
         MEDIA_LOG_E("Parse file name from uri fail, uri: " PUBLIC_LOG "s", source->GetSourceUri().c_str());
         return err;
     }
-    return OpenFile();
+    return err;
 }
 
 Status FileFdSourcePlugin::Read(std::shared_ptr<Buffer>& buffer, size_t expectedLen)
 {
-    if (std::feof(fp_)) {
-        MEDIA_LOG_W("It is the end of file!");
-        return Status::END_OF_STREAM;
+    if (!buffer) {
+        buffer = std::make_shared<Buffer>();
     }
-
     std::shared_ptr<Memory> bufData;
-
     // There is no buffer, so alloc it
     if (buffer->IsEmpty()) {
         bufData = buffer->AllocMemory(GetAllocator(), expectedLen);
@@ -162,25 +96,19 @@ Status FileFdSourcePlugin::Read(std::shared_ptr<Buffer>& buffer, size_t expected
     }
     expectedLen = std::min(static_cast<size_t>(fileSize_ - position_), expectedLen);
     expectedLen = std::min(bufData->GetCapacity(), expectedLen);
-
-    MEDIA_LOG_D("buffer position " PUBLIC_LOG PRIu64 ", expectedLen " PUBLIC_LOG "zu", position_, expectedLen);
-    auto size = std::fread(bufData->GetWritableAddr(expectedLen), sizeof(char), expectedLen, fp_);
+    MEDIA_LOG_D("buffer position " PUBLIC_LOG_U64 ", expectedLen " PUBLIC_LOG_ZU, position_, expectedLen);
+    auto size = read(fd_, bufData->GetWritableAddr(expectedLen), expectedLen);
     bufData->UpdateDataSize(size);
     position_ += bufData->GetSize();
-    MEDIA_LOG_D("position_: " PUBLIC_LOG  PRIu64 ", readSize: " PUBLIC_LOG "zu",
-                position_, bufData->GetSize());
+    MEDIA_LOG_D("position_: " PUBLIC_LOG_U64 ", readSize: " PUBLIC_LOG_ZU, position_, bufData->GetSize());
     return Status::OK;
 }
 
 Status FileFdSourcePlugin::GetSize(size_t& size)
 {
     MEDIA_LOG_D("IN");
-    if (fp_ == nullptr) {
-        MEDIA_LOG_E("Need call SetSource() to open file first");
-        return Status::ERROR_WRONG_STATE;
-    }
     size = fileSize_;
-    MEDIA_LOG_D("fileSize_: " PUBLIC_LOG "zu", size);
+    MEDIA_LOG_D("fileSize_: " PUBLIC_LOG_ZU, size);
     return Status::OK;
 }
 
@@ -192,103 +120,41 @@ bool FileFdSourcePlugin::IsSeekable()
 
 Status FileFdSourcePlugin::SeekTo(uint64_t offset)
 {
-    if (!fp_ || (offset > fileSize_) || (position_ == offset)) {
-        MEDIA_LOG_E("Invalid operation");
-        return Status::ERROR_WRONG_STATE;
-    }
-    std::clearerr(fp_);
-    if (std::fseek(fp_, static_cast<long int>(offset), SEEK_SET) != 0) {
-        std::clearerr(fp_);
-        (void)std::fseek(fp_, static_cast<long int>(position_), SEEK_SET);
-        MEDIA_LOG_E("Seek to " PUBLIC_LOG PRIu64, offset);
+    FALSE_RET_V_MSG_E(fd_ != -1, Status::ERROR_WRONG_STATE, "no valid fd.");
+    int64_t ret = lseek(fd_, offset, SEEK_SET);
+    if (ret == -1) {
+        MEDIA_LOG_E("seek to " PUBLIC_LOG_U64 " failed due to " PUBLIC_LOG_S, offset, strerror(errno));
         return Status::ERROR_UNKNOWN;
     }
     position_ = offset;
-    if (std::feof(fp_)) {
-        MEDIA_LOG_I("It is the end of file!");
-    }
-    MEDIA_LOG_D("seek to position_: " PUBLIC_LOG PRIu64 " success", position_);
+    MEDIA_LOG_I("now seek to " PUBLIC_LOG_D64, ret);
     return Status::OK;
 }
 
-//uri format:fd://xxxx?offset=xxxx&size=xxx"
+//uri format:fd://xxxx?offset=xxxx&size=xxx or fd://xxxx"
 Status FileFdSourcePlugin::ParseUriInfo(const std::string& uri) {
     if (uri.empty()) {
         MEDIA_LOG_E("uri is empty");
         return Status::ERROR_INVALID_PARAMETER;
     }
-    MEDIA_LOG_D("uri: " PUBLIC_LOG "s", uri.c_str());
-    if (uri.find("fd://") != std::string::npos) {
-        if (uri.find('#') != std::string::npos) {
-            MEDIA_LOG_E("Invalid uri format: " PUBLIC_LOG "s", uri.c_str());
-            return Status::ERROR_INVALID_PARAMETER;
-        }
-        auto pos = uri.find("fd:");
-        if (pos == std::string::npos) {
-            MEDIA_LOG_E("Invalid file uri format: " PUBLIC_LOG "s", uri.c_str());
-            return Status::ERROR_INVALID_PARAMETER;
-        }
-        auto fdStartPos = uri.find_last_of("/") + 1;
-        auto fdEndPos = uri.find("?");
-        auto fd = uri.substr(fdStartPos, fdEndPos - fdStartPos);
-        auto ofsStartPos = uri.find_first_of("=") + 1;
-        auto ofsEndPos = uri.find("&");
-        auto offset = uri.substr(ofsStartPos, ofsEndPos - ofsStartPos);
-        auto szStartPos = uri.find_last_of("=") + 1;
-        auto size = uri.substr(szStartPos);
-        fd_ = _atoi64(fd.c_str());
-        offset_ = _atoi64(offset.c_str());
-        size_ = _atoi64(size.c_str());
-        MEDIA_LOG_D("fd: " PUBLIC_LOG_S, "offset: " PUBLIC_LOG_S, "size: " PUBLIC_LOG_S, fd_, offset_, size_);
-        return Status::OK;
+    MEDIA_LOG_D("uri: " PUBLIC_LOG_S, uri.c_str());
+    std::smatch fdUriMatch;
+    if (!std::regex_match(uri, fdUriMatch, std::regex("^fd://(.*)?offset=(.*)&size=(.*)")) ||
+        !std::regex_match(uri, fdUriMatch, std::regex("^fd://(.*)"))) {
+        MEDIA_LOG_E("Invalid fd uri format: " PUBLIC_LOG_S, uri.c_str());
+        return Status::ERROR_INVALID_PARAMETER;
     }
-    return Status::ERROR_INVALID_PARAMETER;
-}
-
-Status FileFdSourcePlugin::CheckFileStat()
-{
-    struct stat fileStat;
-    if (fstat(fd_, &fileStat) < 0) {
-        MEDIA_LOG_E("Cannot get info");
-        return Status::ERROR_NOT_EXISTED;
-    }
-    if (S_ISDIR(fileStat.st_mode)) {
-        MEDIA_LOG_E("file is directory");
-        return Status::ERROR_UNSUPPORTED_FORMAT;
-    }
-    if (S_ISSOCK(fileStat.st_mode)){
-        MEDIA_LOG_E("file is a socket");
-        return Status::ERROR_UNSUPPORTED_FORMAT;
-    }
-    return Status::OK;
-}
-
-Status FileFdSourcePlugin::OpenFile()
-{
-    MEDIA_LOG_D("IN");
-    auto ret = CheckFileStat();
-    if (ret != Status::OK) {
-        CloseFile();
-        return ret;
-    }
-    CloseFile();
-    fp_ = fdopen(fd_, "rb");
-    if (fp_ == nullptr) {
-        MEDIA_LOG_E("Fail to load file from " PUBLIC_LOG_D32, fd_);
-        return Status::ERROR_UNKNOWN;
-    }
+    fd_ = _atoi64(fdUriMatch[1].str().c_str()); // 1: sub match fd subscript
     fileSize_ = GetFileSize(fd_);
-    MEDIA_LOG_D("fileSize_: " PUBLIC_LOG "zu", fileSize_);
-    return Status::OK;
-}
-
-void FileFdSourcePlugin::CloseFile()
-{
-    if (fp_) {
-        MEDIA_LOG_I("close file");
-        std::fclose(fp_);
-        fp_ = nullptr;
+    if (fdUriMatch.size() == 4) { // 4：4 sub match
+        offset_ = _atoi64(fdUriMatch[2].str().c_str()); // 2: sub match offset subscript
+        size_ = _atoi64(fdUriMatch[3].str().c_str()); // 3: sub match size subscript
+    } else {
+        size_ = fileSize_;
     }
+    position_ = offset_;
+    MEDIA_LOG_D("fd: " PUBLIC_LOG_S, "offset: " PUBLIC_LOG_S, "size: " PUBLIC_LOG_S, fd_, offset_, size_);
+    return Status::OK;
 }
 } // namespace FileFdSource
 } // namespace Plugin
