@@ -16,6 +16,7 @@
 #define HST_LOG_TAG "FileFdSourcePlugin"
 
 #include "file_fd_source_plugin.h"
+#include <regex>
 #include <sys/stat.h>
 #include "foundation/log.h"
 
@@ -53,79 +54,10 @@ Status FileFdSourceRegister(const std::shared_ptr<Register>& reg)
 
 PLUGIN_DEFINITION(FileFdSource, LicenseType::APACHE_V2, FileFdSourceRegister, [] {});
 
-void* FileFdSourceAllocator::Alloc(size_t size)
-{
-    if (size == 0) {
-        return nullptr;
-    }
-    return static_cast<void*>(new (std::nothrow) uint8_t[size]);
-}
-
-void FileFdSourceAllocator::Free(void* ptr) // NOLINT: void*
-{
-    if (ptr != nullptr) {
-        delete[](uint8_t*) ptr;
-    }
-}
-
 FileFdSourcePlugin::FileFdSourcePlugin(std::string name)
         : SourcePlugin(std::move(name)), fileSize_(0), fp_(nullptr), isSeekable_(true), position_(0)
 {
     MEDIA_LOG_D("IN");
-}
-
-FileFdSourcePlugin::~FileFdSourcePlugin()
-{
-    MEDIA_LOG_D("IN");
-    if (fp_) {
-        std::fclose(fp_);
-        fp_ = nullptr;
-    }
-}
-
-Status FileFdSourcePlugin::Init()
-{
-    MEDIA_LOG_D("IN");
-    mAllocator_ = std::make_shared<FileFdSourceAllocator>();
-    return Status::OK;
-}
-
-Status FileFdSourcePlugin::Deinit()
-{
-    MEDIA_LOG_D("IN");
-    CloseFile();
-    return Status::OK;
-}
-
-Status FileFdSourcePlugin::Prepare()
-{
-    MEDIA_LOG_D("IN");
-    return Status::OK;
-}
-
-Status FileFdSourcePlugin::Reset()
-{
-    MEDIA_LOG_D("IN");
-    CloseFile();
-    return Status::OK;
-}
-
-Status FileFdSourcePlugin::GetParameter(Tag tag, ValueType& value)
-{
-    MEDIA_LOG_D("IN");
-    return Status::ERROR_UNIMPLEMENTED;
-}
-
-Status FileFdSourcePlugin::SetParameter(Tag tag, const ValueType& value)
-{
-    MEDIA_LOG_D("IN");
-    return Status::ERROR_UNIMPLEMENTED;
-}
-
-std::shared_ptr<Allocator> FileFdSourcePlugin::GetAllocator()
-{
-    MEDIA_LOG_D("IN");
-    return mAllocator_;
 }
 
 Status FileFdSourcePlugin::SetCallback(Callback* cb)
@@ -140,9 +72,9 @@ Status FileFdSourcePlugin::SetSource(std::shared_ptr<MediaSource> source)
     auto err = ParseUriInfo(source->GetSourceUri());
     if (err != Status::OK) {
         MEDIA_LOG_E("Parse file name from uri fail, uri: " PUBLIC_LOG "s", source->GetSourceUri().c_str());
-        return err;
     }
-    return OpenFile();
+    fp_ = fdopen(fd_, "rb");
+    return err;
 }
 
 Status FileFdSourcePlugin::Read(std::shared_ptr<Buffer>& buffer, size_t expectedLen)
@@ -155,6 +87,9 @@ Status FileFdSourcePlugin::Read(std::shared_ptr<Buffer>& buffer, size_t expected
     std::shared_ptr<Memory> bufData;
 
     // There is no buffer, so alloc it
+    if(!buffer) {
+        buffer = std::make_shared<Buffer>();
+    }
     if (buffer->IsEmpty()) {
         bufData = buffer->AllocMemory(GetAllocator(), expectedLen);
     } else {
@@ -228,14 +163,18 @@ Status FileFdSourcePlugin::ParseUriInfo(const std::string& uri) {
             MEDIA_LOG_E("Invalid file uri format: " PUBLIC_LOG "s", uri.c_str());
             return Status::ERROR_INVALID_PARAMETER;
         }
-        auto fdStartPos = uri.find_last_of("/") + 1;
-        auto fdEndPos = uri.find("?");
-        auto fd = uri.substr(fdStartPos, fdEndPos - fdStartPos);
-        auto ofsStartPos = uri.find_first_of("=") + 1;
-        auto ofsEndPos = uri.find("&");
-        auto offset = uri.substr(ofsStartPos, ofsEndPos - ofsStartPos);
-        auto szStartPos = uri.find_last_of("=") + 1;
-        auto size = uri.substr(szStartPos);
+        std::regex pattern("\\d+");
+        std::string::const_iterator itStart = uri.begin();
+        std::string::const_iterator itEnd = uri.end();
+        std::smatch ret;
+        std::vector<std::string> UriInfo;
+        while(regex_search(itStart, itEnd, ret, pattern)) {
+            UriInfo.push_back(ret[0]);
+            itStart = ret[0].second;
+        }
+        auto fd = UriInfo[0];
+        auto offset = UriInfo[1];
+        auto size = UriInfo[2];
         fd_ = _atoi64(fd.c_str());
         offset_ = _atoi64(offset.c_str());
         size_ = _atoi64(size.c_str());
@@ -263,33 +202,6 @@ Status FileFdSourcePlugin::CheckFileStat()
     return Status::OK;
 }
 
-Status FileFdSourcePlugin::OpenFile()
-{
-    MEDIA_LOG_D("IN");
-    auto ret = CheckFileStat();
-    if (ret != Status::OK) {
-        CloseFile();
-        return ret;
-    }
-    CloseFile();
-    fp_ = fdopen(fd_, "rb");
-    if (fp_ == nullptr) {
-        MEDIA_LOG_E("Fail to load file from " PUBLIC_LOG_D32, fd_);
-        return Status::ERROR_UNKNOWN;
-    }
-    fileSize_ = GetFileSize(fd_);
-    MEDIA_LOG_D("fileSize_: " PUBLIC_LOG "zu", fileSize_);
-    return Status::OK;
-}
-
-void FileFdSourcePlugin::CloseFile()
-{
-    if (fp_) {
-        MEDIA_LOG_I("close file");
-        std::fclose(fp_);
-        fp_ = nullptr;
-    }
-}
 } // namespace FileFdSource
 } // namespace Plugin
 } // namespace Media
