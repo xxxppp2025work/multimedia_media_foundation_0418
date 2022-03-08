@@ -34,7 +34,7 @@ namespace Media {
 namespace Plugin {
 namespace FileFdSource {
 namespace {
-size_t GetFileSize(const int32_t& fd)
+size_t GetFileSize(int32_t fd)
 {
     size_t fileSize = 0;
     struct stat s {};
@@ -139,7 +139,7 @@ Status FileFdSourcePlugin::ParseUriInfo(const std::string& uri) {
     }
     MEDIA_LOG_D("uri: " PUBLIC_LOG_S, uri.c_str());
     std::smatch fdUriMatch;
-    if (!std::regex_match(uri, fdUriMatch, std::regex("^fd://(.*)?offset=(.*)&size=(.*)")) ||
+    if (!std::regex_match(uri, fdUriMatch, std::regex("^fd://(.*)?offset=(.*)&size=(.*)")) &&
         !std::regex_match(uri, fdUriMatch, std::regex("^fd://(.*)"))) {
         MEDIA_LOG_E("Invalid fd uri format: " PUBLIC_LOG_S, uri.c_str());
         return Status::ERROR_INVALID_PARAMETER;
