@@ -29,6 +29,7 @@ declare_args() {
   multimedia_histreamer_enable_plugin_lite_aac_decoder = false
   multimedia_histreamer_enable_plugin_std_video_surface_sink = false
   multimedia_histreamer_enable_plugin_std_video_capture = false
+  multimedia_histreamer_enable_plugin_stream_wav_adapter = false
 
   multimedia_histreamer_enable_recorder = false
   multimedia_histreamer_enable_video = false
