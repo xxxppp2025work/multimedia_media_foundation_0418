@@ -40,8 +40,10 @@ const std::set<AVCodecID> g_supportedCodec = {
     AV_CODEC_ID_FLAC,
     AV_CODEC_ID_AAC,
     AV_CODEC_ID_AAC_LATM,
-    AV_CODEC_ID_VORBIS
+    AV_CODEC_ID_VORBIS,
+    AV_CODEC_ID_APE
 };
+
 
 Status RegisterAudioDecoderPlugins(const std::shared_ptr<Register>& reg)
 {
@@ -99,6 +101,9 @@ void UpdateInCaps(const AVCodec* codec, CodecPluginDef& definition)
             break;
         case AV_CODEC_ID_VORBIS:
             capBuilder.SetMime(OHOS::Media::MEDIA_MIME_AUDIO_VORBIS);
+            break;
+        case AV_CODEC_ID_APE:
+            capBuilder.SetMime(OHOS::Media::MEDIA_MIME_AUDIO_APE);
             break;
         default:
             MEDIA_LOG_I("codec is not supported right now");
@@ -180,6 +185,7 @@ Status AudioFfmpegDecoderPlugin::Init()
     OSAL::ScopedLock lock1(parameterMutex_);
     {
         audioParameter_[Tag::REQUIRED_OUT_BUFFER_CNT] = (uint32_t) BUFFER_QUEUE_SIZE;
+        audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = (uint32_t) 4096;
     }
     return Status::OK;
 }
@@ -508,7 +514,6 @@ Status AudioFfmpegDecoderPlugin::ReceiveBufferLocked(const std::shared_ptr<Buffe
         status = ReceiveFrameSucc(ioInfo);
     } else if (ret == AVERROR_EOF) {
         MEDIA_LOG_I("eos received");
-        ioInfo->GetMemory()->Reset();
         ioInfo->flag = BUFFER_FLAG_EOS;
         status = Status::END_OF_STREAM;
     } else if (ret == AVERROR(EAGAIN)) {

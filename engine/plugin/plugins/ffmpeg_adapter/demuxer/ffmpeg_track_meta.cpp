@@ -45,7 +45,14 @@ StreamConvertor g_streamConvertors[] = {{AV_CODEC_ID_PCM_S16LE, ConvertRawAudioS
                                         {AV_CODEC_ID_MP3, ConvertMP3StreamToMetaInfo},
                                         {AV_CODEC_ID_AAC, ConvertAACStreamToMetaInfo},
                                         {AV_CODEC_ID_AAC_LATM, ConvertAACLatmStreamToMetaInfo},
+<<<<<<< HEAD
                                         {AV_CODEC_ID_VORBIS, ConvertVorbisStreamToMetaInfo},
+=======
+                                        {AV_CODEC_ID_FLAC,ConvertFLACStreamToMetaInfo},
+                                        {AV_CODEC_ID_APE,ConvertAPEStreamToMetaInfo},
+                                        {AV_CODEC_ID_APE,ConvertAPEStreamToMetaInfo},
+                                        {AV_CODEC_ID_VORBIS,ConvertOGGStreamToMetaInfo},
+>>>>>>> b5e3574 (support flac)
 #ifdef VIDEO_SUPPORT
                                         {AV_CODEC_ID_H264, ConvertAVCStreamToMetaInfo}
 #endif
@@ -113,6 +120,27 @@ void ConvertMP3StreamToMetaInfo(const AVStream& avStream, const std::shared_ptr<
     ConvertCommonAudioStreamToMetaInfo(avStream, context, meta);
     meta.insert({Tag::AUDIO_MPEG_VERSION, static_cast<uint32_t>(1)});
     meta.insert({Tag::AUDIO_MPEG_LAYER, static_cast<uint32_t>(3)}); // 3
+}
+
+void ConvertFLACStreamToMetaInfo(const AVStream& avStream, const std::shared_ptr<AVCodecContext>& context, TagMap& meta)
+{
+    meta.insert({Tag::MIME, std::string(MEDIA_MIME_AUDIO_FLAC)});
+    ConvertCommonAudioStreamToMetaInfo(avStream, context, meta);
+//    meta.erase(Tag::AUDIO_SAMPLE_PER_FRAME);
+//    uint32_t samplesPerFrame = static_cast<uint32_t>(avStream.parser->duration);
+//    meta.insert({Tag::AUDIO_SAMPLE_PER_FRAME, samplesPerFrame});
+}
+
+void ConvertOGGStreamToMetaInfo(const AVStream& avStream, const std::shared_ptr<AVCodecContext>& context, TagMap& meta)
+{
+     meta.insert({Tag::MIME, std::string(MEDIA_MIME_AUDIO_VORBIS)});
+     ConvertCommonAudioStreamToMetaInfo(avStream, context, meta);
+}
+
+void ConvertAPEStreamToMetaInfo(const AVStream& avStream, const std::shared_ptr<AVCodecContext>& context, TagMap& meta)
+{
+    meta.insert({Tag::MIME, std::string(MEDIA_MIME_AUDIO_APE)});
+    ConvertCommonAudioStreamToMetaInfo(avStream, context, meta);
 }
 
 void ConvertAACStreamToMetaInfo(const AVStream& avStream, const std::shared_ptr<AVCodecContext>& context, TagMap& meta)

@@ -28,6 +28,7 @@
 namespace {
 constexpr int32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 5;
 constexpr int32_t MAX_OUT_DECODED_DATA_SIZE_PER_FRAME = 20 * 1024; // 20kB
+constexpr int32_t MAX_SAMPLE_PER_FRAME = 10240;
 
 uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta)
 {
@@ -45,6 +46,7 @@ uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Me
         return 0;
     }
     return Pipeline::GetBytesPerSample(format) * samplesPerFrame * channels;
+
 }
 };
 
@@ -136,6 +138,13 @@ bool AudioDecoderFilter::Configure(const std::string &inPort, const std::shared_
     auto thisMeta = std::make_shared<Plugin::Meta>();
     FALSE_RET_V_MSG_E(MergeMetaWithCapability(*upstreamMeta, capNegWithDownstream_, *thisMeta), false,
                       "can't configure decoder plugin since meta is not compatible with negotiated caps");
+    uint32_t samplesPerFrame = 0;
+    if (GetPluginParameterLocked(Tag::AUDIO_SAMPLE_PER_FRAME, samplesPerFrame) != ErrorCode::SUCCESS) {
+        samplesPerFrame = MAX_SAMPLE_PER_FRAME;
+    }
+    if (!thisMeta->SetUint32(Plugin::MetaID::AUDIO_SAMPLE_PER_FRAME,samplesPerFrame)) {
+        return 0;
+    };
     auto targetOutPort = GetRouteOutPort(inPort);
     FALSE_RET_V_MSG_E(targetOutPort != nullptr, false, "encoder out port is not found");
     FALSE_RET_V_MSG_E(targetOutPort->Configure(thisMeta), false, "fail to configure downstream");
@@ -156,15 +165,13 @@ ErrorCode AudioDecoderFilter::ConfigureToStartPluginLocked(const std::shared_ptr
 {
     auto err = ConfigPluginWithMeta(*plugin_, *meta);
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(err, "configure decoder plugin error");
-
     uint32_t bufferCnt = 0;
+
     if (GetPluginParameterLocked(Tag::REQUIRED_OUT_BUFFER_CNT, bufferCnt) != ErrorCode::SUCCESS) {
         bufferCnt = DEFAULT_OUT_BUFFER_POOL_SIZE;
     }
-
     // 每次重新创建bufferPool
     outBufferPool_ = std::make_shared<BufferPool<AVBuffer>>(bufferCnt);
-
     auto bufferSize = CalculateBufferSize(meta);
     if (bufferSize == 0) {
         bufferSize = MAX_OUT_DECODED_DATA_SIZE_PER_FRAME;
