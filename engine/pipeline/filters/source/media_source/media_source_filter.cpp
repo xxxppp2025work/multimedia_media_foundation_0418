@@ -310,7 +310,7 @@ bool MediaSourceFilter::GetProtocolByUri()
         protocol_.append("file");
     }
     auto ret = true;
-    if (protocol_ == "file") {
+    if (protocol_ == "file" && pos == std::string::npos) {
         std::string fullPath;
         ret = OSAL::ConvertFullPath(uri_, fullPath);
         if (ret && !fullPath.empty()) {
