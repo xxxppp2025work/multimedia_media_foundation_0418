@@ -125,13 +125,13 @@ private:
 
     std::shared_ptr<Pipeline::MediaSourceFilter> audioSource_;
     std::shared_ptr<Pipeline::DemuxerFilter> demuxer_;
-    std::shared_ptr<Pipeline::AudioAsyncDecoderFilter> audiooAsyncDecoder_;
+    std::shared_ptr<Pipeline::CodecFilterBase> audioDecoder_;
     std::shared_ptr<Pipeline::AudioSinkFilter> audioSink_;
 #ifdef VIDEO_SUPPORT
-    std::shared_ptr<Pipeline::VideoAsyncDecoderFilter> videooAsyncDecoder_;
+    std::shared_ptr<Pipeline::CodecFilterBase> videoDecoder_;
     std::shared_ptr<Pipeline::VideoSinkFilter> videoSink_;
 #endif
-    std::unordered_map<std::string, std::shared_ptr<Pipeline::AudioAsyncDecoderFilter>> audioDecoderMap_;
+    std::unordered_map<std::string, std::shared_ptr<Pipeline::CodecFilterBase>> audioDecoderMap_;
 };
 }  // namespace Media
 }  // namespace OHOS

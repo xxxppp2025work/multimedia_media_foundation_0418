@@ -145,8 +145,7 @@ bool AsyncCodecFilter::Negotiate(const std::string& inPort,
         for (const auto& outCap : candidate.first->outCaps) { // each codec plugin should have at least one out cap
             auto thisOut = std::make_shared<Plugin::Capability>();
             if (!MergeCapabilityKeys(*upstreamCap, outCap, *thisOut)) {
-                MEDIA_LOG_W("one of out cap of plugin " PUBLIC_LOG_S " mismatch upstream cap",
-                            candidate.first->name.c_str());
+                MEDIA_LOG_W("one cap of plugin " PUBLIC_LOG_S " mismatch upstream cap", candidate.first->name.c_str());
                 continue;
             }
             atLeastOutCapMatched = true;
@@ -172,7 +171,7 @@ bool AsyncCodecFilter::Negotiate(const std::string& inPort,
         [](const std::string& name)-> std::shared_ptr<Plugin::Codec> {
         return Plugin::PluginManager::Instance().CreateCodecPlugin(name);
     });
-    PROFILE_END("decoder negotiate end");
+    PROFILE_END("async codec negotiate end");
     return res;
 }
 
@@ -191,7 +190,7 @@ bool AsyncCodecFilter::Configure(const std::string &inPort, const std::shared_pt
     FALSE_RET_V_MSG_E(targetOutPort->Configure(thisMeta), false, "fail to configure downstream");
     auto err = ConfigureToStartPluginLocked(thisMeta);
     if (err != ErrorCode::SUCCESS) {
-        MEDIA_LOG_E("decoder configure error");
+        MEDIA_LOG_E("async codec configure error");
         OnEvent({name_, EventType::EVENT_ERROR, err});
         return false;
     }
@@ -203,14 +202,64 @@ bool AsyncCodecFilter::Configure(const std::string &inPort, const std::shared_pt
     }
     state_ = FilterState::READY;
     OnEvent({name_, EventType::EVENT_READY});
-    MEDIA_LOG_I("decoder send EVENT_READY");
-    PROFILE_END("decoder configure end");
+    MEDIA_LOG_I("async codec send EVENT_READY");
+    PROFILE_END("async codec configure end");
     return true;
 }
 
 std::shared_ptr<Allocator> AsyncCodecFilter::GetAllocator()
 {
     return plugin_->GetAllocator();
+}
+
+ErrorCode AsyncCodecFilter::ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta>& meta)
+{
+    MEDIA_LOG_D("async codec configure called");
+    RETURN_ERR_MESSAGE_LOG_IF_FAIL(ConfigPluginWithMeta(*plugin_, *meta), "configure decoder plugin error");
+    RETURN_ERR_MESSAGE_LOG_IF_FAIL(AllocateOutputBuffers(meta), "Alloc output buffers fail");
+    RETURN_ERR_MESSAGE_LOG_IF_FAIL(ConfigurePlugin(), "Config plugin fail");
+    return ErrorCode::SUCCESS;
+}
+
+ErrorCode AsyncCodecFilter::ConfigurePlugin()
+{
+    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->SetCallback(this)),
+                                   "Set plugin callback fail");
+    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->SetDataCallback(this)),
+                                   "Set plugin callback fail");
+    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->SetParameter(Tag::THREAD_MODE, Plugin::ThreadMode::ASYNC)),
+                                   "Set plugin callback fail");
+    RETURN_ERR_MESSAGE_LOG_IF_FAIL(QueueAllBufferInPoolToPluginLocked(), "Configure plugin output buffers error");
+    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->Prepare()), "Prepare plugin fail");
+    return TranslatePluginStatus(plugin_->Start());
+}
+
+ErrorCode AsyncCodecFilter::AllocateOutputBuffers(const std::shared_ptr<const Plugin::Meta>& meta)
+{
+    uint32_t bufferCnt = 0;
+    if (GetPluginParameterLocked(Tag::REQUIRED_OUT_BUFFER_CNT, bufferCnt) != ErrorCode::SUCCESS) {
+        bufferCnt = GetOutBufferPoolSize();
+    }
+
+    // 每次重新创建bufferPool
+    outBufPool_ = std::make_shared<BufferPool<AVBuffer>>(bufferCnt);
+    uint32_t bufferSize = CalculateBufferSize(meta);
+    if (bufferSize == 0) {
+        bufferSize = MAX_OUT_DECODED_DATA_SIZE_PER_FRAME;
+    }
+    std::shared_ptr<Allocator> outAllocator = GetAllocator();
+    if (outAllocator == nullptr) {
+        MEDIA_LOG_I("plugin doest not support out allocator, using framework allocator");
+        outBufPool_->Init(bufferSize, bufferMetaType_);
+    } else {
+        MEDIA_LOG_I("using plugin output allocator");
+        for (size_t cnt = 0; cnt < bufferCnt; cnt++) {
+            auto buf = CppExt::make_unique<AVBuffer>(bufferMetaType_);
+            buf->AllocMemory(outAllocator, bufferSize);
+            outBufPool_->Append(std::move(buf));
+        }
+    }
+    return ErrorCode::SUCCESS;
 }
 
 ErrorCode AsyncCodecFilter::PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset)
@@ -220,7 +269,7 @@ ErrorCode AsyncCodecFilter::PushData(const std::string &inPort, const AVBufferPt
         return ErrorCode::ERROR_INVALID_OPERATION;
     }
     if (isFlushing_) {
-        MEDIA_LOG_I("decoder is flushing, discarding this data from port " PUBLIC_LOG_S, inPort.c_str());
+        MEDIA_LOG_I("sync codec is flushing, discarding this data from port " PUBLIC_LOG_S, inPort.c_str());
         return ErrorCode::SUCCESS;
     }
 
@@ -248,7 +297,7 @@ void AsyncCodecFilter::FlushStart()
     if (plugin_ != nullptr) {
         auto err = TranslatePluginStatus(plugin_->Flush());
         if (err != ErrorCode::SUCCESS) {
-            MEDIA_LOG_E("decoder plugin flush error");
+            MEDIA_LOG_E("sync codec plugin flush error");
         }
     }
     MEDIA_LOG_D("FlushStart exit.");
@@ -330,56 +379,6 @@ void AsyncCodecFilter::FinishFrame()
         }
     }
     MEDIA_LOG_D("Async end finish frame");
-}
-
-ErrorCode AsyncCodecFilter::ConfigurePlugin()
-{
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->SetCallback(this)),
-                                   "Set plugin callback fail");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->SetDataCallback(this)),
-                                   "Set plugin callback fail");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->SetParameter(Tag::THREAD_MODE, Plugin::ThreadMode::ASYNC)),
-                                   "Set plugin callback fail");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(QueueAllBufferInPoolToPluginLocked(), "Configure plugin output buffers error");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->Prepare()), "Prepare plugin fail");
-    return TranslatePluginStatus(plugin_->Start());
-}
-
-ErrorCode AsyncCodecFilter::ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta>& meta)
-{
-    MEDIA_LOG_D("video decoder configure called");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(ConfigPluginWithMeta(*plugin_, *meta), "configure decoder plugin error");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(AllocateOutputBuffers(meta), "Alloc output buffers fail");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(ConfigurePlugin(), "Config plugin fail");
-    return ErrorCode::SUCCESS;
-}
-
-ErrorCode AsyncCodecFilter::AllocateOutputBuffers(const std::shared_ptr<const Plugin::Meta>& meta)
-{
-    uint32_t bufferCnt = 0;
-    if (GetPluginParameterLocked(Tag::REQUIRED_OUT_BUFFER_CNT, bufferCnt) != ErrorCode::SUCCESS) {
-        bufferCnt = GetOutBufferPoolSize();
-    }
-
-    // 每次重新创建bufferPool
-    outBufPool_ = std::make_shared<BufferPool<AVBuffer>>(bufferCnt);
-    uint32_t bufferSize = CalculateBufferSize(meta);
-    if (bufferSize == 0) {
-        bufferSize = MAX_OUT_DECODED_DATA_SIZE_PER_FRAME;
-    }
-    std::shared_ptr<Allocator> outAllocator = GetAllocator();
-    if (outAllocator == nullptr) {
-        MEDIA_LOG_I("plugin doest not support out allocator, using framework allocator");
-        outBufPool_->Init(bufferSize, bufferMetaType_);
-    } else {
-        MEDIA_LOG_I("using plugin output allocator");
-        for (size_t cnt = 0; cnt < bufferCnt; cnt++) {
-            auto buf = CppExt::make_unique<AVBuffer>(bufferMetaType_);
-            buf->AllocMemory(outAllocator, bufferSize);
-            outBufPool_->Append(std::move(buf));
-        }
-    }
-    return ErrorCode::SUCCESS;
 }
 
 void AsyncCodecFilter::OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& input)

@@ -21,7 +21,7 @@
 
 #include "common/any.h"
 #ifdef VIDEO_SUPPORT
-#include "filters/codec/video_decoder/video_decoder_filter.h"
+#include "filters/codec/video_decoder/video_async_decoder_filter.h"
 #include "filters/sink/video_sink/video_sink_filter.h"
 #endif
 #include "filters/demux/demuxer_filter.h"
@@ -33,7 +33,7 @@
 #include "pipeline/core/filter_callback.h"
 #include "pipeline/core/pipeline.h"
 #include "pipeline/core/pipeline_core.h"
-#include "pipeline/filters/codec/audio_decoder/audio_decoder_filter.h"
+#include "pipeline/filters/codec/audio_decoder/audio_sync_decoder_filter.h"
 #include "pipeline/filters/sink/audio_sink/audio_sink_filter.h"
 #include "play_executor.h"
 #include "scene/lite/hiplayer.h"
@@ -199,14 +199,14 @@ private:
     std::shared_ptr<Pipeline::MediaSourceFilter> audioSource_;
 
     std::shared_ptr<Pipeline::DemuxerFilter> demuxer_;
-    std::shared_ptr<Pipeline::AudioDecoderFilter> audioDecoder_;
+    std::shared_ptr<Pipeline::CodecFilterBase> audioDecoder_;
     std::shared_ptr<Pipeline::AudioSinkFilter> audioSink_;
 #ifdef VIDEO_SUPPORT
-    std::shared_ptr<Pipeline::VideoDecoderFilter> videoDecoder;
+    std::shared_ptr<Pipeline::CodecFilterBase> videoDecoder;
     std::shared_ptr<Pipeline::VideoSinkFilter> videoSink;
 #endif
 
-    std::unordered_map<std::string, std::shared_ptr<Pipeline::AudioDecoderFilter>> audioDecoderMap_;
+    std::unordered_map<std::string, std::shared_ptr<Pipeline::CodecFilterBase>> audioDecoderMap_;
 
     std::weak_ptr<Plugin::Meta> sourceMeta_;
     std::vector<std::weak_ptr<Plugin::Meta>> streamMeta_;

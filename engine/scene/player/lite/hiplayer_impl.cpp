@@ -47,7 +47,7 @@ HiPlayerImpl::HiPlayerImpl()
 
 #ifdef UNIT_TEST
     demuxer_ = FilterFactory::Instance().CreateFilterWithType<DemuxerFilter>("builtin.player.demuxer", "demuxer");
-    audioDecoder_ = FilterFactory::Instance().CreateFilterWithType<AudioDecoderFilter>("builtin.player.audiodecoder",
+    audioDecoder_ = FilterFactory::Instance().CreateFilterWithType<CodecFilterBase>("builtin.player.audiodecoder",
                                                                                        "audiodecoder");
     audioSink_ =
         FilterFactory::Instance().CreateFilterWithType<AudioSinkFilter>("builtin.player.audiosink", "audiosink");
@@ -141,8 +141,8 @@ int32_t HiPlayerImpl::Prepare()
 PFilter HiPlayerImpl::CreateAudioDecoder(const std::string& desc)
 {
     if (!audioDecoderMap_[desc]) {
-        audioDecoderMap_[desc] = FilterFactory::Instance().CreateFilterWithType<AudioDecoderFilter>(
-            "builtin.player.audiodecoder", "audiodecoder-" + desc);
+        audioDecoderMap_[desc] = FilterFactory::Instance().CreateFilterWithType<CodecFilterBase>(
+            "builtin.player.audioDecoder", "audiodecoder-" + desc);
         // set parameters to decoder.
     }
     return audioDecoderMap_[desc];
@@ -667,7 +667,7 @@ ErrorCode HiPlayerImpl::NewVideoPortFound(Filter* filter, const Plugin::Any& par
     for (const auto& portDesc : param.ports) {
         if (portDesc.name.compare(0, 5, "video") == 0) { // 5 is length of "video"
             MEDIA_LOG_I("port name " PUBLIC_LOG_S, portDesc.name.c_str());
-            videoDecoder = FilterFactory::Instance().CreateFilterWithType<VideoDecoderFilter>(
+            videoDecoder = FilterFactory::Instance().CreateFilterWithType<CodecFilterBase>(
                 "builtin.player.videodecoder", "videodecoder-" + portDesc.name);
             if (pipeline_->AddFilters({videoDecoder.get()}) == ErrorCode::SUCCESS) {
                 // link demuxer and video decoder
