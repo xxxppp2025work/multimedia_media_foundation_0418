@@ -36,6 +36,8 @@ print("histreamer plugin:std_video_surface_sink =",
       multimedia_histreamer_enable_plugin_std_video_surface_sink)
 print("histreamer plugin:std_video_capture =",
       multimedia_histreamer_enable_plugin_std_video_capture)
+print("histreamer plugin:wav_adapter =",
+      multimedia_histreamer_enable_plugin_stream_wav_adapter)
 
 group("histreamer_plugin_store") {
   deps = []
@@ -98,6 +100,10 @@ group("histreamer_plugin_store") {
   if (multimedia_histreamer_enable_plugin_std_video_capture) {
     deps += [ "source/video_capture:plugin_standard_video_capture" ]
   }
+
+  if (multimedia_histreamer_enable_plugin_stream_wav_adapter) {
+    deps += [ "wav_adapter:plugin_wav_adapter" ]
+  }
 }
 
 config("gen_plugin_static_header_config") {
@@ -118,6 +124,13 @@ action("gen_plugin_static_header") {
       args += [
         "FFmpegDemuxer",
         "FFmpegAudioDecoders",
+      ]
+    }
+
+    if (multimedia_histreamer_enable_plugin_stream_wav_adapter) {
+      args += [
+        "WavDemuxer",
+        "WavDecoder",
       ]
     }
 
