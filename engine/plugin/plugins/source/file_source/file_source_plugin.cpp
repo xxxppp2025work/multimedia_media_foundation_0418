@@ -164,11 +164,11 @@ Status FileSourcePlugin::Read(std::shared_ptr<Buffer>& buffer, size_t expectedLe
     expectedLen = std::min(static_cast<size_t>(fileSize_ - position_), expectedLen);
     expectedLen = std::min(bufData->GetCapacity(), expectedLen);
 
-    MEDIA_LOG_D("buffer position " PUBLIC_LOG PRIu64 ", expectedLen " PUBLIC_LOG "zu", position_, expectedLen);
+    MEDIA_LOG_D("buffer position " PUBLIC_LOG_U64 ", expectedLen " PUBLIC_LOG "zu", position_, expectedLen);
     auto size = std::fread(bufData->GetWritableAddr(expectedLen), sizeof(char), expectedLen, fp_);
     bufData->UpdateDataSize(size);
     position_ += bufData->GetSize();
-    MEDIA_LOG_D("position_: " PUBLIC_LOG  PRIu64 ", readSize: " PUBLIC_LOG "zu",
+    MEDIA_LOG_D("position_: " PUBLIC_LOG_U64 ", readSize: " PUBLIC_LOG "zu",
                 position_, bufData->GetSize());
     return Status::OK;
 }
@@ -201,14 +201,14 @@ Status FileSourcePlugin::SeekTo(uint64_t offset)
     if (std::fseek(fp_, static_cast<long int>(offset), SEEK_SET) != 0) {
         std::clearerr(fp_);
         (void)std::fseek(fp_, static_cast<long int>(position_), SEEK_SET);
-        MEDIA_LOG_E("Seek to " PUBLIC_LOG PRIu64, offset);
+        MEDIA_LOG_E("Seek to " PUBLIC_LOG_U64, offset);
         return Status::ERROR_UNKNOWN;
     }
     position_ = offset;
     if (std::feof(fp_)) {
         MEDIA_LOG_I("It is the end of file!");
     }
-    MEDIA_LOG_D("seek to position_: " PUBLIC_LOG PRIu64 " success", position_);
+    MEDIA_LOG_D("seek to position_: " PUBLIC_LOG_U64 " success", position_);
     return Status::OK;
 }
 

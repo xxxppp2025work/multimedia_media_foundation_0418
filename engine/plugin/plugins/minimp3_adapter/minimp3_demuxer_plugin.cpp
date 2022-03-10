@@ -191,14 +191,14 @@ Status Minimp3DemuxerPlugin::GetMediaInfo(MediaInfo& mediaInfo)
         status = AudioDemuxerMp3Prepare(&mp3DemuxerAttr_, inIoBuffer_, ioDataRemainSize_, &mp3DemuxerRst_);
         switch (status) {
             case Status::ERROR_NOT_ENOUGH_DATA:
-                MEDIA_LOG_D("GetMediaInfo: need more data usedInputLength " PUBLIC_LOG PRIu64,
+                MEDIA_LOG_D("GetMediaInfo: need more data usedInputLength " PUBLIC_LOG_U64,
                             mp3DemuxerRst_.usedInputLength);
                 ioDataRemainSize_ -= mp3DemuxerRst_.usedInputLength;
                 currentDemuxerPos_ += mp3DemuxerRst_.usedInputLength;
                 processLoop = 1;
                 break;
             case Status::OK:
-                MEDIA_LOG_D("GetMediaInfo: OK usedInputLength " PUBLIC_LOG PRIu64, mp3DemuxerRst_.usedInputLength);
+                MEDIA_LOG_D("GetMediaInfo: OK usedInputLength " PUBLIC_LOG_U64, mp3DemuxerRst_.usedInputLength);
                 ioDataRemainSize_ -= mp3DemuxerRst_.usedInputLength;
                 currentDemuxerPos_ += mp3DemuxerRst_.usedInputLength;
                 FillInMediaInfo(mediaInfo);
@@ -215,7 +215,7 @@ Status Minimp3DemuxerPlugin::GetMediaInfo(MediaInfo& mediaInfo)
     }
 
     mp3DemuxerAttr_.bitRate = mp3DemuxerRst_.frameBitrateKbps;
-    MEDIA_LOG_D("mp3DemuxerAttr_.bitRate " PUBLIC_LOG PRIu32 "kbps durationMs " PUBLIC_LOG PRIu32 " ms",
+    MEDIA_LOG_D("mp3DemuxerAttr_.bitRate " PUBLIC_LOG_U32 "kbps durationMs " PUBLIC_LOG_U32 " ms",
                 mp3DemuxerRst_.frameBitrateKbps, durationMs);
     return Status::OK;
 }
@@ -265,7 +265,7 @@ Status Minimp3DemuxerPlugin::ReadFrame(Buffer& outBuffer, int32_t timeOutMs)
                 currentDemuxerPos_ += mp3DemuxerRst_.usedInputLength;
             }
             outBuffer.pts = GetCurrentPositionTimeS();
-            MEDIA_LOG_D("ReadFrame: mp3DemuxerRst_.frameLength " PUBLIC_LOG PRIu32 ", pts " PUBLIC_LOG PRIu64,
+            MEDIA_LOG_D("ReadFrame: mp3DemuxerRst_.frameLength " PUBLIC_LOG_U32 ", pts " PUBLIC_LOG_U64,
                         mp3DemuxerRst_.frameLength, outBuffer.pts);
             if (mp3DemuxerRst_.frameBuffer) {
                 free(mp3DemuxerRst_.frameBuffer);
@@ -275,8 +275,8 @@ Status Minimp3DemuxerPlugin::ReadFrame(Buffer& outBuffer, int32_t timeOutMs)
         case AUDIO_DEMUXER_PROCESS_NEED_MORE_DATA:
             ioDataRemainSize_ -= mp3DemuxerRst_.usedInputLength;
             currentDemuxerPos_ += mp3DemuxerRst_.usedInputLength;
-            MEDIA_LOG_D("ReadFrame: need more data usedInputLength " PUBLIC_LOG PRIu64 " ioDataRemainSize_ "
-                        PUBLIC_LOG PRIu32, mp3DemuxerRst_.usedInputLength, ioDataRemainSize_);
+            MEDIA_LOG_D("ReadFrame: need more data usedInputLength " PUBLIC_LOG_U64 " ioDataRemainSize_ "
+                        PUBLIC_LOG_U32, mp3DemuxerRst_.usedInputLength, ioDataRemainSize_);
             break;
         case AUDIO_DEMUXER_ERROR:
         default:
@@ -429,7 +429,7 @@ int Minimp3DemuxerPlugin::AudioDemuxerMp3IterateCallback(void *userData, const u
     } else {
         usedInputLength = 0;
     }
-    MEDIA_LOG_D("offset = " PUBLIC_LOG PRIu64 " internalRemainLen " PUBLIC_LOG PRIu32 " frameSize "
+    MEDIA_LOG_D("offset = " PUBLIC_LOG_U64 " internalRemainLen " PUBLIC_LOG_U32 " frameSize "
                 PUBLIC_LOG "d", offset, mp3Demuxer->internalRemainLen, frameSize);
 
     if (frameSize == 0) {
@@ -635,7 +635,7 @@ Status AudioDemuxerMp3Probe(AudioDemuxerMp3Attr* mp3DemuxerAttr, uint8_t* inputB
         }
 
         if (mp3DemuxerAttr->id3v2Offset) {
-            MEDIA_LOG_D("mp3 id3v2Offset = " PUBLIC_LOG PRIu32 ", input data inputLength " PRIu32,
+            MEDIA_LOG_D("mp3 id3v2Offset = " PUBLIC_LOG_U32 ", input data inputLength " PUBLIC_LOG_U32,
                         mp3DemuxerAttr->id3v2Offset, inputLength);
             if (inputLength >= mp3DemuxerAttr->id3v2Offset) {
                 mp3DemuxerRst->usedInputLength = mp3DemuxerAttr->id3v2Offset;
@@ -663,8 +663,8 @@ Status AudioDemuxerMp3Probe(AudioDemuxerMp3Attr* mp3DemuxerAttr, uint8_t* inputB
     if (mp3DemuxerRst->frameBitrateKbps != 0) {
         durationMs = static_cast<uint64_t>(fileSize * 8 / mp3DemuxerRst->frameBitrateKbps); // 8
     }
-    MEDIA_LOG_I("bitrate_kbps = " PUBLIC_LOG PRIu32 " info->channels = " PUBLIC_LOG PRIu8 " info->hz = "
-                PUBLIC_LOG PRIu32, mp3DemuxerRst->frameBitrateKbps, mp3DemuxerRst->frameChannels,
+    MEDIA_LOG_I("bitrate_kbps = " PUBLIC_LOG_U32 " info->channels = " PUBLIC_LOG_U8 " info->hz = "
+                PUBLIC_LOG_U32, mp3DemuxerRst->frameBitrateKbps, mp3DemuxerRst->frameChannels,
                 mp3DemuxerRst->frameSampleRate);
     return Status::OK;
 }
