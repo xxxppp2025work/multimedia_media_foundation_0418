@@ -40,8 +40,19 @@ const std::set<AVCodecID> g_supportedCodec = {
     AV_CODEC_ID_FLAC,
     AV_CODEC_ID_AAC,
     AV_CODEC_ID_AAC_LATM,
-    AV_CODEC_ID_VORBIS
+    AV_CODEC_ID_VORBIS,
+    AV_CODEC_ID_APE
 };
+
+std::map<AVCodecID,uint32_t> samplesPerFrameMap = {
+        { AV_CODEC_ID_MP3,1152 },
+        { AV_CODEC_ID_FLAC,4608 },
+        { AV_CODEC_ID_AAC,1024 },
+        { AV_CODEC_ID_AAC_LATM,1024 },
+        { AV_CODEC_ID_VORBIS,1024 },
+        { AV_CODEC_ID_APE,4608 },
+};
+
 
 Status RegisterAudioDecoderPlugins(const std::shared_ptr<Register>& reg)
 {
@@ -99,6 +110,9 @@ void UpdateInCaps(const AVCodec* codec, CodecPluginDef& definition)
             break;
         case AV_CODEC_ID_VORBIS:
             capBuilder.SetMime(OHOS::Media::MEDIA_MIME_AUDIO_VORBIS);
+            break;
+        case AV_CODEC_ID_APE:
+            capBuilder.SetMime(OHOS::Media::MEDIA_MIME_AUDIO_APE);
             break;
         default:
             MEDIA_LOG_I("codec is not supported right now");
@@ -177,9 +191,33 @@ Status AudioFfmpegDecoderPlugin::Init()
         avCodec_ = ite->second;
         cachedFrame_ = std::shared_ptr<AVFrame>(av_frame_alloc(), [](AVFrame *fp) { av_frame_free(&fp); });
     }
+
+
     OSAL::ScopedLock lock1(parameterMutex_);
     {
         audioParameter_[Tag::REQUIRED_OUT_BUFFER_CNT] = (uint32_t) BUFFER_QUEUE_SIZE;
+        switch(avCodec_->id){
+            case AV_CODEC_ID_AAC :
+                audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = samplesPerFrameMap[AV_CODEC_ID_AAC];
+                break;
+            case AV_CODEC_ID_AAC_LATM:
+                audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = samplesPerFrameMap[AV_CODEC_ID_AAC_LATM];
+                break;
+            case AV_CODEC_ID_APE:
+                audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = samplesPerFrameMap[AV_CODEC_ID_APE];
+                break;
+            case AV_CODEC_ID_FLAC:
+                audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = samplesPerFrameMap[AV_CODEC_ID_FLAC];
+                break;
+            case AV_CODEC_ID_MP3:
+                audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = samplesPerFrameMap[AV_CODEC_ID_MP3];
+                break;
+            case AV_CODEC_ID_VORBIS:
+                audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = samplesPerFrameMap[AV_CODEC_ID_VORBIS];
+                break;
+            default:
+                audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = (uint32_t) 10240;
+        }
     }
     return Status::OK;
 }
@@ -508,7 +546,6 @@ Status AudioFfmpegDecoderPlugin::ReceiveBufferLocked(const std::shared_ptr<Buffe
         status = ReceiveFrameSucc(ioInfo);
     } else if (ret == AVERROR_EOF) {
         MEDIA_LOG_I("eos received");
-        ioInfo->GetMemory()->Reset();
         ioInfo->flag = BUFFER_FLAG_EOS;
         status = Status::END_OF_STREAM;
     } else if (ret == AVERROR(EAGAIN)) {

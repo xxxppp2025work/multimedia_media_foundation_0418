@@ -341,6 +341,7 @@ std::shared_ptr<AVCodecContext> FFmpegDemuxerPlugin::InitCodecContext(const AVSt
     codecContext->workaround_bugs = static_cast<uint32_t>(codecContext->workaround_bugs) | FF_BUG_AUTODETECT;
     codecContext->err_recognition = 1;
     return codecContext;
+
 }
 
 AVIOContext* FFmpegDemuxerPlugin::AllocAVIOContext(int flags)
