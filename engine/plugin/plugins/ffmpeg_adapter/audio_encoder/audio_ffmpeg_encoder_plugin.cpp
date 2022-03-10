@@ -97,7 +97,7 @@ void UpdateOutCaps(const AVCodec* codec, CodecPluginDef& definition)
             capBuilder.SetMime(OHOS::Media::MEDIA_MIME_AUDIO_AAC)
                     .SetAudioMpegVersion(4) // 4
                     .SetAudioAacProfile(AudioAacProfile::LC)
-                    .SetAudioAacStreamFormat(AudioAacStreamFormat::MP4ADTS);                                                          );
+                    .SetAudioAacStreamFormat(AudioAacStreamFormat::MP4ADTS);
             break;
         case AV_CODEC_ID_AAC_LATM:
             capBuilder.SetMime(OHOS::Media::MEDIA_MIME_AUDIO_AAC_LATM)
