@@ -17,6 +17,17 @@
 #define HISTREAMER_FOUNDATION_LOG_H
 
 #include <cinttypes>
+#include <string>
+
+#ifdef OHOS_DEBUG
+inline std::string MediaGetFileName(std::string file)
+{
+    if (file == "") {
+        return "Unknown File";
+    }
+    return file.substr(file.find_last_of("/\\") + 1);
+}
+#endif
 
 #ifdef MEDIA_OHOS
 #ifndef LOG_DOMAIN
@@ -57,14 +68,16 @@
 
 #ifdef MEDIA_OHOS
 #ifndef OHOS_DEBUG
-#define HST_DECORATOR_HILOG(op, fmt, args...) \
-    do { \
-        op(LOG_CORE, PUBLIC_LOG "s:" fmt, HST_LOG_TAG, ##args); \
+#define HST_DECORATOR_HILOG(op, fmt, args...)                                               \
+    do {                                                                                    \
+        op(LOG_CORE, PUBLIC_LOG_S ":" fmt, HST_LOG_TAG, ##args);                            \
     } while (0)
 #else
-#define HST_DECORATOR_HILOG(op, fmt, args...)\
-    do { \
-        op(LOG_CORE, PUBLIC_LOG "s[" PUBLIC_LOG "d]:" fmt, HST_LOG_TAG, __LINE__, ##args); \
+#define HST_DECORATOR_HILOG(op, fmt, args...)                                                                           \
+    do {                                                                                                                \
+        std::string file(__FILE__);                                                                                     \
+        std::string bareFile = MediaGetFileName(file);                                                                  \
+        op(LOG_CORE, "(" PUBLIC_LOG_S ", " PUBLIC_LOG_D32 "): " fmt, bareFile.c_str(), __LINE__, ##args);               \
     } while (0)
 #endif
 
