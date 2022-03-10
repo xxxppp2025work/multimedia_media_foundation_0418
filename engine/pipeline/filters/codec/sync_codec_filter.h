@@ -71,14 +71,14 @@ protected:
 
     Plugin::BufferMetaType bufferMetaType_ = {};
 
-    Plugin::TagMap sinkParams_;
+    Plugin::TagMap sinkParams_ {};
 
 private:
     std::shared_ptr<BufferPool<AVBuffer>> outBufPool_ {};
     bool isFlushing_ {false};
 
-    Capability capNegWithDownstream_;
-    Capability capNegWithUpstream_;
+    Capability capNegWithDownstream_ {};
+    Capability capNegWithUpstream_ {};
 };
 } // Pipeline
 } // Media

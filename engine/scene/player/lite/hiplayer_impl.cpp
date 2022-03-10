@@ -47,8 +47,8 @@ HiPlayerImpl::HiPlayerImpl()
 
 #ifdef UNIT_TEST
     demuxer_ = FilterFactory::Instance().CreateFilterWithType<DemuxerFilter>("builtin.player.demuxer", "demuxer");
-    audioDecoder_ = FilterFactory::Instance().CreateFilterWithType<CodecFilterBase>("builtin.player.audiodecoder",
-                                                                                       "audiodecoder");
+    audioDecoder_ =
+        FilterFactory::Instance().CreateFilterWithType<CodecFilterBase>("builtin.player.audiodecoder", "audiodecoder");
     audioSink_ =
         FilterFactory::Instance().CreateFilterWithType<AudioSinkFilter>("builtin.player.audiosink", "audiosink");
 #else

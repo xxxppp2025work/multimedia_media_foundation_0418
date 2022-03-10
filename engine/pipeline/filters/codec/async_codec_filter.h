@@ -17,7 +17,6 @@
 #define HISTREAMER_PIPELINE_FILTER_ASYNC_CODEC_H
 
 #include "pipeline/filters/codec/codec_filter_base.h"
-#include "pipeline/filters/codec/async_codec_filter.h"
 
 namespace OHOS {
 namespace Media {
@@ -77,8 +76,8 @@ protected:
 
     std::shared_ptr<BufferPool<AVBuffer>> outBufPool_ {nullptr};
 
-    Capability capNegWithDownstream_;
-    Capability capNegWithUpstream_;
+    Capability capNegWithDownstream_ {};
+    Capability capNegWithUpstream_ {};
 
     // dequeue from es bufferQ then enqueue to plugin
     std::shared_ptr<OHOS::Media::OSAL::Task> handleFrameTask_ {};
@@ -89,7 +88,7 @@ protected:
     std::shared_ptr<OHOS::Media::BlockingQueue<OHOS::Media::AVBufferPtr>> inBufQue_ {nullptr};
     std::shared_ptr<OHOS::Media::BlockingQueue<OHOS::Media::AVBufferPtr>> outBufQue_ {nullptr}; // PCM data
 
-    Plugin::TagMap sinkParams_;
+    Plugin::TagMap sinkParams_ {};
 
     Plugin::BufferMetaType bufferMetaType_ = {};
 private:
