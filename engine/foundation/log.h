@@ -19,7 +19,8 @@
 #include <cinttypes>
 #include <string>
 
-#ifdef OHOS_DEBUG
+// If file name and line number is need, #define HST_DEBUG at the beginning of the cpp file.
+#ifdef HST_DEBUG
 inline std::string MediaGetFileName(std::string file)
 {
     if (file == "") {
@@ -34,7 +35,7 @@ inline std::string MediaGetFileName(std::string file)
 #define LOG_DOMAIN 0xD002B00
 #endif
 #ifndef LOG_TAG
-#define LOG_TAG "MultiMedia"
+#define LOG_TAG "HiStreamer"
 #endif
 #include "hilog/log.h"
 #else
@@ -67,7 +68,7 @@ inline std::string MediaGetFileName(std::string file)
 #define PUBLIC_LOG_HU PUBLIC_LOG "hu"
 
 #ifdef MEDIA_OHOS
-#ifndef OHOS_DEBUG
+#ifndef HST_DEBUG
 #define HST_DECORATOR_HILOG(op, fmt, args...)                                               \
     do {                                                                                    \
         op(LOG_CORE, PUBLIC_LOG_S ":" fmt, HST_LOG_TAG, ##args);                            \
