@@ -155,7 +155,7 @@ ErrorCode OutputSinkFilter::PushData(const std::string &inPort, const AVBufferPt
         } else {
             ret = TranslatePluginStatus(plugin_->SeekTo(offset));
             if (ret != ErrorCode::SUCCESS) {
-                MEDIA_LOG_E("plugin " PUBLIC_LOG "s seek to " PUBLIC_LOG PRId64 " failed",
+                MEDIA_LOG_E("plugin " PUBLIC_LOG "s seek to " PUBLIC_LOG_D64 " failed",
                             pluginInfo_->name.c_str(), offset);
                 return ErrorCode::ERROR_INVALID_OPERATION;
             }

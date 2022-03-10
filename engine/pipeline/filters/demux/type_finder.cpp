@@ -136,7 +136,7 @@ Plugin::Status TypeFinder::ReadAt(int64_t offset, std::shared_ptr<Plugin::Buffer
 {
     if (!buffer || expectedLen == 0 || !IsOffsetValid(offset)) {
         MEDIA_LOG_E("ReadAt failed, buffer empty: " PUBLIC_LOG "d, expectedLen: " PUBLIC_LOG "zu, offset: "
-                    PUBLIC_LOG PRId64, !buffer, expectedLen, offset);
+                    PUBLIC_LOG_D64, !buffer, expectedLen, offset);
         return Plugin::Status::ERROR_INVALID_PARAMETER;
     }
     const int maxTryTimes = 3;

@@ -280,7 +280,7 @@ Status FFmpegDemuxerPlugin::SeekTo(int32_t trackId, int64_t hstTime, SeekMode mo
     int64_t ffTime = ConvertTimeToFFmpeg(hstTime, avStream->time_base);
     if (avStream->codecpar->codec_type == AVMEDIA_TYPE_VIDEO) {
         int keyFrameIdx = av_index_search_timestamp(avStream, ffTime, ConvertSeekModeToFFmpeg(mode));
-        MEDIA_LOG_I("SeekTo " PUBLIC_LOG PRId64 "ns, ffTime: " PUBLIC_LOG PRId64 ", key frame index: "
+        MEDIA_LOG_I("SeekTo " PUBLIC_LOG_D64 "ns, ffTime: " PUBLIC_LOG_D64 ", key frame index: "
                     PUBLIC_LOG "d", hstTime, ffTime, keyFrameIdx);
         if (keyFrameIdx >= 0) {
 #if LIBAVFORMAT_VERSION_INT >= AV_VERSION_INT(58, 78, 0)
@@ -293,7 +293,7 @@ Status FFmpegDemuxerPlugin::SeekTo(int32_t trackId, int64_t hstTime, SeekMode mo
         }
     }
     auto newTime = ConvertTimeFromFFmpeg(ffTime, avStream->time_base);
-    MEDIA_LOG_I("SeekTo " PUBLIC_LOG PRIu64 " / " PUBLIC_LOG PRId64 ", ffTime: " PUBLIC_LOG PRId64,
+    MEDIA_LOG_I("SeekTo " PUBLIC_LOG_U64 " / " PUBLIC_LOG_D64 ", ffTime: " PUBLIC_LOG_D64,
                 newTime, hstTime, ffTime);
     auto rtv = av_seek_frame(formatContext_.get(), trackId, ffTime, ConvertSeekModeToFFmpeg(mode));
     if (rtv < 0) {
@@ -469,12 +469,12 @@ int64_t FFmpegDemuxerPlugin::AVSeek(void* opaque, int64_t offset, int whence) //
         case SEEK_SET:
             newPos = static_cast<uint64_t>(offset);
             ioContext->offset = newPos;
-            MEDIA_LOG_I("AVSeek whence: " PUBLIC_LOG "d, pos = " PUBLIC_LOG PRId64 ", newPos = " PUBLIC_LOG
+            MEDIA_LOG_I("AVSeek whence: " PUBLIC_LOG "d, pos = " PUBLIC_LOG_D64 ", newPos = " PUBLIC_LOG
                         PRIu64, whence, offset, newPos);
             break;
         case SEEK_CUR:
             newPos = ioContext->offset + offset;
-            MEDIA_LOG_I("AVSeek whence: " PUBLIC_LOG "d, pos = " PUBLIC_LOG PRId64 ", newPos = " PUBLIC_LOG
+            MEDIA_LOG_I("AVSeek whence: " PUBLIC_LOG "d, pos = " PUBLIC_LOG_D64 ", newPos = " PUBLIC_LOG
                         PRIu64, whence, offset, newPos);
             break;
         case SEEK_END:
@@ -482,7 +482,7 @@ int64_t FFmpegDemuxerPlugin::AVSeek(void* opaque, int64_t offset, int whence) //
             size_t mediaDataSize = 0;
             if (ioContext->dataSource->GetSize(mediaDataSize) == Status::OK) {
                 newPos = mediaDataSize + offset;
-                MEDIA_LOG_I("AVSeek seek end whence: " PUBLIC_LOG "d, pos = " PUBLIC_LOG PRId64,
+                MEDIA_LOG_I("AVSeek seek end whence: " PUBLIC_LOG "d, pos = " PUBLIC_LOG_D64,
                             whence, offset);
             }
             break;
@@ -494,7 +494,7 @@ int64_t FFmpegDemuxerPlugin::AVSeek(void* opaque, int64_t offset, int whence) //
     if (whence != AVSEEK_SIZE) {
         ioContext->offset = newPos;
     }
-    MEDIA_LOG_I("current offset: " PUBLIC_LOG PRId64 ", new pos: " PUBLIC_LOG PRIu64,
+    MEDIA_LOG_I("current offset: " PUBLIC_LOG_D64 ", new pos: " PUBLIC_LOG_U64,
                 ioContext->offset, newPos);
     return newPos;
 }

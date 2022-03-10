@@ -36,7 +36,8 @@ static std::map<std::string, ProtocolType> g_protocolStringToType = {
     {"http", ProtocolType::HTTP},
     {"https", ProtocolType::HTTPS},
     {"file", ProtocolType::FILE},
-    {"stream", ProtocolType::STREAM}
+    {"stream", ProtocolType::STREAM},
+    {"fd", ProtocolType::FD}
 };
 
 MediaSourceFilter::MediaSourceFilter(const std::string& name)
@@ -154,7 +155,7 @@ ErrorCode MediaSourceFilter::Start()
 
 ErrorCode MediaSourceFilter::PullData(const std::string& outPort, uint64_t offset, size_t size, AVBufferPtr& data)
 {
-    MEDIA_LOG_D("IN, offset: " PUBLIC_LOG PRIu64 ", size: " PUBLIC_LOG "zu, outPort: " PUBLIC_LOG "s",
+    MEDIA_LOG_D("IN, offset: " PUBLIC_LOG_U64 ", size: " PUBLIC_LOG "zu, outPort: " PUBLIC_LOG "s",
                 offset, size, outPort.c_str());
     if (!plugin_) {
         return ErrorCode::ERROR_INVALID_OPERATION;
@@ -165,7 +166,7 @@ ErrorCode MediaSourceFilter::PullData(const std::string& outPort, uint64_t offse
         size_t totalSize = 0;
         if ((plugin_->GetSize(totalSize) == Status::OK) && (totalSize != 0)) {
             if (offset >= totalSize) {
-                MEDIA_LOG_W("offset: " PUBLIC_LOG PRIu64 " is larger than totalSize: " PUBLIC_LOG "zu",
+                MEDIA_LOG_W("offset: " PUBLIC_LOG_U64 " is larger than totalSize: " PUBLIC_LOG "zu",
                             offset, totalSize);
                 return ErrorCode::END_OF_STREAM;
             }
@@ -181,7 +182,7 @@ ErrorCode MediaSourceFilter::PullData(const std::string& outPort, uint64_t offse
         if (position_ != offset) {
             err = TranslatePluginStatus(plugin_->SeekTo(offset));
             if (err != ErrorCode::SUCCESS) {
-                MEDIA_LOG_E("Seek to " PUBLIC_LOG PRIu64 " fail", offset);
+                MEDIA_LOG_E("Seek to " PUBLIC_LOG_U64 " fail", offset);
                 return err;
             }
             position_ = offset;

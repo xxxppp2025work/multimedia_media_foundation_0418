@@ -206,7 +206,7 @@ void VideoFfmpegDecoderPlugin::InitCodecContext()
     FindInParameterMapThenAssignLocked<std::uint32_t>(Tag::VIDEO_WIDTH, width_);
     FindInParameterMapThenAssignLocked<std::uint32_t>(Tag::VIDEO_HEIGHT, height_);
     FindInParameterMapThenAssignLocked<Plugin::VideoPixelFormat>(Tag::VIDEO_PIXEL_FORMAT, pixelFormat_);
-    MEDIA_LOG_D("bitRate: " PUBLIC_LOG PRId64 ", width: " PUBLIC_LOG "u, height: " PUBLIC_LOG
+    MEDIA_LOG_D("bitRate: " PUBLIC_LOG_D64 ", width: " PUBLIC_LOG "u, height: " PUBLIC_LOG
                 "u, pixelFormat: " PUBLIC_LOG "u", avCodecContext_->bit_rate, width_, height_, pixelFormat_);
     SetCodecExtraData();
     // Reset coded_width/_height to prevent it being reused from last time when

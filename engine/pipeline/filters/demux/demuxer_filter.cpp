@@ -58,7 +58,7 @@ Plugin::Status DemuxerFilter::DataSourceImpl::ReadAt(int64_t offset, std::shared
 {
     if (!buffer || buffer->IsEmpty() || expectedLen == 0 || !filter.IsOffsetValid(offset)) {
         MEDIA_LOG_E("ReadAt failed, buffer empty: " PUBLIC_LOG "d, expectedLen: " PUBLIC_LOG
-                    "d, offset: " PUBLIC_LOG PRId64, !buffer, static_cast<int>(expectedLen), offset);
+                    "d, offset: " PUBLIC_LOG_D64, !buffer, static_cast<int>(expectedLen), offset);
         return Plugin::Status::ERROR_UNKNOWN;
     }
     Plugin::Status rtv = Plugin::Status::OK;
