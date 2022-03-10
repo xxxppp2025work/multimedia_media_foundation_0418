@@ -56,10 +56,6 @@ void ConvertFLACStreamToMetaInfo(const AVStream& avStream, const std::shared_ptr
 void ConvertAPEStreamToMetaInfo(const AVStream& avStream, const std::shared_ptr<AVCodecContext>& context,
                                 TagMap& meta);
 
-
-
-
-
 #ifdef VIDEO_SUPPORT
 void ConvertAVCStreamToMetaInfo(const AVStream& avStream, const std::shared_ptr<AVCodecContext>& context, TagMap& meta);
 #endif
