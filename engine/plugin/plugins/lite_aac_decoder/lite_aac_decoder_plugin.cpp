@@ -62,8 +62,8 @@ void UpdateInCaps(CodecPluginDef& definition)
 {
     CapabilityBuilder capBuilder;
     capBuilder.SetMime(OHOS::Media::MEDIA_MIME_AUDIO_AAC);
-    capBuilder.SetAudioSampleRateList({ 96000, 88200, 64000, 48000, 44100, 32000, 24000,
-                                        22050, 16000, 12000, 11025, 8000, 7350 });
+    capBuilder.SetAudioSampleRateList({96000, 88200, 64000, 48000, 44100, 32000, 24000,
+                                        22050, 16000, 12000, 11025, 8000, 7350});
     capBuilder.SetAudioChannelLayoutList({AudioChannelLayout::MONO,
                                           AudioChannelLayout::STEREO});
     capBuilder.SetAudioSampleFormatList({AudioSampleFormat::S16});

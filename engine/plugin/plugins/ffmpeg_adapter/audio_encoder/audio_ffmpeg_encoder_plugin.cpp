@@ -95,14 +95,14 @@ void UpdateOutCaps(const AVCodec* codec, CodecPluginDef& definition)
     switch (codec->id) {
         case AV_CODEC_ID_AAC:
             capBuilder.SetMime(OHOS::Media::MEDIA_MIME_AUDIO_AAC)
-                    .SetAudioMpegVersion(4) // 4
-                    .SetAudioAacProfile(AudioAacProfile::LC)
-                    .SetAudioAacStreamFormat(AudioAacStreamFormat::MP4ADTS);
+                .SetAudioMpegVersion(4) // 4
+                .SetAudioAacProfile(AudioAacProfile::LC)
+                .SetAudioAacStreamFormat(AudioAacStreamFormat::MP4ADTS);
             break;
         case AV_CODEC_ID_AAC_LATM:
             capBuilder.SetMime(OHOS::Media::MEDIA_MIME_AUDIO_AAC_LATM)
-                    .SetAudioMpegVersion(4)  // 4
-                    .SetAudioAacStreamFormat(AudioAacStreamFormat::MP4LOAS);
+                .SetAudioMpegVersion(4)  // 4
+                .SetAudioAacStreamFormat(AudioAacStreamFormat::MP4LOAS);
             break;
         default:
             MEDIA_LOG_I("codec is not supported right now");
