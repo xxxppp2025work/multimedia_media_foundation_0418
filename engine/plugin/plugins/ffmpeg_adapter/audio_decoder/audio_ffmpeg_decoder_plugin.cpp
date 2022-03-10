@@ -44,6 +44,15 @@ const std::set<AVCodecID> g_supportedCodec = {
     AV_CODEC_ID_APE
 };
 
+std::map<AVCodecID,uint32_t> samplesPerFrameMap = {
+        { AV_CODEC_ID_MP3,1152 },
+        { AV_CODEC_ID_FLAC,4608 },
+        { AV_CODEC_ID_AAC,1024 },
+        { AV_CODEC_ID_AAC_LATM,1024 },
+        { AV_CODEC_ID_VORBIS,1024 },
+        { AV_CODEC_ID_APE,4608 },
+};
+
 
 Status RegisterAudioDecoderPlugins(const std::shared_ptr<Register>& reg)
 {
@@ -182,10 +191,33 @@ Status AudioFfmpegDecoderPlugin::Init()
         avCodec_ = ite->second;
         cachedFrame_ = std::shared_ptr<AVFrame>(av_frame_alloc(), [](AVFrame *fp) { av_frame_free(&fp); });
     }
+
+
     OSAL::ScopedLock lock1(parameterMutex_);
     {
         audioParameter_[Tag::REQUIRED_OUT_BUFFER_CNT] = (uint32_t) BUFFER_QUEUE_SIZE;
-        audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = (uint32_t) 4096;
+        switch(avCodec_->id){
+            case AV_CODEC_ID_AAC :
+                audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = samplesPerFrameMap[AV_CODEC_ID_AAC];
+                break;
+            case AV_CODEC_ID_AAC_LATM:
+                audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = samplesPerFrameMap[AV_CODEC_ID_AAC_LATM];
+                break;
+            case AV_CODEC_ID_APE:
+                audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = samplesPerFrameMap[AV_CODEC_ID_APE];
+                break;
+            case AV_CODEC_ID_FLAC:
+                audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = samplesPerFrameMap[AV_CODEC_ID_FLAC];
+                break;
+            case AV_CODEC_ID_MP3:
+                audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = samplesPerFrameMap[AV_CODEC_ID_MP3];
+                break;
+            case AV_CODEC_ID_VORBIS:
+                audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = samplesPerFrameMap[AV_CODEC_ID_VORBIS];
+                break;
+            default:
+                audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = (uint32_t) 10240;
+        }
     }
     return Status::OK;
 }

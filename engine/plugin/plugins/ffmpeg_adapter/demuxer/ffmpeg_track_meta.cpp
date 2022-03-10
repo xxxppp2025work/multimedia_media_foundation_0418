@@ -45,14 +45,10 @@ StreamConvertor g_streamConvertors[] = {{AV_CODEC_ID_PCM_S16LE, ConvertRawAudioS
                                         {AV_CODEC_ID_MP3, ConvertMP3StreamToMetaInfo},
                                         {AV_CODEC_ID_AAC, ConvertAACStreamToMetaInfo},
                                         {AV_CODEC_ID_AAC_LATM, ConvertAACLatmStreamToMetaInfo},
-<<<<<<< HEAD
                                         {AV_CODEC_ID_VORBIS, ConvertVorbisStreamToMetaInfo},
-=======
                                         {AV_CODEC_ID_FLAC,ConvertFLACStreamToMetaInfo},
                                         {AV_CODEC_ID_APE,ConvertAPEStreamToMetaInfo},
-                                        {AV_CODEC_ID_APE,ConvertAPEStreamToMetaInfo},
-                                        {AV_CODEC_ID_VORBIS,ConvertOGGStreamToMetaInfo},
->>>>>>> b5e3574 (support flac)
+
 #ifdef VIDEO_SUPPORT
                                         {AV_CODEC_ID_H264, ConvertAVCStreamToMetaInfo}
 #endif
