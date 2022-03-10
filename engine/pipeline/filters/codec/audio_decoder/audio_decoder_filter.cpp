@@ -141,9 +141,7 @@ bool AudioDecoderFilter::Configure(const std::string &inPort, const std::shared_
     if (GetPluginParameterLocked(Tag::AUDIO_SAMPLE_PER_FRAME, samplesPerFrame) != ErrorCode::SUCCESS) {
         samplesPerFrame = MAX_SAMPLE_PER_FRAME;
     }
-    if (!thisMeta->SetUint32(Plugin::MetaID::AUDIO_SAMPLE_PER_FRAME,samplesPerFrame)) {
-        return 0;
-    };
+    thisMeta->SetUint32(Plugin::MetaID::AUDIO_SAMPLE_PER_FRAME,samplesPerFrame);
     auto targetOutPort = GetRouteOutPort(inPort);
     FALSE_RET_V_MSG_E(targetOutPort != nullptr, false, "encoder out port is not found");
     FALSE_RET_V_MSG_E(targetOutPort->Configure(thisMeta), false, "fail to configure downstream");
