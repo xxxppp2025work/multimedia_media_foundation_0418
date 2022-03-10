@@ -46,6 +46,8 @@ StreamConvertor g_streamConvertors[] = {{AV_CODEC_ID_PCM_S16LE, ConvertRawAudioS
                                         {AV_CODEC_ID_AAC, ConvertAACStreamToMetaInfo},
                                         {AV_CODEC_ID_AAC_LATM, ConvertAACLatmStreamToMetaInfo},
                                         {AV_CODEC_ID_VORBIS, ConvertVorbisStreamToMetaInfo},
+                                        {AV_CODEC_ID_FLAC,ConvertFLACStreamToMetaInfo},
+                                        {AV_CODEC_ID_APE,ConvertAPEStreamToMetaInfo},
 #ifdef VIDEO_SUPPORT
                                         {AV_CODEC_ID_H264, ConvertAVCStreamToMetaInfo}
 #endif
@@ -114,7 +116,25 @@ void ConvertMP3StreamToMetaInfo(const AVStream& avStream, const std::shared_ptr<
     meta.insert({Tag::AUDIO_MPEG_VERSION, static_cast<uint32_t>(1)});
     meta.insert({Tag::AUDIO_MPEG_LAYER, static_cast<uint32_t>(3)}); // 3
 }
+void ConvertFLACStreamToMetaInfo(const AVStream& avStream, const std::shared_ptr<AVCodecContext>& context, TagMap& meta)
+{
+    meta.insert({Tag::MIME, std::string(MEDIA_MIME_AUDIO_FLAC)});
+    ConvertCommonAudioStreamToMetaInfo(avStream, context, meta);
+}
 
+void ConvertAPEStreamToMetaInfo(const AVStream& avStream, const std::shared_ptr<AVCodecContext>& context, TagMap& meta)
+{
+    meta.insert({Tag::MIME, std::string(MEDIA_MIME_AUDIO_APE)});
+    ConvertCommonAudioStreamToMetaInfo(avStream, context, meta);
+}
+void ConvertVorbisStreamToMetaInfo(const AVStream& avStream,
+                                       const std::shared_ptr<AVCodecContext>& context, TagMap& meta)
+{
+    MEDIA_LOG_I("ConvertOggStreamToMetaInfo Called");
+    meta.insert({Tag::MIME, std::string(MEDIA_MIME_AUDIO_VORBIS)});
+    ConvertCommonAudioStreamToMetaInfo(avStream, context, meta);
+    meta.insert({Tag::TRACK_ID, static_cast<uint32_t>(avStream.index)});
+}
 void ConvertAACStreamToMetaInfo(const AVStream& avStream, const std::shared_ptr<AVCodecContext>& context, TagMap& meta)
 {
     meta.insert({Tag::MIME, std::string(MEDIA_MIME_AUDIO_AAC)});
@@ -137,15 +157,6 @@ void ConvertAACStreamToMetaInfo(const AVStream& avStream, const std::shared_ptr<
     } else {
         meta.insert({Tag::AUDIO_AAC_STREAM_FORMAT, AudioAacStreamFormat::MP4ADTS});
     }
-}
-
-void ConvertVorbisStreamToMetaInfo(const AVStream& avStream,
-                                   const std::shared_ptr<AVCodecContext>& context, TagMap& meta)
-{
-    MEDIA_LOG_I("ConvertOggStreamToMetaInfo Called");
-    meta.insert({Tag::MIME, std::string(MEDIA_MIME_AUDIO_VORBIS)});
-    ConvertCommonAudioStreamToMetaInfo(avStream, context, meta);
-    meta.insert({Tag::TRACK_ID, static_cast<uint32_t>(avStream.index)});
 }
 
 void ConvertAACLatmStreamToMetaInfo(const AVStream& avStream, const std::shared_ptr<AVCodecContext>& context,
