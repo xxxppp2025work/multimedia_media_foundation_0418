@@ -184,15 +184,16 @@ Status AudioFfmpegDecoderPlugin::Init()
         avCodec_ = ite->second;
         cachedFrame_ = std::shared_ptr<AVFrame>(av_frame_alloc(), [](AVFrame *fp) { av_frame_free(&fp); });
     }
-    OSAL::ScopedLock lock1(parameterMutex_);
+
     {
+        OSAL::ScopedLock lock1(parameterMutex_);
         audioParameter_[Tag::REQUIRED_OUT_BUFFER_CNT] = (uint32_t) BUFFER_QUEUE_SIZE;
         std::map<AVCodecID,uint32_t>::iterator it;
-        samplesPerFrameMap.find(avCodec_->id);
-        if( it != samplesPerFrameMap.end()) {
+        it = samplesPerFrameMap.find(avCodec_->id);
+        if ( it == samplesPerFrameMap.end()) {
             return Status::ERROR_UNSUPPORTED_FORMAT;
         } else {
-            audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = samplesPerFrameMap[avCodec_->id];
+            audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = it->second;
         }
     }
 
