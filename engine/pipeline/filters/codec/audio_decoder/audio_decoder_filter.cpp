@@ -28,7 +28,7 @@
 namespace {
 constexpr int32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 5;
 constexpr int32_t MAX_OUT_DECODED_DATA_SIZE_PER_FRAME = 20 * 1024; // 20kB
-constexpr int32_t MAX_SAMPLE_PER_FRAME = 10240;
+constexpr int32_t MAX_SAMPLE_PER_FRAME = 10240; // 10240 set max samples per rate
 
 uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta)
 {
@@ -141,7 +141,7 @@ bool AudioDecoderFilter::Configure(const std::string &inPort, const std::shared_
     if (GetPluginParameterLocked(Tag::AUDIO_SAMPLE_PER_FRAME, samplesPerFrame) != ErrorCode::SUCCESS) {
         samplesPerFrame = MAX_SAMPLE_PER_FRAME;
     }
-    thisMeta->SetUint32(Plugin::MetaID::AUDIO_SAMPLE_PER_FRAME,samplesPerFrame);
+    thisMeta->SetUint32(Plugin::MetaID::AUDIO_SAMPLE_PER_FRAME, samplesPerFrame);
     auto targetOutPort = GetRouteOutPort(inPort);
     FALSE_RET_V_MSG_E(targetOutPort != nullptr, false, "encoder out port is not found");
     FALSE_RET_V_MSG_E(targetOutPort->Configure(thisMeta), false, "fail to configure downstream");

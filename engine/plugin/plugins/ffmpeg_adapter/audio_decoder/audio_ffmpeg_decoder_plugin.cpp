@@ -179,18 +179,23 @@ Status AudioFfmpegDecoderPlugin::Init()
         MEDIA_LOG_W("cannot find codec with name " PUBLIC_LOG "s", pluginName_.c_str());
         return Status::ERROR_UNSUPPORTED_FORMAT;
     }
-    OSAL::ScopedLock lock(avMutex_);
-    avCodec_ = ite->second;
-    cachedFrame_ = std::shared_ptr<AVFrame>(av_frame_alloc(), [](AVFrame *fp) { av_frame_free(&fp); });
-    OSAL::ScopedLock lock1(parameterMutex_);
-    audioParameter_[Tag::REQUIRED_OUT_BUFFER_CNT] = (uint32_t) BUFFER_QUEUE_SIZE;
-    std::map<AVCodecID,uint32_t>::iterator it;
-    samplesPerFrameMap.find(avCodec_->id);
-    if( it != samplesPerFrameMap.end()) {
-        return Status::ERROR_UNSUPPORTED_FORMAT;
-    } else {
-        audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = samplesPerFrameMap[avCodec_->id];
+    {
+        OSAL::ScopedLock lock(avMutex_);
+        avCodec_ = ite->second;
+        cachedFrame_ = std::shared_ptr<AVFrame>(av_frame_alloc(), [](AVFrame *fp) { av_frame_free(&fp); });
     }
+    OSAL::ScopedLock lock1(parameterMutex_);
+    {
+        audioParameter_[Tag::REQUIRED_OUT_BUFFER_CNT] = (uint32_t) BUFFER_QUEUE_SIZE;
+        std::map<AVCodecID,uint32_t>::iterator it;
+        samplesPerFrameMap.find(avCodec_->id);
+        if( it != samplesPerFrameMap.end()) {
+            return Status::ERROR_UNSUPPORTED_FORMAT;
+        } else {
+            audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = samplesPerFrameMap[avCodec_->id];
+        }
+    }
+
     return Status::OK;
 }
 
