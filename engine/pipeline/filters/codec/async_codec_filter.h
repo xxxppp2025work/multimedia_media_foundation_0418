@@ -46,6 +46,22 @@ public:
 
     void FlushEnd() override;
 
+protected:
+    virtual uint32_t GetInBufferPoolSize() = 0;
+
+    virtual uint32_t GetOutBufferPoolSize() = 0;
+
+    virtual uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta) = 0;
+
+    virtual Plugin::TagMap GetNegotiateParams(const Plugin::TagMap& upstreamParams);
+
+    virtual std::shared_ptr<Allocator> GetAllocator();
+
+    Plugin::BufferMetaType bufferMetaType_ = {};
+
+    Plugin::TagMap sinkParams_ {};
+
+private:
     void HandleFrame();
 
     void FinishFrame();
@@ -56,20 +72,10 @@ public:
 
     void HandleOneFrame(const std::shared_ptr<AVBuffer>& data);
 
-    virtual uint32_t GetInBufferPoolSize() = 0;
-
-    virtual uint32_t GetOutBufferPoolSize() = 0;
-
-    virtual uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta) = 0;
-
     ErrorCode AllocateOutputBuffers(const std::shared_ptr<const Plugin::Meta>& meta);
 
     ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta> &meta);
 
-    virtual Plugin::TagMap GetNegotiateParams(const Plugin::TagMap& upstreamParams);
-
-    virtual std::shared_ptr<Allocator> GetAllocator();
-protected:
     void OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& input) override;
 
     void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) override;
@@ -88,10 +94,6 @@ protected:
     std::shared_ptr<OHOS::Media::BlockingQueue<OHOS::Media::AVBufferPtr>> inBufQue_ {nullptr};
     std::shared_ptr<OHOS::Media::BlockingQueue<OHOS::Media::AVBufferPtr>> outBufQue_ {nullptr}; // PCM data
 
-    Plugin::TagMap sinkParams_ {};
-
-    Plugin::BufferMetaType bufferMetaType_ = {};
-private:
     bool isFlushing_ {false};
 };
 } // namespace Pipeline

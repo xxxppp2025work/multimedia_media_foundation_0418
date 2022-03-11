@@ -26,20 +26,22 @@ namespace Pipeline {
 class VideoAsyncDecoderFilter : public AsyncCodecFilter {
 public:
     explicit VideoAsyncDecoderFilter(const std::string &name);
+
     ~VideoAsyncDecoderFilter() override;
 
+private:
     uint32_t GetInBufferPoolSize() override;
 
     uint32_t GetOutBufferPoolSize() override;
 
-    uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta) override;
+    std::shared_ptr<Allocator> GetAllocator() override;
 
     Plugin::TagMap GetNegotiateParams(const Plugin::TagMap& upstreamParams) override;
 
-    std::shared_ptr<Allocator> GetAllocator() override;
+    uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta) override;
 };
 }
 }
 }
-#endif
+#endif // VIDEO_SUPPORT
 #endif // HISTREAMER_PIPELINE_VIDEO_ASYNC_DECODER_FILTER_H

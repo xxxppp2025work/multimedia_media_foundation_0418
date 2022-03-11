@@ -226,9 +226,10 @@ ErrorCode AsyncCodecFilter::ConfigurePlugin()
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->SetCallback(this)),
                                    "Set plugin callback fail");
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->SetDataCallback(this)),
-                                   "Set plugin callback fail");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->SetParameter(Tag::THREAD_MODE, Plugin::ThreadMode::ASYNC)),
-                                   "Set plugin callback fail");
+                                   "Set plugin dataCallback fail");
+    RETURN_ERR_MESSAGE_LOG_IF_FAIL(
+        TranslatePluginStatus(plugin_->SetParameter(Tag::THREAD_MODE, Plugin::ThreadMode::ASYNC)),
+        "Set plugin threadMode fail");
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(QueueAllBufferInPoolToPluginLocked(), "Configure plugin output buffers error");
     RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->Prepare()), "Prepare plugin fail");
     return TranslatePluginStatus(plugin_->Start());

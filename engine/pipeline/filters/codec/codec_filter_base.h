@@ -41,11 +41,10 @@ public:
 
     ErrorCode GetParameter(int32_t key, Plugin::Any& outVal) override;
 
+protected:
     void OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& input) override;
 
     void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) override;
-
-protected:
 
     ErrorCode UpdateMetaAccordingToPlugin(Plugin::Meta& meta);
 

@@ -46,39 +46,37 @@ public:
 
     void FlushEnd() override;
 
+protected:
     virtual Plugin::TagMap GetNegotiateParams(const Plugin::TagMap& upstreamParams);
 
-    ErrorCode AllocateOutputBuffers(const std::shared_ptr<const Plugin::Meta>& meta);
-
-    ErrorCode ConfigurePlugin();
-
-protected:
-    ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta> &meta);
-
-    ErrorCode HandleFrame(const std::shared_ptr<AVBuffer>& buffer);
-
-    ErrorCode FinishFrame();
+    virtual uint32_t GetOutBufferPoolSize() = 0;
 
     virtual uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta) = 0;
 
-    virtual uint32_t GetOutBufferPoolSize() = 0;
+    Plugin::BufferMetaType bufferMetaType_ = {};
+
+private:
+    ErrorCode FinishFrame();
+
+    ErrorCode ConfigurePlugin();
+
+    std::shared_ptr<Allocator> GetAllocator();
+
+    ErrorCode HandleFrame(const std::shared_ptr<AVBuffer>& buffer);
+
+    ErrorCode AllocateOutputBuffers(const std::shared_ptr<const Plugin::Meta>& meta);
+
+    ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta> &meta);
 
     void OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& input) override;
 
     void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) override;
 
-    std::shared_ptr<Allocator> GetAllocator();
-
-    Plugin::BufferMetaType bufferMetaType_ = {};
-
-    Plugin::TagMap sinkParams_ {};
-
-private:
-    std::shared_ptr<BufferPool<AVBuffer>> outBufPool_ {};
     bool isFlushing_ {false};
+    std::shared_ptr<BufferPool<AVBuffer>> outBufPool_ {};
 
-    Capability capNegWithDownstream_ {};
     Capability capNegWithUpstream_ {};
+    Capability capNegWithDownstream_ {};
 };
 } // Pipeline
 } // Media

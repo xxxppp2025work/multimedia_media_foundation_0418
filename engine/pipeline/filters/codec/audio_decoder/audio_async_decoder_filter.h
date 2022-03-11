@@ -24,16 +24,15 @@ namespace Pipeline {
 class AudioAsyncDecoderFilter : public AsyncCodecFilter {
 public:
     explicit AudioAsyncDecoderFilter(const std::string &name);
+
     ~AudioAsyncDecoderFilter() override;
 
+private:
     uint32_t GetInBufferPoolSize() override;
 
     uint32_t GetOutBufferPoolSize() override;
 
     uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta) override;
-
-private:
-
 };
 } // namespace Pipeline
 } // namespace Media
