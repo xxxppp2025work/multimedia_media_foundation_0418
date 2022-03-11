@@ -46,7 +46,7 @@ protected:
 
     void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) override;
 
-    ErrorCode UpdateMetaAccordingToPlugin(Plugin::Meta& meta);
+    ErrorCode UpdateMetaFromPlugin(Plugin::Meta& meta);
 
     ErrorCode SetPluginParameterLocked(Tag tag, const Plugin::ValueType& value);
 

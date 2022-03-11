@@ -142,7 +142,7 @@ PFilter HiPlayerImpl::CreateAudioDecoder(const std::string& desc)
 {
     if (!audioDecoderMap_[desc]) {
         audioDecoderMap_[desc] = FilterFactory::Instance().CreateFilterWithType<CodecFilterBase>(
-            "builtin.player.audioDecoder", "audiodecoder-" + desc);
+            "builtin.player.audiodecoder", "audiodecoder-" + desc);
         // set parameters to decoder.
     }
     return audioDecoderMap_[desc];

@@ -27,7 +27,7 @@ CodecFilterBase::CodecFilterBase(const std::string &name): FilterBase(name) {}
 
 CodecFilterBase::~CodecFilterBase() = default;
 
-ErrorCode CodecFilterBase::UpdateMetaAccordingToPlugin(Plugin::Meta& meta)
+ErrorCode CodecFilterBase::UpdateMetaFromPlugin(Plugin::Meta& meta)
 {
     auto parameterMap = PluginParameterTable::FindAllowedParameterMap(filterType_);
     for (const auto& keyPair : parameterMap) {
