@@ -42,13 +42,15 @@ public:
     ErrorCode GetParameter(int32_t key, Plugin::Any& outVal) override;
 
 protected:
-    void OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& input) override;
+    void OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& input) override; // 是否可以不实现，再其子类中实现？
 
     void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) override;
 
     ErrorCode UpdateMetaAccordingToPlugin(Plugin::Meta& meta);
 
     ErrorCode SetPluginParameterLocked(Tag tag, const Plugin::ValueType& value);
+
+    uint32_t CalculateAudioBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta);
 
     template<typename T>
     ErrorCode GetPluginParameterLocked(Tag tag, T& value)

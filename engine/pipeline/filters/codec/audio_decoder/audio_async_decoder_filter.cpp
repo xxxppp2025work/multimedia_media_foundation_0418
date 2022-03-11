@@ -58,20 +58,7 @@ uint32_t AudioAsyncDecoderFilter::GetOutBufferPoolSize()
 
 uint32_t AudioAsyncDecoderFilter::CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta>& meta)
 {
-    using namespace OHOS::Media;
-    uint32_t samplesPerFrame;
-    if (!meta->GetUint32(Plugin::MetaID::AUDIO_SAMPLE_PER_FRAME, samplesPerFrame)) {
-        return 0;
-    }
-    uint32_t channels;
-    if (!meta->GetUint32(Plugin::MetaID::AUDIO_CHANNELS, channels)) {
-        return 0;
-    }
-    Plugin::AudioSampleFormat format;
-    if (!meta->GetData<Plugin::AudioSampleFormat>(Plugin::MetaID::AUDIO_SAMPLE_FORMAT, format)) {
-        return 0;
-    }
-    return Pipeline::GetBytesPerSample(format) * samplesPerFrame * channels;
+    return CodecFilterBase::CalculateAudioBufferSize(meta);
 }
 } // Pipeline
 } // Media
