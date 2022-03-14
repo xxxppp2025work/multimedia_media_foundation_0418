@@ -36,7 +36,8 @@ static std::map<std::string, ProtocolType> g_protocolStringToType = {
     {"http", ProtocolType::HTTP},
     {"https", ProtocolType::HTTPS},
     {"file", ProtocolType::FILE},
-    {"stream", ProtocolType::STREAM}
+    {"stream", ProtocolType::STREAM},
+    {"fd", ProtocolType::FD}
 };
 
 MediaSourceFilter::MediaSourceFilter(const std::string& name)
@@ -302,17 +303,15 @@ void MediaSourceFilter::ReadLoop()
 
 bool MediaSourceFilter::GetProtocolByUri()
 {
+    auto ret = true;
     auto const pos = uri_.find("://");
     if (pos != std::string::npos) {
         auto prefix = uri_.substr(0, pos);
         protocol_.append(prefix);
     } else {
         protocol_.append("file");
-    }
-    auto ret = true;
-    if (protocol_ == "file") {
         std::string fullPath;
-        ret = OSAL::ConvertFullPath(uri_, fullPath);
+        ret = OSAL::ConvertFullPath(uri_, fullPath); // convert path to full path
         if (ret && !fullPath.empty()) {
             uri_ = fullPath;
         }
