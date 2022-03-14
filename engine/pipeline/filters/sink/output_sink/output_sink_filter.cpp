@@ -17,7 +17,6 @@
 #define HST_LOG_TAG "OutputSinkFilter"
 
 #include "output_sink_filter.h"
-
 #include "common/plugin_utils.h"
 #include "factory/filter_factory.h"
 #include "foundation/log.h"
@@ -51,10 +50,10 @@ bool OutputSinkFilter::Negotiate(const std::string &inPort,
     std::shared_ptr<Plugin::PluginInfo> selectedPluginInfo = nullptr;
     for (const auto& candidate : candidatePlugins) {
         const auto& tmp = candidate.first->extra[PLUGIN_INFO_EXTRA_OUTPUT_TYPE];
-        if (!tmp.SameTypeWith(typeid(Plugin::OutputType))) {
+        if (!tmp.SameTypeWith(typeid(Plugin::ProtocolType))) {
             continue;
         }
-        if (Plugin::AnyCast<Plugin::OutputType>(tmp) == outputType_) {
+        if (Plugin::AnyCast<Plugin::ProtocolType>(tmp) == protocolType_) {
             if (selectedPluginInfo == nullptr) {
                 selectedPluginInfo = candidate.first;
                 negotiatedCap = candidate.second;
@@ -66,7 +65,7 @@ bool OutputSinkFilter::Negotiate(const std::string &inPort,
     }
     if (selectedPluginInfo == nullptr) {
         MEDIA_LOG_W("no available output sink plugin with output type of " PUBLIC_LOG "d",
-                    static_cast<int32_t>(outputType_));
+                    static_cast<int32_t>(protocolType_));
         return false;
     }
     auto res = UpdateAndInitPluginByInfo<Plugin::OutputSink>(plugin_, pluginInfo_, selectedPluginInfo,
@@ -87,10 +86,11 @@ bool OutputSinkFilter::Configure(const std::string& inPort, const std::shared_pt
     auto err = ErrorCode::SUCCESS;
     if (fd_ == -1) { // always use fd firstly
         if (!outputPath_.empty()) {
-            err = TranslatePluginStatus(plugin_->SetSink(outputPath_));
+
+            err = TranslatePluginStatus(plugin_->SetSink(MediaSink(outputPath_)));
         }
     } else {
-        err = TranslatePluginStatus(plugin_->SetSink(fd_));
+        err = TranslatePluginStatus(plugin_->SetSink(MediaSink(fd_)));
     }
 
     if (err != ErrorCode::SUCCESS) {
@@ -107,7 +107,7 @@ bool OutputSinkFilter::Configure(const std::string& inPort, const std::shared_pt
 
 ErrorCode OutputSinkFilter::SetOutputPath(const std::string &path)
 {
-    if (outputType_ != Plugin::OutputType::UNKNOWN && outputType_ != Plugin::OutputType::URI) {
+    if (protocolType_ != Plugin::ProtocolType::UNKNOWN && protocolType_ != Plugin::ProtocolType::FILE) {
         return ErrorCode::ERROR_INVALID_OPERATION;
     }
     if (path.empty()) {
@@ -115,19 +115,19 @@ ErrorCode OutputSinkFilter::SetOutputPath(const std::string &path)
     }
     auto ret = ErrorCode::SUCCESS;
     if (plugin_ != nullptr) {
-        ret = TranslatePluginStatus(plugin_->SetSink(path));
+        ret = TranslatePluginStatus(plugin_->SetSink(MediaSink(path)));
     }
     if (ret != ErrorCode::SUCCESS) {
         return ret;
     }
     outputPath_ = path;
-    outputType_ = Plugin::OutputType::URI;
+    protocolType_ = Plugin::ProtocolType::FILE;
     return ErrorCode::SUCCESS;
 }
 
 ErrorCode OutputSinkFilter::SetFd(int32_t fd)
 {
-    if (outputType_ != Plugin::OutputType::UNKNOWN && outputType_ != Plugin::OutputType::FD) {
+    if (protocolType_ != Plugin::ProtocolType::UNKNOWN && protocolType_ != Plugin::ProtocolType::FD) {
         return ErrorCode::ERROR_INVALID_OPERATION;
     }
     if (fd < 0) {
@@ -135,13 +135,13 @@ ErrorCode OutputSinkFilter::SetFd(int32_t fd)
     }
     auto ret = ErrorCode::SUCCESS;
     if (plugin_ != nullptr) {
-        ret = TranslatePluginStatus(plugin_->SetSink(fd));
+        ret = TranslatePluginStatus(plugin_->SetSink(MediaSink (fd)));
     }
     if (ret != ErrorCode::SUCCESS) {
         return ret;
     }
     fd_ = fd;
-    outputType_ = Plugin::OutputType::FD;
+    protocolType_ = Plugin::ProtocolType::FD;
     return ErrorCode::SUCCESS;
 }
 
