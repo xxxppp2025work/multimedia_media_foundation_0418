@@ -40,6 +40,7 @@ include_directories(
         ${TOP_DIR}/engine/scene/recorder
         ${TOP_DIR}/engine/pipeline
         ${TOP_DIR}/engine/pipeline/core
+        ${TOP_DIR}/engine/pipeline/common
         ${TOP_DIR}/engine/foundation
         ${TOP_DIR}/engine/foundation/osal
         ${TOP_DIR}/engine/utils

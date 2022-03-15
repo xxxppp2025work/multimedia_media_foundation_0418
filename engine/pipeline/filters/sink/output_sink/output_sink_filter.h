@@ -19,6 +19,8 @@
 #include "filter_base.h"
 #include "plugin/core/output_sink.h"
 
+using MediaSink = OHOS::Media::Plugin::MediaSink;
+
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
@@ -46,7 +48,7 @@ public:
 
 private:
     std::shared_ptr<Plugin::OutputSink> plugin_;
-    Plugin::OutputType outputType_ {Plugin::OutputType::UNKNOWN};
+    Plugin::ProtocolType protocolType_ {Plugin::ProtocolType::UNKNOWN};
     std::string outputPath_ {};
     int32_t fd_ {-1};
     int64_t currentPos_ {0};
