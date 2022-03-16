@@ -57,12 +57,12 @@ HiPlayerImpl::HiPlayerImpl()
 #ifdef VIDEO_SUPPORT
     videoSink =
         FilterFactory::Instance().CreateFilterWithType<VideoSinkFilter>("builtin.player.videosink", "videoSink");
-    FALSE_RETURN(videoSink != nullptr);
+    FALSE_RET(videoSink != nullptr);
 #endif
 #endif
-    FALSE_RETURN(audioSource_ != nullptr);
-    FALSE_RETURN(demuxer_ != nullptr);
-    FALSE_RETURN(audioSink_ != nullptr);
+    FALSE_RET(audioSource_ != nullptr);
+    FALSE_RET(demuxer_ != nullptr);
+    FALSE_RET(audioSink_ != nullptr);
 
     pipeline_ = std::make_shared<PipelineCore>();
 }
