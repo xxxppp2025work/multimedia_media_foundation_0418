@@ -25,8 +25,8 @@
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
-const uint32_t DEFAULT_TRY_DECODE_TIME = 10;
-const int32_t MAX_OUT_DECODED_DATA_SIZE_PER_FRAME = 20 * 1024; // 20kB
+constexpr uint32_t DEFAULT_TRY_DECODE_TIME = 10;
+constexpr int32_t MAX_OUT_DECODED_DATA_SIZE_PER_FRAME = 20 * 1024; // 20kB
 
 AsyncCodecFilter::AsyncCodecFilter(const std::string &name): CodecFilterBase(name)
 {
@@ -106,11 +106,11 @@ ErrorCode AsyncCodecFilter::Prepare()
         inBufQue_->SetActive(true);
     }
     if (!handleFrameTask_) {
-        handleFrameTask_ = std::make_shared<OHOS::Media::OSAL::Task>("decHandleFrameThread");
+        handleFrameTask_ = std::make_shared<OSAL::Task>("decHandleFrameThread");
         handleFrameTask_->RegisterHandler([this] { HandleFrame(); });
     }
     if (!pushTask_) {
-        pushTask_ = std::make_shared<OHOS::Media::OSAL::Task>("decPushThread");
+        pushTask_ = std::make_shared<OSAL::Task>("decPushThread");
         pushTask_->RegisterHandler([this] { FinishFrame(); });
     }
 
@@ -181,10 +181,10 @@ bool AsyncCodecFilter::Configure(const std::string &inPort, const std::shared_pt
     MEDIA_LOG_I("receive upstream meta " PUBLIC_LOG_S, Meta2String(*upstreamMeta).c_str());
     FALSE_RET_V_MSG_E(plugin_ != nullptr && pluginInfo_ != nullptr, false,
                       "can't configure decoder when no plugin available");
-
     auto thisMeta = std::make_shared<Plugin::Meta>();
     FALSE_RET_V_MSG_E(MergeMetaWithCapability(*upstreamMeta, capNegWithDownstream_, *thisMeta), false,
                       "can't configure decoder plugin since meta is not compatible with negotiated caps");
+    SetMaxSamplesPerFrame(thisMeta);
     auto targetOutPort = GetRouteOutPort(inPort);
     FALSE_RET_V_MSG_E(targetOutPort != nullptr, false, "encoder out port is not found");
     FALSE_RET_V_MSG_E(targetOutPort->Configure(thisMeta), false, "fail to configure downstream");

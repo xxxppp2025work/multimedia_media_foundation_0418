@@ -129,10 +129,10 @@ bool SyncCodecFilter::Configure(const std::string &inPort, const std::shared_ptr
     MEDIA_LOG_I("receive upstream meta " PUBLIC_LOG_S, Meta2String(*upstreamMeta).c_str());
     FALSE_RET_V_MSG_E(plugin_ != nullptr && pluginInfo_ != nullptr, false,
                       "can't configure decoder when no plugin available");
-
     auto thisMeta = std::make_shared<Plugin::Meta>();
     FALSE_RET_V_MSG_E(MergeMetaWithCapability(*upstreamMeta, capNegWithDownstream_, *thisMeta), false,
                       "can't configure decoder plugin since meta is not compatible with negotiated caps");
+    SetMaxSamplesPerFrame(thisMeta);
     auto targetOutPort = GetRouteOutPort(inPort);
     FALSE_RET_V_MSG_E(targetOutPort != nullptr, false, "encoder out port is not found");
     FALSE_RET_V_MSG_E(targetOutPort->Configure(thisMeta), false, "fail to configure downstream");
@@ -142,7 +142,6 @@ bool SyncCodecFilter::Configure(const std::string &inPort, const std::shared_ptr
         OnEvent({name_, EventType::EVENT_ERROR, err});
         return false;
     }
-
     state_ = FilterState::READY;
     OnEvent({name_, EventType::EVENT_READY});
     MEDIA_LOG_I("sync codec send EVENT_READY");

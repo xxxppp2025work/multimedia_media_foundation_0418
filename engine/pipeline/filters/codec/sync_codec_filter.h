@@ -53,6 +53,8 @@ protected:
 
     virtual uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta) = 0;
 
+    virtual void SetMaxSamplesPerFrame(std::shared_ptr<Plugin::Meta>& meta) = 0;
+
     Plugin::BufferMetaType bufferMetaType_ = {};
 
 private:

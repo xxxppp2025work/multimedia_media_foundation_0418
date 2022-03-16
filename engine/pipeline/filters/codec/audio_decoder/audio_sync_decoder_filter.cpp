@@ -52,6 +52,11 @@ uint32_t AudioSyncDecoderFilter::GetOutBufferPoolSize()
 {
     return DEFAULT_OUT_BUFFER_POOL_SIZE;
 }
+
+void AudioSyncDecoderFilter::SetMaxSamplesPerFrame(std::shared_ptr<Plugin::Meta>& meta)
+{
+    return CodecFilterBase::SetAudioMaxSamplesPerFrame(meta);
+}
 } // Pipeline
 } // Media
 } // OHOS

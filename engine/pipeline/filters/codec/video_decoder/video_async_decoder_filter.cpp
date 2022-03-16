@@ -116,6 +116,11 @@ std::shared_ptr<Allocator> VideoAsyncDecoderFilter::GetAllocator()
 #endif
     return plugin_->GetAllocator();
 }
+
+void VideoAsyncDecoderFilter::SetMaxSamplesPerFrame(std::shared_ptr<Plugin::Meta>& meta)
+{
+    MEDIA_LOG_D("video not need implement this func.");
+}
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS

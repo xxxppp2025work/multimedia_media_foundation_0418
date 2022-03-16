@@ -57,6 +57,8 @@ protected:
 
     virtual std::shared_ptr<Allocator> GetAllocator();
 
+    virtual void SetMaxSamplesPerFrame(std::shared_ptr<Plugin::Meta>& meta) = 0;
+
     Plugin::BufferMetaType bufferMetaType_ = {};
 
     Plugin::TagMap sinkParams_ {};

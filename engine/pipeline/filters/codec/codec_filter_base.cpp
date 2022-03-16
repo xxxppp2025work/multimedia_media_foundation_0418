@@ -23,6 +23,8 @@
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
+constexpr int32_t MAX_SAMPLE_PER_FRAME = 10240; // 10240 set max samples per frame
+
 CodecFilterBase::CodecFilterBase(const std::string &name): FilterBase(name) {}
 
 CodecFilterBase::~CodecFilterBase() = default;
@@ -117,6 +119,15 @@ uint32_t CodecFilterBase::CalculateAudioBufferSize(const std::shared_ptr<const O
         return 0;
     }
     return Pipeline::GetBytesPerSample(format) * samplesPerFrame * channels;
+}
+
+void CodecFilterBase::SetAudioMaxSamplesPerFrame(std::shared_ptr<Plugin::Meta>& meta)
+{
+    uint32_t samplesPerFrame = 0;
+    if (GetPluginParameterLocked(Tag::AUDIO_SAMPLE_PER_FRAME, samplesPerFrame) != ErrorCode::SUCCESS) {
+        samplesPerFrame = MAX_SAMPLE_PER_FRAME;
+    }
+    (void) meta->SetUint32(Plugin::MetaID::AUDIO_SAMPLE_PER_FRAME, samplesPerFrame);
 }
 } // namespace Pipeline
 } // namespace Media

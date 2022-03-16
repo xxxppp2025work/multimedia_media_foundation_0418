@@ -60,6 +60,11 @@ uint32_t AudioAsyncDecoderFilter::CalculateBufferSize(const std::shared_ptr<cons
 {
     return CodecFilterBase::CalculateAudioBufferSize(meta);
 }
+
+void AudioAsyncDecoderFilter::SetMaxSamplesPerFrame(std::shared_ptr<Plugin::Meta>& meta)
+{
+    return CodecFilterBase::SetAudioMaxSamplesPerFrame(meta);
+}
 } // Pipeline
 } // Media
 } // OHOS
