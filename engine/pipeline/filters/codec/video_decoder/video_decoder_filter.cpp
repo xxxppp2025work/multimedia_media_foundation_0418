@@ -154,7 +154,7 @@ bool VideoDecoderFilter::Negotiate(const std::string& inPort,
     proposeParams.insert({Plugin::Tag::VIDEO_MAX_SURFACE_NUM, static_cast<uint32_t>(DEFAULT_OUT_BUFFER_POOL_SIZE)});
     for (const auto& candidate : candidatePlugins) {
         FALSE_LOG_MSG(!candidate.first->outCaps.empty(),
-                        "plugin " PUBLIC_LOG_S " has no out caps", candidate.first->name.c_str());
+                      "plugin " PUBLIC_LOG_S " has no out caps", candidate.first->name.c_str());
         for (const auto& outCap : candidate.first->outCaps) { // each codec plugin should have at least one out cap
             auto thisOut = std::make_shared<Plugin::Capability>();
             if (!MergeCapabilityKeys(*upstreamCap, outCap, *thisOut)) {
@@ -353,7 +353,7 @@ ErrorCode VideoDecoderFilter::ConfigurePluginOutputBuffers()
 ErrorCode VideoDecoderFilter::ConfigurePlugin()
 {
     FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->SetDataCallback(dataCallback_)),
-                                   "Set plugin callback fail");
+                    "Set plugin callback fail");
     FAIL_RETURN_MSG(ConfigurePluginParams(), "Configure plugin params error");
     FAIL_RETURN_MSG(ConfigurePluginOutputBuffers(), "Configure plugin output buffers error");
     FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->Prepare()), "Prepare plugin fail");
