@@ -228,8 +228,8 @@ inline std::string MediaGetFileName(std::string file)
     } while (0)
 #endif
 
-#ifndef FALSE_RETURN_V_MSG
-#define FALSE_RETURN_V_MSG(loglevel, exec, ret, fmt, args...)                                                          \
+#ifndef FALSE_RETURN_V_MSG_IMPL
+#define FALSE_RETURN_V_MSG_IMPL(loglevel, exec, ret, fmt, args...)                                                          \
     do {                                                                                                               \
         bool returnValue = (exec);                                                                                     \
         if (!returnValue) {                                                                                            \
@@ -239,12 +239,16 @@ inline std::string MediaGetFileName(std::string file)
     } while (0)
 #endif
 
+#ifndef FALSE_RETURN_V_MSG
+#define FALSE_RETURN_V_MSG(exec, ret, fmt, args...) FALSE_RETURN_V_MSG_IMPL(MEDIA_LOG_E, exec, ret, fmt, ##args)
+#endif
+
 #ifndef FALSE_RETURN_V_MSG_W
-#define FALSE_RETURN_V_MSG_W(exec, ret, fmt, args...) FALSE_RETURN_V_MSG(MEDIA_LOG_W, exec, ret, fmt, ##args)
+#define FALSE_RETURN_V_MSG_W(exec, ret, fmt, args...) FALSE_RETURN_V_MSG_IMPL(MEDIA_LOG_W, exec, ret, fmt, ##args)
 #endif
 
 #ifndef FALSE_RETURN_V_MSG_E
-#define FALSE_RETURN_V_MSG_E(exec, ret, fmt, args...) FALSE_RETURN_V_MSG(MEDIA_LOG_E, exec, ret, fmt, ##args)
+#define FALSE_RETURN_V_MSG_E(exec, ret, fmt, args...) FALSE_RETURN_V_MSG_IMPL(MEDIA_LOG_E, exec, ret, fmt, ##args)
 #endif
 
 #ifndef FALSE_LOG
