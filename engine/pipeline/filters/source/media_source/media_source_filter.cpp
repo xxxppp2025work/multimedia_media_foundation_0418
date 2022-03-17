@@ -36,7 +36,8 @@ static std::map<std::string, ProtocolType> g_protocolStringToType = {
     {"http", ProtocolType::HTTP},
     {"https", ProtocolType::HTTPS},
     {"file", ProtocolType::FILE},
-    {"stream", ProtocolType::STREAM}
+    {"stream", ProtocolType::STREAM},
+    {"fd", ProtocolType::FD}
 };
 
 MediaSourceFilter::MediaSourceFilter(const std::string& name)
@@ -282,8 +283,7 @@ std::string MediaSourceFilter::GetUriSuffix(const std::string& uri)
 void MediaSourceFilter::ReadLoop()
 {
     MEDIA_LOG_D("IN");
-    AVBufferPtr bufferPtr = std::make_shared<AVBuffer>();
-    bufferPtr->AllocMemory(nullptr, DEFAULT_READ_SIZE);
+    AVBufferPtr bufferPtr = nullptr;
     ErrorCode result = TranslatePluginStatus(plugin_->Read(bufferPtr, DEFAULT_READ_SIZE));
     if (result == ErrorCode::END_OF_STREAM) {
         Stop();
@@ -292,7 +292,7 @@ void MediaSourceFilter::ReadLoop()
         auto memory = bufferPtr->GetMemory();
         FALSE_RETURN(memory != nullptr);
         auto size = memory->GetSize();
-        FALSE_RET_MSG(size > 0 || (bufferPtr->flag & BUFFER_FLAG_EOS), "Read data size zero.");
+        FALSE_RETURN_MSG(size > 0 || (bufferPtr->flag & BUFFER_FLAG_EOS), "Read data size zero.");
         outPorts_[0]->PushData(bufferPtr, mediaOffset_);
         mediaOffset_ += size;
     } else {
@@ -302,17 +302,15 @@ void MediaSourceFilter::ReadLoop()
 
 bool MediaSourceFilter::GetProtocolByUri()
 {
+    auto ret = true;
     auto const pos = uri_.find("://");
     if (pos != std::string::npos) {
         auto prefix = uri_.substr(0, pos);
         protocol_.append(prefix);
     } else {
         protocol_.append("file");
-    }
-    auto ret = true;
-    if (protocol_ == "file") {
         std::string fullPath;
-        ret = OSAL::ConvertFullPath(uri_, fullPath);
+        ret = OSAL::ConvertFullPath(uri_, fullPath); // convert path to full path
         if (ret && !fullPath.empty()) {
             uri_ = fullPath;
         }

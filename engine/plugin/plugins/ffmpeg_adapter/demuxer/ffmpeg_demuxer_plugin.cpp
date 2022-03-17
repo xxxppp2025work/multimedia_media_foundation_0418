@@ -236,7 +236,7 @@ bool FFmpegDemuxerPlugin::ConvertAVPacketToFrameInfo(const AVStream& avStream, c
     auto data = frameInfo.AllocMemory(allocator_, frameSize);
     if (data) {
         size_t writeSize = data->Write(pkt.data, frameSize);
-        ASSERT_CONDITION(writeSize == frameSize, "Copy data failed.");
+        FALSE_LOG_MSG(writeSize == frameSize, "Copy data failed.");
     }
     return data != nullptr;
 }
@@ -420,7 +420,7 @@ bool FFmpegDemuxerPlugin::ParseMediaData()
         if (codecContext == nullptr) {
             continue;
         }
-        ConvertAVStreamToMetaInfo(avStream, codecContext, mediaInfo_->tracks[i]);
+        ConvertAVStreamToMetaInfo(avStream, formatContext_, codecContext, mediaInfo_->tracks[i]);
     }
     SaveFileInfoToMetaInfo(mediaInfo_->general);
     return true;

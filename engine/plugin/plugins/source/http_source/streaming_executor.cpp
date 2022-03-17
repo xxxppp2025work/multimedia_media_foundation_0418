@@ -30,7 +30,7 @@ constexpr int RING_BUFFER_SIZE = 5 * 48 * 1024;
 constexpr int PER_REQUEST_SIZE = 48 * 1024;
 constexpr int WATER_LINE = RING_BUFFER_SIZE * 0.1;
 constexpr unsigned int SLEEP_TIME = 5;    // Sleep 5ms
-constexpr unsigned int RETRY_TIMES = 20;  // Retry 20 times
+constexpr unsigned int RETRY_TIMES = 200;  // Retry 200 times
 }
 
 StreamingExecutor::StreamingExecutor() noexcept
@@ -116,7 +116,7 @@ bool StreamingExecutor::Seek(int offset)
 size_t StreamingExecutor::GetContentLength() const
 {
     WaitHeaderUpdated();
-    FALSE_RET_V_MSG_E(headerInfo_.fileContentLen > 0, 0, "Could not get content length.");
+    FALSE_RETURN_V_MSG_E(headerInfo_.fileContentLen > 0, 0, "Could not get content length.");
     return headerInfo_.fileContentLen;
 }
 
@@ -265,7 +265,7 @@ size_t StreamingExecutor::RxHeaderData(void *buffer, size_t size, size_t nitems,
         FALSE_RETURN_V(token != nullptr, size * nitems);
         char *strRange = StringTrim(token);
         long start, end, fileLen;
-        FALSE_LOG_MSG_E(sscanf_s(strRange, "bytes %ld-%ld/%ld", &start, &end, &fileLen) != -1,
+        FALSE_LOG_MSG(sscanf_s(strRange, "bytes %ld-%ld/%ld", &start, &end, &fileLen) != -1,
                         "sscanf get range failed");
         if (info->fileContentLen > 0 && info->fileContentLen != fileLen) {
             MEDIA_LOG_E("FileContentLen doesn't equal to fileLen");

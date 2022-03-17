@@ -110,8 +110,14 @@ int32_t HiPlayerImpl::SetSource(const Source& source)
     if (ret != CppExt::to_underlying(ErrorCode::SUCCESS)) {
         return ret;
     }
-    ret = CppExt::to_underlying(fsm_.SendEvent(Intent::SET_SOURCE,
-        std::make_shared<MediaSource>(source.GetSourceUri())));
+    std::shared_ptr<MediaSource> mediaSource = std::make_shared<MediaSource>(source.GetSourceUri());
+    if (source.GetSourceType() == OHOS::Media::SourceType::SOURCE_TYPE_STREAM) {
+        mediaSource = std::make_shared<MediaSource>(source.GetDataConsumer());
+    }
+    ret = CppExt::to_underlying(fsm_.SendEvent(Intent::SET_SOURCE, mediaSource));
+    if (ret != CppExt::to_underlying(ErrorCode::SUCCESS)) {
+        MEDIA_LOG_E("SetSource error: " PUBLIC_LOG_D32, ret);
+    }
     PROFILE_END("SetSource end.");
     return ret;
 }
@@ -119,25 +125,15 @@ int32_t HiPlayerImpl::SetSource(const Source& source)
 int32_t HiPlayerImpl::Prepare()
 {
     MEDIA_LOG_D("Prepare entered, current fsm state: " PUBLIC_LOG "s.", fsm_.GetCurrentState().c_str());
-    OSAL::ScopedLock lock(stateMutex_);
     PROFILE_BEGIN();
-    if (curFsmState_ == StateId::PREPARING) {
-        errorCode_ = ErrorCode::SUCCESS;
-        cond_.Wait(lock, [this] { return curFsmState_ == StateId::READY || curFsmState_ == StateId::INIT; });
-    }
-    MEDIA_LOG_D("Prepare finished, current fsm state: " PUBLIC_LOG "s.", fsm_.GetCurrentState().c_str());
-    if (curFsmState_ == StateId::READY) {
-        PROFILE_END("Prepare successfully,");
-        return CppExt::to_underlying(ErrorCode::SUCCESS);
-    } else if (curFsmState_ == StateId::INIT) {
+    auto ret = fsm_.SendEvent(Intent::PREPARE);
+    if (ret != ErrorCode::SUCCESS) {
         PROFILE_END("Prepare failed,");
-        if (errorCode_ == ErrorCode::SUCCESS) {
-            errorCode_ = ErrorCode::ERROR_INVALID_STATE;
-        }
-        return CppExt::to_underlying(errorCode_.load());
+        MEDIA_LOG_E("prepare failed with error " PUBLIC_LOG "d", ret);
     } else {
-        return CppExt::to_underlying(ErrorCode::ERROR_INVALID_OPERATION);
+        PROFILE_END("Prepare successfully,");
     }
+    return CppExt::to_underlying(ret);
 }
 
 PFilter HiPlayerImpl::CreateAudioDecoder(const std::string& desc)
@@ -297,7 +293,7 @@ ErrorCode HiPlayerImpl::SetBufferSize(size_t size)
 
 void HiPlayerImpl::OnEvent(const Event& event)
 {
-    MEDIA_LOG_D("[HiStreamer] OnEvent (" PUBLIC_LOG "d)", event.type);
+    MEDIA_LOG_D("[HiStreamer] OnEvent (" PUBLIC_LOG_S ")", GetEventName(event.type));
     switch (event.type) {
         case EventType::EVENT_ERROR: {
             fsm_.SendEventAsync(Intent::NOTIFY_ERROR, event.param);
@@ -340,7 +336,7 @@ void HiPlayerImpl::OnEvent(const Event& event)
             break;
         }
         default:
-            MEDIA_LOG_E("Unknown event(" PUBLIC_LOG "d)", event.type);
+            MEDIA_LOG_E("Unknown event(" PUBLIC_LOG_U32 ")", event.type);
     }
 }
 

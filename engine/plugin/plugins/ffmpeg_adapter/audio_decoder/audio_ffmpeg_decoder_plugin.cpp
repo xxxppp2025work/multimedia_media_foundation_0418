@@ -40,7 +40,16 @@ const std::set<AVCodecID> g_supportedCodec = {
     AV_CODEC_ID_FLAC,
     AV_CODEC_ID_AAC,
     AV_CODEC_ID_AAC_LATM,
-    AV_CODEC_ID_VORBIS
+    AV_CODEC_ID_VORBIS,
+    AV_CODEC_ID_APE,
+};
+std::map<AVCodecID,uint32_t> samplesPerFrameMap = {
+    {AV_CODEC_ID_MP3, 1152}, // 1152
+    {AV_CODEC_ID_FLAC, 8192}, // 8192
+    {AV_CODEC_ID_AAC, 2048},  // 2048
+    {AV_CODEC_ID_AAC_LATM, 2048}, // 2048
+    {AV_CODEC_ID_VORBIS, 8192}, // 8192
+    {AV_CODEC_ID_APE, 4608}, // 4608
 };
 
 Status RegisterAudioDecoderPlugins(const std::shared_ptr<Register>& reg)
@@ -99,6 +108,9 @@ void UpdateInCaps(const AVCodec* codec, CodecPluginDef& definition)
             break;
         case AV_CODEC_ID_VORBIS:
             capBuilder.SetMime(OHOS::Media::MEDIA_MIME_AUDIO_VORBIS);
+            break;
+        case AV_CODEC_ID_APE:
+            capBuilder.SetMime(OHOS::Media::MEDIA_MIME_AUDIO_APE);
             break;
         default:
             MEDIA_LOG_I("codec is not supported right now");
@@ -177,9 +189,15 @@ Status AudioFfmpegDecoderPlugin::Init()
         avCodec_ = ite->second;
         cachedFrame_ = std::shared_ptr<AVFrame>(av_frame_alloc(), [](AVFrame *fp) { av_frame_free(&fp); });
     }
-    OSAL::ScopedLock lock1(parameterMutex_);
+
     {
+        OSAL::ScopedLock lock1(parameterMutex_);
         audioParameter_[Tag::REQUIRED_OUT_BUFFER_CNT] = (uint32_t) BUFFER_QUEUE_SIZE;
+        if (samplesPerFrameMap.count(avCodec_->id)) {
+            audioParameter_[Tag::AUDIO_SAMPLE_PER_FRAME] = samplesPerFrameMap[avCodec_->id];
+        } else {
+            return Status::ERROR_UNSUPPORTED_FORMAT;
+        }
     }
     return Status::OK;
 }
@@ -252,7 +270,7 @@ do { \
         }
         context = avcodec_alloc_context3(avCodec_.get());
     }
-    FALSE_RET_V_MSG_E(context != nullptr, Status::ERROR_NO_MEMORY, "can't allocate codec context");
+    FALSE_RETURN_V_MSG_E(context != nullptr, Status::ERROR_NO_MEMORY, "can't allocate codec context");
     auto tmpCtx = std::shared_ptr<AVCodecContext>(context, [](AVCodecContext* ptr) {
         avcodec_free_context(&ptr);
     });
@@ -261,6 +279,7 @@ do { \
         FAIL_RET_WHEN_ASSIGN_LOCKED(Tag::AUDIO_CHANNELS, uint32_t, tmpCtx->channels);
         FAIL_RET_WHEN_ASSIGN_LOCKED(Tag::AUDIO_SAMPLE_RATE, uint32_t, tmpCtx->sample_rate);
         FAIL_RET_WHEN_ASSIGN_LOCKED(Tag::MEDIA_BITRATE, int64_t, tmpCtx->bit_rate);
+        FAIL_RET_WHEN_ASSIGN_LOCKED(Tag::BITS_PER_CODED_SAMPLE, uint32_t, tmpCtx->bits_per_coded_sample);
         AudioSampleFormat audioSampleFormat = AudioSampleFormat::NONE;
         auto ret = FindInParameterMapThenAssignLocked(Tag::AUDIO_SAMPLE_FORMAT, audioSampleFormat);
         if (ret != Status::OK) {
