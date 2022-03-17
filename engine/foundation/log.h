@@ -257,24 +257,22 @@ inline std::string MediaGetFileName(std::string file)
     } while (0)
 #endif
 
-#ifndef FALSE_LOG_MSG
-#define FALSE_LOG_MSG(exec, fmt, args...)                                                                              \
+#ifndef FALSE_LOG_MSG_IMPL
+#define FALSE_LOG_MSG_IMPL(loglevel, exec, fmt, args...)                                                               \
     do {                                                                                                               \
         bool returnValue = (exec);                                                                                     \
         if (!returnValue) {                                                                                            \
-            MEDIA_LOG_E(fmt, ##args);                                                                                  \
+            loglevel(fmt, ##args);                                                                                     \
         }                                                                                                              \
     } while (0)
 #endif
 
+#ifndef FALSE_LOG_MSG
+#define FALSE_LOG_MSG(exec, fmt, args...) FALSE_LOG_MSG_IMPL(MEDIA_LOG_E, exec, fmt, ##args)
+#endif
+
 #ifndef FALSE_LOG_MSG_W
-#define FALSE_LOG_MSG_W(exec, fmt, args...)                                                                            \
-    do {                                                                                                               \
-        bool returnValue = (exec);                                                                                     \
-        if (!returnValue) {                                                                                            \
-            MEDIA_LOG_W(fmt, ##args);                                                                                  \
-        }                                                                                                              \
-    } while (0)
+#define FALSE_LOG_MSG_W(exec, fmt, args...) FALSE_LOG_MSG_IMPL(MEDIA_LOG_W, exec, fmt, ##args)
 #endif
 
 #endif // HISTREAMER_FOUNDATION_LOG_H
