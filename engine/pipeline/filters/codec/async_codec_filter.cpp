@@ -115,7 +115,7 @@ ErrorCode AsyncCodecFilter::Prepare()
     }
 
     auto err = FilterBase::Prepare();
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(err, "Async codec prepare error because of filter base prepare error");
+    FAIL_RETURN_MSG(err, "Async codec prepare error because of filter base prepare error");
     return ErrorCode::SUCCESS;
 }
 
@@ -131,16 +131,16 @@ bool AsyncCodecFilter::Negotiate(const std::string& inPort,
                                  Plugin::TagMap& downstreamParams)
 {
     PROFILE_BEGIN("async codec negotiate start");
-    FALSE_RET_V_MSG_W(state_ == FilterState::PREPARING, false, "filter is not preparing when negotiate");
+    FALSE_RETURN_V_MSG_W(state_ == FilterState::PREPARING, false, "filter is not preparing when negotiate");
     auto targetOutPort = GetRouteOutPort(inPort);
-    FALSE_RET_V_MSG_W(targetOutPort != nullptr, false, "decoder outPort is not found");
+    FALSE_RETURN_V_MSG_W(targetOutPort != nullptr, false, "decoder outPort is not found");
     std::shared_ptr<Plugin::PluginInfo> selectedPluginInfo = nullptr;
     bool atLeastOutCapMatched = false;
     auto candidatePlugins = FindAvailablePlugins(*upstreamCap, Plugin::PluginType::CODEC);
 
     Plugin::TagMap proposeParams = GetNegotiateParams(upstreamParams);
     for (const auto& candidate : candidatePlugins) {
-        FALSE_LOG_MSG_E(!candidate.first->outCaps.empty(),
+        FALSE_LOG_MSG(!candidate.first->outCaps.empty(),
                         "plugin " PUBLIC_LOG_S " has no out caps", candidate.first->name.c_str());
         for (const auto& outCap : candidate.first->outCaps) { // each codec plugin should have at least one out cap
             auto thisOut = std::make_shared<Plugin::Capability>();
@@ -164,7 +164,7 @@ bool AsyncCodecFilter::Negotiate(const std::string& inPort,
             break;
         }
     }
-    FALSE_RET_V_MSG_E(atLeastOutCapMatched && selectedPluginInfo != nullptr, false,
+    FALSE_RETURN_V_MSG_E(atLeastOutCapMatched && selectedPluginInfo != nullptr, false,
         "can't find available decoder plugin with " PUBLIC_LOG_S, Capability2String(*upstreamCap).c_str());
 
     auto res = UpdateAndInitPluginByInfo<Plugin::Codec>(plugin_, pluginInfo_, selectedPluginInfo,
@@ -179,15 +179,15 @@ bool AsyncCodecFilter::Configure(const std::string &inPort, const std::shared_pt
 {
     PROFILE_BEGIN("async codec configure begin");
     MEDIA_LOG_I("receive upstream meta " PUBLIC_LOG_S, Meta2String(*upstreamMeta).c_str());
-    FALSE_RET_V_MSG_E(plugin_ != nullptr && pluginInfo_ != nullptr, false,
+    FALSE_RETURN_V_MSG_E(plugin_ != nullptr && pluginInfo_ != nullptr, false,
                       "can't configure decoder when no plugin available");
     auto thisMeta = std::make_shared<Plugin::Meta>();
-    FALSE_RET_V_MSG_E(MergeMetaWithCapability(*upstreamMeta, capNegWithDownstream_, *thisMeta), false,
+    FALSE_RETURN_V_MSG_E(MergeMetaWithCapability(*upstreamMeta, capNegWithDownstream_, *thisMeta), false,
                       "can't configure decoder plugin since meta is not compatible with negotiated caps");
     SetMaxSamplesPerFrame(thisMeta);
     auto targetOutPort = GetRouteOutPort(inPort);
-    FALSE_RET_V_MSG_E(targetOutPort != nullptr, false, "encoder out port is not found");
-    FALSE_RET_V_MSG_E(targetOutPort->Configure(thisMeta), false, "fail to configure downstream");
+    FALSE_RETURN_V_MSG_E(targetOutPort != nullptr, false, "encoder out port is not found");
+    FALSE_RETURN_V_MSG_E(targetOutPort->Configure(thisMeta), false, "fail to configure downstream");
     auto err = ConfigureToStartPluginLocked(thisMeta);
     if (err != ErrorCode::SUCCESS) {
         MEDIA_LOG_E("async codec configure error");
@@ -215,23 +215,23 @@ std::shared_ptr<Allocator> AsyncCodecFilter::GetAllocator()
 ErrorCode AsyncCodecFilter::ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta>& meta)
 {
     MEDIA_LOG_D("async codec configure called");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(ConfigPluginWithMeta(*plugin_, *meta), "configure decoder plugin error");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(AllocateOutputBuffers(meta), "Alloc output buffers fail");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(ConfigurePlugin(), "Config plugin fail");
+    FAIL_RETURN_MSG(ConfigPluginWithMeta(*plugin_, *meta), "configure decoder plugin error");
+    FAIL_RETURN_MSG(AllocateOutputBuffers(meta), "Alloc output buffers fail");
+    FAIL_RETURN_MSG(ConfigurePlugin(), "Config plugin fail");
     return ErrorCode::SUCCESS;
 }
 
 ErrorCode AsyncCodecFilter::ConfigurePlugin()
 {
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->SetCallback(this)),
+    FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->SetCallback(this)),
                                    "Set plugin callback fail");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->SetDataCallback(this)),
+    FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->SetDataCallback(this)),
                                    "Set plugin dataCallback fail");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(
+    FAIL_RETURN_MSG(
         TranslatePluginStatus(plugin_->SetParameter(Tag::THREAD_MODE, Plugin::ThreadMode::ASYNC)),
         "Set plugin threadMode fail");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(QueueAllBufferInPoolToPluginLocked(), "Configure plugin output buffers error");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->Prepare()), "Prepare plugin fail");
+    FAIL_RETURN_MSG(QueueAllBufferInPoolToPluginLocked(), "Configure plugin output buffers error");
+    FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->Prepare()), "Prepare plugin fail");
     return TranslatePluginStatus(plugin_->Start());
 }
 
@@ -330,8 +330,8 @@ ErrorCode AsyncCodecFilter::Stop()
     MEDIA_LOG_D("AsyncCodecFilter stop start.");
 
     // 先改变底层状态 然后停掉上层线程 否则会产生死锁
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->Flush()), "Flush plugin fail");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->Stop()), "Stop plugin fail");
+    FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->Flush()), "Flush plugin fail");
+    FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->Stop()), "Stop plugin fail");
     outBufQue_->SetActive(false);
     pushTask_->Pause();
 
