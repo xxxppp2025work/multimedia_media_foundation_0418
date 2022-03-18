@@ -26,59 +26,22 @@ public:
     explicit SyncCodecFilter(const std::string &name);
     ~SyncCodecFilter() override;
 
-    ErrorCode Start() override;
-
     ErrorCode Stop() override;
-
-    ErrorCode Prepare() override;
-
-    bool Negotiate(const std::string& inPort,
-                   const std::shared_ptr<const Plugin::Capability>& upstreamCap,
-                   Plugin::Capability& negotiatedCap,
-                   const Plugin::TagMap& upstreamParams,
-                   Plugin::TagMap& downstreamParams) override;
 
     bool Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta) override;
 
     ErrorCode PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset) override;
 
-    void FlushStart() override;
-
-    void FlushEnd() override;
-
-protected:
-    virtual Plugin::TagMap GetNegotiateParams(const Plugin::TagMap& upstreamParams);
-
-    virtual uint32_t GetOutBufferPoolSize() = 0;
-
-    virtual uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta) = 0;
-
-    virtual void SetMaxSamplesPerFrame(std::shared_ptr<Plugin::Meta>& meta) = 0;
-
-    Plugin::BufferMetaType bufferMetaType_ = {};
-
 private:
     ErrorCode FinishFrame();
 
-    ErrorCode ConfigurePlugin();
+    ErrorCode ConfigurePlugin() override;
 
-    std::shared_ptr<Allocator> GetAllocator();
+    ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta> &meta) override;
 
     ErrorCode HandleFrame(const std::shared_ptr<AVBuffer>& buffer);
 
-    ErrorCode AllocateOutputBuffers(const std::shared_ptr<const Plugin::Meta>& meta);
-
-    ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta> &meta);
-
-    void OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& input) override;
-
     void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) override;
-
-    bool isFlushing_ {false};
-    std::shared_ptr<BufferPool<AVBuffer>> outBufPool_ {};
-
-    Capability capNegWithUpstream_ {};
-    Capability capNegWithDownstream_ {};
 };
 } // Pipeline
 } // Media

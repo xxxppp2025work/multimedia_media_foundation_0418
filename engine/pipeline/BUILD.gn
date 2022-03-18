@@ -54,7 +54,7 @@ source_set("histreamer_pipeline") {
     ]
   } else {
     sources += [
-      "filters/codec/audio_decoder/audio_async_decoder_filter.cpp",
+      "filters/codec/audio_decoder/audio_sync_decoder_filter.cpp",
     ]
   }
   if (multimedia_histreamer_enable_video) {

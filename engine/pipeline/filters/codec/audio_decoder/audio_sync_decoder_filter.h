@@ -26,13 +26,6 @@ public:
     explicit AudioSyncDecoderFilter(const std::string &name);
 
     ~AudioSyncDecoderFilter() override;
-
-private:
-    uint32_t GetOutBufferPoolSize() override;
-
-    uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta) override;
-
-    void SetMaxSamplesPerFrame(std::shared_ptr<Plugin::Meta>& meta) override;
 };
 } // Pipeline
 } // Media

@@ -118,7 +118,7 @@ private:
     DataCallback* dataCallback_ {nullptr};
 
     // outBufferQ有自己的锁保护 不要和lock_同时混用 否则可能导致死锁
-    OHOS::Media::BlockingQueue<std::shared_ptr<Buffer>> outBufferQ_;    //For async
+    OHOS::Media::BlockingQueue<std::shared_ptr<Buffer>> outBufferQ_;    // For async
 
     Plugin::ThreadMode threadMode_ {};
 };

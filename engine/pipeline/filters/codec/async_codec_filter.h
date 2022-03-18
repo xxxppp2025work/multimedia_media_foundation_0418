@@ -26,66 +26,31 @@ public:
     explicit AsyncCodecFilter(const std::string &name);
     ~AsyncCodecFilter() override;
 
-    ErrorCode Start() override;
-
     ErrorCode Stop() override;
 
     ErrorCode Prepare() override;
-
-    bool Negotiate(const std::string& inPort,
-                   const std::shared_ptr<const Plugin::Capability>& upstreamCap,
-                   Plugin::Capability& negotiatedCap,
-                   const Plugin::TagMap& upstreamParams,
-                   Plugin::TagMap& downstreamParams) override;
 
     bool Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta) override;
 
     ErrorCode PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset) override;
 
     void FlushStart() override;
-
     void FlushEnd() override;
-
-protected:
-    virtual uint32_t GetInBufferPoolSize() = 0;
-
-    virtual uint32_t GetOutBufferPoolSize() = 0;
-
-    virtual uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta) = 0;
-
-    virtual Plugin::TagMap GetNegotiateParams(const Plugin::TagMap& upstreamParams);
-
-    virtual std::shared_ptr<Allocator> GetAllocator();
-
-    virtual void SetMaxSamplesPerFrame(std::shared_ptr<Plugin::Meta>& meta) = 0;
-
-    Plugin::BufferMetaType bufferMetaType_ = {};
-
-    Plugin::TagMap sinkParams_ {};
 
 private:
     void HandleFrame();
 
     void FinishFrame();
 
-    ErrorCode ConfigurePlugin();
+    ErrorCode ConfigurePlugin() override;
+
+    ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta> &meta) override;
 
     ErrorCode QueueAllBufferInPoolToPluginLocked();
 
     void HandleOneFrame(const std::shared_ptr<AVBuffer>& data);
 
-    ErrorCode AllocateOutputBuffers(const std::shared_ptr<const Plugin::Meta>& meta);
-
-    ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta> &meta);
-
-    void OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& input) override;
-
     void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) override;
-
-    std::shared_ptr<BufferPool<AVBuffer>> outBufPool_ {nullptr};
-
-    Capability capNegWithDownstream_ {};
-    Capability capNegWithUpstream_ {};
 
     // dequeue from es bufferQ then enqueue to plugin
     std::shared_ptr<OHOS::Media::OSAL::Task> handleFrameTask_ {};
@@ -95,8 +60,6 @@ private:
 
     std::shared_ptr<OHOS::Media::BlockingQueue<OHOS::Media::AVBufferPtr>> inBufQue_ {nullptr};
     std::shared_ptr<OHOS::Media::BlockingQueue<OHOS::Media::AVBufferPtr>> outBufQue_ {nullptr}; // PCM data
-
-    bool isFlushing_ {false};
 };
 } // namespace Pipeline
 } // namespace Media

@@ -22,10 +22,6 @@
 #include "osal/utils/util.h"
 #include "utils/steady_clock.h"
 
-namespace {
-constexpr int32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 5;
-};
-
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
@@ -34,6 +30,7 @@ static AutoRegisterFilter<AudioSyncDecoderFilter> g_registerFilterHelper("builti
 AudioSyncDecoderFilter::AudioSyncDecoderFilter(const std::string &name): SyncCodecFilter(name)
 {
     MEDIA_LOG_D("audio decoder ctor called");
+    MEDIA_LOG_I("ThreadMode: SYNC");
     filterType_ = FilterType::AUDIO_DECODER;
     bufferMetaType_ = Plugin::BufferMetaType::AUDIO;
 }
@@ -41,21 +38,6 @@ AudioSyncDecoderFilter::AudioSyncDecoderFilter(const std::string &name): SyncCod
 AudioSyncDecoderFilter::~AudioSyncDecoderFilter()
 {
     MEDIA_LOG_D("audio decoder dtor called");
-}
-
-uint32_t AudioSyncDecoderFilter::CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta)
-{
-    return CodecFilterBase::CalculateAudioBufferSize(meta);
-}
-
-uint32_t AudioSyncDecoderFilter::GetOutBufferPoolSize()
-{
-    return DEFAULT_OUT_BUFFER_POOL_SIZE;
-}
-
-void AudioSyncDecoderFilter::SetMaxSamplesPerFrame(std::shared_ptr<Plugin::Meta>& meta)
-{
-    return CodecFilterBase::SetAudioMaxSamplesPerFrame(meta);
 }
 } // Pipeline
 } // Media
