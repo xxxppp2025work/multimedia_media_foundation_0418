@@ -34,7 +34,6 @@ AudioAsyncDecoderFilter::AudioAsyncDecoderFilter(const std::string &name): Async
     filterType_ = FilterType::AUDIO_DECODER;
     bufferMetaType_ = Plugin::BufferMetaType::AUDIO;
     MEDIA_LOG_D("audio async codec ctor called");
-    MEDIA_LOG_I("ThreadMode: ASYNC");
 }
 
 AudioAsyncDecoderFilter::~AudioAsyncDecoderFilter()

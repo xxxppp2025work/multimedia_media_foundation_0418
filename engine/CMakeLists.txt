@@ -93,6 +93,8 @@ if (OHOS_LITE)
             ${TOP_DIR}/engine/scene/lite/*.cpp
             ${TOP_DIR}/engine/scene/recorder/lite/*.cpp
             )
+    list(REMOVE_ITEM HISTREAMER_BASE_SRCS
+            "${TOP_DIR}/engine/pipeline/filters/codec/audio_decoder/audio_async_decoder_filter.cpp")
 else ()
     message(STATUS "player standard source")
     file(GLOB_RECURSE PLAYER_SRCS
@@ -108,6 +110,8 @@ else ()
             ${TOP_DIR}/engine/plugin/plugins/source/audio_capture/*.cpp
             ${TOP_DIR}/engine/plugin/plugins/source/video_capture/*.cpp
             )
+    list(REMOVE_ITEM HISTREAMER_BASE_SRCS
+            "${TOP_DIR}/engine/pipeline/filters/codec/audio_decoder/audio_sync_decoder_filter.cpp")
 endif ()
 
 set(HISTREAMER_SRCS ${HISTREAMER_BASE_SRCS} ${PLAYER_SRCS} ${RECORDER_SRCS} ${COMMON_PLUGIN_SRCS} ${PLAT_PLUGIN_SRCS})

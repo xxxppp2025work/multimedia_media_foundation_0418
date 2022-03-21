@@ -30,7 +30,6 @@ static AutoRegisterFilter<AudioSyncDecoderFilter> g_registerFilterHelper("builti
 AudioSyncDecoderFilter::AudioSyncDecoderFilter(const std::string &name): SyncCodecFilter(name)
 {
     MEDIA_LOG_D("audio decoder ctor called");
-    MEDIA_LOG_I("ThreadMode: SYNC");
     filterType_ = FilterType::AUDIO_DECODER;
     bufferMetaType_ = Plugin::BufferMetaType::AUDIO;
 }
