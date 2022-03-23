@@ -73,6 +73,7 @@ HiPlayerImpl::HiPlayerImpl()
 
 HiPlayerImpl::~HiPlayerImpl()
 {
+    DoStop();
     pipeline_.reset();
     audioSource_.reset();
     demuxer_.reset();
