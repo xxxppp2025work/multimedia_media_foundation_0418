@@ -22,7 +22,9 @@ group("plugin_standard_video_surface_sink") {
 }
 
 source_set("std_video_surface_sink") {
-  sources = [ "surface_sink_plugin.cpp" ]
+  sources = [
+    "surface_sink_plugin.cpp",
+    ]
   public_deps = [
     "//foundation/multimedia/histreamer/engine/foundation:histreamer_foundation",
     "//foundation/multimedia/histreamer/engine/plugin:histreamer_plugin_intf",
@@ -39,10 +41,16 @@ source_set("std_video_surface_sink") {
       "//foundation/graphic/standard/interfaces/innerkits/common",
       "//foundation/graphic/standard/utils/sync_fence/export",
       "//utils/native/base/include",
+      "//base/startup/syspara_lite/interfaces/innerkits/native/syspara/include",
+      "//drivers/framework/include/utils",
+      "//third_party/bounds_checking_function/include",
     ]
     public_deps += [
       "//foundation/graphic/standard:libsurface",
       "//foundation/graphic/standard/utils:sync_fence",
+      "//utils/native/base:utils",
+      "//base/startup/syspara_lite/interfaces/innerkits/native/syspara:syspara",
+      "//third_party/bounds_checking_function:libsec_static",
     ]
   }
 }
