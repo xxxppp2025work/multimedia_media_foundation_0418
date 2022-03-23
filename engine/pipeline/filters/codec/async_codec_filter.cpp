@@ -130,22 +130,30 @@ ErrorCode AsyncCodecFilter::Stop()
     return errorCode;
 }
 
-void AsyncCodecFilter::HandleFrame()
+ErrorCode AsyncCodecFilter::HandleFrame()
 {
     MEDIA_LOG_D("HandleFrame called");
     auto oneBuffer = inBufQue_->Pop();
     if (oneBuffer == nullptr) {
         MEDIA_LOG_W("decoder find nullptr in esBufferQ");
-        return;
+        return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
     }
-    HandleOneFrame(oneBuffer);
-    MEDIA_LOG_D("HandleFrame finished");
+    Plugin::Status status = Plugin::Status::OK;
+    do {
+        status = plugin_->QueueInputBuffer(oneBuffer, 0);
+        if (status == Plugin::Status::OK || status == Plugin::Status::END_OF_STREAM) {
+            break;
+        }
+        MEDIA_LOG_D("Send data to plugin error: " PUBLIC_LOG_D32, status);
+        OSAL::SleepFor(DEFAULT_TRY_DECODE_TIME);
+    } while (true);
+    MEDIA_LOG_D("HandleOneFrame finished");
+    return TranslatePluginStatus(status);
 }
 
-void AsyncCodecFilter::FinishFrame()
+ErrorCode AsyncCodecFilter::FinishFrame()
 {
     MEDIA_LOG_D("Async begin finish frame");
-
     // get buffer from plugin
     auto ptr = outBufQue_->Pop();
     if (ptr) {
@@ -156,7 +164,6 @@ void AsyncCodecFilter::FinishFrame()
         } else {
             MEDIA_LOG_W("decoder out port works in pull mode");
         }
-
         // 释放buffer 如果没有被缓存使其回到buffer pool 如果被sink缓存 则从buffer pool拿其他的buffer
         ptr.reset();
         auto oPtr = outBufPool_->AllocateBuffer();
@@ -166,21 +173,6 @@ void AsyncCodecFilter::FinishFrame()
         }
     }
     MEDIA_LOG_D("Async end finish frame");
-}
-
-void AsyncCodecFilter::HandleOneFrame(const std::shared_ptr<OHOS::Media::AVBuffer>& data)
-{
-    MEDIA_LOG_D("HandleOneFrame called");
-    Plugin::Status status = Plugin::Status::OK;
-    do {
-        status = plugin_->QueueInputBuffer(data, 0);
-        if (status == Plugin::Status::OK || status == Plugin::Status::END_OF_STREAM) {
-            break;
-        }
-        MEDIA_LOG_D("Send data to plugin error: " PUBLIC_LOG_D32, status);
-        OSAL::SleepFor(DEFAULT_TRY_DECODE_TIME);
-    } while (true);
-    MEDIA_LOG_D("HandleOneFrame finished");
 }
 
 void AsyncCodecFilter::FlushStart()
@@ -227,7 +219,7 @@ ErrorCode AsyncCodecFilter::Prepare()
 {
     MEDIA_LOG_I("Async codec prepare called.");
     if (!outBufQue_) {
-        outBufQue_ = std::make_shared<BlockingQueue<AVBufferPtr>>("asyncDecFilterOutBufQue", GetOutBufferPoolSize());
+        outBufQue_ = std::make_shared<BlockingQueue<AVBufferPtr>>("asyncDecFilterOutBufQue",GetOutBufferPoolSize());
     } else {
         outBufQue_->SetActive(true);
     }
@@ -238,11 +230,11 @@ ErrorCode AsyncCodecFilter::Prepare()
     }
     if (!handleFrameTask_) {
         handleFrameTask_ = std::make_shared<OSAL::Task>("decHandleFrameThread");
-        handleFrameTask_->RegisterHandler([this] { HandleFrame(); });
+        handleFrameTask_->RegisterHandler([this] { (void)HandleFrame(); });
     }
     if (!pushTask_) {
         pushTask_ = std::make_shared<OSAL::Task>("decPushThread");
-        pushTask_->RegisterHandler([this] { FinishFrame(); });
+        pushTask_->RegisterHandler([this] { (void)FinishFrame(); });
     }
     return CodecFilterBase::Prepare();
 }

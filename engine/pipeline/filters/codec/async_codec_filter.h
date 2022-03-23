@@ -38,17 +38,15 @@ public:
     void FlushEnd() override;
 
 private:
-    void HandleFrame();
+    ErrorCode HandleFrame();
 
-    void FinishFrame();
+    ErrorCode FinishFrame();
 
     ErrorCode ConfigurePlugin() override;
 
     ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta> &meta) override;
 
     ErrorCode QueueAllBufferInPoolToPluginLocked();
-
-    void HandleOneFrame(const std::shared_ptr<AVBuffer>& data);
 
     void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) override;
 
