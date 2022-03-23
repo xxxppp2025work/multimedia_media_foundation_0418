@@ -20,6 +20,7 @@
 #include "filters/common/dump_buffer.h"
 #include "osal/utils/util.h"
 #include "pipeline/filters/codec/sync_mode.h"
+#include "pipeline/filters/codec/async_mode.h"
 #include "utils/steady_clock.h"
 
 namespace OHOS {
@@ -35,12 +36,22 @@ AudioDecoderFilter::AudioDecoderFilter(const std::string &name): CodecFilterBase
     codecMode_ = std::make_shared<SyncMode>();
     codecMode_->SetInBufferPoolSize(DEFAULT_IN_BUFFER_POOL_SIZE);
     codecMode_->SetOutBufferPoolSize(DEFAULT_OUT_BUFFER_POOL_SIZE);
-    codecMode_->Init(plugin_, outPorts_, outBufPool_);
 }
 
 AudioDecoderFilter::~AudioDecoderFilter()
 {
     MEDIA_LOG_D("audio decoder dtor called");
+}
+
+bool AudioDecoderFilter::Negotiate(const std::string& inPort,
+                                const std::shared_ptr<const Plugin::Capability>& upstreamCap,
+                                Plugin::Capability& negotiatedCap,
+                                const Plugin::TagMap& upstreamParams,
+                                Plugin::TagMap& downstreamParams)
+{
+    bool ret = CodecFilterBase::Negotiate(inPort, upstreamCap, negotiatedCap, upstreamParams, downstreamParams);
+    codecMode_->Init(plugin_, outPorts_);
+    return ret;
 }
 
 bool AudioDecoderFilter::Configure(const std::string &inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta)
@@ -70,7 +81,7 @@ ErrorCode AudioDecoderFilter::PushData(const std::string &inPort, const AVBuffer
         return ErrorCode::ERROR_INVALID_OPERATION;
     }
     if (isFlushing_) {
-        MEDIA_LOG_I("sync codec is flushing, discarding this data from port " PUBLIC_LOG_S, inPort.c_str());
+        MEDIA_LOG_I("audio decoder is flushing, discarding this data from port " PUBLIC_LOG_S, inPort.c_str());
         return ErrorCode::SUCCESS;
     }
     DUMP_BUFFER2FILE("decoder_input.data", buffer);
@@ -79,32 +90,32 @@ ErrorCode AudioDecoderFilter::PushData(const std::string &inPort, const AVBuffer
 
 ErrorCode AudioDecoderFilter::Stop()
 {
-    MEDIA_LOG_D("SyncCodecFilter stop start.");
+    MEDIA_LOG_D("audio decoder stop start.");
     // 先改变底层状态 然后停掉上层线程 否则会产生死锁
     ErrorCode errorCode = CodecFilterBase::Stop();
     codecMode_->Stop();
-    MEDIA_LOG_D("SyncCodecFilter stop end.");
+    MEDIA_LOG_D("audio decoder stop end.");
     return errorCode;
 }
 
 void AudioDecoderFilter::FlushStart()
 {
-    MEDIA_LOG_D("FlushStart entered.");
+    MEDIA_LOG_D("audio decoder FlushStart entered.");
     codecMode_->FlushStart();
     CodecFilterBase::FlushStart();
-    MEDIA_LOG_D("FlushStart exit.");
+    MEDIA_LOG_D("audio decoder FlushStart exit.");
 }
 
 void AudioDecoderFilter::FlushEnd()
 {
-    MEDIA_LOG_I("FlushEnd entered");
+    MEDIA_LOG_I("audio decoder FlushEnd entered");
     isFlushing_ = false;
     codecMode_->FlushEnd();
 }
 
 ErrorCode AudioDecoderFilter::Prepare()
 {
-    MEDIA_LOG_I("Async codec prepare called.");
+    MEDIA_LOG_I("audio decoder prepare called.");
     codecMode_->Prepare();
     return CodecFilterBase::Prepare();
 }

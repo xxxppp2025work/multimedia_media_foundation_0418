@@ -117,6 +117,7 @@ ErrorCode CodecFilterBase::AllocateOutputBuffers(const std::shared_ptr<const Plu
     }
     // 每次重新创建bufferPool
     outBufPool_ = std::make_shared<BufferPool<AVBuffer>>(bufferCnt);
+    codecMode_->SetOutBufferPool(outBufPool_);
     uint32_t bufferSize = CalculateBufferSize(meta);
     if (bufferSize == 0) {
         bufferSize = MAX_OUT_DECODED_DATA_SIZE_PER_FRAME;

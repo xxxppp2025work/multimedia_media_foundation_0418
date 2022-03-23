@@ -30,9 +30,7 @@ public:
     CodecMode() = default;
     virtual ~CodecMode() = default;
 
-    ErrorCode Init(std::shared_ptr<Plugin::Codec>& plugin,
-                           std::vector<POutPort>& outPorts,
-                           std::shared_ptr<BufferPool<AVBuffer>>& outBufPool);
+    ErrorCode Init(std::shared_ptr<Plugin::Codec>& plugin, std::vector<POutPort>& outPorts);
 
     virtual bool Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta) = 0;
 
@@ -53,9 +51,10 @@ public:
     void SetInBufferPoolSize(uint32_t inBufPoolSize);
     void SetOutBufferPoolSize(uint32_t outBufPoolSize);
 
+    void SetOutBufferPool(std::shared_ptr<BufferPool<AVBuffer>>& outBufPool);
 protected:
-    uint32_t GetInBufferPoolSize();
-    uint32_t GetOutBufferPoolSize();
+    uint32_t GetInBufferPoolSize() const;
+    uint32_t GetOutBufferPoolSize() const;
 
     std::shared_ptr<Plugin::Codec> plugin_ {nullptr};
     std::vector<POutPort> outPorts_ {};

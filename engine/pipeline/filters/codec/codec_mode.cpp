@@ -14,21 +14,24 @@
  */
 
 #include "codec_mode.h"
+#include "foundation/log.h"
 
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
-ErrorCode CodecMode::Init(std::shared_ptr<Plugin::Codec>& plugin,
-                          std::vector<POutPort>& outPorts,
-                          std::shared_ptr<BufferPool<AVBuffer>>& outBufPool)
+ErrorCode CodecMode::Init(std::shared_ptr<Plugin::Codec>& plugin, std::vector<POutPort>& outPorts)
 {
     if (plugin == nullptr) {
+        MEDIA_LOG_I("plugin is null");
         return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
     }
     plugin_ = plugin;
+
+    if (outPorts.empty()) {
+        MEDIA_LOG_I("outPorts is empty");
+        return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
+    }
     outPorts_ = outPorts;
-    outBufPool_ = outBufPool;
-    Prepare();
 }
 
 ErrorCode CodecMode::Prepare()
@@ -46,12 +49,20 @@ void CodecMode::SetOutBufferPoolSize(uint32_t outBufPoolSize)
     outBufPoolSize_ = outBufPoolSize;
 }
 
-uint32_t CodecMode::GetInBufferPoolSize()
+void CodecMode::SetOutBufferPool(std::shared_ptr<BufferPool<AVBuffer>>& outBufPool)
+{
+    if (outBufPool == nullptr) {
+        MEDIA_LOG_E("outBufPool is null");
+    }
+    outBufPool_ = outBufPool;
+}
+
+uint32_t CodecMode::GetInBufferPoolSize() const
 {
     return inBufPoolSize_;
 }
 
-uint32_t CodecMode::GetOutBufferPoolSize()
+uint32_t CodecMode::GetOutBufferPoolSize() const
 {
     return outBufPoolSize_;
 }

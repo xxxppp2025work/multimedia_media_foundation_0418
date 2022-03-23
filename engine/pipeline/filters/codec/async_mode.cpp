@@ -24,6 +24,11 @@ constexpr uint32_t DEFAULT_TRY_DECODE_TIME = 10;
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
+AsyncMode::AsyncMode()
+{
+    MEDIA_LOG_I("ThreadMode: ASYNC");
+}
+
 AsyncMode::~AsyncMode()
 {
     MEDIA_LOG_D("Async mode dtor called");
@@ -124,7 +129,7 @@ void AsyncMode::FlushEnd()
 
 ErrorCode AsyncMode::HandleFrame()
 {
-    MEDIA_LOG_D("Async handle frame called");
+    MEDIA_LOG_D("AsyncMode handle frame called");
     auto oneBuffer = inBufQue_->Pop();
     if (oneBuffer == nullptr) {
         MEDIA_LOG_W("decoder find nullptr in esBufferQ");
@@ -145,7 +150,7 @@ ErrorCode AsyncMode::HandleFrame()
 
 ErrorCode AsyncMode::FinishFrame()
 {
-    MEDIA_LOG_D("Async begin finish frame");
+    MEDIA_LOG_D("AsyncMode begin finish frame");
     // get buffer from plugin
     auto ptr = outBufQue_->Pop();
     if (ptr) {
@@ -164,7 +169,7 @@ ErrorCode AsyncMode::FinishFrame()
             plugin_->QueueOutputBuffer(oPtr, 0);
         }
     }
-    MEDIA_LOG_D("Async end finish frame");
+    MEDIA_LOG_D("AsyncMode end finish frame");
 }
 
 void AsyncMode::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output)
@@ -174,23 +179,23 @@ void AsyncMode::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output
 
 ErrorCode AsyncMode::Prepare()
 {
-    MEDIA_LOG_I("Async codec prepare called.");
+    MEDIA_LOG_I("AsyncMode prepare called.");
     if (!outBufQue_) {
-        outBufQue_ = std::make_shared<BlockingQueue<AVBufferPtr>>("asyncDecFilterOutBufQue", GetOutBufferPoolSize());
+        outBufQue_ = std::make_shared<BlockingQueue<AVBufferPtr>>("asyncFilterOutBufQue", GetOutBufferPoolSize());
     } else {
         outBufQue_->SetActive(true);
     }
     if (!inBufQue_) {
-        inBufQue_ = std::make_shared<BlockingQueue<AVBufferPtr>>("asyncDecFilterInBufQue", GetInBufferPoolSize());
+        inBufQue_ = std::make_shared<BlockingQueue<AVBufferPtr>>("asyncFilterInBufQue", GetInBufferPoolSize());
     } else {
         inBufQue_->SetActive(true);
     }
     if (!handleFrameTask_) {
-        handleFrameTask_ = std::make_shared<OSAL::Task>("decHandleFrameThread");
+        handleFrameTask_ = std::make_shared<OSAL::Task>("asyncHandleFrameThread");
         handleFrameTask_->RegisterHandler([this] { (void)HandleFrame(); });
     }
     if (!pushTask_) {
-        pushTask_ = std::make_shared<OSAL::Task>("decPushThread");
+        pushTask_ = std::make_shared<OSAL::Task>("asyncPushThread");
         pushTask_->RegisterHandler([this] { (void)FinishFrame(); });
     }
 }

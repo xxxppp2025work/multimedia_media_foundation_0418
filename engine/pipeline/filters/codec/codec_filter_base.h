@@ -23,6 +23,7 @@
 #include "plugin/common/plugin_tags.h"
 #include "pipeline/core/filter_base.h"
 #include "pipeline/core/type_define.h"
+#include "pipeline/filters/codec/codec_mode.h"
 #include "plugin/core/codec.h"
 #include "plugin/core/plugin_info.h"
 #include "plugin/core/plugin_meta.h"
@@ -104,6 +105,7 @@ protected:
     std::shared_ptr<Plugin::Codec> plugin_ {};
     Plugin::BufferMetaType bufferMetaType_ = {};
     std::shared_ptr<BufferPool<AVBuffer>> outBufPool_ {nullptr};
+    std::shared_ptr<CodecMode> codecMode_ {nullptr};
 
 private:
     virtual std::shared_ptr<Allocator> GetAllocator();

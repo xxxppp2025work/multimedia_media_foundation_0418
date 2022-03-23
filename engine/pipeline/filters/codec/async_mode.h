@@ -25,7 +25,7 @@ namespace Media {
 namespace Pipeline {
 class AsyncMode : public CodecMode {
 public:
-    AsyncMode() = default;
+    AsyncMode();
     ~AsyncMode() override;
 
     bool Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta) override;

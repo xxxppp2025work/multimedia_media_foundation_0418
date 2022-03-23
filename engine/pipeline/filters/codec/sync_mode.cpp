@@ -22,6 +22,11 @@
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
+SyncMode::SyncMode()
+{
+    MEDIA_LOG_I("ThreadMode: SYNC");
+}
+
 SyncMode::~SyncMode()
 {
     MEDIA_LOG_D("sync mode dtor called");

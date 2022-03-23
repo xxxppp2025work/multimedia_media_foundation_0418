@@ -17,7 +17,6 @@
 #define HISTREAMER_PIPELINE_FILTER_AUDIO_DECODER_H
 
 #include "pipeline/filters/codec/codec_filter_base.h"
-#include "pipeline/filters/codec/codec_mode.h"
 
 namespace OHOS {
 namespace Media {
@@ -35,6 +34,12 @@ public:
 
     ErrorCode PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset) override;
 
+    bool Negotiate(const std::string& inPort,
+                   const std::shared_ptr<const Plugin::Capability>& upstreamCap,
+                   Plugin::Capability& negotiatedCap,
+                   const Plugin::TagMap& upstreamParams,
+                   Plugin::TagMap& downstreamParams) override;
+
 private:
     ErrorCode ConfigurePlugin() override;
 
@@ -44,8 +49,6 @@ private:
 
     void FlushStart() override;
     void FlushEnd() override;
-
-    std::shared_ptr<CodecMode> codecMode_ {nullptr};
 };
 } // Pipeline
 } // Media
