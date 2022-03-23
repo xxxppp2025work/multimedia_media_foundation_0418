@@ -1,0 +1,118 @@
+/*
+ * Copyright (c) 2022-2022 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#define HST_LOG_TAG "AudioDecoderFilter"
+
+#include "audio_decoder_filter.h"
+#include "factory/filter_factory.h"
+#include "filters/common/dump_buffer.h"
+#include "osal/utils/util.h"
+#include "pipeline/filters/codec/sync_mode.h"
+#include "utils/steady_clock.h"
+
+namespace OHOS {
+namespace Media {
+namespace Pipeline {
+static AutoRegisterFilter<AudioDecoderFilter> g_registerFilterHelper("builtin.player.audiodecoder");
+
+AudioDecoderFilter::AudioDecoderFilter(const std::string &name): CodecFilterBase(name)
+{
+    MEDIA_LOG_D("audio decoder ctor called");
+    filterType_ = FilterType::AUDIO_DECODER;
+    bufferMetaType_ = Plugin::BufferMetaType::AUDIO;
+    codecMode_ = std::make_shared<SyncMode>();
+    codecMode_->SetInBufferPoolSize(DEFAULT_IN_BUFFER_POOL_SIZE);
+    codecMode_->SetOutBufferPoolSize(DEFAULT_OUT_BUFFER_POOL_SIZE);
+    codecMode_->Init(plugin_, outPorts_, outBufPool_);
+}
+
+AudioDecoderFilter::~AudioDecoderFilter()
+{
+    MEDIA_LOG_D("audio decoder dtor called");
+}
+
+bool AudioDecoderFilter::Configure(const std::string &inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta)
+{
+    PROFILE_BEGIN("audio decoder configure begin");
+    bool ret = CodecFilterBase::Configure(inPort, upstreamMeta);
+    codecMode_->Configure(inPort, upstreamMeta);
+    PROFILE_END("audio decoder configure end");
+    return ret;
+}
+
+ErrorCode AudioDecoderFilter::ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta>& meta)
+{
+    return CodecFilterBase::ConfigureToStartPluginLocked(meta);
+}
+
+ErrorCode AudioDecoderFilter::ConfigurePlugin()
+{
+    codecMode_->ConfigurePlugin();
+    return CodecFilterBase::ConfigurePlugin();
+}
+
+ErrorCode AudioDecoderFilter::PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset)
+{
+    if (state_ != FilterState::READY && state_ != FilterState::PAUSED && state_ != FilterState::RUNNING) {
+        MEDIA_LOG_W("pushing data to decoder when state is " PUBLIC_LOG_D32, static_cast<int>(state_.load()));
+        return ErrorCode::ERROR_INVALID_OPERATION;
+    }
+    if (isFlushing_) {
+        MEDIA_LOG_I("sync codec is flushing, discarding this data from port " PUBLIC_LOG_S, inPort.c_str());
+        return ErrorCode::SUCCESS;
+    }
+    DUMP_BUFFER2FILE("decoder_input.data", buffer);
+    return codecMode_->PushData(inPort, buffer, offset);
+}
+
+ErrorCode AudioDecoderFilter::Stop()
+{
+    MEDIA_LOG_D("SyncCodecFilter stop start.");
+    // 先改变底层状态 然后停掉上层线程 否则会产生死锁
+    ErrorCode errorCode = CodecFilterBase::Stop();
+    codecMode_->Stop();
+    MEDIA_LOG_D("SyncCodecFilter stop end.");
+    return errorCode;
+}
+
+void AudioDecoderFilter::FlushStart()
+{
+    MEDIA_LOG_D("FlushStart entered.");
+    codecMode_->FlushStart();
+    CodecFilterBase::FlushStart();
+    MEDIA_LOG_D("FlushStart exit.");
+}
+
+void AudioDecoderFilter::FlushEnd()
+{
+    MEDIA_LOG_I("FlushEnd entered");
+    isFlushing_ = false;
+    codecMode_->FlushEnd();
+}
+
+ErrorCode AudioDecoderFilter::Prepare()
+{
+    MEDIA_LOG_I("Async codec prepare called.");
+    codecMode_->Prepare();
+    return CodecFilterBase::Prepare();
+}
+
+void AudioDecoderFilter::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output)
+{
+    codecMode_->OnOutputBufferDone(output);
+}
+} // Pipeline
+} // Media
+} // OHOS

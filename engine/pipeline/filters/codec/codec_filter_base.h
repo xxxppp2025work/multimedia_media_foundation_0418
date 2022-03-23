@@ -30,8 +30,8 @@
 #include "utils/buffer_pool.h"
 
 namespace {
-    constexpr int32_t DEFAULT_IN_BUFFER_POOL_SIZE = 5;
-    constexpr int32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 5;
+    constexpr uint32_t DEFAULT_IN_BUFFER_POOL_SIZE = 5;
+    constexpr uint32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 5;
 };
 
 namespace OHOS {

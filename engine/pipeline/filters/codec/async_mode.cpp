@@ -16,7 +16,6 @@
 #include "async_mode.h"
 #include "common/plugin_utils.h"
 #include "osal/utils/util.h"
-#include "utils/steady_clock.h"
 
 namespace {
 constexpr uint32_t DEFAULT_TRY_DECODE_TIME = 10;
@@ -49,14 +48,12 @@ AsyncMode::~AsyncMode()
 
 bool AsyncMode::Configure(const std::string &inPort, const std::shared_ptr<const Plugin::Meta> &upstreamMeta)
 {
-    PROFILE_BEGIN("async codec configure begin");
     if (handleFrameTask_) {
         handleFrameTask_->Start();
     }
     if (pushTask_) {
         pushTask_->Start();
     }
-    PROFILE_END("async codec configure end");
     return true;
 }
 
@@ -78,7 +75,6 @@ ErrorCode AsyncMode::PushData(const std::string &inPort, const AVBufferPtr& buff
 ErrorCode AsyncMode::Stop()
 {
     MEDIA_LOG_D("AsyncMode stop start.");
-    // 先改变底层状态 然后停掉上层线程 否则会产生死锁
     outBufQue_->SetActive(false);
     pushTask_->Pause();
     inBufQue_->SetActive(false);
@@ -170,8 +166,6 @@ ErrorCode AsyncMode::FinishFrame()
     }
     MEDIA_LOG_D("Async end finish frame");
 }
-
-
 
 void AsyncMode::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output)
 {

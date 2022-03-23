@@ -53,10 +53,10 @@ public:
     void SetInBufferPoolSize(uint32_t inBufPoolSize);
     void SetOutBufferPoolSize(uint32_t outBufPoolSize);
 
+protected:
     uint32_t GetInBufferPoolSize();
     uint32_t GetOutBufferPoolSize();
 
-protected:
     std::shared_ptr<Plugin::Codec> plugin_ {nullptr};
     std::vector<POutPort> outPorts_ {};
     std::shared_ptr<BufferPool<AVBuffer>> outBufPool_ {nullptr};

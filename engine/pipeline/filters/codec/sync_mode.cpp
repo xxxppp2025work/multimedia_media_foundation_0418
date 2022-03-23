@@ -70,10 +70,12 @@ ErrorCode SyncMode::Stop()
 
 void SyncMode::FlushStart()
 {
+    MEDIA_LOG_D("SyncMode FlushStart.");
 }
 
 void SyncMode::FlushEnd()
 {
+    MEDIA_LOG_D("SyncMode FlushEnd.");
 }
 
 ErrorCode SyncMode::HandleFrame(const std::shared_ptr<AVBuffer>& buffer)
