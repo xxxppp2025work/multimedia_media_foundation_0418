@@ -33,7 +33,7 @@
 #include "pipeline/core/filter_callback.h"
 #include "pipeline/core/pipeline.h"
 #include "pipeline/core/pipeline_core.h"
-#include "pipeline/filters/codec/audio_decoder/audio_sync_decoder_filter.h"
+#include "pipeline/filters/codec/audio_decoder/audio_decoder_filter.h"
 #include "pipeline/filters/sink/audio_sink/audio_sink_filter.h"
 #include "play_executor.h"
 #include "scene/lite/hiplayer.h"
