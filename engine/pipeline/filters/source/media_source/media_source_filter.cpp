@@ -202,7 +202,7 @@ ErrorCode MediaSourceFilter::Stop()
 {
     MEDIA_LOG_I("Stop entered.");
     if (taskPtr_) {
-        taskPtr_->Stop();
+        taskPtr_->StopAsync();
     }
     mediaOffset_ = 0;
     protocol_.clear();
@@ -237,7 +237,7 @@ void MediaSourceFilter::ActivateMode()
     isSeekable_ = plugin_ && plugin_->IsSeekable();
     if (!isSeekable_) {
         taskPtr_ = std::make_shared<OSAL::Task>("DataReader");
-        taskPtr_->RegisterHandler(std::bind(&MediaSourceFilter::ReadLoop, this));
+        taskPtr_->RegisterHandler([this] { ReadLoop(); });
         taskPtr_->Start();
     }
 }

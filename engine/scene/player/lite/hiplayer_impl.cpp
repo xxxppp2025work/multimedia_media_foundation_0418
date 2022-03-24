@@ -69,6 +69,12 @@ HiPlayerImpl::HiPlayerImpl()
 
 HiPlayerImpl::~HiPlayerImpl()
 {
+    DoStop();
+    pipeline_.reset();
+    audioSource_.reset();
+    demuxer_.reset();
+    audioDecoderMap_.clear();
+    audioSink_.reset();
     fsm_.Stop();
     MEDIA_LOG_D("dtor called.");
 }
