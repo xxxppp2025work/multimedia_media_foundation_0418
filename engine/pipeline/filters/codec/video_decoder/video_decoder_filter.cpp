@@ -24,6 +24,7 @@
 #include "osal/utils/util.h"
 #include "pipeline/filters/codec/sync_mode.h"
 #include "pipeline/filters/codec/async_mode.h"
+#include "pipeline/filters/codec/codec_filter_factory.h"
 #include "plugin/common/surface_allocator.h"
 #include "utils/steady_clock.h"
 
@@ -37,14 +38,16 @@ static uint32_t VIDEO_ALIGN_SIZE = 16;
 static uint32_t DEFAULT_TRY_DECODE_TIME = 10;
 const int32_t MAX_OUT_DECODED_DATA_SIZE_PER_FRAME = 20 * 1024; // 20kB
 
-static AutoRegisterFilter<VideoDecoderFilter> g_registerFilterHelper("builtin.player.videodecoder");
+static AutoRegisterFilter<VideoDecoderFilter> g_regitserFilterHelper("builtin.player.videodecoder",
+    [](const std::string& name) { return CreateCodecFilter(name, FilterCodecMode::VIDEO_ASYNC_DECODER); });
 
-VideoDecoderFilter::VideoDecoderFilter(const std::string& name) : CodecFilterBase(name)
+VideoDecoderFilter::VideoDecoderFilter(const std::string& name, std::shared_ptr<CodecMode>& codecMode)
+    : CodecFilterBase(name)
 {
     MEDIA_LOG_I("video decoder ctor called");
     filterType_ = FilterType::VIDEO_DECODER;
     bufferMetaType_ = Plugin::BufferMetaType::VIDEO;
-    codecMode_ = std::make_shared<AsyncMode>();
+    codecMode_ = codecMode;
     codecMode_->SetInBufferPoolSize(DEFAULT_IN_BUFFER_POOL_SIZE);
     codecMode_->SetOutBufferPoolSize(DEFAULT_OUT_BUFFER_POOL_SIZE);
 }
