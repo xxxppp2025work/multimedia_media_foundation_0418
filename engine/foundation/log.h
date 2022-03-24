@@ -18,6 +18,7 @@
 
 #include <cinttypes>
 #include <string>
+#include "error_code.h"
 
 // If file name and line number is need, #define HST_DEBUG at the beginning of the cpp file.
 #ifdef HST_DEBUG
@@ -105,7 +106,7 @@ inline std::string MediaGetFileName(std::string file)
     do {                                                                                                               \
         ErrorCode returnValue = (exec);                                                                                \
         if (returnValue != ErrorCode::SUCCESS) {                                                                       \
-            MEDIA_LOG_E("FAIL_RETURN on ErrorCode(" PUBLIC_LOG "d).", returnValue);                                    \
+            MEDIA_LOG_E("FAIL_RETURN on ErrorCode(" PUBLIC_LOG_S ").", GetErrorName(returnValue));                                    \
             return returnValue;                                                                                        \
         }                                                                                                              \
     } while (0)
@@ -135,7 +136,7 @@ inline std::string MediaGetFileName(std::string file)
     do {                                                                                                               \
         ErrorCode returnValue = (exec);                                                                                \
         if (returnValue != ErrorCode::SUCCESS) {                                                                       \
-            MEDIA_LOG_E("FAIL_LOG on ErrorCode(" PUBLIC_LOG_D32 ").", returnValue);                                    \
+            MEDIA_LOG_E("FAIL_LOG on ErrorCode(" PUBLIC_LOG_S ").", GetErrorName(returnValue));                                    \
         }                                                                                                              \
     } while (0)
 #endif

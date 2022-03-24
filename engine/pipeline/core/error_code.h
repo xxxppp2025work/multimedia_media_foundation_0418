@@ -23,6 +23,8 @@
 #undef ERROR_INVALID_STATE
 #endif
 
+#include <map>
+
 namespace OHOS {
 namespace Media {
 enum struct ErrorCode : int32_t {
@@ -41,6 +43,8 @@ enum struct ErrorCode : int32_t {
     ERROR_INVALID_STATE = ERROR_UNKNOWN + 10,
     ERROR_PERMISSION_DENIED = ERROR_UNKNOWN + 11,
 };
+
+const char* GetErrorName(ErrorCode code);
 }  // namespace Media
 }  // namespace OHOS
 #endif  // HISTREAMER_FOUNDATION_ERROR_CODE_H
