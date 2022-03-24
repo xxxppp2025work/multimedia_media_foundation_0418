@@ -28,6 +28,7 @@
 namespace {
 constexpr int32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 5;
 constexpr int32_t MAX_OUT_DECODED_DATA_SIZE_PER_FRAME = 20 * 1024; // 20kB
+constexpr int32_t MAX_SAMPLE_PER_FRAME = 10240; // 10240 set max samples per frame
 
 uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta)
 {
@@ -82,14 +83,14 @@ bool AudioDecoderFilter::Negotiate(const std::string& inPort,
                                    Plugin::TagMap& downstreamParams)
 {
     PROFILE_BEGIN("Audio Decoder Negotiate begin");
-    FALSE_RET_V_MSG_E(state_ == FilterState::PREPARING, false, "filter is not preparing when negotiate");
+    FALSE_RETURN_V_MSG_E(state_ == FilterState::PREPARING, false, "filter is not preparing when negotiate");
     auto targetOutPort = GetRouteOutPort(inPort);
-    FALSE_RET_V_MSG_E(targetOutPort != nullptr, false, "decoder out port is not found");
+    FALSE_RETURN_V_MSG_E(targetOutPort != nullptr, false, "decoder out port is not found");
     std::shared_ptr<Plugin::PluginInfo> selectedPluginInfo = nullptr;
     bool atLeastOutCapMatched = false;
     auto candidatePlugins = FindAvailablePlugins(*upstreamCap, Plugin::PluginType::CODEC);
     for (const auto& candidate : candidatePlugins) {
-        FALSE_LOG_MSG_E(!candidate.first->outCaps.empty(), "decoder plugin must have out caps");
+        FALSE_LOG_MSG(!candidate.first->outCaps.empty(), "decoder plugin must have out caps");
         for (const auto& outCap : candidate.first->outCaps) { // each codec plugin should have at least one out cap
             if (outCap.keys.count(Capability::Key::AUDIO_SAMPLE_FORMAT) == 0) {
                 MEDIA_LOG_W("decoder plugin must specify sample format in out caps");
@@ -115,7 +116,7 @@ bool AudioDecoderFilter::Negotiate(const std::string& inPort,
             break;
         }
     }
-    FALSE_RET_V_MSG_E(atLeastOutCapMatched && selectedPluginInfo != nullptr, false,
+    FALSE_RETURN_V_MSG_E(atLeastOutCapMatched && selectedPluginInfo != nullptr, false,
         "can't find available decoder plugin with " PUBLIC_LOG_S, Capability2String(*upstreamCap).c_str());
     auto res = UpdateAndInitPluginByInfo<Plugin::Codec>(plugin_, pluginInfo_, selectedPluginInfo,
         [](const std::string& name)-> std::shared_ptr<Plugin::Codec> {
@@ -131,14 +132,20 @@ bool AudioDecoderFilter::Configure(const std::string &inPort, const std::shared_
 {
     PROFILE_BEGIN("Audio decoder configure begin");
     MEDIA_LOG_I("receive upstream meta " PUBLIC_LOG_S, Meta2String(*upstreamMeta).c_str());
-    FALSE_RET_V_MSG_E(plugin_ != nullptr && pluginInfo_ != nullptr, false,
-                      "can't configure decoder when no plugin available");
+    FALSE_RETURN_V_MSG_E(plugin_ != nullptr && pluginInfo_ != nullptr, false,
+                         "can't configure decoder when no plugin available");
     auto thisMeta = std::make_shared<Plugin::Meta>();
-    FALSE_RET_V_MSG_E(MergeMetaWithCapability(*upstreamMeta, capNegWithDownstream_, *thisMeta), false,
-                      "can't configure decoder plugin since meta is not compatible with negotiated caps");
+    FALSE_RETURN_V_MSG_E(MergeMetaWithCapability(*upstreamMeta, capNegWithDownstream_, *thisMeta), false,
+                         "can't configure decoder plugin since meta is not compatible with negotiated caps");
+    uint32_t samplesPerFrame = 0;
+    if (GetPluginParameterLocked(Tag::AUDIO_SAMPLE_PER_FRAME, samplesPerFrame) != ErrorCode::SUCCESS) {
+        MEDIA_LOG_W("Can't acquire samples per frame from decoder plugin: " PUBLIC_LOG_S,  pluginInfo_->name.c_str());
+        samplesPerFrame = MAX_SAMPLE_PER_FRAME;
+    }
+    (void) thisMeta->SetUint32(Plugin::MetaID::AUDIO_SAMPLE_PER_FRAME, samplesPerFrame);
     auto targetOutPort = GetRouteOutPort(inPort);
-    FALSE_RET_V_MSG_E(targetOutPort != nullptr, false, "encoder out port is not found");
-    FALSE_RET_V_MSG_E(targetOutPort->Configure(thisMeta), false, "fail to configure downstream");
+    FALSE_RETURN_V_MSG_E(targetOutPort != nullptr, false, "encoder out port is not found");
+    FALSE_RETURN_V_MSG_E(targetOutPort->Configure(thisMeta), false, "fail to configure downstream");
     auto err = ConfigureToStartPluginLocked(thisMeta);
     if (err != ErrorCode::SUCCESS) {
         MEDIA_LOG_E("decoder configure error");
@@ -155,7 +162,7 @@ bool AudioDecoderFilter::Configure(const std::string &inPort, const std::shared_
 ErrorCode AudioDecoderFilter::ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta>& meta)
 {
     auto err = ConfigPluginWithMeta(*plugin_, *meta);
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(err, "configure decoder plugin error");
+    FAIL_RETURN_MSG(err, "configure decoder plugin error");
 
     uint32_t bufferCnt = 0;
     if (GetPluginParameterLocked(Tag::REQUIRED_OUT_BUFFER_CNT, bufferCnt) != ErrorCode::SUCCESS) {
@@ -183,9 +190,9 @@ ErrorCode AudioDecoderFilter::ConfigureToStartPluginLocked(const std::shared_ptr
     }
 
     err = TranslatePluginStatus(plugin_->Prepare());
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(err, "decoder prepare failed");
+    FAIL_RETURN_MSG(err, "decoder prepare failed");
     err = TranslatePluginStatus(plugin_->Start());
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(err, "decoder start failed");
+    FAIL_RETURN_MSG(err, "decoder start failed");
 
     return ErrorCode::SUCCESS;
 }
@@ -194,11 +201,11 @@ ErrorCode AudioDecoderFilter::PushData(const std::string &inPort, const AVBuffer
 {
     const static int8_t maxRetryCnt = 3; // max retry times of handling one frame
     if (state_ != FilterState::READY && state_ != FilterState::PAUSED && state_ != FilterState::RUNNING) {
-        MEDIA_LOG_W("pushing data to decoder when state is " PUBLIC_LOG "d", static_cast<int>(state_.load()));
+        MEDIA_LOG_W("pushing data to decoder when state is " PUBLIC_LOG_D32, static_cast<int>(state_.load()));
         return ErrorCode::ERROR_INVALID_OPERATION;
     }
     if (isFlushing_) {
-        MEDIA_LOG_I("decoder is flushing, discarding this data from port " PUBLIC_LOG "s", inPort.c_str());
+        MEDIA_LOG_I("decoder is flushing, discarding this data from port " PUBLIC_LOG_S, inPort.c_str());
         return ErrorCode::SUCCESS;
     }
 
@@ -246,9 +253,9 @@ ErrorCode AudioDecoderFilter::Stop()
     ErrorCode err ;
     if (plugin_ != nullptr) {
         err = TranslatePluginStatus(plugin_->Flush());
-        RETURN_ERR_MESSAGE_LOG_IF_FAIL(err, "decoder flush error");
+        FAIL_RETURN_MSG(err, "decoder flush error");
         err = TranslatePluginStatus(plugin_->Stop());
-        RETURN_ERR_MESSAGE_LOG_IF_FAIL(err, "decoder stop error");
+        FAIL_RETURN_MSG(err, "decoder stop error");
     }
     MEDIA_LOG_I("AudioDecoderFilter stop end.");
     return FilterBase::Stop();
@@ -268,7 +275,7 @@ ErrorCode AudioDecoderFilter::HandleFrame(const std::shared_ptr<AVBuffer>& buffe
     MEDIA_LOG_D("HandleFrame called");
     auto ret = TranslatePluginStatus(plugin_->QueueInputBuffer(buffer, 0));
     if (ret != ErrorCode::SUCCESS && ret != ErrorCode::ERROR_TIMED_OUT) {
-        MEDIA_LOG_E("Queue input buffer to plugin fail: " PUBLIC_LOG "d", CppExt::to_underlying(ret));
+        MEDIA_LOG_E("Queue input buffer to plugin fail: " PUBLIC_LOG_D32, CppExt::to_underlying(ret));
     }
     return ret;
 }

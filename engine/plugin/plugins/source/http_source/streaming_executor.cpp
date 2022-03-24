@@ -30,7 +30,7 @@ constexpr int RING_BUFFER_SIZE = 5 * 48 * 1024;
 constexpr int PER_REQUEST_SIZE = 48 * 1024;
 constexpr int WATER_LINE = RING_BUFFER_SIZE * 0.1;
 constexpr unsigned int SLEEP_TIME = 5;    // Sleep 5ms
-constexpr unsigned int RETRY_TIMES = 20;  // Retry 20 times
+constexpr unsigned int RETRY_TIMES = 200;  // Retry 200 times
 }
 
 StreamingExecutor::StreamingExecutor() noexcept
@@ -89,15 +89,15 @@ bool StreamingExecutor::Read(unsigned char *buff, unsigned int wantReadLength,
     if (isEos_ && realReadLength == 0) {
         isEos = true;
     }
-    MEDIA_LOG_D("Read: wantReadLength " PUBLIC_LOG "d, realReadLength " PUBLIC_LOG "d, isEos "
-        PUBLIC_LOG "d", wantReadLength, realReadLength, isEos);
+    MEDIA_LOG_D("Read: wantReadLength " PUBLIC_LOG_D32 ", realReadLength " PUBLIC_LOG_D32 ", isEos "
+                PUBLIC_LOG_D32, wantReadLength, realReadLength, isEos);
     return true;
 }
 
 bool StreamingExecutor::Seek(int offset)
 {
     FALSE_RETURN_V(buffer_ != nullptr, false);
-    MEDIA_LOG_I("Seek: buffer size " PUBLIC_LOG "d, offset " PUBLIC_LOG "d", buffer_->GetSize(), offset);
+    MEDIA_LOG_I("Seek: buffer size " PUBLIC_LOG_D32 ", offset " PUBLIC_LOG_D32, buffer_->GetSize(), offset);
     if (buffer_->Seek(offset)) {
         return true;
     }
@@ -116,7 +116,7 @@ bool StreamingExecutor::Seek(int offset)
 size_t StreamingExecutor::GetContentLength() const
 {
     WaitHeaderUpdated();
-    FALSE_RET_V_MSG_E(headerInfo_.fileContentLen > 0, 0, "Could not get content length.");
+    FALSE_RETURN_V_MSG_E(headerInfo_.fileContentLen > 0, 0, "Could not get content length.");
     return headerInfo_.fileContentLen;
 }
 
@@ -191,7 +191,7 @@ size_t StreamingExecutor::RxBodyData(void *buffer, size_t size, size_t nitems, v
     executor->buffer_->WriteBuffer(buffer, dataLen, executor->startPos_);
     executor->isDownloading_ = false;
     MEDIA_LOG_I("RxBodyData: dataLen " PUBLIC_LOG_ZU ", startPos_ " PUBLIC_LOG_D64 ", buffer size "
-        PUBLIC_LOG_ZU, dataLen, executor->startPos_, executor->buffer_->GetSize());
+                PUBLIC_LOG_ZU, dataLen, executor->startPos_, executor->buffer_->GetSize());
     executor->startPos_ = executor->startPos_ + dataLen;
 
     int bufferSize = executor->buffer_->GetSize();
@@ -265,8 +265,8 @@ size_t StreamingExecutor::RxHeaderData(void *buffer, size_t size, size_t nitems,
         FALSE_RETURN_V(token != nullptr, size * nitems);
         char *strRange = StringTrim(token);
         long start, end, fileLen;
-        FALSE_LOG_MSG_E(sscanf_s(strRange, "bytes %ld-%ld/%ld", &start, &end, &fileLen) != -1,
-                        "sscanf get range failed");
+        FALSE_LOG_MSG(sscanf_s(strRange, "bytes %ld-%ld/%ld", &start, &end, &fileLen) != -1,
+            "sscanf get range failed");
         if (info->fileContentLen > 0 && info->fileContentLen != fileLen) {
             MEDIA_LOG_E("FileContentLen doesn't equal to fileLen");
         }

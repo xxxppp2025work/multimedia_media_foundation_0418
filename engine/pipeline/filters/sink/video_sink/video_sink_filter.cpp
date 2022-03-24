@@ -25,15 +25,17 @@
 #include "osal/utils/util.h"
 #include "pipeline/core/clock_manager.h"
 #include "plugin/common/plugin_time.h"
-#include "plugin/common/surface_allocator.h"
 #include "utils/steady_clock.h"
+#ifndef OHOS_LITE
+#include "plugin/common/surface_allocator.h"
+#endif
 
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
 static AutoRegisterFilter<VideoSinkFilter> g_registerFilterHelper("builtin.player.videosink");
 
-const uint32_t VSINK_DEFAULT_BUFFER_NUM = 8;
+const uint32_t VSINK_DEFAULT_BUFFER_NUM = 10;
 
 VideoSinkFilter::VideoSinkFilter(const std::string& name) : FilterBase(name)
 {
@@ -96,7 +98,7 @@ ErrorCode VideoSinkFilter::GetParameter(int32_t key, Plugin::Any& value)
 
 void VideoSinkFilter::HandleNegotiateParams(const Plugin::TagMap& upstreamParams, Plugin::TagMap& downstreamParams)
 {
-#if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
+#ifndef OHOS_LITE
     Plugin::Tag tag = Plugin::Tag::VIDEO_MAX_SURFACE_NUM;
     auto ite = upstreamParams.find(tag);
     if (ite != std::end(upstreamParams)) {
@@ -109,6 +111,7 @@ void VideoSinkFilter::HandleNegotiateParams(const Plugin::TagMap& upstreamParams
     }
     auto pluginAllocator = plugin_->GetAllocator();
     if (pluginAllocator != nullptr && pluginAllocator->GetMemoryType() == Plugin::MemoryType::SURFACE_BUFFER) {
+        MEDIA_LOG_D("plugin provide surface allocator");
         auto allocator = Plugin::ReinterpretPointerCast<Plugin::SurfaceAllocator>(pluginAllocator);
         downstreamParams.emplace(std::make_pair(Tag::BUFFER_ALLOCATOR, allocator));
     }
@@ -127,12 +130,12 @@ bool VideoSinkFilter::CreateVideoSinkPlugin(const std::shared_ptr<Plugin::Plugin
         }
         plugin_->Deinit();
     }
-
     plugin_ = Plugin::PluginManager::Instance().CreateVideoSinkPlugin(selectedPluginInfo->name);
     if (plugin_ == nullptr) {
         MEDIA_LOG_E("cannot create plugin " PUBLIC_LOG_S, selectedPluginInfo->name.c_str());
         return false;
     }
+#ifndef OHOS_LITE
     if (surface_ != nullptr) {
         auto ret = TranslatePluginStatus(plugin_->SetParameter(Tag::VIDEO_SURFACE, surface_));
         if (ret != ErrorCode::SUCCESS) {
@@ -140,9 +143,10 @@ bool VideoSinkFilter::CreateVideoSinkPlugin(const std::shared_ptr<Plugin::Plugin
             return false;
         }
     }
+#endif
     auto err = TranslatePluginStatus(plugin_->Init());
     if (err != ErrorCode::SUCCESS) {
-        MEDIA_LOG_E("plugin " PUBLIC_LOG "s init error", selectedPluginInfo->name.c_str());
+        MEDIA_LOG_E("plugin " PUBLIC_LOG_S " init error", selectedPluginInfo->name.c_str());
         return false;
     }
     pluginInfo_ = selectedPluginInfo;
@@ -180,6 +184,7 @@ bool VideoSinkFilter::Negotiate(const std::string& inPort,
     }
     HandleNegotiateParams(upstreamParams, downstreamParams);
     PROFILE_END("video sink negotiate end");
+    MEDIA_LOG_D("video sink negotiate success");
     return true;
 }
 
@@ -209,17 +214,17 @@ ErrorCode VideoSinkFilter::ConfigurePluginParams(const std::shared_ptr<const Plu
     uint32_t width;
     if (meta->GetUint32(Plugin::MetaID::VIDEO_WIDTH, width)) {
         err = TranslatePluginStatus(plugin_->SetParameter(Tag::VIDEO_WIDTH, width));
-        RETURN_ERR_MESSAGE_LOG_IF_FAIL(err, "Set plugin width fail");
+        FAIL_RETURN_MSG(err, "Set plugin width fail");
     }
     uint32_t height;
     if (meta->GetUint32(Plugin::MetaID::VIDEO_HEIGHT, height)) {
         err = TranslatePluginStatus(plugin_->SetParameter(Tag::VIDEO_HEIGHT, height));
-        RETURN_ERR_MESSAGE_LOG_IF_FAIL(err, "Set plugin height fail");
+        FAIL_RETURN_MSG(err, "Set plugin height fail");
     }
     Plugin::VideoPixelFormat pixelFormat;
     if (meta->GetData<Plugin::VideoPixelFormat>(Plugin::MetaID::VIDEO_PIXEL_FORMAT, pixelFormat)) {
         err = TranslatePluginStatus(plugin_->SetParameter(Tag::VIDEO_PIXEL_FORMAT, pixelFormat));
-        RETURN_ERR_MESSAGE_LOG_IF_FAIL(err, "Set plugin pixel format fail");
+        FAIL_RETURN_MSG(err, "Set plugin pixel format fail");
     }
     MEDIA_LOG_D("width: " PUBLIC_LOG_U32 ", height: " PUBLIC_LOG_U32 ", pixelFormat: " PUBLIC_LOG_U32,
                 width, height, pixelFormat);
@@ -228,11 +233,11 @@ ErrorCode VideoSinkFilter::ConfigurePluginParams(const std::shared_ptr<const Plu
 
 ErrorCode VideoSinkFilter::ConfigureNoLocked(const std::shared_ptr<const Plugin::Meta>& meta)
 {
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->Init()), "Init plugin error");
+    FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->Init()), "Init plugin error");
     plugin_->SetCallback(this);
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(ConfigurePluginParams(meta), "Configure plugin params fail");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->Prepare()), "Prepare plugin fail");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->Start()), "Start plugin fail");
+    FAIL_RETURN_MSG(ConfigurePluginParams(meta), "Configure plugin params fail");
+    FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->Prepare()), "Prepare plugin fail");
+    FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->Start()), "Start plugin fail");
     return ErrorCode::SUCCESS;
 }
 
@@ -266,26 +271,23 @@ bool VideoSinkFilter::DoSync(int64_t pts) const
 
 void VideoSinkFilter::RenderFrame()
 {
-    uint64_t latencyNano {0};
     MEDIA_LOG_D("RenderFrame called");
     auto oneBuffer = inBufQueue_->Pop();
     if (oneBuffer == nullptr) {
         MEDIA_LOG_W("Video sink find nullptr in esBufferQ");
         return;
     }
-
+    uint64_t latencyNano {0};
     Plugin::Status status = plugin_->GetLatency(latencyNano);
     if (status != Plugin::Status::OK) {
         MEDIA_LOG_E("Video sink GetLatency fail errorcode = " PUBLIC_LOG_D32,
                     CppExt::to_underlying(TranslatePluginStatus(status)));
         return;
     }
-
     if (INT64_MAX - latencyNano < oneBuffer->pts) {
         MEDIA_LOG_E("Video pts(" PUBLIC_LOG_U64 ") + latency overflow.", oneBuffer->pts);
         return;
     }
-
     if (!DoSync(oneBuffer->pts + latencyNano)) {
         return;
     }
@@ -318,7 +320,7 @@ ErrorCode VideoSinkFilter::PushData(const std::string& inPort, const AVBufferPtr
         return ErrorCode::SUCCESS;
     }
 
-    if (buffer->GetMemory()->GetSize() == 0) {
+    if (buffer->flag & BUFFER_FLAG_EOS) {
         Event event{
             .srcFilter = name_,
             .type = EventType::EVENT_COMPLETE,
@@ -357,8 +359,8 @@ ErrorCode VideoSinkFilter::Start()
 ErrorCode VideoSinkFilter::Stop()
 {
     MEDIA_LOG_I("VideoSinkFilter stop called.");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(FilterBase::Stop(), "Video sink stop fail");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->Stop()), "Stop plugin fail");
+    FAIL_RETURN_MSG(FilterBase::Stop(), "Video sink stop fail");
+    FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->Stop()), "Stop plugin fail");
     if (pushThreadIsBlocking_.load()) {
         startWorkingCondition_.NotifyOne();
     }
@@ -374,8 +376,8 @@ ErrorCode VideoSinkFilter::Pause()
         MEDIA_LOG_W("video sink cannot pause when not working");
         return ErrorCode::ERROR_INVALID_OPERATION;
     }
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(FilterBase::Pause(), "Video sink pause fail");
-    RETURN_ERR_MESSAGE_LOG_IF_FAIL(TranslatePluginStatus(plugin_->Pause()), "Pause plugin fail");
+    FAIL_RETURN_MSG(FilterBase::Pause(), "Video sink pause fail");
+    FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->Pause()), "Pause plugin fail");
     inBufQueue_->SetActive(false);
     renderTask_->Pause();
     MEDIA_LOG_D("Video sink filter pause end");
@@ -427,7 +429,7 @@ void VideoSinkFilter::FlushEnd()
     }
 }
 
-#if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
+#ifndef OHOS_LITE
 ErrorCode VideoSinkFilter::SetVideoSurface(sptr<Surface> surface)
 {
     if (!surface) {
