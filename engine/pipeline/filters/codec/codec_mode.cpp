@@ -32,9 +32,15 @@ ErrorCode CodecMode::Init(std::shared_ptr<Plugin::Codec>& plugin, std::vector<PO
         return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
     }
     outPorts_ = outPorts;
+    return ErrorCode::SUCCESS;
 }
 
 ErrorCode CodecMode::Prepare()
+{
+    return ErrorCode::SUCCESS;
+}
+
+ErrorCode CodecMode::Release()
 {
     return ErrorCode::SUCCESS;
 }

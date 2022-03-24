@@ -44,6 +44,7 @@ ErrorCode SyncMode::ConfigurePlugin()
     FAIL_RETURN_MSG(
         TranslatePluginStatus(plugin_->SetParameter(Tag::THREAD_MODE, Plugin::ThreadMode::SYNC)),
         "Set plugin threadMode fail");
+    return ErrorCode::SUCCESS;
 }
 
 ErrorCode SyncMode::PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset)

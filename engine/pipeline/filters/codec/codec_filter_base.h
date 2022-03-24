@@ -30,11 +30,6 @@
 #include "utils/blocking_queue.h"
 #include "utils/buffer_pool.h"
 
-namespace {
-    constexpr uint32_t DEFAULT_IN_BUFFER_POOL_SIZE = 5;
-    constexpr uint32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 5;
-};
-
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
@@ -62,11 +57,10 @@ public:
     bool Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta) override;
 
     void FlushStart() override;
+
     void FlushEnd() override;
 
 protected:
-    virtual uint32_t GetInBufferPoolSize();
-
     virtual uint32_t GetOutBufferPoolSize();
 
     virtual uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta);
@@ -86,8 +80,6 @@ protected:
     uint32_t CalculateAudioBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta);
 
     virtual void SetMaxSamplesPerFrame(std::shared_ptr<Plugin::Meta>& meta);
-
-    void OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& input) override;
 
     template<typename T>
     ErrorCode GetPluginParameterLocked(Tag tag, T& value)

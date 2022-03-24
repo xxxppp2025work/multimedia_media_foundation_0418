@@ -32,6 +32,10 @@ AsyncMode::AsyncMode()
 AsyncMode::~AsyncMode()
 {
     MEDIA_LOG_D("Async mode dtor called");
+}
+
+ErrorCode AsyncMode::Release()
+{
     // 先停止线程 然后释放bufferQ 如果顺序反过来 可能导致线程访问已经释放的锁
     if (handleFrameTask_) {
         handleFrameTask_->Stop();
@@ -49,6 +53,7 @@ AsyncMode::~AsyncMode()
         inBufQue_->SetActive(false);
         inBufQue_.reset();
     }
+    return ErrorCode::SUCCESS;
 }
 
 bool AsyncMode::Configure(const std::string &inPort, const std::shared_ptr<const Plugin::Meta> &upstreamMeta)
@@ -170,6 +175,7 @@ ErrorCode AsyncMode::FinishFrame()
         }
     }
     MEDIA_LOG_D("AsyncMode end finish frame");
+    return ErrorCode::SUCCESS;
 }
 
 void AsyncMode::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output)
@@ -198,6 +204,7 @@ ErrorCode AsyncMode::Prepare()
         pushTask_ = std::make_shared<OSAL::Task>("asyncPushThread");
         pushTask_->RegisterHandler([this] { (void)FinishFrame(); });
     }
+    return ErrorCode::SUCCESS;
 }
 
 ErrorCode AsyncMode::QueueAllBufferInPoolToPluginLocked()

@@ -21,7 +21,7 @@
 
 #include "common/any.h"
 #ifdef VIDEO_SUPPORT
-#include "filters/codec/video_decoder/video_async_decoder_filter.h"
+#include "filters/codec/video_decoder/video_decoder_filter.h"
 #include "filters/sink/video_sink/video_sink_filter.h"
 #endif
 #include "filters/demux/demuxer_filter.h"

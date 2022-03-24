@@ -18,20 +18,41 @@
 
 #ifdef VIDEO_SUPPORT
 
-#include "filters/codec/async_codec_filter.h"
+#include "filters/codec/codec_filter_base.h"
 
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
-class VideoAsyncDecoderFilter : public AsyncCodecFilter {
+class VideoDecoderFilter : public CodecFilterBase {
 public:
-    explicit VideoAsyncDecoderFilter(const std::string &name);
+    explicit VideoDecoderFilter(const std::string &name);
+    ~VideoDecoderFilter() override;
 
-    ~VideoAsyncDecoderFilter() override;
+    ErrorCode Prepare() override;
+
+    ErrorCode Start() override;
+
+    ErrorCode Stop() override;
+
+    void FlushStart() override;
+
+    void FlushEnd() override;
+
+    bool Negotiate(const std::string& inPort,
+                   const std::shared_ptr<const Plugin::Capability>& upstreamCap,
+                   Plugin::Capability& negotiatedCap,
+                   const Plugin::TagMap& upstreamParams,
+                   Plugin::TagMap& downstreamParams) override;
+
+    bool Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta) override;
+
+    ErrorCode PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset) override;
+
+    void OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& input) override;
+
+    void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) override;
 
 private:
-    uint32_t GetInBufferPoolSize() override;
-
     uint32_t GetOutBufferPoolSize() override;
 
     std::shared_ptr<Allocator> GetAllocator() override;
@@ -41,6 +62,10 @@ private:
     uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta) override;
 
     void SetMaxSamplesPerFrame(std::shared_ptr<Plugin::Meta>& meta) override;
+
+    ErrorCode ConfigurePlugin() override;
+
+    ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta> &meta) override;
 };
 }
 }

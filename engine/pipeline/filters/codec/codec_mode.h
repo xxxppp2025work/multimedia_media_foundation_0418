@@ -48,10 +48,13 @@ public:
 
     virtual ErrorCode Prepare();
 
+    virtual ErrorCode Release();
+
     void SetInBufferPoolSize(uint32_t inBufPoolSize);
     void SetOutBufferPoolSize(uint32_t outBufPoolSize);
 
     void SetOutBufferPool(std::shared_ptr<BufferPool<AVBuffer>>& outBufPool);
+
 protected:
     uint32_t GetInBufferPoolSize() const;
     uint32_t GetOutBufferPoolSize() const;

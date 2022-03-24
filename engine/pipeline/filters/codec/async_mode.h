@@ -42,6 +42,8 @@ public:
 
     void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) override;
 
+    ErrorCode Release() override;
+
 protected:
     ErrorCode HandleFrame();
 

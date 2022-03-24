@@ -21,21 +21,21 @@
 #include "pipeline/filters/common/plugin_settings.h"
 #include "utils/steady_clock.h"
 
+namespace {
+constexpr uint32_t DEFAULT_IN_BUFFER_POOL_SIZE = 5;
+constexpr uint32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 5;
+constexpr int32_t MAX_SAMPLE_PER_FRAME = 10240; // 10240 set max samples per frame
+constexpr int32_t MAX_OUT_DECODED_DATA_SIZE_PER_FRAME = 20 * 1024; // 20kB
+};
+
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
-constexpr int32_t MAX_SAMPLE_PER_FRAME = 10240; // 10240 set max samples per frame
-constexpr int32_t MAX_OUT_DECODED_DATA_SIZE_PER_FRAME = 20 * 1024; // 20kB
-
 CodecFilterBase::CodecFilterBase(const std::string &name): FilterBase(name) {}
 
 CodecFilterBase::~CodecFilterBase()
 {
     MEDIA_LOG_D("codec filter base dtor called");
-    if (plugin_) {
-        plugin_->Stop();
-        plugin_->Deinit();
-    }
 }
 
 ErrorCode CodecFilterBase::Start()
@@ -66,7 +66,7 @@ ErrorCode CodecFilterBase::Prepare()
     }
     auto err = FilterBase::Prepare();
     FAIL_RETURN_MSG(err, "codec prepare error because of filter base prepare error");
-    return ErrorCode::SUCCESS;
+    return err;
 }
 
 ErrorCode CodecFilterBase::UpdateMetaFromPlugin(Plugin::Meta& meta)
@@ -194,11 +194,6 @@ std::shared_ptr<Allocator> CodecFilterBase::GetAllocator()
     return plugin_->GetAllocator();
 }
 
-uint32_t CodecFilterBase::GetInBufferPoolSize()
-{
-    return DEFAULT_IN_BUFFER_POOL_SIZE;
-}
-
 uint32_t CodecFilterBase::GetOutBufferPoolSize()
 {
     return DEFAULT_OUT_BUFFER_POOL_SIZE;
@@ -323,11 +318,6 @@ void CodecFilterBase::FlushEnd()
 {
     MEDIA_LOG_I("FlushEnd entered");
     isFlushing_ = false;
-}
-
-void CodecFilterBase::OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& input)
-{
-    MEDIA_LOG_D("CodecFilterBase::OnInputBufferDone");
 }
 } // namespace Pipeline
 } // namespace Media

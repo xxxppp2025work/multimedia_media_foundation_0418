@@ -31,7 +31,7 @@
 #include "pipeline/core/pipeline_core.h"
 #include "pipeline/filters/codec/audio_decoder/audio_decoder_filter.h"
 #ifdef VIDEO_SUPPORT
-#include "pipeline/filters/codec/video_decoder/video_async_decoder_filter.h"
+#include "pipeline/filters/codec/video_decoder/video_decoder_filter.h"
 #include "pipeline/filters/sink/video_sink/video_sink_filter.h"
 #endif
 #include "pipeline/filters/sink/audio_sink/audio_sink_filter.h"

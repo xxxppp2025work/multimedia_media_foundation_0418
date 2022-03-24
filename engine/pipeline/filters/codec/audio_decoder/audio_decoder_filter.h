@@ -28,7 +28,13 @@ public:
 
     ErrorCode Prepare() override;
 
+    ErrorCode Start() override;
+
     ErrorCode Stop() override;
+
+    void FlushStart() override;
+
+    void FlushEnd() override;
 
     bool Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta) override;
 
@@ -40,15 +46,14 @@ public:
                    const Plugin::TagMap& upstreamParams,
                    Plugin::TagMap& downstreamParams) override;
 
+    void OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& input) override;
+
+    void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) override;
+
 private:
     ErrorCode ConfigurePlugin() override;
 
     ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta> &meta) override;
-
-    void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) override;
-
-    void FlushStart() override;
-    void FlushEnd() override;
 };
 } // Pipeline
 } // Media

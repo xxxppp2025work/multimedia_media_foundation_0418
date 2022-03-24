@@ -23,6 +23,11 @@
 #include "pipeline/filters/codec/async_mode.h"
 #include "utils/steady_clock.h"
 
+namespace {
+constexpr uint32_t DEFAULT_IN_BUFFER_POOL_SIZE = 5;
+constexpr uint32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 5;
+};
+
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
@@ -33,7 +38,11 @@ AudioDecoderFilter::AudioDecoderFilter(const std::string &name): CodecFilterBase
     MEDIA_LOG_D("audio decoder ctor called");
     filterType_ = FilterType::AUDIO_DECODER;
     bufferMetaType_ = Plugin::BufferMetaType::AUDIO;
+#ifdef OHOS_LITE
     codecMode_ = std::make_shared<SyncMode>();
+#else
+    codecMode_ = std::make_shared<AsyncMode>();
+#endif
     codecMode_->SetInBufferPoolSize(DEFAULT_IN_BUFFER_POOL_SIZE);
     codecMode_->SetOutBufferPoolSize(DEFAULT_OUT_BUFFER_POOL_SIZE);
 }
@@ -41,6 +50,33 @@ AudioDecoderFilter::AudioDecoderFilter(const std::string &name): CodecFilterBase
 AudioDecoderFilter::~AudioDecoderFilter()
 {
     MEDIA_LOG_D("audio decoder dtor called");
+    if (plugin_) {
+        plugin_->Stop();
+        plugin_->Deinit();
+    }
+    (void)codecMode_->Release();
+}
+
+ErrorCode AudioDecoderFilter::Prepare()
+{
+    MEDIA_LOG_I("audio decoder prepare called.");
+    codecMode_->Prepare();
+    return CodecFilterBase::Prepare();
+}
+
+ErrorCode AudioDecoderFilter::Start()
+{
+    return CodecFilterBase::Start();
+}
+
+ErrorCode AudioDecoderFilter::Stop()
+{
+    MEDIA_LOG_D("audio decoder stop start.");
+    // 先改变底层状态 然后停掉上层线程 否则会产生死锁
+    ErrorCode errorCode = CodecFilterBase::Stop();
+    codecMode_->Stop();
+    MEDIA_LOG_D("audio decoder stop end.");
+    return errorCode;
 }
 
 bool AudioDecoderFilter::Negotiate(const std::string& inPort,
@@ -88,16 +124,6 @@ ErrorCode AudioDecoderFilter::PushData(const std::string &inPort, const AVBuffer
     return codecMode_->PushData(inPort, buffer, offset);
 }
 
-ErrorCode AudioDecoderFilter::Stop()
-{
-    MEDIA_LOG_D("audio decoder stop start.");
-    // 先改变底层状态 然后停掉上层线程 否则会产生死锁
-    ErrorCode errorCode = CodecFilterBase::Stop();
-    codecMode_->Stop();
-    MEDIA_LOG_D("audio decoder stop end.");
-    return errorCode;
-}
-
 void AudioDecoderFilter::FlushStart()
 {
     MEDIA_LOG_D("audio decoder FlushStart entered.");
@@ -113,11 +139,9 @@ void AudioDecoderFilter::FlushEnd()
     codecMode_->FlushEnd();
 }
 
-ErrorCode AudioDecoderFilter::Prepare()
+void AudioDecoderFilter::OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& input)
 {
-    MEDIA_LOG_I("audio decoder prepare called.");
-    codecMode_->Prepare();
-    return CodecFilterBase::Prepare();
+    MEDIA_LOG_D("AudioDecoderFilter::OnInputBufferDone");
 }
 
 void AudioDecoderFilter::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output)
