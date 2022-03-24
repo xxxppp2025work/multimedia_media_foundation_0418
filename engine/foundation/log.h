@@ -18,7 +18,6 @@
 
 #include <cinttypes>
 #include <string>
-#include "error_code.h"
 
 // If file name and line number is need, #define HST_DEBUG at the beginning of the cpp file.
 #ifdef HST_DEBUG
@@ -101,46 +100,6 @@ inline std::string MediaGetFileName(std::string file)
 #define MEDIA_LOG_D(msg, ...) ((void)0)
 #endif
 
-#ifndef FAIL_RETURN
-#define FAIL_RETURN(exec)                                                                                              \
-    do {                                                                                                               \
-        ErrorCode returnValue = (exec);                                                                                \
-        if (returnValue != ErrorCode::SUCCESS) {                                                                       \
-            MEDIA_LOG_E("FAIL_RETURN on ErrorCode(" PUBLIC_LOG_S ").", GetErrorName(returnValue));                                    \
-            return returnValue;                                                                                        \
-        }                                                                                                              \
-    } while (0)
-#endif
-
-#ifndef FAIL_RETURN_MSG_IMPL
-#define FAIL_RETURN_MSG_IMPL(loglevel, exec, fmt, args...)                                                             \
-    do {                                                                                                               \
-        ErrorCode returnValue = (exec);                                                                                \
-        if (returnValue != ErrorCode::SUCCESS) {                                                                       \
-            loglevel(fmt, ##args);                                                                                     \
-            return returnValue;                                                                                        \
-        }                                                                                                              \
-    } while (0)
-#endif
-
-#ifndef FAIL_RETURN_MSG
-#define FAIL_RETURN_MSG(exec, fmt, args...) FAIL_RETURN_MSG_IMPL(MEDIA_LOG_E, exec, fmt, ##args)
-#endif
-
-#ifndef FAIL_RETURN_MSG_W
-#define FAIL_RETURN_MSG_W(exec, fmt, args...) FAIL_RETURN_MSG_IMPL(MEDIA_LOG_W, exec, fmt, ##args)
-#endif
-
-#ifndef FAIL_LOG
-#define FAIL_LOG(exec)                                                                                                 \
-    do {                                                                                                               \
-        ErrorCode returnValue = (exec);                                                                                \
-        if (returnValue != ErrorCode::SUCCESS) {                                                                       \
-            MEDIA_LOG_E("FAIL_LOG on ErrorCode(" PUBLIC_LOG_S ").", GetErrorName(returnValue));                                    \
-        }                                                                                                              \
-    } while (0)
-#endif
-
 #ifndef NOK_RETURN
 #define NOK_RETURN(exec)                                                                                               \
     do {                                                                                                               \
@@ -169,6 +128,16 @@ inline std::string MediaGetFileName(std::string file)
         int returnValue = (exec);                                                                                      \
         if (returnValue != 0) {                                                                                        \
             MEDIA_LOG_E("NZERO_LOG when call (" #exec "), return " PUBLIC_LOG_D32, returnValue);                       \
+        }                                                                                                              \
+    } while (0)
+#endif
+
+#ifndef FALSE_LOG
+#define FALSE_LOG(exec)                                                                                                \
+    do {                                                                                                               \
+        bool returnValue = (exec);                                                                                     \
+        if (!returnValue) {                                                                                            \
+            MEDIA_LOG_E("FALSE_LOG: " #exec);                                                                          \
         }                                                                                                              \
     } while (0)
 #endif
@@ -249,16 +218,6 @@ inline std::string MediaGetFileName(std::string file)
 
 #ifndef FALSE_RETURN_V_MSG_E
 #define FALSE_RETURN_V_MSG_E(exec, ret, fmt, args...) FALSE_RETURN_V_MSG_IMPL(MEDIA_LOG_E, exec, ret, fmt, ##args)
-#endif
-
-#ifndef FALSE_LOG
-#define FALSE_LOG(exec)                                                                                                \
-    do {                                                                                                               \
-        bool returnValue = (exec);                                                                                     \
-        if (!returnValue) {                                                                                            \
-            MEDIA_LOG_E("FALSE_LOG: " #exec);                                                                          \
-        }                                                                                                              \
-    } while (0)
 #endif
 
 #ifndef FALSE_LOG_MSG_IMPL
