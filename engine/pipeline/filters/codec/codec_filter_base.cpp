@@ -115,25 +115,12 @@ ErrorCode CodecFilterBase::AllocateOutputBuffers(const std::shared_ptr<const Plu
     if (GetPluginParameterLocked(Tag::REQUIRED_OUT_BUFFER_CNT, bufferCnt) != ErrorCode::SUCCESS) {
         bufferCnt = GetOutBufferPoolSize();
     }
-    // 每次重新创建bufferPool
-    outBufPool_ = std::make_shared<BufferPool<AVBuffer>>(bufferCnt);
-    codecMode_->SetOutBufferPool(outBufPool_);
     uint32_t bufferSize = CalculateBufferSize(meta);
     if (bufferSize == 0) {
         bufferSize = MAX_OUT_DECODED_DATA_SIZE_PER_FRAME;
     }
     std::shared_ptr<Allocator> outAllocator = GetAllocator();
-    if (outAllocator == nullptr) {
-        MEDIA_LOG_I("plugin doest not support out allocator, using framework allocator");
-        outBufPool_->Init(bufferSize, bufferMetaType_);
-    } else {
-        MEDIA_LOG_I("using plugin output allocator");
-        for (size_t cnt = 0; cnt < bufferCnt; cnt++) {
-            auto buf = CppExt::make_unique<AVBuffer>(bufferMetaType_);
-            buf->AllocMemory(outAllocator, bufferSize);
-            outBufPool_->Append(std::move(buf));
-        }
-    }
+    codecMode_->CreateOutBufferPool(outAllocator, bufferCnt, bufferSize, bufferMetaType_);
     return ErrorCode::SUCCESS;
 }
 

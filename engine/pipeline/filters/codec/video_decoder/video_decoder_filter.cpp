@@ -210,10 +210,6 @@ void VideoDecoderFilter::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer
     codecMode_->OnOutputBufferDone(output);
 }
 
-ErrorCode VideoDecoderFilter::ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta>& meta)
-{
-    return CodecFilterBase::ConfigureToStartPluginLocked(meta);
-}
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS

@@ -92,7 +92,6 @@ protected:
     Plugin::TagMap sinkParams_ {};
     std::shared_ptr<Plugin::Codec> plugin_ {};
     Plugin::BufferMetaType bufferMetaType_ = {};
-    std::shared_ptr<BufferPool<AVBuffer>> outBufPool_ {nullptr};
     std::shared_ptr<CodecMode> codecMode_ {nullptr};
 
 private:

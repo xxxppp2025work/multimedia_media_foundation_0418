@@ -52,8 +52,6 @@ public:
 
 private:
     uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta) override;
-
-    ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta> &meta) override;
 };
 } // Pipeline
 } // Media

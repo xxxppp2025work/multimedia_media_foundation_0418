@@ -50,7 +50,8 @@ public:
 
     void SetBufferPoolSize(uint32_t inBufPoolSize, uint32_t outBufPoolSize);
 
-    void SetOutBufferPool(std::shared_ptr<BufferPool<AVBuffer>>& outBufPool);
+    void CreateOutBufferPool(std::shared_ptr<Allocator>& outAllocator,
+                             uint32_t bufferCnt, uint32_t bufferSize, Plugin::BufferMetaType bufferMetaType);
 
 protected:
     uint32_t GetInBufferPoolSize() const;

@@ -16,6 +16,7 @@
 #include "codec_mode.h"
 #include "common/plugin_utils.h"
 #include "foundation/log.h"
+#include "foundation/cpp_ext/memory_ext.h"
 #include "utils/steady_clock.h"
 
 namespace OHOS {
@@ -60,14 +61,6 @@ void CodecMode::SetBufferPoolSize(uint32_t inBufPoolSize, uint32_t outBufPoolSiz
     outBufPoolSize_ = outBufPoolSize;
 }
 
-void CodecMode::SetOutBufferPool(std::shared_ptr<BufferPool<AVBuffer>>& outBufPool)
-{
-    if (outBufPool == nullptr) {
-        MEDIA_LOG_E("outBufPool is null");
-    }
-    outBufPool_ = outBufPool;
-}
-
 uint32_t CodecMode::GetInBufferPoolSize() const
 {
     return inBufPoolSize_;
@@ -78,6 +71,23 @@ uint32_t CodecMode::GetOutBufferPoolSize() const
     return outBufPoolSize_;
 }
 
+void CodecMode::CreateOutBufferPool(std::shared_ptr<Allocator>& outAllocator,
+                                    uint32_t bufferCnt, uint32_t bufferSize, Plugin::BufferMetaType bufferMetaType)
+{
+    // 每次重新创建bufferPool
+    outBufPool_ = std::make_shared<BufferPool<AVBuffer>>(bufferCnt);
+    if (outAllocator == nullptr) {
+        MEDIA_LOG_I("plugin doest not support out allocator, using framework allocator");
+        outBufPool_->Init(bufferSize, bufferMetaType);
+    } else {
+        MEDIA_LOG_I("using plugin output allocator");
+        for (size_t cnt = 0; cnt < bufferCnt; cnt++) {
+            auto buf = CppExt::make_unique<AVBuffer>(bufferMetaType);
+            buf->AllocMemory(outAllocator, bufferSize);
+            outBufPool_->Append(std::move(buf));
+        }
+    }
+}
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS

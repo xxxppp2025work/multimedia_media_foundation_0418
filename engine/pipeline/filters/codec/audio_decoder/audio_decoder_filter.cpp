@@ -107,11 +107,6 @@ bool AudioDecoderFilter::Configure(const std::string &inPort, const std::shared_
     return ret;
 }
 
-ErrorCode AudioDecoderFilter::ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta>& meta)
-{
-    return CodecFilterBase::ConfigureToStartPluginLocked(meta);
-}
-
 ErrorCode AudioDecoderFilter::PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset)
 {
     if (state_ != FilterState::READY && state_ != FilterState::PAUSED && state_ != FilterState::RUNNING) {
