@@ -48,8 +48,6 @@ VideoDecoderFilter::VideoDecoderFilter(const std::string& name, std::shared_ptr<
     filterType_ = FilterType::VIDEO_DECODER;
     bufferMetaType_ = Plugin::BufferMetaType::VIDEO;
     codecMode_ = codecMode;
-    codecMode_->SetInBufferPoolSize(DEFAULT_IN_BUFFER_POOL_SIZE);
-    codecMode_->SetOutBufferPoolSize(DEFAULT_OUT_BUFFER_POOL_SIZE);
 }
 
 VideoDecoderFilter::~VideoDecoderFilter()
@@ -65,6 +63,8 @@ VideoDecoderFilter::~VideoDecoderFilter()
 ErrorCode VideoDecoderFilter::Prepare()
 {
     MEDIA_LOG_I("video decoder prepare called.");
+    codecMode_->SetBufferPoolSize(static_cast<uint32_t>(DEFAULT_IN_BUFFER_POOL_SIZE),
+                                  static_cast<uint32_t>(DEFAULT_OUT_BUFFER_POOL_SIZE));
     (void)codecMode_->Prepare();
     return CodecFilterBase::Prepare();
 }

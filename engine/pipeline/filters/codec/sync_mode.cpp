@@ -124,6 +124,16 @@ void SyncMode::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output)
     std::const_pointer_cast<Plugin::Buffer>(output).reset();
     MEDIA_LOG_D("end");
 }
+
+ErrorCode SyncMode::Prepare()
+{
+    return CodecMode::Prepare();
+}
+
+ErrorCode SyncMode::Release()
+{
+    return CodecMode::Release();
+}
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS

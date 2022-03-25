@@ -48,8 +48,7 @@ public:
 
     virtual ErrorCode Release();
 
-    void SetInBufferPoolSize(uint32_t inBufPoolSize);
-    void SetOutBufferPoolSize(uint32_t outBufPoolSize);
+    void SetBufferPoolSize(uint32_t inBufPoolSize, uint32_t outBufPoolSize);
 
     void SetOutBufferPool(std::shared_ptr<BufferPool<AVBuffer>>& outBufPool);
 

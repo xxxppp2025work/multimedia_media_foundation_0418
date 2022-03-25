@@ -49,8 +49,6 @@ AudioDecoderFilter::AudioDecoderFilter(const std::string& name, std::shared_ptr<
     filterType_ = FilterType::AUDIO_DECODER;
     bufferMetaType_ = Plugin::BufferMetaType::AUDIO;
     codecMode_ = codecMode;
-    codecMode_->SetInBufferPoolSize(DEFAULT_IN_BUFFER_POOL_SIZE);
-    codecMode_->SetOutBufferPoolSize(DEFAULT_OUT_BUFFER_POOL_SIZE);
 }
 
 AudioDecoderFilter::~AudioDecoderFilter()
@@ -66,7 +64,11 @@ AudioDecoderFilter::~AudioDecoderFilter()
 ErrorCode AudioDecoderFilter::Prepare()
 {
     MEDIA_LOG_I("audio decoder prepare called.");
-    codecMode_->Prepare();
+#ifndef OHOH_LITE
+    codecMode_->SetBufferPoolSize(static_cast<uint32_t>(DEFAULT_IN_BUFFER_POOL_SIZE),
+                                  static_cast<uint32_t>(DEFAULT_OUT_BUFFER_POOL_SIZE));
+#endif
+    (void)codecMode_->Prepare();
     return CodecFilterBase::Prepare();
 }
 

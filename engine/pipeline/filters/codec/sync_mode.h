@@ -38,6 +38,10 @@ public:
 
     void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) override;
 
+    ErrorCode Prepare() override;
+
+    ErrorCode Release() override;
+
 protected:
     ErrorCode HandleFrame(const std::shared_ptr<AVBuffer>& buffer);
 

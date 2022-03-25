@@ -54,13 +54,9 @@ ErrorCode CodecMode::Release()
     return ErrorCode::SUCCESS;
 }
 
-void CodecMode::SetInBufferPoolSize(uint32_t inBufPoolSize)
+void CodecMode::SetBufferPoolSize(uint32_t inBufPoolSize, uint32_t outBufPoolSize)
 {
     inBufPoolSize_ = inBufPoolSize;
-}
-
-void CodecMode::SetOutBufferPoolSize(uint32_t outBufPoolSize)
-{
     outBufPoolSize_ = outBufPoolSize;
 }
 
