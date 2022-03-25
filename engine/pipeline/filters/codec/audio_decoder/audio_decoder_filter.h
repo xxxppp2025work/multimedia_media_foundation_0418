@@ -51,7 +51,7 @@ public:
     void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) override;
 
 private:
-    ErrorCode ConfigurePlugin() override;
+    uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta) override;
 
     ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta> &meta) override;
 };

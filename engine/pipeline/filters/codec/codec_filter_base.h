@@ -67,8 +67,6 @@ protected:
 
     virtual Plugin::TagMap GetNegotiateParams(const Plugin::TagMap& upstreamParams);
 
-    virtual ErrorCode ConfigurePlugin();
-
     virtual ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta> &meta);
 
     ErrorCode UpdateMetaFromPlugin(Plugin::Meta& meta);
@@ -76,8 +74,6 @@ protected:
     ErrorCode SetPluginParameterLocked(Tag tag, const Plugin::ValueType& value);
 
     ErrorCode AllocateOutputBuffers(const std::shared_ptr<const Plugin::Meta>& meta);
-
-    uint32_t CalculateAudioBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta);
 
     virtual void SetMaxSamplesPerFrame(std::shared_ptr<Plugin::Meta>& meta);
 

@@ -56,7 +56,7 @@ ErrorCode AsyncMode::Release()
     return ErrorCode::SUCCESS;
 }
 
-bool AsyncMode::Configure(const std::string &inPort, const std::shared_ptr<const Plugin::Meta> &upstreamMeta)
+ErrorCode AsyncMode::Configure(const std::string &inPort, const std::shared_ptr<const Plugin::Meta> &upstreamMeta)
 {
     if (handleFrameTask_) {
         handleFrameTask_->Start();
@@ -64,16 +64,11 @@ bool AsyncMode::Configure(const std::string &inPort, const std::shared_ptr<const
     if (pushTask_) {
         pushTask_->Start();
     }
-    return true;
-}
-
-ErrorCode AsyncMode::ConfigurePlugin()
-{
     FAIL_RETURN_MSG(
             TranslatePluginStatus(plugin_->SetParameter(Tag::THREAD_MODE, Plugin::ThreadMode::ASYNC)),
             "Set plugin threadMode fail");
     FAIL_RETURN_MSG(QueueAllBufferInPoolToPluginLocked(), "Configure plugin output buffers error");
-    return ErrorCode::SUCCESS;
+    return CodecMode::Configure(inPort, upstreamMeta);;
 }
 
 ErrorCode AsyncMode::PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset)

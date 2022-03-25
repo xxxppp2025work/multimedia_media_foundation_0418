@@ -110,12 +110,6 @@ ErrorCode AudioDecoderFilter::ConfigureToStartPluginLocked(const std::shared_ptr
     return CodecFilterBase::ConfigureToStartPluginLocked(meta);
 }
 
-ErrorCode AudioDecoderFilter::ConfigurePlugin()
-{
-    codecMode_->ConfigurePlugin();
-    return CodecFilterBase::ConfigurePlugin();
-}
-
 ErrorCode AudioDecoderFilter::PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset)
 {
     if (state_ != FilterState::READY && state_ != FilterState::PAUSED && state_ != FilterState::RUNNING) {
@@ -153,6 +147,24 @@ void AudioDecoderFilter::OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>
 void AudioDecoderFilter::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output)
 {
     codecMode_->OnOutputBufferDone(output);
+}
+
+uint32_t AudioDecoderFilter::CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta>& meta)
+{
+    using namespace OHOS::Media;
+    uint32_t samplesPerFrame;
+    if (!meta->GetUint32(Plugin::MetaID::AUDIO_SAMPLE_PER_FRAME, samplesPerFrame)) {
+        return 0;
+    }
+    uint32_t channels;
+    if (!meta->GetUint32(Plugin::MetaID::AUDIO_CHANNELS, channels)) {
+        return 0;
+    }
+    Plugin::AudioSampleFormat format;
+    if (!meta->GetData<Plugin::AudioSampleFormat>(Plugin::MetaID::AUDIO_SAMPLE_FORMAT, format)) {
+        return 0;
+    }
+    return Pipeline::GetBytesPerSample(format) * samplesPerFrame * channels;
 }
 } // Pipeline
 } // Media

@@ -176,8 +176,7 @@ Plugin::TagMap VideoDecoderFilter::GetNegotiateParams(const Plugin::TagMap& upst
 {
     // video, need to get the max buffer num from plugin capability when use hdi as codec plugin interfaces
     Plugin::TagMap proposeParams = upstreamParams;
-    proposeParams.insert({Plugin::Tag::VIDEO_MAX_SURFACE_NUM,
-                          static_cast<uint32_t>(GetOutBufferPoolSize())});
+    proposeParams.insert({Plugin::Tag::VIDEO_MAX_SURFACE_NUM, static_cast<uint32_t>(DEFAULT_OUT_BUFFER_POOL_SIZE)});
     return proposeParams;
 }
 
@@ -214,12 +213,6 @@ void VideoDecoderFilter::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer
 ErrorCode VideoDecoderFilter::ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta>& meta)
 {
     return CodecFilterBase::ConfigureToStartPluginLocked(meta);
-}
-
-ErrorCode VideoDecoderFilter::ConfigurePlugin()
-{
-    codecMode_->ConfigurePlugin();
-    return CodecFilterBase::ConfigurePlugin();
 }
 } // namespace Pipeline
 } // namespace Media

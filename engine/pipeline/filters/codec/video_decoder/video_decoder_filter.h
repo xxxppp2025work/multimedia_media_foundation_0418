@@ -63,8 +63,6 @@ private:
 
     void SetMaxSamplesPerFrame(std::shared_ptr<Plugin::Meta>& meta) override;
 
-    ErrorCode ConfigurePlugin() override;
-
     ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta> &meta) override;
 };
 }

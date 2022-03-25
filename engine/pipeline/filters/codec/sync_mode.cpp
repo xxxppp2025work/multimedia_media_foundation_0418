@@ -32,19 +32,12 @@ SyncMode::~SyncMode()
     MEDIA_LOG_D("sync mode dtor called");
 }
 
-bool SyncMode::Configure(const std::string &inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta)
-{
-    PROFILE_BEGIN("sync codec configure begin");
-    PROFILE_END("sync codec configure end");
-    return true;
-}
-
-ErrorCode SyncMode::ConfigurePlugin()
+ErrorCode SyncMode::Configure(const std::string &inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta)
 {
     FAIL_RETURN_MSG(
-        TranslatePluginStatus(plugin_->SetParameter(Tag::THREAD_MODE, Plugin::ThreadMode::SYNC)),
-        "Set plugin threadMode fail");
-    return ErrorCode::SUCCESS;
+            TranslatePluginStatus(plugin_->SetParameter(Tag::THREAD_MODE, Plugin::ThreadMode::SYNC)),
+            "Set plugin threadMode fail");
+    return CodecMode::Configure(inPort, upstreamMeta);
 }
 
 ErrorCode SyncMode::PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset)

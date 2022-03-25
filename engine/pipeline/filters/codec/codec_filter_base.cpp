@@ -161,24 +161,6 @@ ErrorCode CodecFilterBase::GetParameter(int32_t key, Plugin::Any& outVal)
     return TranslatePluginStatus(plugin_->GetParameter(tag, outVal));
 }
 
-uint32_t CodecFilterBase::CalculateAudioBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta>& meta)
-{
-    using namespace OHOS::Media;
-    uint32_t samplesPerFrame;
-    if (!meta->GetUint32(Plugin::MetaID::AUDIO_SAMPLE_PER_FRAME, samplesPerFrame)) {
-        return 0;
-    }
-    uint32_t channels;
-    if (!meta->GetUint32(Plugin::MetaID::AUDIO_CHANNELS, channels)) {
-        return 0;
-    }
-    Plugin::AudioSampleFormat format;
-    if (!meta->GetData<Plugin::AudioSampleFormat>(Plugin::MetaID::AUDIO_SAMPLE_FORMAT, format)) {
-        return 0;
-    }
-    return Pipeline::GetBytesPerSample(format) * samplesPerFrame * channels;
-}
-
 void CodecFilterBase::SetMaxSamplesPerFrame(std::shared_ptr<Plugin::Meta>& meta)
 {
     uint32_t samplesPerFrame = 0;
@@ -201,7 +183,7 @@ uint32_t CodecFilterBase::GetOutBufferPoolSize()
 
 uint32_t CodecFilterBase::CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta)
 {
-    return CalculateAudioBufferSize(meta);
+    return 0;
 }
 
 Plugin::TagMap CodecFilterBase::GetNegotiateParams(const Plugin::TagMap& upstreamParams)
@@ -256,6 +238,8 @@ bool CodecFilterBase::Negotiate(const std::string& inPort,
     auto res = UpdateAndInitPluginByInfo<Plugin::Codec>(plugin_, pluginInfo_, selectedPluginInfo,
         [](const std::string& name)-> std::shared_ptr<Plugin::Codec> {
             return Plugin::PluginManager::Instance().CreateCodecPlugin(name);});
+    plugin_->SetCallback(this);
+    plugin_->SetDataCallback(this);
     PROFILE_END("async codec negotiate end");
     return res;
 }
@@ -289,16 +273,7 @@ ErrorCode CodecFilterBase::ConfigureToStartPluginLocked(const std::shared_ptr<co
     MEDIA_LOG_D("CodecFilterBase configure called");
     FAIL_RETURN_MSG(ConfigPluginWithMeta(*plugin_, *meta), "configure decoder plugin error");
     FAIL_RETURN_MSG(AllocateOutputBuffers(meta), "Alloc output buffers fail");
-    FAIL_RETURN_MSG(ConfigurePlugin(), "Config plugin fail");
     return ErrorCode::SUCCESS;
-}
-
-ErrorCode CodecFilterBase::ConfigurePlugin()
-{
-    FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->SetCallback(this)), "Set plugin callback fail");
-    FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->SetDataCallback(this)), "Set plugin dataCallback fail");
-    FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->Prepare()), "Prepare plugin fail");
-    return TranslatePluginStatus(plugin_->Start());
 }
 
 void CodecFilterBase::FlushStart()
