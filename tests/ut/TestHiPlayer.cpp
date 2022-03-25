@@ -20,7 +20,7 @@
 #include <mockcpp/mockcpp.hpp>
 
 #include <test_helper.h>
-#include "pipeline/filters/codec/audio_decoder/audio_sync_decoder_filter.h"
+#include "pipeline/filters/codec/audio_decoder/audio_decoder_filter.h"
 #include "pipeline/filters/sink/audio_sink/audio_sink_filter.h"
 #include "scene/player/lite/hiplayer_impl.h"
 
@@ -31,7 +31,7 @@ class UtTestHiPlayer : public ::testing::Test {
 public:
     MockObject<MediaSourceFilter> audioSource {};
     MockObject<DemuxerFilter> demuxer {};
-    MockObject<AudioSyncDecoderFilter> audioDecoder {};
+    MockObject<AudioDecoderFilter> audioDecoder {};
     MockObject<AudioSinkFilter> audioSink {};
 
     std::shared_ptr<HiPlayerImpl> player = HiPlayerImpl::CreateHiPlayerImpl();
@@ -73,7 +73,7 @@ public:
 
         player->audioSource_.reset<MediaSourceFilter>(audioSource);
         player->demuxer_.reset<DemuxerFilter>(demuxer);
-        player->audioDecoder_.reset<AudioSyncDecoderFilter>(audioDecoder);
+        player->audioDecoder_.reset<AudioDecoderFilter>(audioDecoder);
         player->audioSink_.reset<AudioSinkFilter>(audioSink);
 
         MOCK_METHOD(audioSource, SetSource).defaults().will(returnValue(ErrorCode::SUCCESS));

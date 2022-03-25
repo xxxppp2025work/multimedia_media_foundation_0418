@@ -199,14 +199,14 @@ private:
     std::shared_ptr<Pipeline::MediaSourceFilter> audioSource_;
 
     std::shared_ptr<Pipeline::DemuxerFilter> demuxer_;
-    std::shared_ptr<Pipeline::CodecFilterBase> audioDecoder_;
+    std::shared_ptr<Pipeline::AudioDecoderFilter> audioDecoder_;
     std::shared_ptr<Pipeline::AudioSinkFilter> audioSink_;
 #ifdef VIDEO_SUPPORT
-    std::shared_ptr<Pipeline::CodecFilterBase> videoDecoder;
+    std::shared_ptr<Pipeline::VideoDecoderFilter> videoDecoder;
     std::shared_ptr<Pipeline::VideoSinkFilter> videoSink;
 #endif
 
-    std::unordered_map<std::string, std::shared_ptr<Pipeline::CodecFilterBase>> audioDecoderMap_;
+    std::unordered_map<std::string, std::shared_ptr<Pipeline::AudioDecoderFilter>> audioDecoderMap_;
 
     std::weak_ptr<Plugin::Meta> sourceMeta_;
     std::vector<std::weak_ptr<Plugin::Meta>> streamMeta_;
