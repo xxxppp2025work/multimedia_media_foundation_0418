@@ -16,14 +16,14 @@
 #ifndef HISTREAMER_FOUNDATION_ERROR_CODE_H
 #define HISTREAMER_FOUNDATION_ERROR_CODE_H
 
+#include <cstdint>
+
 #ifdef WIN32
 // Fix compile error: expected identifier before numeric constant
 // also can add in plugin_loader.cpp before include log.h
 #undef ERROR_INVALID_OPERATION
 #undef ERROR_INVALID_STATE
 #endif
-
-#include <map>
 
 namespace OHOS {
 namespace Media {
@@ -51,8 +51,7 @@ const char* GetErrorName(ErrorCode code);
     do {                                                                                                               \
         ErrorCode returnValue = (exec);                                                                                \
         if (returnValue != ErrorCode::SUCCESS) {                                                                       \
-            MEDIA_LOG_E("FAIL_RETURN on ErrorCode(" PUBLIC_LOG_S ").",                                                 \
-            GetErrorName(returnValue));                                    \
+            MEDIA_LOG_E("FAIL_RETURN on ErrorCode(" PUBLIC_LOG_S ").", GetErrorName(returnValue));                     \
             return returnValue;                                                                                        \
         }                                                                                                              \
     } while (0)
@@ -64,7 +63,6 @@ const char* GetErrorName(ErrorCode code);
         ErrorCode returnValue = (exec);                                                                                \
         if (returnValue != ErrorCode::SUCCESS) {                                                                       \
             loglevel(fmt, ##args);                                                                                     \
-            printf("ErrorCode: %s", GetErrorName(exec));                                                                                                           \
             return returnValue;                                                                                        \
         }                                                                                                              \
     } while (0)
@@ -83,8 +81,7 @@ const char* GetErrorName(ErrorCode code);
     do {                                                                                                               \
         ErrorCode returnValue = (exec);                                                                                \
         if (returnValue != ErrorCode::SUCCESS) {                                                                       \
-            MEDIA_LOG_E("FAIL_LOG on ErrorCode(" PUBLIC_LOG_S ").",                                                    \
-            GetErrorName(returnValue));                                    \
+            MEDIA_LOG_E("FAIL_LOG on ErrorCode(" PUBLIC_LOG_S ").", GetErrorName(returnValue));                        \
         }                                                                                                              \
     } while (0)
 #endif

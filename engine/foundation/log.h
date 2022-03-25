@@ -132,16 +132,6 @@ inline std::string MediaGetFileName(std::string file)
     } while (0)
 #endif
 
-#ifndef FALSE_LOG
-#define FALSE_LOG(exec)                                                                                                \
-    do {                                                                                                               \
-        bool returnValue = (exec);                                                                                     \
-        if (!returnValue) {                                                                                            \
-            MEDIA_LOG_E("FALSE_LOG: " #exec);                                                                          \
-        }                                                                                                              \
-    } while (0)
-#endif
-
 #ifndef FALSE_RETURN
 #define FALSE_RETURN(exec)                                                                                             \
     do {                                                                                                               \
@@ -218,6 +208,16 @@ inline std::string MediaGetFileName(std::string file)
 
 #ifndef FALSE_RETURN_V_MSG_E
 #define FALSE_RETURN_V_MSG_E(exec, ret, fmt, args...) FALSE_RETURN_V_MSG_IMPL(MEDIA_LOG_E, exec, ret, fmt, ##args)
+#endif
+
+#ifndef FALSE_LOG
+#define FALSE_LOG(exec)                                                                                                \
+    do {                                                                                                               \
+        bool returnValue = (exec);                                                                                     \
+        if (!returnValue) {                                                                                            \
+            MEDIA_LOG_E("FALSE_LOG: " #exec);                                                                          \
+        }                                                                                                              \
+    } while (0)
 #endif
 
 #ifndef FALSE_LOG_MSG_IMPL

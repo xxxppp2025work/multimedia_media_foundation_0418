@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 #include "error_code.h"
+#include <map>
 
 namespace OHOS {
 namespace Media {
