@@ -16,9 +16,13 @@
 #include "async_mode.h"
 #include "common/plugin_utils.h"
 #include "osal/utils/util.h"
+#if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
+#include "plugin/common/surface_memory.h"
+#endif
 
 namespace {
 constexpr uint32_t DEFAULT_TRY_DECODE_TIME = 10;
+constexpr uint32_t DEFAULT_TRY_RENDER_TIME = 10;
 }
 
 namespace OHOS {
@@ -45,13 +49,15 @@ ErrorCode AsyncMode::Release()
         pushTask_->Stop();
         pushTask_.reset();
     }
-    if (outBufQue_) {
-        outBufQue_->SetActive(false);
-        outBufQue_.reset();
-    }
     if (inBufQue_) {
         inBufQue_->SetActive(false);
         inBufQue_.reset();
+    }
+    {
+        OSAL::ScopedLock l(renderMutex_);
+        while (!outBufQue_.empty()) {
+            outBufQue_.pop();
+        }
     }
     return ErrorCode::SUCCESS;
 }
@@ -80,10 +86,17 @@ ErrorCode AsyncMode::PushData(const std::string &inPort, const AVBufferPtr& buff
 ErrorCode AsyncMode::Stop()
 {
     MEDIA_LOG_D("AsyncMode stop start.");
-    outBufQue_->SetActive(false);
     pushTask_->Pause();
     inBufQue_->SetActive(false);
-    handleFrameTask_->Pause();
+    {
+        OSAL::ScopedLock l(renderMutex_);
+        while (!outBufQue_.empty()) {
+            outBufQue_.pop();
+        }
+    }
+    if (handleFrameTask_) {
+        handleFrameTask_->Pause();
+    }
     outBufPool_.reset();
     MEDIA_LOG_D("AsyncMode stop end.");
     return ErrorCode::SUCCESS;
@@ -97,9 +110,6 @@ void AsyncMode::FlushStart()
     }
     if (handleFrameTask_) {
         handleFrameTask_->PauseAsync();
-    }
-    if (outBufQue_) {
-        outBufQue_->SetActive(false);
     }
     if (pushTask_) {
         pushTask_->PauseAsync();
@@ -115,9 +125,6 @@ void AsyncMode::FlushEnd()
     }
     if (handleFrameTask_) {
         handleFrameTask_->Start();
-    }
-    if (outBufQue_) {
-        outBufQue_->SetActive(true);
     }
     if (pushTask_) {
         pushTask_->Start();
@@ -150,42 +157,48 @@ ErrorCode AsyncMode::HandleFrame()
 
 ErrorCode AsyncMode::FinishFrame()
 {
-    MEDIA_LOG_D("AsyncMode begin finish frame");
-    // get buffer from plugin
-    auto ptr = outBufQue_->Pop();
-    if (ptr) {
-        // push to port
-        auto oPort = outPorts_[0];
-        if (oPort->GetWorkMode() == WorkMode::PUSH) {
-            oPort->PushData(ptr, -1);
-        } else {
-            MEDIA_LOG_W("decoder out port works in pull mode");
+    MEDIA_LOG_D("FinishFrame begin");
+    bool isRendered = false;
+    {
+        OSAL::ScopedLock l(renderMutex_);
+        std::shared_ptr<AVBuffer> frameBuffer = nullptr;
+        if (!outBufQue_.empty()) {
+            frameBuffer = outBufQue_.front();
         }
-        // 释放buffer 如果没有被缓存使其回到buffer pool 如果被sink缓存 则从buffer pool拿其他的buffer
-        ptr.reset();
-        auto oPtr = outBufPool_->AllocateBuffer();
-        if (oPtr != nullptr) {
-            oPtr->Reset();
-            plugin_->QueueOutputBuffer(oPtr, 0);
+        if (frameBuffer != nullptr) {
+            auto oPort = outPorts_[0];
+            if (oPort->GetWorkMode() == WorkMode::PUSH) {
+                oPort->PushData(frameBuffer, -1);
+                isRendered = true;
+                outBufQue_.pop();
+            } else {
+                MEDIA_LOG_W("decoder out port works in pull mode");
+                return ErrorCode::ERROR_INVALID_OPERATION;
+            }
+            frameBuffer.reset();
         }
     }
-    MEDIA_LOG_D("AsyncMode end finish frame");
+    auto newOutBuffer = outBufPool_->AllocateBufferNonBlocking();
+    if (CheckBufferValidity(newOutBuffer) == ErrorCode::SUCCESS) {
+        newOutBuffer->Reset();
+        plugin_->QueueOutputBuffer(newOutBuffer, 0);
+    }
+    if (!isRendered) {
+        OSAL::SleepFor(DEFAULT_TRY_RENDER_TIME);
+    }
+    MEDIA_LOG_D("AsyncMode finish frame success");
     return ErrorCode::SUCCESS;
 }
 
-void AsyncMode::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output)
+void AsyncMode::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& buffer)
 {
-    outBufQue_->Push(output);
+    OSAL::ScopedLock l(renderMutex_);
+    outBufQue_.push(buffer);
 }
 
 ErrorCode AsyncMode::Prepare()
 {
     MEDIA_LOG_I("AsyncMode prepare called.");
-    if (!outBufQue_) {
-        outBufQue_ = std::make_shared<BlockingQueue<AVBufferPtr>>("asyncFilterOutBufQue", GetOutBufferPoolSize());
-    } else {
-        outBufQue_->SetActive(true);
-    }
     if (!inBufQue_) {
         inBufQue_ = std::make_shared<BlockingQueue<AVBufferPtr>>("asyncFilterInBufQue", GetInBufferPoolSize());
     } else {
@@ -206,17 +219,38 @@ ErrorCode AsyncMode::QueueAllBufferInPoolToPluginLocked()
 {
     ErrorCode err = ErrorCode::SUCCESS;
     while (!outBufPool_->Empty()) {
-        auto ptr = outBufPool_->AllocateBuffer();
-        if (ptr == nullptr) {
+        auto buf = outBufPool_->AllocateBuffer();
+        if (CheckBufferValidity(buf) != ErrorCode::SUCCESS) {
             MEDIA_LOG_W("cannot allocate buffer in buffer pool");
             continue;
         }
-        err = TranslatePluginStatus(plugin_->QueueOutputBuffer(ptr, -1));
+        err = TranslatePluginStatus(plugin_->QueueOutputBuffer(buf, -1));
         if (err != ErrorCode::SUCCESS) {
             MEDIA_LOG_E("queue output buffer error");
         }
     }
     return err;
+}
+
+ErrorCode AsyncMode::CheckBufferValidity(std::shared_ptr<AVBuffer>& buffer)
+{
+    if (buffer == nullptr) {
+        return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
+    }
+    auto memory = buffer->GetMemory();
+    if (memory == nullptr) {
+        return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
+    }
+#if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
+    if (memory->GetMemoryType() == Plugin::MemoryType::SURFACE_BUFFER) {
+        std::shared_ptr<Plugin::SurfaceMemory> surfaceMemory =
+            Plugin::ReinterpretPointerCast<Plugin::SurfaceMemory>(memory);
+        // trigger surface memory to request surface buffer again when it is surface buffer
+        FALSE_RETURN_V_MSG_E(surfaceMemory->GetSurfaceBuffer() != nullptr, ErrorCode::ERROR_NO_MEMORY,
+                             "get surface buffer fail");
+    }
+#endif
+    return ErrorCode::SUCCESS;
 }
 } // namespace Pipeline
 } // namespace Media

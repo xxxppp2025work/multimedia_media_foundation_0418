@@ -106,22 +106,22 @@ ErrorCode SyncMode::FinishFrame()
     return TranslatePluginStatus(status);
 }
 
-void SyncMode::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output)
+void SyncMode::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& buffer)
 {
     MEDIA_LOG_D("begin");
-    FALSE_RETURN(output != nullptr);
+    FALSE_RETURN(buffer != nullptr);
 
     // push to port
     auto oPort = outPorts_[0];
     if (oPort->GetWorkMode() == WorkMode::PUSH) {
         DUMP_BUFFER2FILE("decoder_output.data", output);
-        oPort->PushData(output, -1);
+        oPort->PushData(buffer, -1);
     } else {
         MEDIA_LOG_W("decoder out port works in pull mode");
     }
 
     // 释放buffer 如果没有被缓存使其回到buffer pool 如果被sink缓存 则从buffer pool拿其他的buffer
-    std::const_pointer_cast<Plugin::Buffer>(output).reset();
+    std::const_pointer_cast<Plugin::Buffer>(buffer).reset();
     MEDIA_LOG_D("end");
 }
 

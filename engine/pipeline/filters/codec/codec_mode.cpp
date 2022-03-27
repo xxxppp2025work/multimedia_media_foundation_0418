@@ -83,7 +83,10 @@ void CodecMode::CreateOutBufferPool(std::shared_ptr<Allocator>& outAllocator,
         MEDIA_LOG_I("using plugin output allocator");
         for (size_t cnt = 0; cnt < bufferCnt; cnt++) {
             auto buf = CppExt::make_unique<AVBuffer>(bufferMetaType);
-            buf->AllocMemory(outAllocator, bufferSize);
+            if (buf == nullptr || buf->AllocMemory(outAllocator, bufferSize) == nullptr) {
+                MEDIA_LOG_I("alloc buffer " PUBLIC_LOG_U32 " fail", static_cast<uint32_t>(cnt));
+                continue;
+            }
             outBufPool_->Append(std::move(buf));
         }
     }

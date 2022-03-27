@@ -115,12 +115,14 @@ ErrorCode CodecFilterBase::AllocateOutputBuffers(const std::shared_ptr<const Plu
     if (GetPluginParameterLocked(Tag::REQUIRED_OUT_BUFFER_CNT, bufferCnt) != ErrorCode::SUCCESS) {
         bufferCnt = GetOutBufferPoolSize();
     }
+    MEDIA_LOG_D("bufferCnt: " PUBLIC_LOG_U32, bufferCnt);
     uint32_t bufferSize = CalculateBufferSize(meta);
     if (bufferSize == 0) {
-        bufferSize = MAX_OUT_DECODED_DATA_SIZE_PER_FRAME;
+        MEDIA_LOG_E("get output buffer size fail");
     }
     std::shared_ptr<Allocator> outAllocator = GetAllocator();
     codecMode_->CreateOutBufferPool(outAllocator, bufferCnt, bufferSize, bufferMetaType_);
+    MEDIA_LOG_D("AllocateOutputBuffers success");
     return ErrorCode::SUCCESS;
 }
 
@@ -191,8 +193,6 @@ bool CodecFilterBase::Negotiate(const std::string& inPort,
     std::shared_ptr<Plugin::PluginInfo> selectedPluginInfo = nullptr;
     bool atLeastOutCapMatched = false;
     auto candidatePlugins = FindAvailablePlugins(*upstreamCap, Plugin::PluginType::CODEC);
-
-    Plugin::TagMap proposeParams = GetNegotiateParams(upstreamParams);
     for (const auto& candidate : candidatePlugins) {
         FALSE_LOG_MSG(!candidate.first->outCaps.empty(),
                       "plugin " PUBLIC_LOG_S " has no out caps", candidate.first->name.c_str());
@@ -204,8 +204,10 @@ bool CodecFilterBase::Negotiate(const std::string& inPort,
             }
             atLeastOutCapMatched = true;
             thisOut->mime = outCap.mime;
-            if (targetOutPort->
-                Negotiate(thisOut, capNegWithDownstream_, proposeParams, downstreamParams)) {
+
+            // need to get the max buffer num from plugin capability when use hdi as codec plugin interfaces
+            Plugin::TagMap proposeParams = GetNegotiateParams(upstreamParams);
+            if (targetOutPort->Negotiate(thisOut, capNegWithDownstream_, proposeParams, downstreamParams)) {
                 capNegWithUpstream_ = candidate.second;
                 selectedPluginInfo = candidate.first;
                 sinkParams_ = downstreamParams;
@@ -228,6 +230,7 @@ bool CodecFilterBase::Negotiate(const std::string& inPort,
     plugin_->SetCallback(this);
     plugin_->SetDataCallback(this);
     PROFILE_END("async codec negotiate end");
+    MEDIA_LOG_D("codec filter base negotiate end");
     return res;
 }
 
@@ -241,8 +244,10 @@ bool CodecFilterBase::Configure(const std::string &inPort, const std::shared_ptr
                          "can't configure codec plugin since meta is not compatible with negotiated caps");
     SetMaxSamplesPerFrame(thisMeta);
     auto targetOutPort = GetRouteOutPort(inPort);
-    FALSE_RETURN_V_MSG_E(targetOutPort != nullptr, false, "codec out port is not found");
-    FALSE_RETURN_V_MSG_E(targetOutPort->Configure(thisMeta), false, "fail to configure downstream");
+    if (targetOutPort == nullptr || !targetOutPort->Configure(thisMeta)) {
+        MEDIA_LOG_E("decoder filter downstream Configure failed");
+        return false;
+    }
     auto err = ConfigureToStartPluginLocked(thisMeta);
     if (err != ErrorCode::SUCCESS) {
         MEDIA_LOG_E("CodecFilterBase configure error");

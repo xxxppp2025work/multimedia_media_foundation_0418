@@ -38,7 +38,7 @@ public:
 
     void FlushEnd() override;
 
-    void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) override;
+    void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& buffer) override;
 
     ErrorCode Prepare() override;
 
@@ -51,6 +51,8 @@ protected:
 
     ErrorCode QueueAllBufferInPoolToPluginLocked();
 
+    ErrorCode CheckBufferValidity(std::shared_ptr<AVBuffer>& buffer);
+
 private:
     // dequeue from es bufferQ then enqueue to plugin
     std::shared_ptr<OHOS::Media::OSAL::Task> handleFrameTask_ {};
@@ -59,7 +61,8 @@ private:
     std::shared_ptr<OHOS::Media::OSAL::Task> pushTask_ {nullptr};
 
     std::shared_ptr<OHOS::Media::BlockingQueue<OHOS::Media::AVBufferPtr>> inBufQue_ {nullptr};
-    std::shared_ptr<OHOS::Media::BlockingQueue<OHOS::Media::AVBufferPtr>> outBufQue_ {nullptr}; // PCM data
+    std::queue<AVBufferPtr> outBufQue_;  // PCM data
+    mutable OSAL::Mutex renderMutex_ {};
 };
 } // namespace Pipeline
 } // namespace Media

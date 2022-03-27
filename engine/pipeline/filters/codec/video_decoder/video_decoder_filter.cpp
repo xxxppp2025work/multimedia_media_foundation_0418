@@ -21,17 +21,19 @@
 #include "factory/filter_factory.h"
 #include "filters/common/dump_buffer.h"
 #include "foundation/cpp_ext/memory_ext.h"
+#include "foundation/log.h"
 #include "osal/utils/util.h"
-#include "pipeline/filters/codec/sync_mode.h"
-#include "pipeline/filters/codec/async_mode.h"
 #include "pipeline/filters/codec/codec_filter_factory.h"
+#include "plugin/common/plugin_buffer.h"
+#include "plugin/common/plugin_video_tags.h"
 #include "plugin/common/surface_allocator.h"
+#include "utils/constants.h"
 #include "utils/steady_clock.h"
 
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
-const uint32_t DEFAULT_IN_BUFFER_POOL_SIZE = 200;
+const uint32_t DEFAULT_IN_BUFFER_POOL_SIZE = 8;
 const uint32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 8;
 const float VIDEO_PIX_DEPTH = 1.5;
 static uint32_t VIDEO_ALIGN_SIZE = 16;
@@ -130,6 +132,7 @@ bool VideoDecoderFilter::Negotiate(const std::string& inPort,
 {
     bool ret = CodecFilterBase::Negotiate(inPort, upstreamCap, negotiatedCap, upstreamParams, downstreamParams);
     codecMode_->Init(plugin_, outPorts_);
+    MEDIA_LOG_D("video decoder negotiate end");
     return ret;
 }
 
@@ -164,11 +167,19 @@ uint32_t VideoDecoderFilter::CalculateBufferSize(const std::shared_ptr<const OHO
         vdecFormat == Plugin::VideoPixelFormat::NV12) {
         bufferSize = static_cast<uint32_t>(Plugin::AlignUp(stride, VIDEO_ALIGN_SIZE) *
                                            Plugin::AlignUp(vdecHeight, VIDEO_ALIGN_SIZE) * VIDEO_PIX_DEPTH);
-        MEDIA_LOG_D("Output buffer size: " PUBLIC_LOG_U32, bufferSize);
-    } else {
+        MEDIA_LOG_D("YUV output buffer size: " PUBLIC_LOG_U32, bufferSize);
+    } else if (vdecFormat == Plugin::VideoPixelFormat::RGBA ||
+               vdecFormat == Plugin::VideoPixelFormat::ARGB ||
+               vdecFormat == Plugin::VideoPixelFormat::ABGR ||
+               vdecFormat == Plugin::VideoPixelFormat::BGRA) {
+        bufferSize = static_cast<uint32_t>(Plugin::AlignUp(stride, VIDEO_ALIGN_SIZE) *
+                                            Plugin::AlignUp(vdecHeight, VIDEO_ALIGN_SIZE) * 4); // 4: 32bit
+        MEDIA_LOG_D("RGBA output buffer size: " PUBLIC_LOG_U32, bufferSize);
+    }
+    else {
         // need to check video sink support and calc buffer size
         MEDIA_LOG_E("Unsupported video pixel format: " PUBLIC_LOG_U32, vdecFormat);
-    }
+        }
     return bufferSize;
 }
 
@@ -182,12 +193,13 @@ Plugin::TagMap VideoDecoderFilter::GetNegotiateParams(const Plugin::TagMap& upst
 
 std::shared_ptr<Allocator> VideoDecoderFilter::GetAllocator()
 {
-#if !defined(OHOS_LITE)
+#ifndef OHOS_LITE
     // Use sink allocator first, zero copy while passing data
     Plugin::Tag tag = Plugin::Tag::BUFFER_ALLOCATOR;
     auto ite = sinkParams_.find(tag);
     if (ite != std::end(sinkParams_)) {
         if (ite->second.SameTypeWith(typeid(std::shared_ptr<Plugin::SurfaceAllocator>))) {
+            MEDIA_LOG_D("Get SurfaceAllocator from sink");
             return Plugin::AnyCast<std::shared_ptr<Plugin::SurfaceAllocator>>(ite->second);
         }
     }
