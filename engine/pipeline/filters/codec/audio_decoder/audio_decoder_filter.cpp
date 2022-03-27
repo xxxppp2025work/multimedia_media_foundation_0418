@@ -34,12 +34,12 @@ constexpr uint32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 5;
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
-#ifdef OHOS_LITE
-static AutoRegisterFilter<AudioDecoderFilter> g_regitserFilterHelper("builtin.player.audiodecoder",
-    [](const std::string& name) { return CreateCodecFilter(name, FilterCodecMode::AUDIO_SYNC_DECODER); });
-#else
+#if (!defined(OHOS_LITE) || !OHOS_LITE)
 static AutoRegisterFilter<AudioDecoderFilter> g_regitserFilterHelper("builtin.player.audiodecoder",
     [](const std::string& name) { return CreateCodecFilter(name, FilterCodecMode::AUDIO_ASYNC_DECODER); });
+#else
+static AutoRegisterFilter<AudioDecoderFilter> g_regitserFilterHelper("builtin.player.audiodecoder",
+    [](const std::string& name) { return CreateCodecFilter(name, FilterCodecMode::AUDIO_SYNC_DECODER); });
 #endif
 
 AudioDecoderFilter::AudioDecoderFilter(const std::string& name, std::shared_ptr<CodecMode>& codecMode)
