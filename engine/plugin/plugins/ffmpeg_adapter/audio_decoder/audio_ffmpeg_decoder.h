@@ -31,7 +31,8 @@ extern "C" {
 
 namespace OHOS {
 namespace Media {
-namespace FfmpegPlugin {
+namespace Plugin {
+namespace Ffmpeg {
 class AuFfmpegDecoder {
 public:
     explicit AuFfmpegDecoder(std::shared_ptr<const AVCodec> codec);
@@ -72,7 +73,8 @@ private:
 
     CodecIoInfo* outBuffer_ {nullptr};
 };
-} // FfmpegPlugin
-} // Media
-} // OHOS
+} // namespace Ffmpeg
+} // namespace Plugin
+} // namespace Media
+} // namespace OHOS
 #endif // HISTREAMER_AUDIO_FFMPEG_DECODER_H

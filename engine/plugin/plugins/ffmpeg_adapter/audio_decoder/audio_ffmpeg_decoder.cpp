@@ -15,14 +15,12 @@
 
 #define HST_LOG_TAG "Hdi_Ff_Au_Decoder"
 
-#include "audio_ffmpeg_decoder.h"
-
 #include <map>
 #include <vector>
-
+#include "audio_ffmpeg_decoder.h"
 #include "foundation/log.h"
-
 #include "plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
+#include "utils/blocking_queue.h"
 
 namespace {
 using namespace OHOS::Media::Plugin;
@@ -244,7 +242,8 @@ do { \
 
 namespace OHOS {
 namespace Media {
-namespace FfmpegPlugin {
+namespace Plugin {
+namespace Ffmpeg {
 CODEC_STORE_DEFINITION(ffmpeg, OHOS::Media::Plugin::LicenseType::APACHE_V2, 50);
 
 int32_t CodecInit()
@@ -655,7 +654,7 @@ int32_t AuFfmpegDecoder::WriteToBuffer(CodecIoInfo* inputData)
     inputData->timeStamp = static_cast<uint64_t>(cachedFrame_->pts);
     return CODEC_SUCCESS;
 }
-
-} // FfmpegPlugin
-} // Media
-} // OHOS
+} // namespace Ffmpeg
+} // namespace Plugin
+} // namespace Media
+} // namespace OHOS

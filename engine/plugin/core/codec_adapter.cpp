@@ -862,7 +862,7 @@ std::shared_ptr<Plugin::Allocator> CodecAdapter::GetAllocator()
     return nullptr;
 }
 
-Plugin::Status CodecAdapter::SetCallback(const std::shared_ptr<Plugin::Callback> &cb)
+Plugin::Status CodecAdapter::SetCallback(Callback* cb)
 {
     return Status::ERROR_UNIMPLEMENTED;
 }
@@ -1032,7 +1032,7 @@ Status CodecAdapter::Flush()
     return TranslateRets(ret);
 }
 
-Status CodecAdapter::SetDataCallback(const std::weak_ptr<DataCallback> &dataCallback)
+Status CodecAdapter::SetDataCallback(DataCallback* dataCallback)
 {
     pluginDataCallback_ = dataCallback;
     return Status::OK;
@@ -1048,11 +1048,10 @@ int32_t CodecAdapter::InputBufferAvailable(CodecIoInfo *inBuf)
     if (inBuf == nullptr) {
         return CODEC_ERR_INVALID_OP;
     }
-    auto ptr = pluginDataCallback_.lock();
-    if (ptr) {
+    if (pluginDataCallback_) {
         std::shared_ptr<Plugin::Buffer> inputBuffer;
         if (FindThenPatchBuffer(inputBuffer, inBuf) == Status::OK) {
-            ptr->OnInputBufferDone(inputBuffer);
+            pluginDataCallback_->OnInputBufferDone(inputBuffer);
         } else {
             return CODEC_ERR_UNKNOWN;
         }
@@ -1065,11 +1064,10 @@ int32_t CodecAdapter::OutputBufferAvailable(CodecIoInfo *outBuf)
     if (outBuf == nullptr) {
         return CODEC_ERR_INVALID_OP;
     }
-    auto ptr = pluginDataCallback_.lock();
-    if (ptr) {
+    if (pluginDataCallback_) {
         std::shared_ptr<Plugin::Buffer> outputBuffer;
         if (FindThenPatchBuffer(outputBuffer, outBuf) == Status::OK) {
-            ptr->OnOutputBufferDone(outputBuffer);
+            pluginDataCallback_->OnOutputBufferDone(outputBuffer);
         } else {
             return CODEC_ERR_UNKNOWN;
         }
@@ -1107,7 +1105,6 @@ Status CodecAdapter::FindThenPatchBuffer(std::shared_ptr<Plugin::Buffer>& buffer
     buffer = tmp;
     return Status::OK;
 }
-
-} // Media
-} // Plugin
-} // OHOS
+} // namespace Plugin
+} // namespace Media
+} // namespace OHOS

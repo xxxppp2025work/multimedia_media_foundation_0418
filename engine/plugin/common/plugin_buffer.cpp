@@ -52,6 +52,25 @@ void Memory::Reset()
     this->size = 0;
 }
 
+void Memory::Extract(uint8_t** outPtr, size_t& outOffset, size_t& outLength, size_t& outCapability)
+{
+    if (outPtr != nullptr) {
+        *outPtr = addr.get();
+    }
+    outOffset = offset;
+    outLength = size;
+    outCapability = capacity;
+}
+
+void Memory::Patch(size_t inOffset, size_t inLength)
+{
+    if (inOffset + inLength > capacity) {
+        return;
+    }
+    offset = inOffset;
+    size = inLength;
+}
+
 size_t Memory::Write(const uint8_t* in, size_t writeSize, size_t position)
 {
     size_t start = 0;

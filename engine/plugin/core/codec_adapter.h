@@ -47,7 +47,7 @@ public:
 
     Plugin::Status Stop() override;
 
-    bool IsParameterSupported(Plugin::Tag tag) override;
+    bool IsParameterSupported(Plugin::Tag tag);
 
     Plugin::Status GetParameter(Plugin::Tag tag, Plugin::ValueType& value) override;
 
@@ -55,19 +55,19 @@ public:
 
     std::shared_ptr<Plugin::Allocator> GetAllocator() override;
 
-    Plugin::Status SetCallback(const std::shared_ptr<Plugin::Callback>& cb) override;
+    Plugin::Status SetCallback(Callback* cb) override;
 
     Status QueueInputBuffer(const std::shared_ptr<Buffer>& inputBuffer, int32_t timeoutMs) override;
 
-    Status DequeueInputBuffer(std::shared_ptr<Buffer>& inputBuffer, int32_t timeoutMs) override;
+    Status DequeueInputBuffer(std::shared_ptr<Buffer>& inputBuffer, int32_t timeoutMs);
 
     Status QueueOutputBuffer(const std::shared_ptr<Buffer>& outputBuffers, int32_t timeoutMs) override;
 
-    Status DequeueOutputBuffer(std::shared_ptr<Buffer>& outputBuffers, int32_t timeoutMs) override;
+    Status DequeueOutputBuffer(std::shared_ptr<Buffer>& outputBuffers, int32_t timeoutMs);
 
     Status Flush() override;
 
-    Status SetDataCallback(const std::weak_ptr<DataCallback>& dataCallback) override;
+    Status SetDataCallback(DataCallback* dataCallback) override;
 
 private:
     void ReleaseCodecHandle();
@@ -126,7 +126,8 @@ private:
     //
     ::CodecCallback callback_{};
 
-    std::weak_ptr<DataCallback> pluginDataCallback_;
+//    std::weak_ptr<DataCallback> pluginDataCallback_;
+    DataCallback* pluginDataCallback_;
 
     // cache
     std::unique_ptr<uint8_t[]> cacheInputIoInfo_{};
@@ -141,7 +142,7 @@ private:
     ProtectedAddrBufferMap bufferMap_ {};
 
 };
-}
-}
-}
+} // namespace Plugin
+} // namespace Media
+} // namespace OHOS
 #endif // HISTREAMER_PLUGIN_CORE_CODEC_ADAPTER_H
