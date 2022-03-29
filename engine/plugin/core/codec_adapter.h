@@ -1,0 +1,147 @@
+/*
+ * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#ifndef HISTREAMER_PLUGIN_CORE_CODEC_ADAPTER_H
+#define HISTREAMER_PLUGIN_CORE_CODEC_ADAPTER_H
+
+#include "foundation/osal/thread/mutex.h"
+#include "foundation/osal/thread/scoped_lock.h"
+#include "interface/codec_plugin.h"
+#include "plugin/interface/hcodec_plugin.h"
+
+namespace OHOS {
+namespace Media {
+namespace Plugin {
+Status RegisterOneCodecStore(const std::shared_ptr<OHOS::Media::Plugin::Register>& reg, const std::string& storeName,
+                           const HCodec* hCodec);
+void UnRegisterOneCodecStore(const std::string& storeName);
+
+class HCodecStub;
+
+class CodecAdapter : public CodecPlugin {
+public:
+    explicit CodecAdapter(std::string name);
+    ~CodecAdapter() override = default;
+public:
+    Plugin::Status Init() override;
+
+    Plugin::Status Deinit() override;
+
+    Plugin::Status Prepare() override;
+
+    Plugin::Status Reset() override;
+
+    Plugin::Status Start() override;
+
+    Plugin::Status Stop() override;
+
+    bool IsParameterSupported(Plugin::Tag tag) override;
+
+    Plugin::Status GetParameter(Plugin::Tag tag, Plugin::ValueType& value) override;
+
+    Plugin::Status SetParameter(Plugin::Tag tag, const Plugin::ValueType& value) override;
+
+    std::shared_ptr<Plugin::Allocator> GetAllocator() override;
+
+    Plugin::Status SetCallback(const std::shared_ptr<Plugin::Callback>& cb) override;
+
+    Status QueueInputBuffer(const std::shared_ptr<Buffer>& inputBuffer, int32_t timeoutMs) override;
+
+    Status DequeueInputBuffer(std::shared_ptr<Buffer>& inputBuffer, int32_t timeoutMs) override;
+
+    Status QueueOutputBuffer(const std::shared_ptr<Buffer>& outputBuffers, int32_t timeoutMs) override;
+
+    Status DequeueOutputBuffer(std::shared_ptr<Buffer>& outputBuffers, int32_t timeoutMs) override;
+
+    Status Flush() override;
+
+    Status SetDataCallback(const std::weak_ptr<DataCallback>& dataCallback) override;
+
+private:
+    void ReleaseCodecHandle();
+    Status CreateCodecHandle();
+    int32_t GetParameterWrapper(Param& param);
+    int32_t SetParameterWrapper(const Param& param);
+
+    // hcodec callbacks
+    friend int32_t OnEventWrapper(UINTPTR userData, EventType event, uint32_t length, char eventData[]);
+    int32_t OnEvent(EventType event, uint32_t length, char eventData[]);
+    friend int32_t InputBufferAvailableWrapper(UINTPTR userData, CodecIoInfo *inBuf);
+    int32_t InputBufferAvailable(CodecIoInfo *inBuf);
+    friend int32_t OutputBufferAvailableWrapper(UINTPTR userData, CodecIoInfo *outBuf);
+    int32_t OutputBufferAvailable(CodecIoInfo *outBuf);
+
+    static Status UpdateCodecIoInfo(std::unique_ptr<uint8_t[]>& cacheInfo, size_t& ioInfoSize,
+                                    const std::shared_ptr<Buffer>& buffer);
+    Status FindThenPatchBuffer(std::shared_ptr<Plugin::Buffer>& buffer, const CodecIoInfo* ioInfo);
+
+    class ProtectedAddrBufferMap{
+        public:
+            ProtectedAddrBufferMap() = default;
+            void Insert(const uint8_t* ptr, const std::shared_ptr<Buffer>& buffer)
+            {
+                OSAL::ScopedLock lock(mutex_);
+                storage_.insert({ptr, buffer});
+            }
+
+            std::shared_ptr<Buffer> Erase(const uint8_t* ptr)
+            {
+                OSAL::ScopedLock lock(mutex_);
+                auto ite = storage_.find(ptr);
+                if (ite == storage_.end()) {
+                    return nullptr;
+                } else {
+                    return ite->second;
+                }
+            }
+
+            void Clear()
+            {
+                OSAL::ScopedLock lock(mutex_);
+                storage_.clear();
+            }
+        private:
+            OSAL::Mutex mutex_;
+            std::map<const uint8_t*, std::shared_ptr<Buffer>> storage_;
+    };
+private:
+    std::shared_ptr<Plugin::HCodec> hCodec_{};
+    std::shared_ptr<Plugin::HCodecStub> stub_{};
+
+//    OSAL::Mutex handleMutex_{};
+    CODEC_HANDLETYPE handle_{nullptr};
+
+    //
+    ::CodecCallback callback_{};
+
+    std::weak_ptr<DataCallback> pluginDataCallback_;
+
+    // cache
+    std::unique_ptr<uint8_t[]> cacheInputIoInfo_{};
+    size_t cacheInputIoInfoSize_{0};
+
+    std::unique_ptr<uint8_t[]> cacheQueueOutputIoInfo_{};
+    size_t cacheQueueOutputIoInfoSize_{0};
+
+    std::unique_ptr<uint8_t[]> cacheDequeueOutputIoInfo_{};
+    size_t cacheDequeueOutputIoInfoSize_{0};
+
+    ProtectedAddrBufferMap bufferMap_ {};
+
+};
+}
+}
+}
+#endif // HISTREAMER_PLUGIN_CORE_CODEC_ADAPTER_H
