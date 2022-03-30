@@ -244,6 +244,7 @@ ErrorCode AsyncMode::CheckBufferValidity(std::shared_ptr<AVBuffer>& buffer)
     if (memory->GetMemoryType() == Plugin::MemoryType::SURFACE_BUFFER) {
         std::shared_ptr<Plugin::SurfaceMemory> surfaceMemory =
             Plugin::ReinterpretPointerCast<Plugin::SurfaceMemory>(memory);
+
         // trigger surface memory to request surface buffer again when it is surface buffer
         FALSE_RETURN_V_MSG_E(surfaceMemory->GetSurfaceBuffer() != nullptr, ErrorCode::ERROR_NO_MEMORY,
                              "get surface buffer fail");

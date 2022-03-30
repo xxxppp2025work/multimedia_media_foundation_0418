@@ -30,19 +30,18 @@
 #include "utils/constants.h"
 #include "utils/steady_clock.h"
 
-namespace OHOS {
-namespace Media {
-namespace Pipeline {
+namespace {
 const uint32_t DEFAULT_IN_BUFFER_POOL_SIZE = 8;
 const uint32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 8;
 const float VIDEO_PIX_DEPTH = 1.5;
-static uint32_t VIDEO_ALIGN_SIZE = 16;
-static uint32_t DEFAULT_TRY_DECODE_TIME = 10;
+const uint32_t VIDEO_ALIGN_SIZE = 16;
+const uint32_t DEFAULT_TRY_DECODE_TIME = 10;
 const int32_t MAX_OUT_DECODED_DATA_SIZE_PER_FRAME = 20 * 1024; // 20kB
+}
 
-static AutoRegisterFilter<VideoDecoderFilter> g_regitserFilterHelper("builtin.player.videodecoder",
-    [](const std::string& name) { return CreateCodecFilter(name, FilterCodecMode::VIDEO_ASYNC_DECODER); });
-
+namespace OHOS {
+namespace Media {
+namespace Pipeline {
 VideoDecoderFilter::VideoDecoderFilter(const std::string& name, std::shared_ptr<CodecMode>& codecMode)
     : CodecFilterBase(name)
 {

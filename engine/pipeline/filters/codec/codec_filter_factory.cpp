@@ -15,16 +15,33 @@
 
 #include "codec_filter_factory.h"
 #include "async_mode.h"
-#include "sync_mode.h"
 #include "codec_filter_base.h"
 #include "codec/audio_decoder/audio_decoder_filter.h"
 #include "codec/audio_encoder/audio_encoder_filter.h"
 #include "codec/video_decoder/video_decoder_filter.h"
+#include "factory/filter_factory.h"
 #include "pipeline/core/filter_codec_mode.h"
+#include "sync_mode.h"
 
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
+#ifdef OHOS_LITE
+static AutoRegisterFilter<AudioDecoderFilter> g_registerAudioDecoderFilter("builtin.player.audiodecoder",
+    [](const std::string& name) { return CreateCodecFilter(name, FilterCodecMode::AUDIO_SYNC_DECODER); });
+#ifdef VIDEO_SUPPORT
+static AutoRegisterFilter<VideoDecoderFilter> g_registerVideoDecoderFilter("builtin.player.videodecoder",
+    [](const std::string& name) { return CreateCodecFilter(name, FilterCodecMode::VIDEO_ASYNC_DECODER); });
+#endif
+#else
+static AutoRegisterFilter<AudioDecoderFilter> g_registerAudioDecoderFilter("builtin.player.audiodecoder",
+    [](const std::string& name) { return CreateCodecFilter(name, FilterCodecMode::AUDIO_ASYNC_DECODER); });
+#ifdef VIDEO_SUPPORT
+static AutoRegisterFilter<VideoDecoderFilter> g_registerVideoDecoderFilter("builtin.player.videodecoder",
+    [](const std::string& name) { return CreateCodecFilter(name, FilterCodecMode::VIDEO_ASYNC_DECODER); });
+#endif
+#endif
+
 std::shared_ptr<CodecFilterBase> CreateCodecFilter(const std::string& name, FilterCodecMode type)
 {
     std::shared_ptr<CodecMode> codecMode {nullptr};
