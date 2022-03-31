@@ -136,9 +136,7 @@ void UpdateInCaps(const AVCodec* codec, CodecPluginDef& definition)
             capBuilder.SetAudioChannelLayoutList(values);
         }
     }
-
-    capBuilder.SetThreadModeList({ThreadMode::SYNC});
-
+    capBuilder.SetThreadModeList({ThreadMode::SYNC, ThreadMode::ASYNC});
     definition.inCaps.push_back(capBuilder.Build());
 }
 
@@ -375,6 +373,11 @@ Status AudioFfmpegDecoderPlugin::OpenCtxLocked()
 Status AudioFfmpegDecoderPlugin::Start()
 {
     OSAL::ScopedLock lock(avMutex_);
+    if (threadMode_ == ThreadMode::SYNC) {
+        MEDIA_LOG_I("Plugin ThreadMode: SYNC");
+    } else {
+        MEDIA_LOG_I("Plugin ThreadMode: ASYNC");
+    }
     return OpenCtxLocked();
 }
 

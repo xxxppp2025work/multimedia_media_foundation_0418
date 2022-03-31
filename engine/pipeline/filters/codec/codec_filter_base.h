@@ -33,6 +33,7 @@
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
+using mapCandidate = std::pair<std::shared_ptr<Plugin::PluginInfo>, Capability>;
 class CodecFilterBase : public FilterBase, public Plugin::DataCallbackHelper {
 public:
     explicit CodecFilterBase(const std::string &name);
@@ -76,6 +77,8 @@ protected:
     ErrorCode AllocateOutputBuffers(const std::shared_ptr<const Plugin::Meta>& meta);
 
     virtual void SetMaxSamplesPerFrame(std::shared_ptr<Plugin::Meta>& meta);
+
+    virtual bool MatchedPluginsThreadMode(const mapCandidate& candidate);
 
     template<typename T>
     ErrorCode GetPluginParameterLocked(Tag tag, T& value)
