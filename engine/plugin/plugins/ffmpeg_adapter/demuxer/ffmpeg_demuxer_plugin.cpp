@@ -599,7 +599,7 @@ Status RegisterPlugins(const std::shared_ptr<Register>& reg)
         DemuxerPluginDef regInfo;
         regInfo.name = pluginName;
         regInfo.description = "adapter for ffmpeg demuxer plugin";
-        regInfo.rank = 100; // 100
+        regInfo.rank = 80; // 100
         SplitString(plugin->extensions, ',').swap(regInfo.extensions);
         g_pluginInputFormat[pluginName] =
             std::shared_ptr<AVInputFormat>(const_cast<AVInputFormat*>(plugin), [](void*) {});
