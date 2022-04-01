@@ -55,7 +55,7 @@ namespace Media {
 namespace Plugin {
 namespace WavPlugin {
 namespace {
-constexpr uint8_t  MAX_RANK = 100;
+constexpr uint8_t  MAX_RANK = 90;
 constexpr uint8_t  PROBE_READ_LENGTH  = 4;
 constexpr uint32_t WAV_PER_FRAME_SIZE = 8192;
 constexpr uint32_t WAV_HEAD_INFO_LEN = sizeof(WavHeadAttr);
