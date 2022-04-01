@@ -568,7 +568,7 @@ Status AudioFfmpegDecoderPlugin::ReceiveBufferLocked(const std::shared_ptr<Buffe
 Status AudioFfmpegDecoderPlugin::ReceiveBuffer()
 {
     std::shared_ptr<Buffer> ioInfo {nullptr};
-    if(threadMode_ == Plugin::ThreadMode::ASYNC) {
+    if (threadMode_ == Plugin::ThreadMode::ASYNC) {
         ioInfo = outBufferQ_.Pop();
     } else {
         ioInfo = outBuffer_;
@@ -586,7 +586,7 @@ Status AudioFfmpegDecoderPlugin::ReceiveBuffer()
         }
         status = ReceiveBufferLocked(ioInfo);
     }
-    if(threadMode_ == Plugin::ThreadMode::ASYNC) {
+    if (threadMode_ == Plugin::ThreadMode::ASYNC) {
         if (status == Status::OK || status == Status::END_OF_STREAM) {
             NotifyOutputBufferDone(ioInfo);
         } else {

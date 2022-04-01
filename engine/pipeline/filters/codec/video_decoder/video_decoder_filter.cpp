@@ -35,8 +35,6 @@ const uint32_t DEFAULT_IN_BUFFER_POOL_SIZE = 8;
 const uint32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 8;
 const float VIDEO_PIX_DEPTH = 1.5;
 const uint32_t VIDEO_ALIGN_SIZE = 16;
-const uint32_t DEFAULT_TRY_DECODE_TIME = 10;
-const int32_t MAX_OUT_DECODED_DATA_SIZE_PER_FRAME = 20 * 1024; // 20kB
 }
 
 namespace OHOS {
@@ -174,11 +172,10 @@ uint32_t VideoDecoderFilter::CalculateBufferSize(const std::shared_ptr<const OHO
         bufferSize = static_cast<uint32_t>(Plugin::AlignUp(stride, VIDEO_ALIGN_SIZE) *
                                             Plugin::AlignUp(vdecHeight, VIDEO_ALIGN_SIZE) * 4); // 4: 32bit
         MEDIA_LOG_D("RGBA output buffer size: " PUBLIC_LOG_U32, bufferSize);
-    }
-    else {
+    } else {
         // need to check video sink support and calc buffer size
         MEDIA_LOG_E("Unsupported video pixel format: " PUBLIC_LOG_U32, vdecFormat);
-        }
+    }
     return bufferSize;
 }
 
@@ -229,7 +226,6 @@ bool VideoDecoderFilter::MatchedPluginsThreadMode(const mapCandidate& candidate)
     }
     return threadModeMatched;
 }
-
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS

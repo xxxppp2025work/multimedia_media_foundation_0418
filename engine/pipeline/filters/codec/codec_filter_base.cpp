@@ -22,7 +22,6 @@
 #include "utils/steady_clock.h"
 
 namespace {
-constexpr uint32_t DEFAULT_IN_BUFFER_POOL_SIZE = 5;
 constexpr uint32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 5;
 constexpr int32_t MAX_SAMPLE_PER_FRAME = 10240; // 10240 set max samples per frame
 constexpr int32_t MAX_OUT_DECODED_DATA_SIZE_PER_FRAME = 20 * 1024; // 20kB
@@ -118,7 +117,7 @@ ErrorCode CodecFilterBase::AllocateOutputBuffers(const std::shared_ptr<const Plu
     MEDIA_LOG_D("bufferCnt: " PUBLIC_LOG_U32, bufferCnt);
     uint32_t bufferSize = CalculateBufferSize(meta);
     if (bufferSize == 0) {
-        MEDIA_LOG_E("get output buffer size fail");
+        bufferSize = MAX_OUT_DECODED_DATA_SIZE_PER_FRAME;
     }
     std::shared_ptr<Allocator> outAllocator = GetAllocator();
     codecMode_->CreateOutBufferPool(outAllocator, bufferCnt, bufferSize, bufferMetaType_);
@@ -181,10 +180,10 @@ Plugin::TagMap CodecFilterBase::GetNegotiateParams(const Plugin::TagMap& upstrea
 }
 
 bool CodecFilterBase::Negotiate(const std::string& inPort,
-                                 const std::shared_ptr<const Plugin::Capability>& upstreamCap,
-                                 Plugin::Capability& negotiatedCap,
-                                 const Plugin::TagMap& upstreamParams,
-                                 Plugin::TagMap& downstreamParams)
+                                const std::shared_ptr<const Plugin::Capability>& upstreamCap,
+                                Plugin::Capability& negotiatedCap,
+                                const Plugin::TagMap& upstreamParams,
+                                Plugin::TagMap& downstreamParams)
 {
     PROFILE_BEGIN("CodecFilterBase negotiate start");
     FALSE_RETURN_V_MSG_W(state_ == FilterState::PREPARING, false, "filter is not preparing when negotiate");
@@ -229,7 +228,8 @@ bool CodecFilterBase::Negotiate(const std::string& inPort,
 
     auto res = UpdateAndInitPluginByInfo<Plugin::Codec>(plugin_, pluginInfo_, selectedPluginInfo,
         [](const std::string& name)-> std::shared_ptr<Plugin::Codec> {
-            return Plugin::PluginManager::Instance().CreateCodecPlugin(name);});
+            return Plugin::PluginManager::Instance().CreateCodecPlugin(name);
+    });
     plugin_->SetCallback(this);
     plugin_->SetDataCallback(this);
     PROFILE_END("async codec negotiate end");

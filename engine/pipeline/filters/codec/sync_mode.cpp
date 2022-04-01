@@ -14,19 +14,14 @@
  */
 
 #include "common/plugin_utils.h"
-#include "sync_mode.h"
 #include "filters/common/dump_buffer.h"
 #include "foundation/log.h"
 #include "utils/steady_clock.h"
+#include "sync_mode.h"
 
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
-SyncMode::SyncMode()
-{
-    MEDIA_LOG_I("ThreadMode: SYNC");
-}
-
 SyncMode::~SyncMode()
 {
     MEDIA_LOG_D("sync mode dtor called");
@@ -118,7 +113,6 @@ void SyncMode::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& buffer)
     } else {
         MEDIA_LOG_W("decoder out port works in pull mode");
     }
-
     // 释放buffer 如果没有被缓存使其回到buffer pool 如果被sink缓存 则从buffer pool拿其他的buffer
     std::const_pointer_cast<Plugin::Buffer>(buffer).reset();
     MEDIA_LOG_D("end");

@@ -80,10 +80,10 @@ ErrorCode AudioDecoderFilter::Stop()
 }
 
 bool AudioDecoderFilter::Negotiate(const std::string& inPort,
-                                const std::shared_ptr<const Plugin::Capability>& upstreamCap,
-                                Plugin::Capability& negotiatedCap,
-                                const Plugin::TagMap& upstreamParams,
-                                Plugin::TagMap& downstreamParams)
+                                   const std::shared_ptr<const Plugin::Capability>& upstreamCap,
+                                   Plugin::Capability& negotiatedCap,
+                                   const Plugin::TagMap& upstreamParams,
+                                   Plugin::TagMap& downstreamParams)
 {
     bool ret = CodecFilterBase::Negotiate(inPort, upstreamCap, negotiatedCap, upstreamParams, downstreamParams);
     codecMode_->Init(plugin_, outPorts_);

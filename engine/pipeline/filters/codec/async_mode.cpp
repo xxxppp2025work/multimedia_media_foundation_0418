@@ -73,7 +73,7 @@ ErrorCode AsyncMode::Configure(const std::string &inPort, const std::shared_ptr<
     FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->SetParameter(Tag::THREAD_MODE, Plugin::ThreadMode::ASYNC)),
         "Set plugin threadMode fail");
     FAIL_RETURN_MSG(QueueAllBufferInPoolToPluginLocked(), "Configure plugin output buffers error");
-    return CodecMode::Configure(inPort, upstreamMeta);;
+    return CodecMode::Configure(inPort, upstreamMeta);
 }
 
 ErrorCode AsyncMode::PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset)
