@@ -29,7 +29,7 @@ namespace Pipeline {
 bool CommonParameterChecker (Plugin::Tag tag, const Plugin::ValueType& val)
 {
     // return true if not in tag in case of specially key used by plugin
-    FALSE_RET_V_MSG_E(HasTagInfo(tag), true,
+    FALSE_RETURN_V_MSG_E(HasTagInfo(tag), true,
                        PUBLIC_LOG_D32 "is not found in map, may be update it?", tag);
     const auto& tuple = g_tagInfoMap.at(tag);
     return std::get<1>(tuple).SameTypeWith(val);
@@ -61,6 +61,7 @@ const std::map<FilterType, PluginParaAllowedMap> PluginParameterTable::table_ = 
         {Tag::AUDIO_SAMPLE_FORMAT, {CommonParameterChecker, PARAM_SET}},
         {Tag::AUDIO_SAMPLE_PER_FRAME, {CommonParameterChecker, PARAM_SET}},
         {Tag::MEDIA_CODEC_CONFIG, {CommonParameterChecker, PARAM_SET}},
+        {Tag::BITS_PER_CODED_SAMPLE, {CommonParameterChecker, PARAM_SET}},
     }},
     {FilterType::AUDIO_SINK, {
         {Tag::AUDIO_CHANNELS, {CommonParameterChecker, PARAM_SET}},
@@ -91,6 +92,12 @@ const std::map<FilterType, PluginParaAllowedMap> PluginParameterTable::table_ = 
         {Tag::MEDIA_CODEC_CONFIG, {CommonParameterChecker, PARAM_GET}},
         {Tag::AUDIO_AAC_PROFILE, {CommonParameterChecker, PARAM_SET | PARAM_GET}},
         {Tag::AUDIO_AAC_LEVEL, {CommonParameterChecker, PARAM_SET | PARAM_GET}},
+    }},
+    {FilterType::VIDEO_DECODER, {
+        {Tag::VIDEO_WIDTH, {CommonParameterChecker, PARAM_SET}},
+        {Tag::VIDEO_HEIGHT, {CommonParameterChecker, PARAM_SET}},
+        {Tag::VIDEO_PIXEL_FORMAT, {CommonParameterChecker, PARAM_SET}},
+        {Tag::MEDIA_CODEC_CONFIG, {CommonParameterChecker, PARAM_SET}},
     }},
 };
 }

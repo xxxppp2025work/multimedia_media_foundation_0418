@@ -18,6 +18,7 @@
 
 #include "hiplayer_impl.h"
 #include "foundation/log.h"
+#include "pipeline/core/clock_manager.h"
 #include "pipeline/factory/filter_factory.h"
 #include "scene/player/standard/media_utils.h"
 #include "plugin/common/media_source.h"
@@ -73,12 +74,8 @@ HiPlayerImpl::HiPlayerImpl()
 
 HiPlayerImpl::~HiPlayerImpl()
 {
-    pipeline_.reset();
-    audioSource_.reset();
-    demuxer_.reset();
-    audioDecoderMap_.clear();
-    audioSink_.reset();
     fsm_.Stop();
+    ClockManager::Instance().ClearProviders();
     MEDIA_LOG_D("dtor called.");
 }
 
@@ -114,6 +111,9 @@ int32_t HiPlayerImpl::SetSource(const std::string& uri)
     if (ret == ErrorCode::SUCCESS) {
         ret = fsm_.SendEvent(Intent::SET_SOURCE, std::make_shared<MediaSource>(uri));
     }
+    if (ret != ErrorCode::SUCCESS) {
+        MEDIA_LOG_E("SetSource error: " PUBLIC_LOG_S, GetErrorName(ret));
+    }
     PROFILE_END("SetSource end.");
     return TransErrorCode(ret);
 }
@@ -126,31 +126,30 @@ int32_t HiPlayerImpl::SetSource(const std::shared_ptr<IMediaDataSource>& dataSrc
 
 int32_t HiPlayerImpl::Prepare()
 {
-    MEDIA_LOG_D("Prepare entered, current fsm state: " PUBLIC_LOG "s.", fsm_.GetCurrentState().c_str());
-    OSAL::ScopedLock lock(stateMutex_);
+    MEDIA_LOG_D("Prepare entered, current fsm state: " PUBLIC_LOG_S ".", fsm_.GetCurrentState().c_str());
     PROFILE_BEGIN();
-    if (curFsmState_ == StateId::PREPARING) {
-        errorCode_ = ErrorCode::SUCCESS;
-        cond_.Wait(lock, [this] { return curFsmState_ == StateId::READY || curFsmState_ == StateId::INIT; });
-    }
-    MEDIA_LOG_D("Prepare finished, current fsm state: " PUBLIC_LOG "s.", fsm_.GetCurrentState().c_str());
-    if (curFsmState_ == StateId::READY) {
-        PROFILE_END("Prepare successfully,");
-        return TransErrorCode(ErrorCode::SUCCESS);
-    } else if (curFsmState_ == StateId::INIT) {
+    auto ret = fsm_.SendEvent(Intent::PREPARE);
+    if (ret != ErrorCode::SUCCESS) {
         PROFILE_END("Prepare failed,");
-        if (errorCode_ == ErrorCode::SUCCESS) {
-            errorCode_ = ErrorCode::ERROR_INVALID_STATE;
-        }
-        return TransErrorCode(errorCode_.load());
+        MEDIA_LOG_E("prepare failed with error " PUBLIC_LOG_D32, ret);
     } else {
-        return TransErrorCode(ErrorCode::ERROR_INVALID_OPERATION);
+        PROFILE_END("Prepare successfully,");
     }
+    return TransErrorCode(ret);
 }
 
 int HiPlayerImpl::PrepareAsync()
 {
-    return TransErrorCode(ErrorCode::SUCCESS);
+    MEDIA_LOG_D("Prepare async entered, current fsm state: " PUBLIC_LOG_S, fsm_.GetCurrentState().c_str());
+    PROFILE_BEGIN();
+    auto ret = fsm_.SendEventAsync(Intent::PREPARE);
+    if (ret != ErrorCode::SUCCESS) {
+        PROFILE_END("Prepare async failed,");
+        MEDIA_LOG_E("Prepare async failed with error " PUBLIC_LOG_D32, ret);
+    } else {
+        PROFILE_END("Prepare async successfully,");
+    }
+    return TransErrorCode(ret);
 }
 
 int32_t HiPlayerImpl::Play()
@@ -162,7 +161,7 @@ int32_t HiPlayerImpl::Play()
     } else {
         ret = fsm_.SendEvent(Intent::PLAY);
     }
-    PROFILE_END("Play ret = " PUBLIC_LOG "d", TransErrorCode(ret));
+    PROFILE_END("Play ret = " PUBLIC_LOG_D32, TransErrorCode(ret));
     return TransErrorCode(ret);
 }
 
@@ -170,7 +169,7 @@ int32_t HiPlayerImpl::Pause()
 {
     PROFILE_BEGIN();
     auto ret = TransErrorCode(fsm_.SendEvent(Intent::PAUSE));
-    PROFILE_END("Pause ret = " PUBLIC_LOG "d", ret);
+    PROFILE_END("Pause ret = " PUBLIC_LOG_D32, ret);
     return ret;
 }
 
@@ -178,7 +177,7 @@ int32_t HiPlayerImpl::Stop()
 {
     PROFILE_BEGIN();
     auto ret = TransErrorCode(fsm_.SendEvent(Intent::STOP));
-    PROFILE_END("Stop ret = " PUBLIC_LOG "d", ret);
+    PROFILE_END("Stop ret = " PUBLIC_LOG_D32, ret);
     return ret;
 }
 
@@ -223,7 +222,7 @@ int32_t HiPlayerImpl::SetVideoSurface(sptr<Surface> surface)
 #ifdef VIDEO_SUPPORT
     return TransErrorCode(videoSink_->SetVideoSurface(surface));
 #else
-    return TransErrorCode(ErrorCode::ERROR_UNIMPLEMENTED);
+    return TransErrorCode(ErrorCode::SUCCESS);
 #endif
 }
 
@@ -246,7 +245,7 @@ int32_t HiPlayerImpl::GetVideoHeight()
 
 void HiPlayerImpl::OnEvent(const Event& event)
 {
-    MEDIA_LOG_D("[HiStreamer] OnEvent (" PUBLIC_LOG "d)", event.type);
+    MEDIA_LOG_D("[HiStreamer] OnEvent (" PUBLIC_LOG_S ")", GetEventName(event.type));
     switch (event.type) {
         case EventType::EVENT_ERROR: {
             fsm_.SendEventAsync(Intent::NOTIFY_ERROR, event.param);
@@ -263,7 +262,7 @@ void HiPlayerImpl::OnEvent(const Event& event)
             break;
         case EventType::EVENT_AUDIO_PROGRESS:
             mediaStats_.ReceiveEvent(EventType::EVENT_AUDIO_PROGRESS,
-                                     Plugin::HstTime2Ms(Plugin::AnyCast<int64_t>(event.param)));
+                                     Plugin::AnyCast<int64_t>(event.param));
             break;
         case EventType::EVENT_PLUGIN_ERROR: {
             Plugin::PluginEvent pluginEvent = Plugin::AnyCast<Plugin::PluginEvent>(event.param);
@@ -293,7 +292,7 @@ void HiPlayerImpl::OnEvent(const Event& event)
             break;
         }
         default:
-            MEDIA_LOG_E("Unknown event(" PUBLIC_LOG "d)", event.type);
+            MEDIA_LOG_E("Unknown event(" PUBLIC_LOG_U32 ")", event.type);
     }
 }
 
@@ -393,7 +392,7 @@ ErrorCode HiPlayerImpl::DoOnReady()
 
 ErrorCode HiPlayerImpl::DoOnComplete()
 {
-    MEDIA_LOG_W("OnComplete looping: " PUBLIC_LOG "d.", singleLoop_.load());
+    MEDIA_LOG_W("OnComplete looping: " PUBLIC_LOG_D32 ".", singleLoop_.load());
     if (!singleLoop_) {
         StopAsync();
     } else {
@@ -426,11 +425,11 @@ ErrorCode HiPlayerImpl::SetVolume(float volume)
     }
     ErrorCode ret = ErrorCode::SUCCESS;
     if (volume > 0) {
-        MEDIA_LOG_I("set volume " PUBLIC_LOG ".3f", volume);
+        MEDIA_LOG_I("set volume " PUBLIC_LOG_F, volume);
         ret = audioSink_->SetVolume(volume);
     }
     if (ret != ErrorCode::SUCCESS) {
-        MEDIA_LOG_E("SetVolume failed with error " PUBLIC_LOG "d", static_cast<int>(ret));
+        MEDIA_LOG_E("SetVolume failed with error " PUBLIC_LOG_D32, static_cast<int>(ret));
     }
     return ret;
 }
@@ -523,7 +522,7 @@ int32_t HiPlayerImpl::GetPlaybackSpeed(PlaybackRateMode& mode)
 
 void HiPlayerImpl::OnStateChanged(StateId state)
 {
-    MEDIA_LOG_I("OnStateChanged from " PUBLIC_LOG "d to " PUBLIC_LOG "d", curFsmState_.load(), state);
+    MEDIA_LOG_I("OnStateChanged from " PUBLIC_LOG_D32 " to " PUBLIC_LOG_D32, curFsmState_.load(), state);
     {
         OSAL::ScopedLock lock(stateMutex_);
         curFsmState_ = state;
@@ -563,7 +562,7 @@ ErrorCode HiPlayerImpl::NewAudioPortFound(Filter* filter, const Plugin::Any& par
     ErrorCode rtv = ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
     auto param = Plugin::AnyCast<PortInfo>(parameter);
     if (filter == demuxer_.get() && param.type == PortType::OUT) {
-        MEDIA_LOG_I("new port found on demuxer " PUBLIC_LOG "zu", param.ports.size());
+        MEDIA_LOG_I("new port found on demuxer " PUBLIC_LOG_ZU, param.ports.size());
         for (const auto& portDesc : param.ports) {
             if (portDesc.name.compare(0, 5, "audio") != 0) { // 5 is length of "audio"
                 continue;
@@ -639,7 +638,7 @@ ErrorCode HiPlayerImpl::RemoveFilterChains(Filter* filter, const Plugin::Any& pa
         return ret;
     }
     for (const auto& portDesc : param.ports) {
-        MEDIA_LOG_I("remove filter chain for port: " PUBLIC_LOG "s", portDesc.name.c_str());
+        MEDIA_LOG_I("remove filter chain for port: " PUBLIC_LOG_S, portDesc.name.c_str());
         auto peerPort = filter->GetOutPort(portDesc.name)->GetPeerPort();
         if (peerPort) {
             auto nextFilter = const_cast<Filter*>(dynamic_cast<const Filter*>(peerPort->GetOwnerFilter()));
