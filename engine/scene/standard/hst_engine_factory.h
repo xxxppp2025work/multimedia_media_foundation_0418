@@ -31,6 +31,7 @@ public:
     std::unique_ptr<IAVMetadataHelperEngine> CreateAVMetadataHelperEngine() override;
     std::unique_ptr<IAVCodecEngine> CreateAVCodecEngine() override;
     std::unique_ptr<IAVCodecListEngine> CreateAVCodecListEngine() override;
+    std::unique_ptr<IAVMuxerEngine> CreateAVMuxerEngine() override;
 };
 } // namespace Media
 } // namespace OHOS
