@@ -63,13 +63,12 @@ public:
 
     Status QueueOutputBuffer(const std::shared_ptr<Buffer>& outputBuffers, int32_t timeoutMs) override;
 
-    Status DequeueOutputBuffer(std::shared_ptr<Buffer>& outputBuffers, int32_t timeoutMs);
-
     Status Flush() override;
 
     Status SetDataCallback(DataCallback* dataCallback) override;
 
 private:
+    Status SendOutputBuffer();
     void ReleaseCodecHandle();
     Status CreateCodecHandle();
     int32_t GetParameterWrapper(Param& param);

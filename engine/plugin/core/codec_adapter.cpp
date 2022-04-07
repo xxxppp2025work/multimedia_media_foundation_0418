@@ -1000,11 +1000,14 @@ Status CodecAdapter::QueueOutputBuffer(const std::shared_ptr<Plugin::Buffer> &ou
         // todo we should keep output buffer inside in case of releasing?
         bufferMap_.Insert(reinterpret_cast<uint8_t *>(info->buffer[0].buf), outputBuffers);
     }
-    return TranslateRets(ret);
+    return SendOutputBuffer();
 }
 
-Status CodecAdapter::DequeueOutputBuffer(std::shared_ptr<Plugin::Buffer> &outputBuffers, int32_t timeoutMs)
+Status CodecAdapter::SendOutputBuffer()
 {
+    std::shared_ptr<Plugin::Buffer> outputBuffers = nullptr;
+    int32_t timeoutMs = 0;
+    Status status = Status::OK;
     int32_t ret = CODEC_ERR_INVALID_OP;
     auto ioInfo = reinterpret_cast<CodecIoInfo *>(cacheQueueOutputIoInfo_.get());
     {
@@ -1014,7 +1017,9 @@ Status CodecAdapter::DequeueOutputBuffer(std::shared_ptr<Plugin::Buffer> &output
         }
     }
     if (ret == CODEC_SUCCESS) {
-        return FindThenPatchBuffer(outputBuffers, ioInfo);
+        status = FindThenPatchBuffer(outputBuffers, ioInfo);
+        pluginDataCallback_->OnOutputBufferDone(outputBuffers);
+        return status;
     }
     return TranslateRets(ret);
 }
