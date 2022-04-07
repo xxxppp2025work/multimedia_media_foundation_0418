@@ -124,13 +124,15 @@ bool ReverseTranslatesByMap(const U& u, T& t, const std::pair<T, U>* transMap, s
 template<>
 bool Translates(const AVSampleFormat& ffFormat, ::AudioSampleFormat& hFormat)
 {
-    return TranslatesByMap(ffFormat, hFormat, g_sampleFormatMap, sizeof(g_sampleFormatMap) / sizeof (g_sampleFormatMap[0]));
+    return TranslatesByMap(ffFormat, hFormat, g_sampleFormatMap,
+                           sizeof(g_sampleFormatMap) / sizeof (g_sampleFormatMap[0]));
 }
 
 template<>
 bool Translates(const ::AudioSampleFormat& hFormat, AVSampleFormat& ffFormat)
 {
-    return ReverseTranslatesByMap(hFormat, ffFormat, g_sampleFormatMap, sizeof(g_sampleFormatMap) / sizeof (g_sampleFormatMap[0]));
+    return ReverseTranslatesByMap(hFormat, ffFormat, g_sampleFormatMap,
+                                  sizeof(g_sampleFormatMap) / sizeof (g_sampleFormatMap[0]));
 }
 
 void FillInAudioPortCap(AudioPortCap& portCap, const AVCodec* avCodec)
@@ -256,7 +258,7 @@ int32_t CodecInit()
             continue;
         }
         if (g_idMimeMap.count(codec->id) == 0) {
-            MEDIA_LOG_W("codec %s(%s) is not supported right now", codec->name, codec->long_name);
+            MEDIA_LOG_D("codec %s(%s) is not supported right now", codec->name, codec->long_name);
             continue;
         }
         CodecCapbility codecCapability;
