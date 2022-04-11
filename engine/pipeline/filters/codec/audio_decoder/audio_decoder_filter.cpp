@@ -156,7 +156,7 @@ uint32_t AudioDecoderFilter::CalculateBufferSize(const std::shared_ptr<const OHO
     return Pipeline::GetBytesPerSample(format) * samplesPerFrame * channels;
 }
 
-bool AudioDecoderFilter::IsSpecifySampleFormat(const Capability& capability)
+bool AudioDecoderFilter::CheckRequiredOutCaps(const Capability& capability)
 {
     if (capability.keys.count(Capability::Key::AUDIO_SAMPLE_FORMAT) == 0) {
         MEDIA_LOG_W("audio decoder plugin must specify sample format in out caps");

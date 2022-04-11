@@ -68,7 +68,7 @@ protected:
 
     virtual Plugin::TagMap GetNegotiateParams(const Plugin::TagMap& upstreamParams);
 
-    virtual bool IsSpecifySampleFormat(const Capability& capability);
+    virtual bool CheckRequiredOutCaps(const Capability& capability);
 
     virtual ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta> &meta);
 
