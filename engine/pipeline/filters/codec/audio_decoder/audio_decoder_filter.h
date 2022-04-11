@@ -52,6 +52,8 @@ public:
 
 private:
     uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta) override;
+
+    bool IsSpecifySampleFormat(const Capability& capability) override;
 };
 } // Pipeline
 } // Media

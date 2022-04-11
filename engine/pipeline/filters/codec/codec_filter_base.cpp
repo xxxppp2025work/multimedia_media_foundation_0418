@@ -179,6 +179,12 @@ Plugin::TagMap CodecFilterBase::GetNegotiateParams(const Plugin::TagMap& upstrea
     return upstreamParams;
 }
 
+bool CodecFilterBase::IsSpecifySampleFormat(const Capability& capability)
+{
+    // Not required by default
+    return true;
+}
+
 bool CodecFilterBase::Negotiate(const std::string& inPort,
                                 const std::shared_ptr<const Plugin::Capability>& upstreamCap,
                                 Plugin::Capability& negotiatedCap,
@@ -199,7 +205,7 @@ bool CodecFilterBase::Negotiate(const std::string& inPort,
             continue;
         }
         for (const auto& outCap : candidate.first->outCaps) { // each codec plugin should have at least one out cap
-            if (outCap.keys.count(Capability::Key::AUDIO_SAMPLE_FORMAT) == 0) {
+            if (!IsSpecifySampleFormat(outCap)) {
                 MEDIA_LOG_W("decoder plugin must specify sample format in out caps");
                 continue;
             }
