@@ -70,6 +70,8 @@ protected:
 
     virtual bool CheckRequiredOutCaps(const Capability& capability);
 
+    virtual std::vector<Capability::Key> GetRequiredOutCapKeys();
+
     virtual ErrorCode ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta> &meta);
 
     ErrorCode UpdateMetaFromPlugin(Plugin::Meta& meta);
@@ -81,6 +83,8 @@ protected:
     virtual void SetMaxSamplesPerFrame(std::shared_ptr<Plugin::Meta>& meta);
 
     virtual bool MatchedPluginsThreadMode(const mapCandidate& candidate);
+
+    std::string TranslateKeys2String(const Capability::Key key);
 
     template<typename T>
     ErrorCode GetPluginParameterLocked(Tag tag, T& value)

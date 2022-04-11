@@ -185,6 +185,12 @@ bool CodecFilterBase::CheckRequiredOutCaps(const Capability& capability)
     return true;
 }
 
+std::vector<Capability::Key> CodecFilterBase::GetRequiredOutCapKeys()
+{
+    // Not required by default
+    return {};
+}
+
 bool CodecFilterBase::Negotiate(const std::string& inPort,
                                 const std::shared_ptr<const Plugin::Capability>& upstreamCap,
                                 Plugin::Capability& negotiatedCap,
@@ -206,7 +212,7 @@ bool CodecFilterBase::Negotiate(const std::string& inPort,
         }
         for (const auto& outCap : candidate.first->outCaps) { // each codec plugin should have at least one out cap
             if (!CheckRequiredOutCaps(outCap)) {
-                MEDIA_LOG_W("decoder plugin must specify sample format in out caps");
+                MEDIA_LOG_W("decoder plugin must specify specific capability keys in out caps");
                 continue;
             }
             auto thisOut = std::make_shared<Plugin::Capability>();
@@ -313,6 +319,31 @@ void CodecFilterBase::FlushEnd()
 {
     MEDIA_LOG_I("FlushEnd entered");
     isFlushing_ = false;
+}
+
+std::string CodecFilterBase::TranslateKeys2String(const Capability::Key key)
+{
+    std::map<Capability::Key, std::string> CapKeys = {
+            {Capability::Key::MEDIA_BITRATE, "MEDIA_BITRATE"},
+            {Capability::Key::AUDIO_SAMPLE_RATE, "AUDIO_SAMPLE_RATE"},
+            {Capability::Key::AUDIO_CHANNELS, "AUDIO_CHANNELS"},
+            {Capability::Key::AUDIO_CHANNEL_LAYOUT, "AUDIO_CHANNEL_LAYOUT"},
+            {Capability::Key::AUDIO_SAMPLE_FORMAT, "AUDIO_SAMPLE_FORMAT"},
+            {Capability::Key::AUDIO_MPEG_VERSION, "AUDIO_MPEG_VERSION"},
+            {Capability::Key::AUDIO_MPEG_LAYER, "AUDIO_MPEG_LAYER"},
+            {Capability::Key::AUDIO_AAC_PROFILE, "AUDIO_AAC_PROFILE"},
+            {Capability::Key::AUDIO_AAC_LEVEL, "AUDIO_AAC_LEVEL"},
+            {Capability::Key::AUDIO_AAC_STREAM_FORMAT, "AUDIO_AAC_STREAM_FORMAT"},
+            {Capability::Key::VIDEO_PIXEL_FORMAT, "VIDEO_PIXEL_FORMAT"},
+            {Capability::Key::THREAD_MODE, "MEDIA_BITRATE"},
+            {Capability::Key::BITS_PER_CODED_SAMPLE, "MEDIA_BITRATE"},
+    };
+    auto ite = CapKeys.find(key);
+    if (ite == CapKeys.end()) {
+        MEDIA_LOG_W("Can not find CapKeys");
+        return "NULL";
+    }
+    return ite->second;
 }
 } // namespace Pipeline
 } // namespace Media

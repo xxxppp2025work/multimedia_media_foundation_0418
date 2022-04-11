@@ -54,6 +54,8 @@ private:
     uint32_t CalculateBufferSize(const std::shared_ptr<const OHOS::Media::Plugin::Meta> &meta) override;
 
     bool CheckRequiredOutCaps(const Capability& capability) override;
+
+    std::vector<Capability::Key> GetRequiredOutCapKeys() override;
 };
 } // Pipeline
 } // Media
