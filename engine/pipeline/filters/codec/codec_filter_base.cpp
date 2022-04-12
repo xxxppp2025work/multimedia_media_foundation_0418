@@ -186,7 +186,7 @@ bool CodecFilterBase::CheckRequiredOutCaps(const Capability& capability)
     for (ite = outCapKeys.begin(); ite != outCapKeys.end(); ite++) {
         if (capability.keys.count(*ite) == 0) {
             MEDIA_LOG_W("decoder plugin must specify key " PUBLIC_LOG_S " in out caps",
-                        TranslateKeys2String(*ite).c_str());
+                        CapabilityKey2String(*ite).c_str());
             return false;
         }
     }
@@ -328,7 +328,7 @@ void CodecFilterBase::FlushEnd()
     isFlushing_ = false;
 }
 
-std::string CodecFilterBase::TranslateKeys2String(const Capability::Key key)
+std::string CodecFilterBase::CapabilityKey2String(const Capability::Key key)
 {
     auto tagKey = static_cast<Plugin::Tag>(key);
     auto mapIte = g_tagInfoMap.find(tagKey);
