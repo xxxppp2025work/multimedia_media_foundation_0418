@@ -330,27 +330,13 @@ void CodecFilterBase::FlushEnd()
 
 std::string CodecFilterBase::TranslateKeys2String(const Capability::Key key)
 {
-    std::map<Capability::Key, std::string> CapKeys = {
-        {Capability::Key::MEDIA_BITRATE, "MEDIA_BITRATE"},
-        {Capability::Key::AUDIO_SAMPLE_RATE, "AUDIO_SAMPLE_RATE"},
-        {Capability::Key::AUDIO_CHANNELS, "AUDIO_CHANNELS"},
-        {Capability::Key::AUDIO_CHANNEL_LAYOUT, "AUDIO_CHANNEL_LAYOUT"},
-        {Capability::Key::AUDIO_SAMPLE_FORMAT, "AUDIO_SAMPLE_FORMAT"},
-        {Capability::Key::AUDIO_MPEG_VERSION, "AUDIO_MPEG_VERSION"},
-        {Capability::Key::AUDIO_MPEG_LAYER, "AUDIO_MPEG_LAYER"},
-        {Capability::Key::AUDIO_AAC_PROFILE, "AUDIO_AAC_PROFILE"},
-        {Capability::Key::AUDIO_AAC_LEVEL, "AUDIO_AAC_LEVEL"},
-        {Capability::Key::AUDIO_AAC_STREAM_FORMAT, "AUDIO_AAC_STREAM_FORMAT"},
-        {Capability::Key::VIDEO_PIXEL_FORMAT, "VIDEO_PIXEL_FORMAT"},
-        {Capability::Key::THREAD_MODE, "THREAD_MODE"},
-        {Capability::Key::BITS_PER_CODED_SAMPLE, "BITS_PER_CODED_SAMPLE"},
-    };
-    auto ite = CapKeys.find(key);
-    if (ite == CapKeys.end()) {
+    auto tagKey = static_cast<Plugin::Tag>(key);
+    auto mapIte = g_tagInfoMap.find(tagKey);
+    if (mapIte == g_tagInfoMap.end()) {
         MEDIA_LOG_W("Can not find CapKeys");
         return "NULL";
     }
-    return ite->second;
+    return std::get<0>(mapIte->second);
 }
 } // namespace Pipeline
 } // namespace Media
