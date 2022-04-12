@@ -84,8 +84,6 @@ protected:
 
     virtual bool MatchedPluginsThreadMode(const mapCandidate& candidate);
 
-    std::string CapabilityKey2String(const Capability::Key key);
-
     template<typename T>
     ErrorCode GetPluginParameterLocked(Tag tag, T& value)
     {

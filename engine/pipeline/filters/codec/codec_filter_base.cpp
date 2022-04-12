@@ -186,7 +186,7 @@ bool CodecFilterBase::CheckRequiredOutCaps(const Capability& capability)
     for (ite = outCapKeys.begin(); ite != outCapKeys.end(); ite++) {
         if (capability.keys.count(*ite) == 0) {
             MEDIA_LOG_W("decoder plugin must specify key " PUBLIC_LOG_S " in out caps",
-                        CapabilityKey2String(*ite).c_str());
+                        Tag2String(static_cast<Plugin::Tag>(*ite)));
             return false;
         }
     }
@@ -326,17 +326,6 @@ void CodecFilterBase::FlushEnd()
 {
     MEDIA_LOG_I("FlushEnd entered");
     isFlushing_ = false;
-}
-
-std::string CodecFilterBase::CapabilityKey2String(const Capability::Key key)
-{
-    auto tagKey = static_cast<Plugin::Tag>(key);
-    auto mapIte = g_tagInfoMap.find(tagKey);
-    if (mapIte == g_tagInfoMap.end()) {
-        MEDIA_LOG_W("Can not find CapKeys");
-        return "NULL";
-    }
-    return std::get<0>(mapIte->second);
 }
 } // namespace Pipeline
 } // namespace Media
