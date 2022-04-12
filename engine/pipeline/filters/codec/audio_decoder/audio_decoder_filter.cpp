@@ -156,20 +156,6 @@ uint32_t AudioDecoderFilter::CalculateBufferSize(const std::shared_ptr<const OHO
     return Pipeline::GetBytesPerSample(format) * samplesPerFrame * channels;
 }
 
-bool AudioDecoderFilter::CheckRequiredOutCaps(const Capability& capability)
-{
-    std::vector<Capability::Key> outCapKeys = GetRequiredOutCapKeys();
-    std::vector<Capability::Key>::iterator ite;
-    for (ite = outCapKeys.begin(); ite != outCapKeys.end(); ite++) {
-        if (capability.keys.count(*ite) == 0) {
-            MEDIA_LOG_W("audio decoder plugin must specify key " PUBLIC_LOG_S " in out caps",
-                        TranslateKeys2String(*ite).c_str());
-            return false;
-        }
-    }
-    return true;
-}
-
 std::vector<Capability::Key> AudioDecoderFilter::GetRequiredOutCapKeys()
 {
     std::vector<Capability::Key> capKey;

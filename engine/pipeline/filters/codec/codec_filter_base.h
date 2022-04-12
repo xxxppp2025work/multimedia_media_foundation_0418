@@ -68,7 +68,7 @@ protected:
 
     virtual Plugin::TagMap GetNegotiateParams(const Plugin::TagMap& upstreamParams);
 
-    virtual bool CheckRequiredOutCaps(const Capability& capability);
+    bool CheckRequiredOutCaps(const Capability& capability);
 
     virtual std::vector<Capability::Key> GetRequiredOutCapKeys();
 

@@ -181,7 +181,15 @@ Plugin::TagMap CodecFilterBase::GetNegotiateParams(const Plugin::TagMap& upstrea
 
 bool CodecFilterBase::CheckRequiredOutCaps(const Capability& capability)
 {
-    // Not required by default
+    std::vector<Capability::Key> outCapKeys = GetRequiredOutCapKeys();
+    std::vector<Capability::Key>::iterator ite;
+    for (ite = outCapKeys.begin(); ite != outCapKeys.end(); ite++) {
+        if (capability.keys.count(*ite) == 0) {
+            MEDIA_LOG_W("decoder plugin must specify key " PUBLIC_LOG_S " in out caps",
+                        TranslateKeys2String(*ite).c_str());
+            return false;
+        }
+    }
     return true;
 }
 
@@ -212,7 +220,6 @@ bool CodecFilterBase::Negotiate(const std::string& inPort,
         }
         for (const auto& outCap : candidate.first->outCaps) { // each codec plugin should have at least one out cap
             if (!CheckRequiredOutCaps(outCap)) {
-                MEDIA_LOG_W("decoder plugin must specify specific capability keys in out caps");
                 continue;
             }
             auto thisOut = std::make_shared<Plugin::Capability>();
@@ -324,19 +331,19 @@ void CodecFilterBase::FlushEnd()
 std::string CodecFilterBase::TranslateKeys2String(const Capability::Key key)
 {
     std::map<Capability::Key, std::string> CapKeys = {
-            {Capability::Key::MEDIA_BITRATE, "MEDIA_BITRATE"},
-            {Capability::Key::AUDIO_SAMPLE_RATE, "AUDIO_SAMPLE_RATE"},
-            {Capability::Key::AUDIO_CHANNELS, "AUDIO_CHANNELS"},
-            {Capability::Key::AUDIO_CHANNEL_LAYOUT, "AUDIO_CHANNEL_LAYOUT"},
-            {Capability::Key::AUDIO_SAMPLE_FORMAT, "AUDIO_SAMPLE_FORMAT"},
-            {Capability::Key::AUDIO_MPEG_VERSION, "AUDIO_MPEG_VERSION"},
-            {Capability::Key::AUDIO_MPEG_LAYER, "AUDIO_MPEG_LAYER"},
-            {Capability::Key::AUDIO_AAC_PROFILE, "AUDIO_AAC_PROFILE"},
-            {Capability::Key::AUDIO_AAC_LEVEL, "AUDIO_AAC_LEVEL"},
-            {Capability::Key::AUDIO_AAC_STREAM_FORMAT, "AUDIO_AAC_STREAM_FORMAT"},
-            {Capability::Key::VIDEO_PIXEL_FORMAT, "VIDEO_PIXEL_FORMAT"},
-            {Capability::Key::THREAD_MODE, "MEDIA_BITRATE"},
-            {Capability::Key::BITS_PER_CODED_SAMPLE, "MEDIA_BITRATE"},
+        {Capability::Key::MEDIA_BITRATE, "MEDIA_BITRATE"},
+        {Capability::Key::AUDIO_SAMPLE_RATE, "AUDIO_SAMPLE_RATE"},
+        {Capability::Key::AUDIO_CHANNELS, "AUDIO_CHANNELS"},
+        {Capability::Key::AUDIO_CHANNEL_LAYOUT, "AUDIO_CHANNEL_LAYOUT"},
+        {Capability::Key::AUDIO_SAMPLE_FORMAT, "AUDIO_SAMPLE_FORMAT"},
+        {Capability::Key::AUDIO_MPEG_VERSION, "AUDIO_MPEG_VERSION"},
+        {Capability::Key::AUDIO_MPEG_LAYER, "AUDIO_MPEG_LAYER"},
+        {Capability::Key::AUDIO_AAC_PROFILE, "AUDIO_AAC_PROFILE"},
+        {Capability::Key::AUDIO_AAC_LEVEL, "AUDIO_AAC_LEVEL"},
+        {Capability::Key::AUDIO_AAC_STREAM_FORMAT, "AUDIO_AAC_STREAM_FORMAT"},
+        {Capability::Key::VIDEO_PIXEL_FORMAT, "VIDEO_PIXEL_FORMAT"},
+        {Capability::Key::THREAD_MODE, "THREAD_MODE"},
+        {Capability::Key::BITS_PER_CODED_SAMPLE, "BITS_PER_CODED_SAMPLE"},
     };
     auto ite = CapKeys.find(key);
     if (ite == CapKeys.end()) {
