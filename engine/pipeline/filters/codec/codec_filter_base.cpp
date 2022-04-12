@@ -179,7 +179,7 @@ Plugin::TagMap CodecFilterBase::GetNegotiateParams(const Plugin::TagMap& upstrea
     return upstreamParams;
 }
 
-bool CodecFilterBase::CheckRequiredOutCaps(const Capability& capability)
+bool CodecFilterBase::CheckRequiredOutCapKeys(const Capability& capability)
 {
     std::vector<Capability::Key> outCapKeys = GetRequiredOutCapKeys();
     std::vector<Capability::Key>::iterator ite;
@@ -219,7 +219,7 @@ bool CodecFilterBase::Negotiate(const std::string& inPort,
             continue;
         }
         for (const auto& outCap : candidate.first->outCaps) { // each codec plugin should have at least one out cap
-            if (!CheckRequiredOutCaps(outCap)) {
+            if (!CheckRequiredOutCapKeys(outCap)) {
                 continue;
             }
             auto thisOut = std::make_shared<Plugin::Capability>();
