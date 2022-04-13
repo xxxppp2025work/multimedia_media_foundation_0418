@@ -183,7 +183,7 @@ bool CodecFilterBase::CheckRequiredOutCapKeys(const Capability& capability)
 {
     std::vector<Capability::Key> outCapKeys = GetRequiredOutCapKeys();
     std::vector<Capability::Key>::iterator ite;
-    for (ite = outCapKeys.begin(); ite != outCapKeys.end(); ite++) {
+    for (ite = outCapKeys.begin(); ite != outCapKeys.end(); ++ite) {
         if (capability.keys.count(*ite) == 0) {
             MEDIA_LOG_W("decoder plugin must specify key " PUBLIC_LOG_S " in out caps",
                         Tag2String(static_cast<Plugin::Tag>(*ite)));
@@ -260,7 +260,7 @@ bool CodecFilterBase::Negotiate(const std::string& inPort,
     return res;
 }
 
-bool CodecFilterBase::MatchedPluginsThreadMode(const mapCandidate& candidate)
+bool CodecFilterBase::MatchedPluginsThreadMode(const MapCandidate& candidate)
 {
     bool threadModeMatched = false;
 #ifdef OHOS_LITE
