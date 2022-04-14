@@ -304,10 +304,6 @@ int32_t CodecCreate(const char* name, CODEC_HANDLETYPE* handle)
     }
     return ret;
 }
-static int32_t CodecCreateByType(CodecType type, AvCodecMime mime, const Param *attr, int attrNum, CODEC_HANDLETYPE* handle)
-{
-    return -1;
-}
 static int32_t CodecDestroy(CODEC_HANDLETYPE handle)
 {
     if (handle != nullptr) {
