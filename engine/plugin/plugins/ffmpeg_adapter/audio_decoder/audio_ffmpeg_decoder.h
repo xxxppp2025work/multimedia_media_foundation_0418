@@ -43,19 +43,19 @@ public:
     int32_t Start();
     int32_t Stop();
     int32_t Flush();
-    int32_t QueueInput(const CodecIoInfo* inputData, uint32_t timeoutMs);
-    int32_t DequeueInput(uint32_t timeoutMs, CodecIoInfo* inputData);
-    int32_t QueueOutput(CodecIoInfo* outInfo, uint32_t timeoutMs, int releaseFenceFd);
-    int32_t DequeueOutput(uint32_t timeoutMs, int* acquireFd, CodecIoInfo* outInfo);
+    int32_t QueueInput(const CodecInputInfo* inputData, uint32_t timeoutMs);
+    int32_t DequeueInput(uint32_t timeoutMs, CodecInputInfo* inputData);
+    int32_t QueueOutput(CodecOutputInfo* outInfo, uint32_t timeoutMs, int releaseFenceFd);
+    int32_t DequeueOutput(uint32_t timeoutMs, int* acquireFd, CodecOutputInfo* outInfo);
 
 
 private:
     template<typename T>
     static bool FindInParameterThenAssign(T& target, ParamKey key, const Param* param, int paramCnt);
 
-    int32_t SendBufferLocked(const CodecIoInfo* inputData);
+    int32_t SendBufferLocked(const CodecInputInfo* inputData);
 
-    int32_t WriteToBuffer(CodecIoInfo* inputData);
+    int32_t WriteToBuffer(CodecOutputInfo* inputData);
 
     int32_t ReceiveBufferLocked();
 
@@ -70,7 +70,7 @@ private:
     std::vector<uint8_t> paddedBuffer_ {};
     size_t paddedBufferSize_ {0};
 
-    CodecIoInfo* outBuffer_ {nullptr};
+    CodecOutputInfo* outBuffer_ {nullptr};
 };
 } // namespace Ffmpeg
 } // namespace Plugin

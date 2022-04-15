@@ -244,12 +244,35 @@ typedef struct {
 /**
  * @brief Describes input information.
  */
+//typedef struct {
+//    int64_t    timeStamp;      /**< Input timestamp */
+//    uint32_t   flag;           /**< Input flag. For details, see {@link StreamFlagType}. */
+//    uint32_t   bufferCnt;      /**< Number of buffers */
+//    CodecBufferInfo buffer[0]; /**< Pointer to the buffer description. For details, see {@link CodecBufferInfo}. */
+//} CodecIoInfo;
+
+/**
+ * @brief Describes input information.
+ */
 typedef struct {
-    int64_t    timeStamp;      /**< Input timestamp */
-    uint32_t   flag;           /**< Input flag. For details, see {@link StreamFlagType}. */
+    uint32_t   bufferCnt;     /**< Number of buffers */
+    CodecBufferInfo *buffers; /**< Pointer to the buffer description. For details, see {@link CodecBufferInfo}. */
+    int64_t  timeStamp;       /**< Input timestamp */
+    uint32_t  flag;           /**< Input flag. For details, see {@link StreamFlagType}. */
+} CodecInputInfo;
+
+/**
+ * @brief Describes output information.
+ */
+typedef struct {
     uint32_t   bufferCnt;      /**< Number of buffers */
-    CodecBufferInfo buffer[0]; /**< Pointer to the buffer description. For details, see {@link CodecBufferInfo}. */
-} CodecIoInfo;
+    CodecBufferInfo *buffers;  /**< Pointer to the buffer description. For details, see {@link CodecBufferInfo}. */
+    int64_t    timeStamp;      /**< Output timestamp */
+    uint32_t   sequence;       /**< Corresponding input sequence number */
+    uint32_t   flag;           /**< Output flag */
+    CodecType  type;           /**< Codec type */
+    void       *vendorPrivate; /**< Private information about a device vendor */
+} CodecOutputInfo;
 
 /**
  * @brief Enumerates MIME types.
@@ -434,7 +457,7 @@ typedef struct {
      * @param pBuffer Indicates the pointer to the input data that has been used.
      * @return Returns <b>0</b> if the operation is successful; returns a non-zero value otherwise.
      */
-    int (*InputBufferAvailable)(UINTPTR userData, CodecIoInfo *inBuf);
+    int (*InputBufferAvailable)(UINTPTR userData, CodecInputInfo *inBuf);
 
     /**
      * @brief Reports that the output is complete.
@@ -446,7 +469,7 @@ typedef struct {
      * @param pBuffer Indicates the pointer to the output data that has been generated.
      * @return Returns <b>0</b> if the operation is successful; returns a non-zero value otherwise.
      */
-    int (*OutputBufferAvailable)(UINTPTR userData, CodecIoInfo *outBuf);
+    int (*OutputBufferAvailable)(UINTPTR userData, CodecOutputInfo *outBuf);
 } CodecCallback;
 
 

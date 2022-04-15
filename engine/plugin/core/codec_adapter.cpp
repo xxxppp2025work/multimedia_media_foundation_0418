@@ -600,7 +600,7 @@ int32_t OnEventWrapper(UINTPTR userData, EventType event, uint32_t length, char 
     }
     return 0;
 }
-int32_t InputBufferAvailableWrapper(UINTPTR userData, CodecIoInfo *inBuf)
+int32_t InputBufferAvailableWrapper(UINTPTR userData, CodecInputInfo *inBuf)
 {
     if (userData) {
         auto ptr = reinterpret_cast<CodecAdapter*>(userData);
@@ -608,7 +608,7 @@ int32_t InputBufferAvailableWrapper(UINTPTR userData, CodecIoInfo *inBuf)
     }
     return 0;
 }
-int32_t OutputBufferAvailableWrapper(UINTPTR userData, CodecIoInfo *outBuf)
+int32_t OutputBufferAvailableWrapper(UINTPTR userData, CodecOutputInfo *outBuf)
 {
     if (userData) {
         auto ptr = reinterpret_cast<CodecAdapter*>(userData);
@@ -682,6 +682,13 @@ CodecAdapter::CodecAdapter(std::string name) : CodecPlugin(std::forward<std::str
     callback_.OnEvent = OnEventWrapper;
     callback_.InputBufferAvailable = InputBufferAvailableWrapper;
     callback_.OutputBufferAvailable = OutputBufferAvailableWrapper;
+    size_t codecBufferInfoSize = sizeof(CodecBufferInfo);
+    auto inputTmp = std::unique_ptr<uint8_t[]>(new (std::nothrow) uint8_t[codecBufferInfoSize],
+                                          std::default_delete<uint8_t[]>());
+    if (inputTmp == nullptr) {
+        MEDIA_LOG_E("ERROR_NO_MEMORY WHILE INIT cacheCodecBufferInfo_");
+    }
+    cacheCodecBufferInfo_.swap(inputTmp);
 }
 
 Plugin::Status CodecAdapter::Init()
@@ -876,49 +883,41 @@ static uint64_t Translate2PluginBufferFlagSet(uint32_t hCodecFlags)
     }
     return ret;
 }
-// ioinfo must be large enough to storage plugin buffer infos
-static void TransBuffer2CodecIoInfo(const std::shared_ptr<Plugin::Buffer>& pluginBuffer, CodecIoInfo* ioInfo,
-                                    bool clearBuffer = false)
-{
-    ioInfo->flag = Translate2HCodecBufferFlagSet(pluginBuffer->flag);
-    ioInfo->timeStamp = pluginBuffer->pts;
-    ioInfo->bufferCnt = pluginBuffer->GetMemoryCount();
-    uint8_t * ptr;
-    size_t offset;
-    size_t length;
-    size_t capability;
-    for (int cnt = 0; cnt < pluginBuffer->GetMemoryCount(); cnt++) {
-        auto mem = pluginBuffer->GetMemory(cnt);
-        if (clearBuffer) {
-            mem->Reset();
-        }
-        mem->Extract(&ptr, offset, length, capability);
-        CodecBufferInfo codecBufferInfo {
-                .type = BUFFER_TYPE_VIRTUAL,
-                .buf = reinterpret_cast<intptr_t>(ptr),
-                .offset = static_cast<uint32_t>(offset),
-                .length = static_cast<uint32_t>(length),
-                .capacity = static_cast<uint32_t>(capability),
-        };
-        ioInfo->buffer[cnt] = codecBufferInfo;
-    }
-}
 
-static bool PatchBufferWithIoInfo(const std::shared_ptr<Plugin::Buffer>& pluginBuffer, const CodecIoInfo& ioInfo)
+static bool PatchBufferWithIoInfo(const std::shared_ptr<Plugin::Buffer>& pluginBuffer, const CodecInputInfo& inInfo)
 {
-    if (pluginBuffer->GetMemoryCount() != ioInfo.bufferCnt) {
+    if (pluginBuffer->GetMemoryCount() != inInfo.bufferCnt) {
         MEDIA_LOG_W("cannot apply path when size of buffer and info are not matched");
         return false;
     }
-    pluginBuffer->flag = Translate2PluginBufferFlagSet(ioInfo.flag);
-    pluginBuffer->pts = ioInfo.timeStamp;
+    pluginBuffer->flag = Translate2PluginBufferFlagSet(inInfo.flag);
+    pluginBuffer->pts = inInfo.timeStamp;
     for (uint32_t cnt = 0; cnt < pluginBuffer->GetMemoryCount(); cnt++) {
-        auto tmp = ioInfo.buffer[cnt];
-        if (tmp.type != BUFFER_TYPE_VIRTUAL) {
+        auto tmp = inInfo.buffers;
+        if (tmp->type != BUFFER_TYPE_VIRTUAL) {
             MEDIA_LOG_E("only support virtual memory buffer");
             return false;
         }
-        pluginBuffer->GetMemory(cnt)->Patch(tmp.offset, tmp.length);
+        pluginBuffer->GetMemory(cnt)->Patch(tmp->offset, tmp->length);
+    }
+    return true;
+}
+
+static bool PatchBufferWithIoInfo(const std::shared_ptr<Plugin::Buffer>& pluginBuffer, const CodecOutputInfo& outInfo)
+{
+    if (pluginBuffer->GetMemoryCount() != outInfo.bufferCnt) {
+        MEDIA_LOG_W("cannot apply path when size of buffer and info are not matched");
+        return false;
+    }
+    pluginBuffer->flag = Translate2PluginBufferFlagSet(outInfo.flag);
+    pluginBuffer->pts = outInfo.timeStamp;
+    for (uint32_t cnt = 0; cnt < pluginBuffer->GetMemoryCount(); cnt++) {
+        auto tmp = outInfo.buffers;
+        if (tmp->type != BUFFER_TYPE_VIRTUAL) {
+            MEDIA_LOG_E("only support virtual memory buffer");
+            return false;
+        }
+        pluginBuffer->GetMemory(cnt)->Patch(tmp->offset, tmp->length);
     }
     return true;
 }
@@ -930,12 +929,12 @@ Status CodecAdapter::QueueInputBuffer(const std::shared_ptr<Plugin::Buffer> &inp
         MEDIA_LOG_E("empty input buffer without eos flag");
         return Status::ERROR_INVALID_DATA;
     }
-    auto res = UpdateCodecIoInfo(cacheInputIoInfo_, cacheInputIoInfoSize_, inputBuffer);
+    auto res = UpdateCodecInInfo(cacheInputIoInfo_, cacheInputIoInfoSize_, inputBuffer);
     if (res != Status::OK) {
         return res;
     }
-    auto info = reinterpret_cast<CodecIoInfo*>(cacheInputIoInfo_.get());
-    TransBuffer2CodecIoInfo(inputBuffer, info);
+    auto info = reinterpret_cast<CodecInputInfo*>(cacheInputIoInfo_.get());
+    TransBuffer2CodecInputInfo(inputBuffer, info, false);
     int32_t ret = CODEC_ERR_INVALID_OP;
     {
         if (handle_ && hCodec_->QueueInput) {
@@ -953,7 +952,7 @@ Status CodecAdapter::DequeueInputBuffer(std::shared_ptr<Plugin::Buffer> &inputBu
 {
     int32_t ret = CODEC_ERR_INVALID_OP;
     // todo should fix this
-    CodecIoInfo ioInfo;
+    CodecInputInfo ioInfo;
     {
         if (handle_ && hCodec_->DequeInput) {
             // todo how to allocate memory for ioinfo when buffer cnt is unknown
@@ -961,7 +960,7 @@ Status CodecAdapter::DequeueInputBuffer(std::shared_ptr<Plugin::Buffer> &inputBu
         }
     }
     if (ret == CODEC_SUCCESS) {
-        return FindThenPatchBuffer(inputBuffer, &ioInfo);
+        return FindThenPatchInBuffer(inputBuffer, &ioInfo);
     }
     return TranslateRets(ret);
 }
@@ -971,13 +970,13 @@ Status CodecAdapter::QueueOutputBuffer(const std::shared_ptr<Plugin::Buffer> &ou
     if (outputBuffers == nullptr || outputBuffers->IsEmpty()) {
         return Status::ERROR_INVALID_PARAMETER;
     }
-    auto res = UpdateCodecIoInfo(cacheQueueOutputIoInfo_, cacheQueueOutputIoInfoSize_, outputBuffers);
+    auto res = UpdateCodecOutInfo(cacheQueueOutputIoInfo_, cacheQueueOutputIoInfoSize_, outputBuffers);
     if (res != Status::OK) {
         return res;
     }
-    UpdateCodecIoInfo(cacheDequeueOutputIoInfo_, cacheDequeueOutputIoInfoSize_, outputBuffers);
-    auto info = reinterpret_cast<CodecIoInfo*>(cacheQueueOutputIoInfo_.get());
-    TransBuffer2CodecIoInfo(outputBuffers, info, true);
+    UpdateCodecOutInfo(cacheDequeueOutputIoInfo_, cacheDequeueOutputIoInfoSize_, outputBuffers);
+    auto info = reinterpret_cast<CodecOutputInfo*>(cacheQueueOutputIoInfo_.get());
+    TransBuffer2CodecOutputInfo(outputBuffers, info, true);
     int32_t ret = CODEC_ERR_INVALID_OP;
     {
         if (handle_ && hCodec_->QueueOutput) {
@@ -986,7 +985,7 @@ Status CodecAdapter::QueueOutputBuffer(const std::shared_ptr<Plugin::Buffer> &ou
     }
     if (ret == CODEC_SUCCESS) {
         // todo we should keep output buffer inside in case of releasing?
-        bufferMap_.Insert(reinterpret_cast<uint8_t *>(info->buffer[0].buf), outputBuffers);
+        bufferMap_.Insert(reinterpret_cast<uint8_t *>(info->buffers->buf), outputBuffers);
     }
     return SendOutputBuffer();
 }
@@ -997,7 +996,7 @@ Status CodecAdapter::SendOutputBuffer()
     int32_t timeoutMs = 0;
     Status status = Status::OK;
     int32_t ret = CODEC_ERR_INVALID_OP;
-    auto ioInfo = reinterpret_cast<CodecIoInfo *>(cacheQueueOutputIoInfo_.get());
+    auto ioInfo = reinterpret_cast<CodecOutputInfo *>(cacheQueueOutputIoInfo_.get());
     {
         if (handle_ && hCodec_->DequeueOutput) {
             // todo how to allocate memory for ioinfo when buffer cnt is unknown
@@ -1005,7 +1004,7 @@ Status CodecAdapter::SendOutputBuffer()
         }
     }
     if (ret == CODEC_SUCCESS) {
-        status = FindThenPatchBuffer(outputBuffers, ioInfo);
+        status = FindThenPatchOutBuffer(outputBuffers, ioInfo);
         pluginDataCallback_->OnOutputBufferDone(outputBuffers);
         return status;
     }
@@ -1036,14 +1035,14 @@ int32_t CodecAdapter::OnEvent(EventType event, uint32_t length, char *eventData)
     return 0;
 }
 
-int32_t CodecAdapter::InputBufferAvailable(CodecIoInfo *inBuf)
+int32_t CodecAdapter::InputBufferAvailable(CodecInputInfo *inBuf)
 {
     if (inBuf == nullptr) {
         return CODEC_ERR_INVALID_OP;
     }
     if (pluginDataCallback_) {
         std::shared_ptr<Plugin::Buffer> inputBuffer;
-        if (FindThenPatchBuffer(inputBuffer, inBuf) == Status::OK) {
+        if (FindThenPatchInBuffer(inputBuffer, inBuf) == Status::OK) {
             pluginDataCallback_->OnInputBufferDone(inputBuffer);
         } else {
             return CODEC_ERR_UNKNOWN;
@@ -1052,14 +1051,14 @@ int32_t CodecAdapter::InputBufferAvailable(CodecIoInfo *inBuf)
     return CODEC_SUCCESS;
 }
 
-int32_t CodecAdapter::OutputBufferAvailable(CodecIoInfo *outBuf)
+int32_t CodecAdapter::OutputBufferAvailable(CodecOutputInfo *outBuf)
 {
     if (outBuf == nullptr) {
         return CODEC_ERR_INVALID_OP;
     }
     if (pluginDataCallback_) {
         std::shared_ptr<Plugin::Buffer> outputBuffer;
-        if (FindThenPatchBuffer(outputBuffer, outBuf) == Status::OK) {
+        if (FindThenPatchOutBuffer(outputBuffer, outBuf) == Status::OK) {
             pluginDataCallback_->OnOutputBufferDone(outputBuffer);
         } else {
             return CODEC_ERR_UNKNOWN;
@@ -1068,30 +1067,116 @@ int32_t CodecAdapter::OutputBufferAvailable(CodecIoInfo *outBuf)
     return CODEC_SUCCESS;
 }
 
-Status CodecAdapter::UpdateCodecIoInfo(std::unique_ptr<uint8_t[]>& cacheInfo, size_t& ioInfoSize,
+Status CodecAdapter::UpdateCodecInInfo(std::unique_ptr<uint8_t[]>& cacheInfo, size_t& inInfoSize,
                                        const std::shared_ptr<Buffer>& buffer)
 {
-    size_t codecIoInfoSize = sizeof(CodecIoInfo) + buffer->GetMemoryCount() * sizeof(CodecBufferInfo);
-    if (codecIoInfoSize > ioInfoSize) {
+    size_t codecIoInfoSize = sizeof(CodecInputInfo) + buffer->GetMemoryCount() * sizeof(CodecBufferInfo);
+    if (codecIoInfoSize > inInfoSize) {
         auto tmp = std::unique_ptr<uint8_t[]>(new (std::nothrow) uint8_t[codecIoInfoSize],
                                               std::default_delete<uint8_t[]>());
         if (tmp == nullptr) {
             return Status::ERROR_NO_MEMORY;
         }
         cacheInfo.swap(tmp);
-        ioInfoSize = codecIoInfoSize;
+        inInfoSize = codecIoInfoSize;
     }
     return Status::OK;
 }
 
-Status CodecAdapter::FindThenPatchBuffer(std::shared_ptr<Plugin::Buffer>& buffer, const CodecIoInfo* ioInfo)
+Status CodecAdapter::UpdateCodecOutInfo(std::unique_ptr<uint8_t[]>& cacheInfo, size_t& outInfoSize,
+                                       const std::shared_ptr<Buffer>& buffer)
 {
-    auto tmp = bufferMap_.Erase(reinterpret_cast<const uint8_t*>(ioInfo->buffer[0].buf));
+    size_t codecIoInfoSize = sizeof(CodecOutputInfo) + buffer->GetMemoryCount() * sizeof(CodecBufferInfo);
+    if (codecIoInfoSize > outInfoSize) {
+        auto tmp = std::unique_ptr<uint8_t[]>(new (std::nothrow) uint8_t[codecIoInfoSize],
+                                              std::default_delete<uint8_t[]>());
+        if (tmp == nullptr) {
+            return Status::ERROR_NO_MEMORY;
+        }
+        cacheInfo.swap(tmp);
+        outInfoSize = codecIoInfoSize;
+    }
+    return Status::OK;
+}
+
+// inputInfo must be large enough to storage plugin buffer infos
+void CodecAdapter::TransBuffer2CodecInputInfo(const std::shared_ptr<Plugin::Buffer>& pluginBuffer,
+                                              CodecInputInfo* inputInfo,
+                                              bool clearBuffer)
+{
+    inputInfo->flag = Translate2HCodecBufferFlagSet(pluginBuffer->flag);
+    inputInfo->timeStamp = pluginBuffer->pts;
+    inputInfo->bufferCnt = pluginBuffer->GetMemoryCount();
+    uint8_t * ptr;
+    size_t offset;
+    size_t length;
+    size_t capability;
+    for (int cnt = 0; cnt < pluginBuffer->GetMemoryCount(); cnt++) {
+        auto mem = pluginBuffer->GetMemory(cnt);
+        if (clearBuffer) {
+            mem->Reset();
+        }
+        mem->Extract(&ptr, offset, length, capability);
+        inputInfo->buffers = UpdateCodecBufferInfo(ptr, offset, length, capability);
+    }
+}
+
+// outputInfo must be large enough to storage plugin buffer infos
+void CodecAdapter::TransBuffer2CodecOutputInfo(const std::shared_ptr<Plugin::Buffer>& pluginBuffer,
+                                               CodecOutputInfo* outputInfo,
+                                               bool clearBuffer = false)
+{
+    outputInfo->flag = Translate2HCodecBufferFlagSet(pluginBuffer->flag);
+    outputInfo->timeStamp = pluginBuffer->pts;
+    outputInfo->bufferCnt = pluginBuffer->GetMemoryCount();
+    uint8_t * ptr;
+    size_t offset;
+    size_t length;
+    size_t capability;
+    for (int cnt = 0; cnt < pluginBuffer->GetMemoryCount(); cnt++) {
+        auto mem = pluginBuffer->GetMemory(cnt);
+        if (clearBuffer) {
+            mem->Reset();
+        }
+        mem->Extract(&ptr, offset, length, capability);
+        outputInfo->buffers = UpdateCodecBufferInfo(ptr, offset, length, capability);
+    }
+}
+
+CodecBufferInfo* CodecAdapter::UpdateCodecBufferInfo(uint8_t* outPtr, size_t offset, size_t length, size_t capability)
+{
+    auto cacheCodecBufferInfo = reinterpret_cast<CodecBufferInfo*>(cacheCodecBufferInfo_.get());
+    cacheCodecBufferInfo->type = BUFFER_TYPE_VIRTUAL;
+    cacheCodecBufferInfo->buf = reinterpret_cast<intptr_t>(outPtr);
+    cacheCodecBufferInfo->offset = static_cast<uint32_t>(offset);
+    cacheCodecBufferInfo->length = static_cast<uint32_t>(length);
+    cacheCodecBufferInfo->capacity = static_cast<uint32_t>(capability);
+    return cacheCodecBufferInfo;
+}
+
+Status CodecAdapter::FindThenPatchInBuffer(std::shared_ptr<Plugin::Buffer>& buffer, const CodecInputInfo* inInfo)
+{
+    auto tmp = bufferMap_.Erase(reinterpret_cast<const uint8_t*>(inInfo->buffers->buf));
     if (tmp == nullptr) {
         MEDIA_LOG_W("dequeue an unknown buffer");
         return Status::ERROR_AGAIN;
     }
-    if (!PatchBufferWithIoInfo(tmp, *ioInfo)) {
+    if (!PatchBufferWithIoInfo(tmp, *inInfo)) {
+        MEDIA_LOG_E("failed to patch plugin buffer");
+        return Status::ERROR_UNKNOWN;
+    }
+    buffer = tmp;
+    return Status::OK;
+}
+
+Status CodecAdapter::FindThenPatchOutBuffer(std::shared_ptr<Plugin::Buffer>& buffer, const CodecOutputInfo* outInfo)
+{
+    auto tmp = bufferMap_.Erase(reinterpret_cast<const uint8_t*>(outInfo->buffers->buf));
+    if (tmp == nullptr) {
+        MEDIA_LOG_W("dequeue an unknown buffer");
+        return Status::ERROR_AGAIN;
+    }
+    if (!PatchBufferWithIoInfo(tmp, *outInfo)) {
         MEDIA_LOG_E("failed to patch plugin buffer");
         return Status::ERROR_UNKNOWN;
     }

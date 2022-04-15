@@ -335,19 +335,19 @@ static int32_t CodecFlush(CODEC_HANDLETYPE handle)
 {
     CAST_HANDLE_AND_CALL(handle, Flush);
 }
-static int32_t CodecQueueInput(CODEC_HANDLETYPE handle, const CodecIoInfo* inputData, uint32_t timeoutMs)
+static int32_t CodecQueueInput(CODEC_HANDLETYPE handle, const CodecInputInfo* inputData, uint32_t timeoutMs)
 {
     CAST_HANDLE_AND_CALL(handle, QueueInput, inputData, timeoutMs);
 }
-static int32_t CodecDequeInput(CODEC_HANDLETYPE handle, uint32_t timeoutMs, CodecIoInfo* inputData)
+static int32_t CodecDequeInput(CODEC_HANDLETYPE handle, uint32_t timeoutMs, CodecInputInfo* inputData)
 {
     CAST_HANDLE_AND_CALL(handle, DequeueInput, timeoutMs, inputData);
 }
-static int32_t CodecQueueOutput(CODEC_HANDLETYPE handle, CodecIoInfo* outInfo, uint32_t timeoutMs, int releaseFenceFd)
+static int32_t CodecQueueOutput(CODEC_HANDLETYPE handle, CodecOutputInfo* outInfo, uint32_t timeoutMs, int releaseFenceFd)
 {
     CAST_HANDLE_AND_CALL(handle, QueueOutput, outInfo, timeoutMs, releaseFenceFd);
 }
-static int32_t CodecDequeueOutput(CODEC_HANDLETYPE handle, uint32_t timeoutMs, int* acquireFd, CodecIoInfo* outInfo)
+static int32_t CodecDequeueOutput(CODEC_HANDLETYPE handle, uint32_t timeoutMs, int* acquireFd, CodecOutputInfo* outInfo)
 {
     CAST_HANDLE_AND_CALL(handle, DequeueOutput, timeoutMs, acquireFd, outInfo);
 }
@@ -356,9 +356,9 @@ static int32_t CodecSetCallback(CODEC_HANDLETYPE handle, const CodecCallback* cb
     return -1;
 }
 
-void CopyIoInfo(const CodecIoInfo* src, CodecIoInfo* dest)
+void CopyIoInfo(const CodecOutputInfo* src, CodecOutputInfo* dest)
 {
-    size_t realLength = sizeof(CodecIoInfo) + src->bufferCnt * sizeof(CodecBufferInfo);
+    size_t realLength = sizeof(CodecOutputInfo) + src->bufferCnt * sizeof(CodecBufferInfo);
     memcpy_s(dest, realLength, src, realLength);
 }
 
@@ -496,7 +496,7 @@ int32_t AuFfmpegDecoder::Flush()
     return CODEC_SUCCESS;
 }
 
-int32_t AuFfmpegDecoder::QueueInput(const CodecIoInfo *inputData, uint32_t timeoutMs)
+int32_t AuFfmpegDecoder::QueueInput(const CodecInputInfo *inputData, uint32_t timeoutMs)
 {
     if (inputData != nullptr && inputData->bufferCnt == 0 && ((inputData->flag & STREAM_FLAG_EOS) == 0)) {
         MEDIA_LOG_E("empty input buffer without eos flag");
@@ -510,12 +510,12 @@ int32_t AuFfmpegDecoder::QueueInput(const CodecIoInfo *inputData, uint32_t timeo
         return SendBufferLocked(inputData);
     }
 }
-int32_t AuFfmpegDecoder::DequeueInput(uint32_t timeoutMs, CodecIoInfo* inputData)
+int32_t AuFfmpegDecoder::DequeueInput(uint32_t timeoutMs, CodecInputInfo* inputData)
 {
     return CODEC_SUCCESS;
 }
 
-int32_t AuFfmpegDecoder::SendBufferLocked(const CodecIoInfo *inputData)
+int32_t AuFfmpegDecoder::SendBufferLocked(const CodecInputInfo *inputData)
 {
     AVPacket packet;
     bool eos = false;
@@ -523,10 +523,10 @@ int32_t AuFfmpegDecoder::SendBufferLocked(const CodecIoInfo *inputData)
         // eos buffer
         eos = true;
     } else {
-        auto bufferInfo = inputData->buffer[0];
-        auto ptr = reinterpret_cast<uint8_t *>(bufferInfo.buf);
-        size_t bufferLength = bufferInfo.length;
-        size_t bufferOffset = bufferInfo.offset;
+        auto bufferInfo = inputData->buffers;
+        auto ptr = reinterpret_cast<uint8_t *>(bufferInfo->buf);
+        size_t bufferLength = bufferInfo->length;
+        size_t bufferOffset = bufferInfo->offset;
         // pad to data if needed
         if (bufferLength % AV_INPUT_BUFFER_PADDING_SIZE != 0) {
             if (paddedBufferSize_ < bufferLength + AV_INPUT_BUFFER_PADDING_SIZE) {
@@ -558,7 +558,7 @@ int32_t AuFfmpegDecoder::SendBufferLocked(const CodecIoInfo *inputData)
     }
 }
 
-int32_t AuFfmpegDecoder::QueueOutput(CodecIoInfo *outInfo, uint32_t timeoutMs, int releaseFenceFd)
+int32_t AuFfmpegDecoder::QueueOutput(CodecOutputInfo *outInfo, uint32_t timeoutMs, int releaseFenceFd)
 {
     if (outInfo == nullptr) {
         return CODEC_ERR_INVALID_PARAMETER;
@@ -567,7 +567,7 @@ int32_t AuFfmpegDecoder::QueueOutput(CodecIoInfo *outInfo, uint32_t timeoutMs, i
     return CODEC_SUCCESS;
 }
 
-int32_t AuFfmpegDecoder::DequeueOutput(uint32_t timeoutMs, int *acquireFd, CodecIoInfo *outInfo)
+int32_t AuFfmpegDecoder::DequeueOutput(uint32_t timeoutMs, int *acquireFd, CodecOutputInfo *outInfo)
 {
     auto ret = ReceiveBuffer();
     CopyIoInfo(outBuffer_, outInfo);
@@ -592,8 +592,8 @@ int32_t AuFfmpegDecoder::ReceiveBufferLocked()
         status = WriteToBuffer(outBuffer_);
     } else if (ret == AVERROR_EOF) {
         MEDIA_LOG_I("eos received");
-        outBuffer_->buffer[0].offset = 0;
-        outBuffer_->buffer[0].length = 0;
+        outBuffer_->buffers->offset = 0;
+        outBuffer_->buffers->length = 0;
         outBuffer_->flag = STREAM_FLAG_EOS;
         status = CODEC_SUCCESS;
     } else if (ret == AVERROR(EAGAIN)) {
@@ -606,20 +606,20 @@ int32_t AuFfmpegDecoder::ReceiveBufferLocked()
     return status;
 }
 
-int32_t AuFfmpegDecoder::WriteToBuffer(CodecIoInfo* inputData)
+int32_t AuFfmpegDecoder::WriteToBuffer(CodecOutputInfo* inputData)
 {
     int32_t channels = cachedFrame_->channels;
     int32_t samples = cachedFrame_->nb_samples;
     auto sampleFormat = static_cast<AVSampleFormat>(cachedFrame_->format);
     int32_t bytePerSample = GetWidth(sampleFormat);
     int32_t outputSize = samples * bytePerSample * channels;
-    auto ioInfoMem = inputData->buffer[0];
-    if (ioInfoMem.capacity < outputSize) {
+    auto ioInfoMem = inputData->buffers;
+    if (ioInfoMem->capacity < outputSize) {
         MEDIA_LOG_W("output buffer size is not enough");
         return CODEC_ERR_NO_MEMORY;
     }
 
-    auto destPtr = reinterpret_cast<uint8_t*>(inputData->buffer[0].buf);
+    auto destPtr = reinterpret_cast<uint8_t*>(inputData->buffers->buf);
     if (av_sample_fmt_is_planar(avCodecContext_->sample_fmt)) {
         int32_t planarSize = outputSize / channels;
         for (size_t idx = 0; idx < channels; idx++) {
@@ -629,9 +629,9 @@ int32_t AuFfmpegDecoder::WriteToBuffer(CodecIoInfo* inputData)
         memcpy_s(destPtr, outputSize, cachedFrame_->data[0], outputSize);
     }
     inputData->bufferCnt = 1;
-    inputData->buffer[0].offset = 0;
-    inputData->buffer[0].length = outputSize;
-    inputData->buffer[0].type = BUFFER_TYPE_VIRTUAL;
+    inputData->buffers->offset = 0;
+    inputData->buffers->length = outputSize;
+    inputData->buffers->type = BUFFER_TYPE_VIRTUAL;
     inputData->timeStamp = static_cast<uint64_t>(cachedFrame_->pts);
     return CODEC_SUCCESS;
 }

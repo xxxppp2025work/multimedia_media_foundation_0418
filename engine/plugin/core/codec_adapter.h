@@ -75,14 +75,24 @@ private:
     // hcodec callbacks
     friend int32_t OnEventWrapper(UINTPTR userData, EventType event, uint32_t length, char eventData[]);
     int32_t OnEvent(EventType event, uint32_t length, char eventData[]);
-    friend int32_t InputBufferAvailableWrapper(UINTPTR userData, CodecIoInfo *inBuf);
-    int32_t InputBufferAvailable(CodecIoInfo *inBuf);
-    friend int32_t OutputBufferAvailableWrapper(UINTPTR userData, CodecIoInfo *outBuf);
-    int32_t OutputBufferAvailable(CodecIoInfo *outBuf);
+    friend int32_t InputBufferAvailableWrapper(UINTPTR userData, CodecInputInfo *inBuf);
+    int32_t InputBufferAvailable(CodecInputInfo *inBuf);
+    friend int32_t OutputBufferAvailableWrapper(UINTPTR userData, CodecOutputInfo *outBuf);
+    int32_t OutputBufferAvailable(CodecOutputInfo *outBuf);
 
-    static Status UpdateCodecIoInfo(std::unique_ptr<uint8_t[]>& cacheInfo, size_t& ioInfoSize,
+    static Status UpdateCodecInInfo(std::unique_ptr<uint8_t[]>& cacheInfo, size_t& inInfoSize,
                                     const std::shared_ptr<Buffer>& buffer);
-    Status FindThenPatchBuffer(std::shared_ptr<Plugin::Buffer>& buffer, const CodecIoInfo* ioInfo);
+    static Status UpdateCodecOutInfo(std::unique_ptr<uint8_t[]>& cacheInfo, size_t& outInfoSize,
+                                    const std::shared_ptr<Buffer>& buffer);
+    void TransBuffer2CodecInputInfo(const std::shared_ptr<Plugin::Buffer>& pluginBuffer,
+                                    CodecInputInfo* inputInfo,
+                                    bool clearBuffer);
+    void TransBuffer2CodecOutputInfo(const std::shared_ptr<Plugin::Buffer>& pluginBuffer,
+                                     CodecOutputInfo* outputInfo,
+                                     bool clearBuffer);
+    CodecBufferInfo* UpdateCodecBufferInfo(uint8_t* outPtr, size_t offset, size_t length, size_t capability);
+    Status FindThenPatchInBuffer(std::shared_ptr<Plugin::Buffer>& buffer, const CodecInputInfo* inInfo);
+    Status FindThenPatchOutBuffer(std::shared_ptr<Plugin::Buffer>& buffer, const CodecOutputInfo* outInfo);
 
     class ProtectedAddrBufferMap{
         public:
@@ -127,14 +137,16 @@ private:
     DataCallback* pluginDataCallback_;
 
     // cache
-    std::unique_ptr<uint8_t[]> cacheInputIoInfo_{};
-    size_t cacheInputIoInfoSize_{0};
+    std::unique_ptr<uint8_t[]> cacheInputIoInfo_ {};
+    size_t cacheInputIoInfoSize_ {0};
 
-    std::unique_ptr<uint8_t[]> cacheQueueOutputIoInfo_{};
-    size_t cacheQueueOutputIoInfoSize_{0};
+    std::unique_ptr<uint8_t[]> cacheQueueOutputIoInfo_ {};
+    size_t cacheQueueOutputIoInfoSize_ {0};
 
-    std::unique_ptr<uint8_t[]> cacheDequeueOutputIoInfo_{};
-    size_t cacheDequeueOutputIoInfoSize_{0};
+    std::unique_ptr<uint8_t[]> cacheDequeueOutputIoInfo_ {};
+    size_t cacheDequeueOutputIoInfoSize_ {0};
+
+    std::unique_ptr<uint8_t[]> cacheCodecBufferInfo_ {};
 
     ProtectedAddrBufferMap bufferMap_ {};
 

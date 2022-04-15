@@ -35,10 +35,10 @@ typedef struct {
     int32_t (*Start)(CODEC_HANDLETYPE handle);
     int32_t (*Stop)(CODEC_HANDLETYPE handle);
     int32_t (*Flush)(CODEC_HANDLETYPE handle);
-    int32_t (*QueueInput)(CODEC_HANDLETYPE handle, const CodecIoInfo* inputData, uint32_t timeoutMs);
-    int32_t (*DequeInput)(CODEC_HANDLETYPE handle, uint32_t timeoutMs, CodecIoInfo* inputData);
-    int32_t (*QueueOutput)(CODEC_HANDLETYPE handle, CodecIoInfo* outInfo, uint32_t timeoutMs, int releaseFenceFd);
-    int32_t (*DequeueOutput)(CODEC_HANDLETYPE handle, uint32_t timeoutMs, int* acquireFd, CodecIoInfo* outInfo);
+    int32_t (*QueueInput)(CODEC_HANDLETYPE handle, const CodecInputInfo* inputData, uint32_t timeoutMs);
+    int32_t (*DequeInput)(CODEC_HANDLETYPE handle, uint32_t timeoutMs, CodecInputInfo* inputData);
+    int32_t (*QueueOutput)(CODEC_HANDLETYPE handle, CodecOutputInfo* outInfo, uint32_t timeoutMs, int releaseFenceFd);
+    int32_t (*DequeueOutput)(CODEC_HANDLETYPE handle, uint32_t timeoutMs, int* acquireFd, CodecOutputInfo* outInfo);
     int32_t (*SetCallback)(CODEC_HANDLETYPE handle, const CodecCallback* cb, UINTPTR instance);
     int32_t codecRank;
     LicenseType codecLicense;
@@ -58,10 +58,10 @@ static int32_t CodecGetParameter(CODEC_HANDLETYPE handle, Param* params, int par
 static int32_t CodecStart(CODEC_HANDLETYPE handle); \
 static int32_t CodecStop(CODEC_HANDLETYPE handle); \
 static int32_t CodecFlush(CODEC_HANDLETYPE handle); \
-static int32_t CodecQueueInput(CODEC_HANDLETYPE handle, const CodecIoInfo* inputData, uint32_t timeoutMs); \
-static int32_t CodecDequeInput(CODEC_HANDLETYPE handle, uint32_t timeoutMs, CodecIoInfo* inputData); \
-static int32_t CodecQueueOutput(CODEC_HANDLETYPE handle, CodecIoInfo* outInfo, uint32_t timeoutMs, int releaseFenceFd); \
-static int32_t CodecDequeueOutput(CODEC_HANDLETYPE handle, uint32_t timeoutMs, int* acquireFd, CodecIoInfo* outInfo); \
+static int32_t CodecQueueInput(CODEC_HANDLETYPE handle, const CodecInputInfo* inputData, uint32_t timeoutMs); \
+static int32_t CodecDequeInput(CODEC_HANDLETYPE handle, uint32_t timeoutMs, CodecInputInfo* inputData); \
+static int32_t CodecQueueOutput(CODEC_HANDLETYPE handle, CodecOutputInfo* outInfo, uint32_t timeoutMs, int releaseFenceFd); \
+static int32_t CodecDequeueOutput(CODEC_HANDLETYPE handle, uint32_t timeoutMs, int* acquireFd, CodecOutputInfo* outInfo); \
 static int32_t CodecSetCallback(CODEC_HANDLETYPE handle, const CodecCallback* cb, UINTPTR instance); \
 static OHOS::Media::Plugin::HCodec PLUGIN_PASTE(HCodec_, storeName) = { \
     .Init = CodecInit, \
