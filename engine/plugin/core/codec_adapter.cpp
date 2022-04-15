@@ -771,18 +771,6 @@ Plugin::Status CodecAdapter::Prepare()
     return Status::OK;
 }
 
-Plugin::Status CodecAdapter::Reset()
-{
-    int32_t res = CODEC_ERR_INVALID_OP;
-    {
-//        OSAL::ScopedLock lock(handleMutex_);
-        if (handle_ && hCodec_->Reset) {
-            res = hCodec_->Reset(handle_);
-        }
-    }
-    return TranslateRets(res);
-}
-
 Plugin::Status CodecAdapter::Start()
 {
     int32_t res = CODEC_ERR_INVALID_OP;

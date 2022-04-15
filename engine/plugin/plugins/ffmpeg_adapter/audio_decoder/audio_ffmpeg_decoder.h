@@ -42,7 +42,6 @@ public:
     int32_t GetParameter(Param* params, int paramCnt);
     int32_t Start();
     int32_t Stop();
-    int32_t Reset();
     int32_t Flush();
     int32_t QueueInput(const CodecIoInfo* inputData, uint32_t timeoutMs);
     int32_t DequeueInput(uint32_t timeoutMs, CodecIoInfo* inputData);

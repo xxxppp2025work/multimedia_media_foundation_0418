@@ -331,10 +331,6 @@ static int32_t CodecStop(CODEC_HANDLETYPE handle)
 {
     CAST_HANDLE_AND_CALL(handle, Stop);
 }
-static int32_t CodecReset(CODEC_HANDLETYPE handle)
-{
-    CAST_HANDLE_AND_CALL(handle, Reset);
-}
 static int32_t CodecFlush(CODEC_HANDLETYPE handle)
 {
     CAST_HANDLE_AND_CALL(handle, Flush);
@@ -456,19 +452,6 @@ int32_t AuFfmpegDecoder::SetParameter(const Param *params, int paramCnt)
         }
     }
     return 0;
-}
-
-int32_t AuFfmpegDecoder::Reset()
-{
-    OSAL::ScopedLock lock(avMutex_);
-    if (avCodecContext_ == nullptr) {
-        return CODEC_SUCCESS;
-    }
-    avCodecContext_->channels = 0;
-    avCodecContext_->sample_rate = 0;
-    avCodecContext_->bit_rate = 0;
-    avCodecContext_->sample_fmt = AV_SAMPLE_FMT_NONE;
-    return CODEC_SUCCESS;
 }
 
 int32_t AuFfmpegDecoder::GetParameter(Param* params, int paramCnt)

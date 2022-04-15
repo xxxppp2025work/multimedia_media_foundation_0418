@@ -34,7 +34,6 @@ typedef struct {
     int32_t (*GetParameter)(CODEC_HANDLETYPE handle, Param* params, int paramCnt);
     int32_t (*Start)(CODEC_HANDLETYPE handle);
     int32_t (*Stop)(CODEC_HANDLETYPE handle);
-    int32_t (*Reset)(CODEC_HANDLETYPE handle);
     int32_t (*Flush)(CODEC_HANDLETYPE handle);
     int32_t (*QueueInput)(CODEC_HANDLETYPE handle, const CodecIoInfo* inputData, uint32_t timeoutMs);
     int32_t (*DequeInput)(CODEC_HANDLETYPE handle, uint32_t timeoutMs, CodecIoInfo* inputData);
@@ -58,7 +57,6 @@ static int32_t CodecSetParameter(CODEC_HANDLETYPE handle, const Param* params, i
 static int32_t CodecGetParameter(CODEC_HANDLETYPE handle, Param* params, int paramCnt); \
 static int32_t CodecStart(CODEC_HANDLETYPE handle); \
 static int32_t CodecStop(CODEC_HANDLETYPE handle); \
-static int32_t CodecReset(CODEC_HANDLETYPE handle); \
 static int32_t CodecFlush(CODEC_HANDLETYPE handle); \
 static int32_t CodecQueueInput(CODEC_HANDLETYPE handle, const CodecIoInfo* inputData, uint32_t timeoutMs); \
 static int32_t CodecDequeInput(CODEC_HANDLETYPE handle, uint32_t timeoutMs, CodecIoInfo* inputData); \
@@ -77,7 +75,6 @@ static OHOS::Media::Plugin::HCodec PLUGIN_PASTE(HCodec_, storeName) = { \
     .GetParameter = CodecGetParameter, \
     .Start = CodecStart, \
     .Stop = CodecStop, \
-    .Reset = CodecReset, \
     .Flush = CodecFlush, \
     .QueueInput = CodecQueueInput, \
     .DequeInput = CodecDequeInput, \

@@ -41,8 +41,6 @@ public:
 
     Plugin::Status Prepare() override;
 
-    Plugin::Status Reset() override;
-
     Plugin::Status Start() override;
 
     Plugin::Status Stop() override;
