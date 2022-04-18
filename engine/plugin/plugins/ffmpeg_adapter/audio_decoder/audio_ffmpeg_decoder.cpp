@@ -331,9 +331,9 @@ static int32_t CodecStop(CODEC_HANDLETYPE handle)
 {
     CAST_HANDLE_AND_CALL(handle, Stop);
 }
-static int32_t CodecFlush(CODEC_HANDLETYPE handle)
+static int32_t CodecFlush(CODEC_HANDLETYPE handle, DirectionType directType)
 {
-    CAST_HANDLE_AND_CALL(handle, Flush);
+    CAST_HANDLE_AND_CALL(handle, Flush, directType);
 }
 static int32_t CodecQueueInput(CODEC_HANDLETYPE handle, const CodecInputInfo* inputData, uint32_t timeoutMs)
 {
@@ -487,8 +487,9 @@ int32_t AuFfmpegDecoder::Stop()
     return ret;
 }
 
-int32_t AuFfmpegDecoder::Flush()
+int32_t AuFfmpegDecoder::Flush(DirectionType directType)
 {
+    (void)directType;
     OSAL::ScopedLock lock(avMutex_);
     if (avCodecContext_ != nullptr) {
         avcodec_flush_buffers(avCodecContext_.get());

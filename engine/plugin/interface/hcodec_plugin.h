@@ -34,7 +34,7 @@ typedef struct {
     int32_t (*GetParameter)(CODEC_HANDLETYPE handle, Param* params, int paramCnt);
     int32_t (*Start)(CODEC_HANDLETYPE handle);
     int32_t (*Stop)(CODEC_HANDLETYPE handle);
-    int32_t (*Flush)(CODEC_HANDLETYPE handle);
+    int32_t (*Flush)(CODEC_HANDLETYPE handle, DirectionType directType);
     int32_t (*QueueInput)(CODEC_HANDLETYPE handle, const CodecInputInfo* inputData, uint32_t timeoutMs);
     int32_t (*DequeInput)(CODEC_HANDLETYPE handle, uint32_t timeoutMs, CodecInputInfo* inputData);
     int32_t (*QueueOutput)(CODEC_HANDLETYPE handle, CodecOutputInfo* outInfo, uint32_t timeoutMs, int releaseFenceFd);
@@ -57,7 +57,7 @@ static int32_t CodecSetParameter(CODEC_HANDLETYPE handle, const Param* params, i
 static int32_t CodecGetParameter(CODEC_HANDLETYPE handle, Param* params, int paramCnt); \
 static int32_t CodecStart(CODEC_HANDLETYPE handle); \
 static int32_t CodecStop(CODEC_HANDLETYPE handle); \
-static int32_t CodecFlush(CODEC_HANDLETYPE handle); \
+static int32_t CodecFlush(CODEC_HANDLETYPE handle, DirectionType directType); \
 static int32_t CodecQueueInput(CODEC_HANDLETYPE handle, const CodecInputInfo* inputData, uint32_t timeoutMs); \
 static int32_t CodecDequeInput(CODEC_HANDLETYPE handle, uint32_t timeoutMs, CodecInputInfo* inputData); \
 static int32_t CodecQueueOutput(CODEC_HANDLETYPE handle, CodecOutputInfo* outInfo, uint32_t timeoutMs, int releaseFenceFd); \

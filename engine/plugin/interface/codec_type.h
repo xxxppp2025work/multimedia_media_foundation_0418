@@ -472,6 +472,14 @@ typedef struct {
     int (*OutputBufferAvailable)(UINTPTR userData, CodecOutputInfo *outBuf);
 } CodecCallback;
 
+/**
+ * @brief Enumerates input and output types.
+ */
+typedef enum {
+    INPUT_TYPE,  /**< Input */
+    OUTPUT_TYPE, /**< Output */
+    ALL_TYPE,    /**< Input and output */
+} DirectionType;
 
 /**
  * @brief Enumerates codec error types.

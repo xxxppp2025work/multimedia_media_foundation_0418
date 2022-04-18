@@ -42,7 +42,7 @@ public:
     int32_t GetParameter(Param* params, int paramCnt);
     int32_t Start();
     int32_t Stop();
-    int32_t Flush();
+    int32_t Flush(DirectionType directType);
     int32_t QueueInput(const CodecInputInfo* inputData, uint32_t timeoutMs);
     int32_t DequeueInput(uint32_t timeoutMs, CodecInputInfo* inputData);
     int32_t QueueOutput(CodecOutputInfo* outInfo, uint32_t timeoutMs, int releaseFenceFd);

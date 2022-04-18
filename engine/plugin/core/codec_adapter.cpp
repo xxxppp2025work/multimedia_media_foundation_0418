@@ -1016,7 +1016,7 @@ Status CodecAdapter::Flush()
     int32_t ret = CODEC_ERR_INVALID_OP;
     {
         if (handle_ && hCodec_->Flush) {
-            ret = hCodec_->Flush(handle_);
+            ret = hCodec_->Flush(handle_, ALL_TYPE);
         } else {
             ret = CODEC_SUCCESS;
         }
