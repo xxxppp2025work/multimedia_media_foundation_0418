@@ -287,8 +287,10 @@ int32_t CodecGetCapability(AvCodecMime mime, CodecType type, uint32_t Codecflags
 {
     return -1;
 }
-int32_t CodecCreate(const char* name, CODEC_HANDLETYPE* handle)
+int32_t CodecCreate(const char* name, const Param* attr, int len, CODEC_HANDLETYPE* handle)
 {
+    (void)attr;
+    (void)len;
     if (g_codecMap.count(name) == 0) {
         return CODEC_ERR_INVALID_PARAMETER;
     }

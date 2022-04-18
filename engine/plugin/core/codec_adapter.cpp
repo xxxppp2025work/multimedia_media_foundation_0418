@@ -753,7 +753,7 @@ Status CodecAdapter::CreateCodecHandle()
     int32_t res;
     {
 //        OSAL::ScopedLock lock(handleMutex_);
-        res = hCodec_->Create(codecName.c_str(), &handle_);
+        res = hCodec_->Create(codecName.c_str(), param_, 0, &handle_);
         if (res == CODEC_SUCCESS && hCodec_->SetCallback) {
             hCodec_->SetCallback(handle_, &callback_, reinterpret_cast<UINTPTR>(this));
         }

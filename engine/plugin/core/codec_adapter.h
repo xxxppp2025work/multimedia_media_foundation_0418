@@ -133,8 +133,7 @@ private:
     //
     ::CodecCallback callback_{};
 
-//    std::weak_ptr<DataCallback> pluginDataCallback_;
-    DataCallback* pluginDataCallback_;
+    DataCallback* pluginDataCallback_ {};
 
     // cache
     std::unique_ptr<uint8_t[]> cacheInputIoInfo_ {};
@@ -150,6 +149,7 @@ private:
 
     ProtectedAddrBufferMap bufferMap_ {};
 
+    Param* param_ {};
 };
 } // namespace Plugin
 } // namespace Media
