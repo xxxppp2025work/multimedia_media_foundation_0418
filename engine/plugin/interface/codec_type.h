@@ -482,6 +482,14 @@ typedef enum {
 } DirectionType;
 
 /**
+ * @brief Enumerates allocation types.
+ */
+typedef enum {
+    INTERNAL, /**< Internal */
+    EXTERNAL, /**< External */
+} BufferMode;
+
+/**
  * @brief Enumerates codec error types.
  */
 enum {

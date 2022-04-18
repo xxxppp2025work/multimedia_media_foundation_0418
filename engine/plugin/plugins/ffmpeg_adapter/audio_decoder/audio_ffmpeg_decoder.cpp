@@ -311,7 +311,7 @@ static int32_t CodecDestroy(CODEC_HANDLETYPE handle)
     }
     return CODEC_SUCCESS;
 }
-static int32_t CodecSetPortMode(CODEC_HANDLETYPE handle, AllocateBufferMode mode, BufferType type)
+static int32_t CodecSetPortMode(CODEC_HANDLETYPE handle, DirectionType type, BufferMode mode)
 {
     return -1;
 }

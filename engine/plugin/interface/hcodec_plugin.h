@@ -29,7 +29,7 @@ typedef struct {
     int32_t (*GetCapability)(AvCodecMime mime, CodecType type, uint32_t flags, CodecCapbility* cap);
     int32_t (*Create)(const char* name, CODEC_HANDLETYPE* handle);
     int32_t (*Destroy)(CODEC_HANDLETYPE handle);
-    int32_t (*SetPortMode)(CODEC_HANDLETYPE handle, AllocateBufferMode mode, BufferType type);
+    int32_t (*SetPortMode)(CODEC_HANDLETYPE handle, DirectionType type, BufferMode mode);
     int32_t (*SetParameter)(CODEC_HANDLETYPE handle, const Param* params, int paramCnt);
     int32_t (*GetParameter)(CODEC_HANDLETYPE handle, Param* params, int paramCnt);
     int32_t (*Start)(CODEC_HANDLETYPE handle);
@@ -52,7 +52,7 @@ static int32_t CodecEnumerateCapability(uint32_t index, CodecCapbility* cap); \
 static int32_t CodecGetCapability(AvCodecMime mime, CodecType type, uint32_t flags, CodecCapbility* cap); \
 static int32_t CodecCreate(const char* name, CODEC_HANDLETYPE* handle); \
 static int32_t CodecDestroy(CODEC_HANDLETYPE handle); \
-static int32_t CodecSetPortMode(CODEC_HANDLETYPE handle, AllocateBufferMode mode, BufferType type); \
+static int32_t CodecSetPortMode(CODEC_HANDLETYPE handle, DirectionType type, BufferMode mode); \
 static int32_t CodecSetParameter(CODEC_HANDLETYPE handle, const Param* params, int paramCnt); \
 static int32_t CodecGetParameter(CODEC_HANDLETYPE handle, Param* params, int paramCnt); \
 static int32_t CodecStart(CODEC_HANDLETYPE handle); \
