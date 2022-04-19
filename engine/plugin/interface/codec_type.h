@@ -244,16 +244,6 @@ typedef struct {
 /**
  * @brief Describes input information.
  */
-//typedef struct {
-//    int64_t    timeStamp;      /**< Input timestamp */
-//    uint32_t   flag;           /**< Input flag. For details, see {@link StreamFlagType}. */
-//    uint32_t   bufferCnt;      /**< Number of buffers */
-//    CodecBufferInfo buffer[0]; /**< Pointer to the buffer description. For details, see {@link CodecBufferInfo}. */
-//} CodecIoInfo;
-
-/**
- * @brief Describes input information.
- */
 typedef struct {
     uint32_t   bufferCnt;     /**< Number of buffers */
     CodecBufferInfo *buffers; /**< Pointer to the buffer description. For details, see {@link CodecBufferInfo}. */
