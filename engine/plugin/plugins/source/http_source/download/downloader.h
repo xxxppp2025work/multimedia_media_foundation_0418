@@ -49,7 +49,8 @@ struct HeaderInfo {
         isChunked = info->isChunked;
     }
 
-    size_t GetFileContentLength() const {
+    size_t GetFileContentLength() const
+    {
         if (fileContentLen > 0) {
             return fileContentLen;
         }
@@ -66,10 +67,16 @@ using StatusCallbackFunc = std::function<void(DownloadStatus, int32_t)>;
 
 class DownloadRequest {
 public:
-    DownloadRequest(const std::string& url, DataSaveFunc saveData, StatusCallbackFunc statusCallback);
-    size_t GetFileContentLength() const;
-    void SaveHeader(const HeaderInfo* header);
-    bool IsChunked() const;
+    DownloadRequest(const std::string& url, HeaderSaveFunc saveHeader, DataSaveFunc saveData,
+                    StatusCallbackFunc statusCallback) : url_(url),
+                    saveHeader_(std::move(saveHeader)),
+                    saveData_(std::move(saveData)),
+                    statusCallback_(std::move(statusCallback)) {}
+
+    size_t GetFileContentLength() const
+    {
+        return headerInfo_.GetFileContentLength();
+    }
 private:
     void WaitHeaderUpdated() const;
 

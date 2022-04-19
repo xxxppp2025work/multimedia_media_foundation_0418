@@ -25,6 +25,7 @@
 #include "interface/source_plugin.h"
 #include "interface/video_sink_plugin.h"
 #include "interface/output_sink_plugin.h"
+#include "../foundation/log.h"
 
 using namespace OHOS::Media::Plugin;
 
@@ -434,7 +435,8 @@ void PluginRegister::PrintRegisteredPluginInfo()
     for (auto it : registerData->registerTable) {
         auto plugins = it.second;
         for (auto plugin : plugins) {
-            printf("plugin name is %s, plugin belong to package %s\n", plugin.first.c_str(), plugin.second->packageDef->name.c_str());
+            MEDIA_LOG_I("plugin name is " PUBLIC_LOG_S "plugin belong to package" PUBLIC_LOG_S,
+                        plugin.first.c_str(), plugin.second->packageDef->name.c_str());
         }
     }
 }
