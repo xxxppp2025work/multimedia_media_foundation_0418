@@ -33,10 +33,10 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace Ffmpeg {
-class AuFfmpegDecoder {
+class AudioFfmpegDecoder {
 public:
-    explicit AuFfmpegDecoder(std::shared_ptr<const AVCodec> codec);
-    ~AuFfmpegDecoder();
+    explicit AudioFfmpegDecoder(std::shared_ptr<const AVCodec> codec);
+    ~AudioFfmpegDecoder();
     int32_t Init();
     int32_t SetParameter(const Param* params, int paramCnt);
     int32_t GetParameter(Param* params, int paramCnt);
@@ -47,7 +47,6 @@ public:
     int32_t DequeueInput(uint32_t timeoutMs, CodecInputInfo* inputData);
     int32_t QueueOutput(CodecOutputInfo* outInfo, uint32_t timeoutMs, int releaseFenceFd);
     int32_t DequeueOutput(uint32_t timeoutMs, int* acquireFd, CodecOutputInfo* outInfo);
-
 
 private:
     template<typename T>

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_CORE_CODEC_REGISTER_H
-#define HISTREAMER_PLUGIN_CORE_CODEC_REGISTER_H
+#ifndef HISTREAMER_PLUGIN_CORE_CODEC_ADAPTER_REGISTER_H
+#define HISTREAMER_PLUGIN_CORE_CODEC_ADAPTER_REGISTER_H
 
 #include "plugin/interface/hcodec_plugin.h"
 
@@ -34,19 +34,18 @@ RegisterOneCodecStore(reg, #storeName, PLUGIN_PASTE(GetHCodec_, storeName)())
 #define UNREGISTER_CODEC_STORE(storeName) \
 UnRegisterOneCodecStore(#storeName)
 
-CODEC_STORE_DECLARE(ffmpeg);
+CODEC_STORE_DECLARE(HdiTest_Ffmpeg);
 
 void RegisterStaticCodecStores(std::shared_ptr<OHOS::Media::Plugin::Register> reg)
 {
-    REGISTER_CODEC_STORE(ffmpeg, reg);
+    REGISTER_CODEC_STORE(HdiTest_Ffmpeg, reg);
 }
 
 void UnRegisterStaticCodecStore()
 {
-    UNREGISTER_CODEC_STORE(ffmpeg);
+    UNREGISTER_CODEC_STORE(HdiTest_Ffmpeg);
 }
-
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_CORE_CODEC_REGISTER_H
+#endif // HISTREAMER_PLUGIN_CORE_CODEC_ADAPTER_REGISTER_H

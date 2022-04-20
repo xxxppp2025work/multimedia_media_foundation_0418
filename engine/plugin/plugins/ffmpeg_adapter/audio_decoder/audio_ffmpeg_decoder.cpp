@@ -15,9 +15,9 @@
 
 #define HST_LOG_TAG "Hdi_Ff_Au_Decoder"
 
+#include "audio_ffmpeg_decoder.h"
 #include <map>
 #include <vector>
-#include "audio_ffmpeg_decoder.h"
 #include "foundation/log.h"
 #include "plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
 #include "utils/blocking_queue.h"
@@ -28,43 +28,43 @@ std::map<std::string, std::shared_ptr<const AVCodec>> g_codecMap;
 std::vector<CodecCapbility> g_allCapability;
 
 const std::map<AVCodecID, ::AvCodecMime> g_idMimeMap = {
-        {AV_CODEC_ID_MP3, ::AvCodecMime::MEDIA_MIMETYPE_AUDIO_MP3},
-        {AV_CODEC_ID_AAC, ::AvCodecMime::MEDIA_MIMETYPE_AUDIO_AAC},
+    {AV_CODEC_ID_MP3, ::AvCodecMime::MEDIA_MIMETYPE_AUDIO_MP3},
+    {AV_CODEC_ID_AAC, ::AvCodecMime::MEDIA_MIMETYPE_AUDIO_AAC},
 };
 
 // bool indicates whether decoder or not
 const std::tuple<AVMediaType, bool, ::CodecType> g_mediaTypeMap[] = {
-        {AVMediaType::AVMEDIA_TYPE_AUDIO, true, ::CodecType::AUDIO_DECODER},
-        {AVMediaType::AVMEDIA_TYPE_AUDIO, false, ::CodecType::AUDIO_ENCODER},
-        {AVMediaType::AVMEDIA_TYPE_VIDEO, true, ::CodecType::VIDEO_DECODER},
-        {AVMediaType::AVMEDIA_TYPE_VIDEO, false, ::CodecType::VIDEO_ENCODER},
+    {AVMediaType::AVMEDIA_TYPE_AUDIO, true, ::CodecType::AUDIO_DECODER},
+    {AVMediaType::AVMEDIA_TYPE_AUDIO, false, ::CodecType::AUDIO_ENCODER},
+    {AVMediaType::AVMEDIA_TYPE_VIDEO, true, ::CodecType::VIDEO_DECODER},
+    {AVMediaType::AVMEDIA_TYPE_VIDEO, false, ::CodecType::VIDEO_ENCODER},
 };
 
 const std::map<uint32_t, ::AudioSampleRate> g_sampleRateMap = {
-        {8000, ::AudioSampleRate::AUD_SAMPLE_RATE_8000},
-        {12000, ::AudioSampleRate::AUD_SAMPLE_RATE_12000},
-        {11025, ::AudioSampleRate::AUD_SAMPLE_RATE_11025},
-        {16000, ::AudioSampleRate::AUD_SAMPLE_RATE_16000},
-        {22050, ::AudioSampleRate::AUD_SAMPLE_RATE_22050},
-        {24000, ::AudioSampleRate::AUD_SAMPLE_RATE_24000},
-        {32000, ::AudioSampleRate::AUD_SAMPLE_RATE_32000},
-        {44100, ::AudioSampleRate::AUD_SAMPLE_RATE_44100},
-        {48000, ::AudioSampleRate::AUD_SAMPLE_RATE_48000},
-        {64000, ::AudioSampleRate::AUD_SAMPLE_RATE_64000},
-        {96000, ::AudioSampleRate::AUD_SAMPLE_RATE_96000},
+    {8000, ::AudioSampleRate::AUD_SAMPLE_RATE_8000},
+    {12000, ::AudioSampleRate::AUD_SAMPLE_RATE_12000},
+    {11025, ::AudioSampleRate::AUD_SAMPLE_RATE_11025},
+    {16000, ::AudioSampleRate::AUD_SAMPLE_RATE_16000},
+    {22050, ::AudioSampleRate::AUD_SAMPLE_RATE_22050},
+    {24000, ::AudioSampleRate::AUD_SAMPLE_RATE_24000},
+    {32000, ::AudioSampleRate::AUD_SAMPLE_RATE_32000},
+    {44100, ::AudioSampleRate::AUD_SAMPLE_RATE_44100},
+    {48000, ::AudioSampleRate::AUD_SAMPLE_RATE_48000},
+    {64000, ::AudioSampleRate::AUD_SAMPLE_RATE_64000},
+    {96000, ::AudioSampleRate::AUD_SAMPLE_RATE_96000},
 };
 
 const std::pair<AVSampleFormat, ::AudioSampleFormat> g_sampleFormatMap[] = {
-        {AV_SAMPLE_FMT_U8, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_U8},
-        {AV_SAMPLE_FMT_S16, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_S16},
-        {AV_SAMPLE_FMT_S32, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_S32},
-        {AV_SAMPLE_FMT_FLT, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_FLOAT},
-        {AV_SAMPLE_FMT_DBL, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_DOUBLE},
-        {AV_SAMPLE_FMT_U8P, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_U8P},
-        {AV_SAMPLE_FMT_S16P, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_S16P},
-        {AV_SAMPLE_FMT_S32P, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_S32P},
-        {AV_SAMPLE_FMT_FLTP, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_FLOATP},
-        {AV_SAMPLE_FMT_DBLP, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_DOUBLEP},
+    {AV_SAMPLE_FMT_U8, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_U8},
+    {AV_SAMPLE_FMT_S16, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_S16},
+    {AV_SAMPLE_FMT_S32, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_S32},
+    {AV_SAMPLE_FMT_FLT, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_FLOAT},
+    {AV_SAMPLE_FMT_DBL, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_DOUBLE},
+    {AV_SAMPLE_FMT_U8P, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_U8P},
+    {AV_SAMPLE_FMT_S16P, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_S16P},
+    {AV_SAMPLE_FMT_S32P, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_S32P},
+    {AV_SAMPLE_FMT_FLTP, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_FLOATP},
+    {AV_SAMPLE_FMT_DBLP, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_DOUBLEP},
 };
 
 /**
@@ -75,8 +75,8 @@ const std::pair<AVSampleFormat, ::AudioSampleFormat> g_sampleFormatMap[] = {
  * @return success to translate
  */
 template<typename T, typename U,
-        typename std::enable_if
-                <!std::is_same<typename std::decay<T>::type, typename std::decay<U>::type>::value, bool>::type = true>
+         typename std::enable_if<!std::is_same<typename std::decay<T>::type,
+         typename std::decay<U>::type>::value, bool>::type = true>
 bool Translates(const T&, U&);
 
 /**
@@ -89,8 +89,8 @@ bool Translates(const T&, U&);
  * @return
  */
 template<typename T, typename U,
-        typename std::enable_if
-                <std::is_same<typename std::decay<T>::type, typename std::decay<U>::type>::value, bool>::type = true>
+         typename std::enable_if<std::is_same<typename std::decay<T>::type,
+         typename std::decay<U>::type>::value, bool>::type = true>
 bool Translates(const T& src, U& dest)
 {
     dest = src;
@@ -161,7 +161,7 @@ void FillInAudioPortCap(AudioPortCap& portCap, const AVCodec* avCodec)
     }
     if (avCodec->channel_layouts != nullptr) {
         for (index = 0; avCodec->channel_layouts[index] != 0; ++index) {
-
+            // need to impl
         }
         // no interface for layout
     }
@@ -181,7 +181,7 @@ bool InitCapabilityByAvCodec(CodecCapbility& cap, const AVCodec* avCodec)
     for (const auto& item : g_mediaTypeMap) {
         if (std::get<0>(item) == avCodec->type && std::get<1>(item) == av_codec_is_decoder(avCodec)) {
             foundType = true;
-            codecType = std::get<2>(item);
+            codecType = std::get<2>(item); // 2
             break;
         }
     }
@@ -199,8 +199,8 @@ bool InitCapabilityByAvCodec(CodecCapbility& cap, const AVCodec* avCodec)
     cap.isSoftwareCodec = (avCodec->capabilities & AV_CODEC_CAP_HARDWARE) == 0;
     cap.capsMask = 0;
     cap.allocateMask = ALLOCATE_INPUT_BUFFER_USER | ALLOCATE_OUTPUT_BUFFER_USER;
-    cap.inputBufferNum = {1,1};
-    cap.outputBufferNum = {1,1};
+    cap.inputBufferNum = {1, 1};
+    cap.outputBufferNum = {1, 1};
     cap.bitRate = {0, INT32_MAX};
     cap.bufferSize = 1;
     FillInAudioPortCap(cap.Port.audio, avCodec);
@@ -208,37 +208,37 @@ bool InitCapabilityByAvCodec(CodecCapbility& cap, const AVCodec* avCodec)
 }
 
 uint32_t GetWidth(AVSampleFormat sampleFormat)
-    {
-        switch (sampleFormat) {
-            case AV_SAMPLE_FMT_U8P:
-            case AV_SAMPLE_FMT_U8:
-                return 1;
-            case AV_SAMPLE_FMT_S16P:
-            case AV_SAMPLE_FMT_S16:
-                return 2; // 2
-            case AV_SAMPLE_FMT_S32P:
-            case AV_SAMPLE_FMT_S32:
-            case AV_SAMPLE_FMT_FLTP:
-            case AV_SAMPLE_FMT_FLT:
-                return 4; // 4
-            case AV_SAMPLE_FMT_DBLP:
-            case AV_SAMPLE_FMT_DBL:
-            case AV_SAMPLE_FMT_S64P:
-            case AV_SAMPLE_FMT_S64:
-                return 8; // 8
-            default:
-                MEDIA_LOG_W("not supported right now");
-                return 1;
-        }
+{
+    switch (sampleFormat) {
+        case AV_SAMPLE_FMT_U8P:
+        case AV_SAMPLE_FMT_U8:
+            return 1;
+        case AV_SAMPLE_FMT_S16P:
+        case AV_SAMPLE_FMT_S16:
+            return 2; // 2
+        case AV_SAMPLE_FMT_S32P:
+        case AV_SAMPLE_FMT_S32:
+        case AV_SAMPLE_FMT_FLTP:
+        case AV_SAMPLE_FMT_FLT:
+            return 4; // 4
+        case AV_SAMPLE_FMT_DBLP:
+        case AV_SAMPLE_FMT_DBL:
+        case AV_SAMPLE_FMT_S64P:
+        case AV_SAMPLE_FMT_S64:
+            return 8; // 8
+        default:
+            MEDIA_LOG_W("not supported right now");
+            return 1;
     }
+}
 
 #define CAST_HANDLE_AND_CALL(handle, operator, ...) \
 do { \
     if (handle == nullptr) { \
     return CODEC_ERR_INVALID_PARAMETER; \
     } \
-    auto ptr = reinterpret_cast<AuFfmpegDecoder*>(handle); \
-    return ptr->operator(__VA_ARGS__);\
+    auto ptr = reinterpret_cast<AudioFfmpegDecoder*>(handle); \
+    return ptr->operator(__VA_ARGS__); \
 } while (0)
 }
 
@@ -246,7 +246,7 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace Ffmpeg {
-CODEC_STORE_DEFINITION(ffmpeg, OHOS::Media::Plugin::LicenseType::APACHE_V2, 50);
+CODEC_STORE_DEFINITION(HdiTest_Ffmpeg, OHOS::Media::Plugin::LicenseType::APACHE_V2, 50);
 
 int32_t CodecInit()
 {
@@ -258,7 +258,8 @@ int32_t CodecInit()
             continue;
         }
         if (g_idMimeMap.count(codec->id) == 0) {
-            MEDIA_LOG_D("codec %s(%s) is not supported right now", codec->name, codec->long_name);
+            MEDIA_LOG_D("codec " PUBLIC_LOG_S "(" PUBLIC_LOG_S ") is not supported right now",
+                        codec->name, codec->long_name);
             continue;
         }
         CodecCapbility codecCapability;
@@ -294,7 +295,7 @@ int32_t CodecCreate(const char* name, const Param* attr, int len, CODEC_HANDLETY
     if (g_codecMap.count(name) == 0) {
         return CODEC_ERR_INVALID_PARAMETER;
     }
-    auto tmp = new (std::nothrow) AuFfmpegDecoder(g_codecMap.find(name)->second);
+    auto tmp = new (std::nothrow) AudioFfmpegDecoder(g_codecMap.find(name)->second);
     if (tmp == nullptr) {
         return CODEC_ERR_UNKNOWN;
     }
@@ -309,7 +310,7 @@ int32_t CodecCreate(const char* name, const Param* attr, int len, CODEC_HANDLETY
 static int32_t CodecDestroy(CODEC_HANDLETYPE handle)
 {
     if (handle != nullptr) {
-        delete reinterpret_cast<AuFfmpegDecoder*>(handle);
+        delete reinterpret_cast<AudioFfmpegDecoder*>(handle);
     }
     return CODEC_SUCCESS;
 }
@@ -345,11 +346,13 @@ static int32_t CodecDequeInput(CODEC_HANDLETYPE handle, uint32_t timeoutMs, Code
 {
     CAST_HANDLE_AND_CALL(handle, DequeueInput, timeoutMs, inputData);
 }
-static int32_t CodecQueueOutput(CODEC_HANDLETYPE handle, CodecOutputInfo* outInfo, uint32_t timeoutMs, int releaseFenceFd)
+static int32_t CodecQueueOutput(CODEC_HANDLETYPE handle, CodecOutputInfo* outInfo,
+                                uint32_t timeoutMs, int releaseFenceFd)
 {
     CAST_HANDLE_AND_CALL(handle, QueueOutput, outInfo, timeoutMs, releaseFenceFd);
 }
-static int32_t CodecDequeueOutput(CODEC_HANDLETYPE handle, uint32_t timeoutMs, int* acquireFd, CodecOutputInfo* outInfo)
+static int32_t CodecDequeueOutput(CODEC_HANDLETYPE handle, uint32_t timeoutMs,
+                                  int* acquireFd, CodecOutputInfo* outInfo)
 {
     CAST_HANDLE_AND_CALL(handle, DequeueOutput, timeoutMs, acquireFd, outInfo);
 }
@@ -364,15 +367,15 @@ void CopyIoInfo(const CodecOutputInfo* src, CodecOutputInfo* dest)
     memcpy_s(dest, realLength, src, realLength);
 }
 
-AuFfmpegDecoder::AuFfmpegDecoder(std::shared_ptr<const AVCodec> codec) : avCodec_(std::move(codec)),
+AudioFfmpegDecoder::AudioFfmpegDecoder(std::shared_ptr<const AVCodec> codec) : avCodec_(std::move(codec)),
     cachedFrame_(av_frame_alloc(), [](AVFrame* fp) { av_frame_free(&fp);}) {}
 
-AuFfmpegDecoder::~AuFfmpegDecoder()
+AudioFfmpegDecoder::~AudioFfmpegDecoder()
 {
     avCodecContext_.reset();
 }
 
-int32_t AuFfmpegDecoder::Init()
+int32_t AudioFfmpegDecoder::Init()
 {
     if (avCodec_ == nullptr) {
         return CODEC_ERR_INVALID_OP;
@@ -404,7 +407,7 @@ int32_t AuFfmpegDecoder::Init()
 }
 
 template<typename T>
-bool AuFfmpegDecoder::FindInParameterThenAssign(T& target, ParamKey key, const Param* param, int paramCnt)
+bool AudioFfmpegDecoder::FindInParameterThenAssign(T& target, ParamKey key, const Param* param, int paramCnt)
 {
     bool ret = false;
     for (int cnt = 0; cnt < paramCnt; cnt++) {
@@ -414,12 +417,12 @@ bool AuFfmpegDecoder::FindInParameterThenAssign(T& target, ParamKey key, const P
         }
     }
     if (!ret) {
-        MEDIA_LOG_W("param key %d is not found or size not match", key);
+        MEDIA_LOG_W("param key " PUBLIC_LOG_D32 " is not found or size not match", key);
     }
     return ret;
 }
 
-int32_t AuFfmpegDecoder::SetParameter(const Param *params, int paramCnt)
+int32_t AudioFfmpegDecoder::SetParameter(const Param *params, int paramCnt)
 {
     if (params == nullptr || paramCnt <= 0) {
         return CODEC_ERR_INVALID_PARAMETER;
@@ -456,12 +459,12 @@ int32_t AuFfmpegDecoder::SetParameter(const Param *params, int paramCnt)
     return 0;
 }
 
-int32_t AuFfmpegDecoder::GetParameter(Param* params, int paramCnt)
+int32_t AudioFfmpegDecoder::GetParameter(Param* params, int paramCnt)
 {
     return -1;
 }
 
-int32_t AuFfmpegDecoder::Start()
+int32_t AudioFfmpegDecoder::Start()
 {
     OSAL::ScopedLock lock(avMutex_);
     if (avCodecContext_ == nullptr) {
@@ -469,27 +472,27 @@ int32_t AuFfmpegDecoder::Start()
     }
     auto res = avcodec_open2(avCodecContext_.get(), avCodec_.get(), nullptr);
     if (res != 0) {
-        MEDIA_LOG_E("avcodec open error %s when start decoder ", AVStrError(res).c_str());
+        MEDIA_LOG_E("avcodec open error " PUBLIC_LOG_S " when start decoder ", AVStrError(res).c_str());
         return CODEC_ERR_UNKNOWN;
     }
     return 0;
 }
 
-int32_t AuFfmpegDecoder::Stop()
+int32_t AudioFfmpegDecoder::Stop()
 {
     OSAL::ScopedLock lock(avMutex_);
     int32_t ret = CODEC_SUCCESS;
     if (avCodecContext_ != nullptr) {
         auto res = avcodec_close(avCodecContext_.get());
         if (res != 0) {
-            MEDIA_LOG_E("avcodec close error %s when stop decoder", AVStrError(res).c_str());
+            MEDIA_LOG_E("avcodec close error " PUBLIC_LOG_S " when stop decoder", AVStrError(res).c_str());
             ret = CODEC_ERR_UNKNOWN;
         }
     }
     return ret;
 }
 
-int32_t AuFfmpegDecoder::Flush(DirectionType directType)
+int32_t AudioFfmpegDecoder::Flush(DirectionType directType)
 {
     (void)directType;
     OSAL::ScopedLock lock(avMutex_);
@@ -499,7 +502,7 @@ int32_t AuFfmpegDecoder::Flush(DirectionType directType)
     return CODEC_SUCCESS;
 }
 
-int32_t AuFfmpegDecoder::QueueInput(const CodecInputInfo *inputData, uint32_t timeoutMs)
+int32_t AudioFfmpegDecoder::QueueInput(const CodecInputInfo *inputData, uint32_t timeoutMs)
 {
     if (inputData != nullptr && inputData->bufferCnt == 0 && ((inputData->flag & STREAM_FLAG_EOS) == 0)) {
         MEDIA_LOG_E("empty input buffer without eos flag");
@@ -513,12 +516,12 @@ int32_t AuFfmpegDecoder::QueueInput(const CodecInputInfo *inputData, uint32_t ti
         return SendBufferLocked(inputData);
     }
 }
-int32_t AuFfmpegDecoder::DequeueInput(uint32_t timeoutMs, CodecInputInfo* inputData)
+int32_t AudioFfmpegDecoder::DequeueInput(uint32_t timeoutMs, CodecInputInfo* inputData)
 {
     return CODEC_SUCCESS;
 }
 
-int32_t AuFfmpegDecoder::SendBufferLocked(const CodecInputInfo *inputData)
+int32_t AudioFfmpegDecoder::SendBufferLocked(const CodecInputInfo *inputData)
 {
     AVPacket packet;
     bool eos = false;
@@ -535,7 +538,7 @@ int32_t AuFfmpegDecoder::SendBufferLocked(const CodecInputInfo *inputData)
             if (paddedBufferSize_ < bufferLength + AV_INPUT_BUFFER_PADDING_SIZE) {
                 paddedBufferSize_ = bufferLength + AV_INPUT_BUFFER_PADDING_SIZE;
                 paddedBuffer_.reserve(paddedBufferSize_);
-                MEDIA_LOG_I("increase padded buffer size to %zu", paddedBufferSize_);
+                MEDIA_LOG_I("increase padded buffer size to " PUBLIC_LOG_ZU, paddedBufferSize_);
             }
             paddedBuffer_.assign(ptr + bufferOffset, ptr + bufferLength);
             paddedBuffer_.insert(paddedBuffer_.end(), AV_INPUT_BUFFER_PADDING_SIZE, 0);
@@ -556,12 +559,12 @@ int32_t AuFfmpegDecoder::SendBufferLocked(const CodecInputInfo *inputData)
     } else if (ret == AVERROR(EAGAIN)) {
         return CODEC_ERR_AGAIN;
     } else {
-        MEDIA_LOG_E("send buffer error %s", AVStrError(ret).c_str());
+        MEDIA_LOG_E("send buffer error " PUBLIC_LOG_S, AVStrError(ret).c_str());
         return CODEC_ERR_UNKNOWN;
     }
 }
 
-int32_t AuFfmpegDecoder::QueueOutput(CodecOutputInfo *outInfo, uint32_t timeoutMs, int releaseFenceFd)
+int32_t AudioFfmpegDecoder::QueueOutput(CodecOutputInfo *outInfo, uint32_t timeoutMs, int releaseFenceFd)
 {
     if (outInfo == nullptr) {
         return CODEC_ERR_INVALID_PARAMETER;
@@ -570,14 +573,14 @@ int32_t AuFfmpegDecoder::QueueOutput(CodecOutputInfo *outInfo, uint32_t timeoutM
     return CODEC_SUCCESS;
 }
 
-int32_t AuFfmpegDecoder::DequeueOutput(uint32_t timeoutMs, int *acquireFd, CodecOutputInfo *outInfo)
+int32_t AudioFfmpegDecoder::DequeueOutput(uint32_t timeoutMs, int *acquireFd, CodecOutputInfo *outInfo)
 {
     auto ret = ReceiveBuffer();
     CopyIoInfo(outBuffer_, outInfo);
     return ret;
 }
 
-int32_t AuFfmpegDecoder::ReceiveBuffer()
+int32_t AudioFfmpegDecoder::ReceiveBuffer()
 {
     OSAL::ScopedLock lock(avMutex_);
     if (avCodecContext_ == nullptr) {
@@ -586,7 +589,7 @@ int32_t AuFfmpegDecoder::ReceiveBuffer()
     return ReceiveBufferLocked();
 }
 
-int32_t AuFfmpegDecoder::ReceiveBufferLocked()
+int32_t AudioFfmpegDecoder::ReceiveBufferLocked()
 {
     int32_t status;
     auto ret = avcodec_receive_frame(avCodecContext_.get(), cachedFrame_.get());
@@ -602,14 +605,14 @@ int32_t AuFfmpegDecoder::ReceiveBufferLocked()
     } else if (ret == AVERROR(EAGAIN)) {
         status = CODEC_ERR_AGAIN;
     } else {
-        MEDIA_LOG_E("audio decoder receive error: %s", AVStrError(ret).c_str());
+        MEDIA_LOG_E("audio decoder receive error: " PUBLIC_LOG_S, AVStrError(ret).c_str());
         status = CODEC_ERR_UNKNOWN;
     }
     av_frame_unref(cachedFrame_.get());
     return status;
 }
 
-int32_t AuFfmpegDecoder::WriteToBuffer(CodecOutputInfo* inputData)
+int32_t AudioFfmpegDecoder::WriteToBuffer(CodecOutputInfo* inputData)
 {
     int32_t channels = cachedFrame_->channels;
     int32_t samples = cachedFrame_->nb_samples;
@@ -626,10 +629,10 @@ int32_t AuFfmpegDecoder::WriteToBuffer(CodecOutputInfo* inputData)
     if (av_sample_fmt_is_planar(avCodecContext_->sample_fmt)) {
         int32_t planarSize = outputSize / channels;
         for (size_t idx = 0; idx < channels; idx++) {
-            memcpy_s(destPtr+ idx* planarSize, planarSize, cachedFrame_->extended_data[idx], planarSize);
+            (void)memcpy_s(destPtr+ idx* planarSize, planarSize, cachedFrame_->extended_data[idx], planarSize);
         }
     } else {
-        memcpy_s(destPtr, outputSize, cachedFrame_->data[0], outputSize);
+        (void)memcpy_s(destPtr, outputSize, cachedFrame_->data[0], outputSize);
     }
     inputData->bufferCnt = 1;
     inputData->buffers->offset = 0;

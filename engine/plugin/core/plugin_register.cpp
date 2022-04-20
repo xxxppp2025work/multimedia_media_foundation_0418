@@ -18,7 +18,7 @@
 #include <dirent.h>
 
 #include "all_plugin_static.h"
-#include "codec_register.h"
+#include "codec_adapter_register.h"
 #include "foundation/log.h"
 #include "interface/audio_sink_plugin.h"
 #include "interface/codec_plugin.h"
@@ -438,8 +438,8 @@ void PluginRegister::PrintRegisteredPluginInfo()
     for (auto it : registerData->registerTable) {
         auto plugins = it.second;
         for (auto plugin : plugins) {
-            MEDIA_LOG_I("Plugin " PUBLIC_LOG_S " belongs to package " PUBLIC_LOG_S, plugin.first.c_str(),
-                        plugin.second->packageDef->name.c_str());
+            MEDIA_LOG_I("Plugin " PUBLIC_LOG_S " belongs to package " PUBLIC_LOG_S,
+                        plugin.first.c_str(), plugin.second->packageDef->name.c_str());
         }
     }
 }

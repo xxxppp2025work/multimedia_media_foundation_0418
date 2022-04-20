@@ -60,8 +60,10 @@ static int32_t CodecStop(CODEC_HANDLETYPE handle); \
 static int32_t CodecFlush(CODEC_HANDLETYPE handle, DirectionType directType); \
 static int32_t CodecQueueInput(CODEC_HANDLETYPE handle, const CodecInputInfo* inputData, uint32_t timeoutMs); \
 static int32_t CodecDequeInput(CODEC_HANDLETYPE handle, uint32_t timeoutMs, CodecInputInfo* inputData); \
-static int32_t CodecQueueOutput(CODEC_HANDLETYPE handle, CodecOutputInfo* outInfo, uint32_t timeoutMs, int releaseFenceFd); \
-static int32_t CodecDequeueOutput(CODEC_HANDLETYPE handle, uint32_t timeoutMs, int* acquireFd, CodecOutputInfo* outInfo); \
+static int32_t CodecQueueOutput(CODEC_HANDLETYPE handle, CodecOutputInfo* outInfo,                        \
+                                uint32_t timeoutMs, int releaseFenceFd); \
+static int32_t CodecDequeueOutput(CODEC_HANDLETYPE handle, uint32_t timeoutMs, \
+                                  int* acquireFd, CodecOutputInfo* outInfo); \
 static int32_t CodecSetCallback(CODEC_HANDLETYPE handle, const CodecCallback* cb, UINTPTR instance); \
 static OHOS::Media::Plugin::HCodec PLUGIN_PASTE(HCodec_, storeName) = { \
     .Init = CodecInit, \

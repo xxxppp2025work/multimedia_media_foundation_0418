@@ -25,7 +25,7 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 Status RegisterOneCodecStore(const std::shared_ptr<OHOS::Media::Plugin::Register>& reg, const std::string& storeName,
-                           const HCodec* hCodec);
+                             const HCodec* hCodec);
 void UnRegisterOneCodecStore(const std::string& storeName);
 
 class HCodecStub;
@@ -94,44 +94,44 @@ private:
     Status FindThenPatchInBuffer(std::shared_ptr<Plugin::Buffer>& buffer, const CodecInputInfo* inInfo);
     Status FindThenPatchOutBuffer(std::shared_ptr<Plugin::Buffer>& buffer, const CodecOutputInfo* outInfo);
 
-    class ProtectedAddrBufferMap{
-        public:
-            ProtectedAddrBufferMap() = default;
-            void Insert(const uint8_t* ptr, const std::shared_ptr<Buffer>& buffer)
-            {
-                OSAL::ScopedLock lock(mutex_);
-                storage_.insert({ptr, buffer});
-            }
+    class ProtectedAddrBufferMap {
+    public:
+        ProtectedAddrBufferMap() = default;
+        void Insert(const uint8_t* ptr, const std::shared_ptr<Buffer>& buffer)
+        {
+            OSAL::ScopedLock lock(mutex_);
+            storage_.insert({ptr, buffer});
+        }
 
-            std::shared_ptr<Buffer> Erase(const uint8_t* ptr)
-            {
-                OSAL::ScopedLock lock(mutex_);
-                auto ite = storage_.find(ptr);
-                if (ite == storage_.end()) {
-                    return nullptr;
-                } else {
-                    return ite->second;
-                }
+        std::shared_ptr<Buffer> Erase(const uint8_t* ptr)
+        {
+            OSAL::ScopedLock lock(mutex_);
+            auto ite = storage_.find(ptr);
+            if (ite == storage_.end()) {
+                return nullptr;
+            } else {
+                return ite->second;
             }
+        }
 
-            void Clear()
-            {
-                OSAL::ScopedLock lock(mutex_);
-                storage_.clear();
-            }
-        private:
-            OSAL::Mutex mutex_;
-            std::map<const uint8_t*, std::shared_ptr<Buffer>> storage_;
+        void Clear()
+        {
+            OSAL::ScopedLock lock(mutex_);
+            storage_.clear();
+        }
+    private:
+        OSAL::Mutex mutex_;
+        std::map<const uint8_t*, std::shared_ptr<Buffer>> storage_;
     };
 private:
-    std::shared_ptr<Plugin::HCodec> hCodec_{};
-    std::shared_ptr<Plugin::HCodecStub> stub_{};
+    std::shared_ptr<Plugin::HCodec> hCodec_ {};
+    std::shared_ptr<Plugin::HCodecStub> stub_ {};
 
 //    OSAL::Mutex handleMutex_{};
-    CODEC_HANDLETYPE handle_{nullptr};
+    CODEC_HANDLETYPE handle_ {nullptr};
 
     //
-    ::CodecCallback callback_{};
+    ::CodecCallback callback_ {};
 
     DataCallback* pluginDataCallback_ {};
 

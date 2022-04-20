@@ -15,9 +15,10 @@
 
 #define HST_LOG_TAG "PluginLoader"
 
+#include "codec_adapter.h"
+#include "foundation/log.h"
 #include "plugin_loader.h"
 #include "plugin/interface/hcodec_plugin.h"
-#include "codec_adapter.h"
 
 #if defined(WIN32) || defined(_WIN32) || defined(__WIN32__)
 #include <Windows.h>
@@ -47,9 +48,7 @@ std::shared_ptr<PluginLoader> PluginLoader::Create(const std::string& name, cons
         return {};
     }
     void* handler = LoadPluginFile(path);
-    if (handler == nullptr) {
-        return {};
-    }
+    FALSE_RETURN_V(handler != nullptr, {});
     auto res = CheckSymbol(handler, name);
     if (res == nullptr) {
         res = CheckCodecSymbol(handler, name);
