@@ -84,6 +84,12 @@ std::unique_ptr<IAVCodecListEngine> HstEngineFactory::CreateAVCodecListEngine()
     MEDIA_LOG_W("CreateAVCodecListEngine not supported now, return nullptr.");
     return nullptr;
 }
+
+std::unique_ptr<IAVMuxerEngine> HstEngineFactory::CreateAVMuxerEngine()
+{
+    MEDIA_LOG_W("CreateAVMuxerEngine not supported now, return nullptr.");
+    return nullptr;
+}
 }  // namespace Media
 }  // namespace OHOS
 
