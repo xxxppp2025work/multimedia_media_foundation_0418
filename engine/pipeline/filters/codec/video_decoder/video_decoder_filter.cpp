@@ -76,9 +76,9 @@ ErrorCode VideoDecoderFilter::Start()
 ErrorCode VideoDecoderFilter::Stop()
 {
     MEDIA_LOG_D("video decoder stop start.");
-    ErrorCode errorCode = CodecFilterBase::Stop();
+    FAIL_RETURN(CodecFilterBase::Stop());
     MEDIA_LOG_D("video decoder stop end.");
-    return errorCode;
+    return ErrorCode::SUCCESS;
 }
 
 void VideoDecoderFilter::FlushStart()
@@ -99,9 +99,9 @@ void VideoDecoderFilter::FlushEnd()
 bool VideoDecoderFilter::Configure(const std::string &inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta)
 {
     PROFILE_BEGIN("audio decoder configure begin");
-    bool ret = CodecFilterBase::Configure(inPort, upstreamMeta);
+    FALSE_RETURN_V(CodecFilterBase::Configure(inPort, upstreamMeta), false);
     PROFILE_END("audio decoder configure end");
-    return ret;
+    return true;
 }
 
 ErrorCode VideoDecoderFilter::PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset)

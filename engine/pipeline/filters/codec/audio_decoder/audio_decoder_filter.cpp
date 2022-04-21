@@ -73,9 +73,9 @@ ErrorCode AudioDecoderFilter::Start()
 ErrorCode AudioDecoderFilter::Stop()
 {
     MEDIA_LOG_D("audio decoder stop start.");
-    ErrorCode errorCode = CodecFilterBase::Stop();
+    FAIL_RETURN(CodecFilterBase::Stop());
     MEDIA_LOG_D("audio decoder stop end.");
-    return errorCode;
+    return ErrorCode::SUCCESS;
 }
 
 bool AudioDecoderFilter::Negotiate(const std::string& inPort,
@@ -93,9 +93,9 @@ bool AudioDecoderFilter::Negotiate(const std::string& inPort,
 bool AudioDecoderFilter::Configure(const std::string &inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta)
 {
     PROFILE_BEGIN("audio decoder configure begin");
-    bool ret = CodecFilterBase::Configure(inPort, upstreamMeta);
+    FALSE_RETURN_V(CodecFilterBase::Configure(inPort, upstreamMeta), false);
     PROFILE_END("audio decoder configure end");
-    return ret;
+    return true;
 }
 
 ErrorCode AudioDecoderFilter::PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset)
