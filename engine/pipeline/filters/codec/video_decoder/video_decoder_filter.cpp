@@ -62,7 +62,7 @@ VideoDecoderFilter::~VideoDecoderFilter()
 ErrorCode VideoDecoderFilter::Prepare()
 {
     MEDIA_LOG_I("video decoder prepare called.");
-    (void)codecMode_->SetBufferPoolSize(static_cast<uint32_t>(DEFAULT_IN_BUFFER_POOL_SIZE),
+    codecMode_->SetBufferPoolSize(static_cast<uint32_t>(DEFAULT_IN_BUFFER_POOL_SIZE),
                                   static_cast<uint32_t>(DEFAULT_OUT_BUFFER_POOL_SIZE));
     (void)codecMode_->Prepare();
     return CodecFilterBase::Prepare();
@@ -125,7 +125,7 @@ bool VideoDecoderFilter::Negotiate(const std::string& inPort,
                                    Plugin::TagMap& downstreamParams)
 {
     bool ret = CodecFilterBase::Negotiate(inPort, upstreamCap, negotiatedCap, upstreamParams, downstreamParams);
-    codecMode_->Init(plugin_, outPorts_);
+    FAIL_LOG(codecMode_->Init(plugin_, outPorts_));
     MEDIA_LOG_D("video decoder negotiate end");
     return ret;
 }

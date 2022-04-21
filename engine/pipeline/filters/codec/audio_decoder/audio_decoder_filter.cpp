@@ -58,7 +58,7 @@ ErrorCode AudioDecoderFilter::Prepare()
 {
     MEDIA_LOG_I("audio decoder prepare called.");
 #ifndef OHOH_LITE
-    (void)codecMode_->SetBufferPoolSize(static_cast<uint32_t>(DEFAULT_IN_BUFFER_POOL_SIZE),
+    codecMode_->SetBufferPoolSize(static_cast<uint32_t>(DEFAULT_IN_BUFFER_POOL_SIZE),
                                   static_cast<uint32_t>(DEFAULT_OUT_BUFFER_POOL_SIZE));
 #endif
     (void)codecMode_->Prepare();
@@ -85,7 +85,7 @@ bool AudioDecoderFilter::Negotiate(const std::string& inPort,
                                    Plugin::TagMap& downstreamParams)
 {
     bool ret = CodecFilterBase::Negotiate(inPort, upstreamCap, negotiatedCap, upstreamParams, downstreamParams);
-    codecMode_->Init(plugin_, outPorts_);
+    FAIL_LOG(codecMode_->Init(plugin_, outPorts_));
     return ret;
 }
 
