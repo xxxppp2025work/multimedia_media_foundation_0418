@@ -32,7 +32,7 @@ public:
 
     ErrorCode Init(std::shared_ptr<Plugin::Codec>& plugin, std::vector<POutPort>& outPorts);
 
-    virtual ErrorCode Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta);
+    virtual ErrorCode Configure();
 
     virtual ErrorCode PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset) = 0;
 

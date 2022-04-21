@@ -280,6 +280,7 @@ ErrorCode CodecFilterBase::ConfigureToStartPluginLocked(const std::shared_ptr<co
     MEDIA_LOG_D("CodecFilterBase configure called");
     FAIL_RETURN_MSG(ConfigPluginWithMeta(*plugin_, *meta), "configure decoder plugin error");
     FAIL_RETURN_MSG(AllocateOutputBuffers(meta), "Alloc output buffers fail");
+    FAIL_RETURN_MSG(codecMode_->Configure(), "codec mode configure error");
     return ErrorCode::SUCCESS;
 }
 

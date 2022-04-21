@@ -102,7 +102,6 @@ bool VideoDecoderFilter::Configure(const std::string &inPort, const std::shared_
 {
     PROFILE_BEGIN("audio decoder configure begin");
     bool ret = CodecFilterBase::Configure(inPort, upstreamMeta);
-    codecMode_->Configure(inPort, upstreamMeta);
     PROFILE_END("audio decoder configure end");
     return ret;
 }

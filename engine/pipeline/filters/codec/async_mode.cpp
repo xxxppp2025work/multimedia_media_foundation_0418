@@ -69,7 +69,7 @@ ErrorCode AsyncMode::Release()
     return ErrorCode::SUCCESS;
 }
 
-ErrorCode AsyncMode::Configure(const std::string &inPort, const std::shared_ptr<const Plugin::Meta> &upstreamMeta)
+ErrorCode AsyncMode::Configure()
 {
     stopped_ = false;
     if (handleFrameTask_) {
@@ -80,7 +80,7 @@ ErrorCode AsyncMode::Configure(const std::string &inPort, const std::shared_ptr<
     }
     FALSE_LOG_MSG_W(QueueAllBufferInPoolToPluginLocked() == ErrorCode::SUCCESS,
                     "Can not configure all output buffers to plugin before start.");
-    return CodecMode::Configure(inPort, upstreamMeta);
+    return CodecMode::Configure();
 }
 
 ErrorCode AsyncMode::PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset)

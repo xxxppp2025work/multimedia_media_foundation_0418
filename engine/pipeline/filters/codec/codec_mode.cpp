@@ -40,7 +40,7 @@ ErrorCode CodecMode::Init(std::shared_ptr<Plugin::Codec>& plugin, std::vector<PO
     return ErrorCode::SUCCESS;
 }
 
-ErrorCode CodecMode::Configure(const std::string &inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta)
+ErrorCode CodecMode::Configure()
 {
     FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->Prepare()), "Prepare plugin fail");
     FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->Start()), "Start plugin fail");
