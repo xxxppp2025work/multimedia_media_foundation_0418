@@ -49,8 +49,10 @@ ErrorCode CodecFilterBase::Start()
 ErrorCode CodecFilterBase::Stop()
 {
     MEDIA_LOG_D("CodecFilterBase stop start.");
+    // 先改变底层状态 然后停掉上层线程 否则会产生死锁
     FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->Flush()), "Flush plugin fail");
     FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->Stop()), "Stop plugin fail");
+    FAIL_RETURN_MSG(codecMode_->Stop(), "Codec mode stop fail");
     MEDIA_LOG_D("CodecFilterBase stop end.");
     return FilterBase::Stop();
 }

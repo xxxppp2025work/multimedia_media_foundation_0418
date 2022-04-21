@@ -58,7 +58,7 @@ ErrorCode AudioDecoderFilter::Prepare()
 {
     MEDIA_LOG_I("audio decoder prepare called.");
 #ifndef OHOH_LITE
-    codecMode_->SetBufferPoolSize(static_cast<uint32_t>(DEFAULT_IN_BUFFER_POOL_SIZE),
+    (void)codecMode_->SetBufferPoolSize(static_cast<uint32_t>(DEFAULT_IN_BUFFER_POOL_SIZE),
                                   static_cast<uint32_t>(DEFAULT_OUT_BUFFER_POOL_SIZE));
 #endif
     (void)codecMode_->Prepare();
@@ -73,9 +73,7 @@ ErrorCode AudioDecoderFilter::Start()
 ErrorCode AudioDecoderFilter::Stop()
 {
     MEDIA_LOG_D("audio decoder stop start.");
-    // 先改变底层状态 然后停掉上层线程 否则会产生死锁
     ErrorCode errorCode = CodecFilterBase::Stop();
-    codecMode_->Stop();
     MEDIA_LOG_D("audio decoder stop end.");
     return errorCode;
 }

@@ -62,7 +62,7 @@ VideoDecoderFilter::~VideoDecoderFilter()
 ErrorCode VideoDecoderFilter::Prepare()
 {
     MEDIA_LOG_I("video decoder prepare called.");
-    codecMode_->SetBufferPoolSize(static_cast<uint32_t>(DEFAULT_IN_BUFFER_POOL_SIZE),
+    (void)codecMode_->SetBufferPoolSize(static_cast<uint32_t>(DEFAULT_IN_BUFFER_POOL_SIZE),
                                   static_cast<uint32_t>(DEFAULT_OUT_BUFFER_POOL_SIZE));
     (void)codecMode_->Prepare();
     return CodecFilterBase::Prepare();
@@ -76,9 +76,7 @@ ErrorCode VideoDecoderFilter::Start()
 ErrorCode VideoDecoderFilter::Stop()
 {
     MEDIA_LOG_D("video decoder stop start.");
-    // 先改变底层状态 然后停掉上层线程 否则会产生死锁
     ErrorCode errorCode = CodecFilterBase::Stop();
-    codecMode_->Stop();
     MEDIA_LOG_D("video decoder stop end.");
     return errorCode;
 }
