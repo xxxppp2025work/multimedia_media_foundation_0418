@@ -30,7 +30,7 @@ public:
     explicit CodecMode(std::string name) : codecName_(std::move(name)) {}
     virtual ~CodecMode() = default;
 
-    ErrorCode Init(std::shared_ptr<Plugin::Codec>& plugin, std::vector<POutPort>& outPorts);
+    bool Init(std::shared_ptr<Plugin::Codec>& plugin, std::vector<POutPort>& outPorts);
 
     virtual ErrorCode Configure();
 

@@ -84,9 +84,10 @@ bool AudioDecoderFilter::Negotiate(const std::string& inPort,
                                    const Plugin::TagMap& upstreamParams,
                                    Plugin::TagMap& downstreamParams)
 {
-    bool ret = CodecFilterBase::Negotiate(inPort, upstreamCap, negotiatedCap, upstreamParams, downstreamParams);
-    FAIL_LOG(codecMode_->Init(plugin_, outPorts_));
-    return ret;
+    FALSE_RETURN_V(CodecFilterBase::Negotiate(inPort, upstreamCap, negotiatedCap, upstreamParams, downstreamParams),
+                   false);
+    MEDIA_LOG_D("audio decoder negotiate end");
+    return true;
 }
 
 bool AudioDecoderFilter::Configure(const std::string &inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta)

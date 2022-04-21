@@ -124,10 +124,10 @@ bool VideoDecoderFilter::Negotiate(const std::string& inPort,
                                    const Plugin::TagMap& upstreamParams,
                                    Plugin::TagMap& downstreamParams)
 {
-    bool ret = CodecFilterBase::Negotiate(inPort, upstreamCap, negotiatedCap, upstreamParams, downstreamParams);
-    FAIL_LOG(codecMode_->Init(plugin_, outPorts_));
+    FALSE_RETURN_V(CodecFilterBase::Negotiate(inPort, upstreamCap, negotiatedCap, upstreamParams, downstreamParams),
+                   false);
     MEDIA_LOG_D("video decoder negotiate end");
-    return ret;
+    return true;
 }
 
 uint32_t VideoDecoderFilter::GetOutBufferPoolSize()
