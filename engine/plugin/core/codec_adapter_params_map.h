@@ -109,7 +109,7 @@ std::map<std::string, std::shared_ptr<HCodecWrapper>> g_PluginCodecMap;
  * @key package name
  * @value The name of a plugin
  */
-std::multimap<std::string, std::string> g_CodecStoreMap;
+std::multimap<std::string, std::string> g_CodecPackageMap;
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS

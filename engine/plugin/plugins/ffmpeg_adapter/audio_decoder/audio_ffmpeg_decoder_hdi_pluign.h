@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_AUDIO_FFMPEG_DECODER_H
-#define HISTREAMER_AUDIO_FFMPEG_DECODER_H
+#ifndef HISTREAMER_AUDIO_FFMPEG_DECODER_HDI_PLUIGN_H
+#define HISTREAMER_AUDIO_FFMPEG_DECODER_HDI_PLUIGN_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -33,10 +33,10 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace Ffmpeg {
-class AudioFfmpegDecoder {
+class AudioFfmpegDecoderHdiPlugin {
 public:
-    explicit AudioFfmpegDecoder(std::shared_ptr<const AVCodec> codec);
-    ~AudioFfmpegDecoder();
+    explicit AudioFfmpegDecoderHdiPlugin(std::shared_ptr<const AVCodec> codec);
+    ~AudioFfmpegDecoderHdiPlugin();
     int32_t Init();
     int32_t SetParameter(const Param* params, int paramCnt);
     int32_t GetParameter(Param* params, int paramCnt);
@@ -75,4 +75,4 @@ private:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_AUDIO_FFMPEG_DECODER_H
+#endif // HISTREAMER_AUDIO_FFMPEG_DECODER_HDI_PLUIGN_H

@@ -21,29 +21,30 @@
 namespace OHOS {
 namespace Media {
 namespace Plugin {
-extern void RegisterOneCodecStore(const std::shared_ptr<OHOS::Media::Plugin::Register>& reg,
-                                  const std::string& storeName, const HCodec* hCodec);
-extern void UnRegisterOneCodecStore(const std::string& storeName);
+extern void RegisterOneCodecPackage(const std::shared_ptr<OHOS::Media::Plugin::Register>& reg,
+                                    const std::string& packageName,
+                                    const HCodec* hCodec);
+extern void UnRegisterOneCodecPackage(const std::string& packageName);
 
-#define CODEC_STORE_DECLARE(storeName) \
-extern "C" OHOS::Media::Plugin::HCodec* PLUGIN_PASTE(GetHCodec_, storeName)()
+#define CODEC_Package_DECLARE(packageName) \
+extern "C" OHOS::Media::Plugin::HCodec* PLUGIN_PASTE(GetHCodec_, packageName)()
 
-#define REGISTER_CODEC_STORE(storeName, reg) \
-RegisterOneCodecStore(reg, #storeName, PLUGIN_PASTE(GetHCodec_, storeName)())
+#define REGISTER_CODEC_Package(packageName, reg) \
+RegisterOneCodecPackage(reg, #packageName, PLUGIN_PASTE(GetHCodec_, packageName)())
 
-#define UNREGISTER_CODEC_STORE(storeName) \
-UnRegisterOneCodecStore(#storeName)
+#define UNREGISTER_CODEC_Package(packageName) \
+UnRegisterOneCodecPackage(#packageName)
 
-CODEC_STORE_DECLARE(HdiTest_Ffmpeg);
+CODEC_Package_DECLARE(HdiTest_Ffmpeg);
 
-void RegisterStaticCodecStores(std::shared_ptr<OHOS::Media::Plugin::Register> reg)
+void RegisterStaticCodecPackages(std::shared_ptr<OHOS::Media::Plugin::Register> reg)
 {
-    REGISTER_CODEC_STORE(HdiTest_Ffmpeg, reg);
+    REGISTER_CODEC_Package(HdiTest_Ffmpeg, reg);
 }
 
-void UnRegisterStaticCodecStore()
+void UnRegisterStaticCodecPackage()
 {
-    UNREGISTER_CODEC_STORE(HdiTest_Ffmpeg);
+    UNREGISTER_CODEC_Package(HdiTest_Ffmpeg);
 }
 } // namespace Plugin
 } // namespace Media

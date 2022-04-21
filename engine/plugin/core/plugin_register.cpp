@@ -310,7 +310,7 @@ void PluginRegister::RegisterPlugins()
 void PluginRegister::RegisterStaticPlugins()
 {
     RegisterPluginStatic(std::make_shared<RegisterImpl>(registerData));
-    RegisterStaticCodecStores(std::make_shared<RegisterImpl>(registerData));
+    RegisterStaticCodecPackages(std::make_shared<RegisterImpl>(registerData));
 }
 
 void PluginRegister::RegisterDynamicPlugins()
@@ -351,7 +351,7 @@ void PluginRegister::RegisterPluginsFromPath(const char* libDirPath)
 void PluginRegister::UnregisterAllPlugins()
 {
     UnregisterPluginStatic();
-    UnRegisterStaticCodecStore();
+    UnRegisterStaticCodecPackage();
 #ifdef DYNAMIC_PLUGINS
     for (auto& loader : registeredLoaders) {
         EraseRegisteredPluginsByLoader(loader);

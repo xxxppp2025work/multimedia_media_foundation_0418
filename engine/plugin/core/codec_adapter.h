@@ -24,9 +24,10 @@
 namespace OHOS {
 namespace Media {
 namespace Plugin {
-Status RegisterOneCodecStore(const std::shared_ptr<OHOS::Media::Plugin::Register>& reg, const std::string& storeName,
-                             const HCodec* hCodec);
-void UnRegisterOneCodecStore(const std::string& storeName);
+Status RegisterOneCodecPackage(const std::shared_ptr<OHOS::Media::Plugin::Register>& reg,
+                               const std::string& packageName,
+                               const HCodec* hCodec);
+void UnRegisterOneCodecPackage(const std::string& packageName);
 
 class HCodecStub;
 

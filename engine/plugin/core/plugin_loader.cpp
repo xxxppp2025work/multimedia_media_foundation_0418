@@ -122,8 +122,8 @@ std::shared_ptr<PluginLoader> PluginLoader::CheckCodecSymbol(void* handler, cons
 #endif
         if (getHCodecFunc) {
             std::shared_ptr<PluginLoader> loader(new PluginLoader(handler, name));
-            loader->registerFunc_ = std::bind(RegisterOneCodecStore, std::placeholders::_1, name, getHCodecFunc());
-            loader->unregisterFunc_ = std::bind(UnRegisterOneCodecStore, name);
+            loader->registerFunc_ = std::bind(RegisterOneCodecPackage, std::placeholders::_1, name, getHCodecFunc());
+            loader->unregisterFunc_ = std::bind(UnRegisterOneCodecPackage, name);
             return loader;
         }
     }

@@ -68,7 +68,7 @@ private:
     std::shared_ptr<HCodec> hCodec_;
 };
 
-bool TranslateCapToPluginDef(const CodecCapbility& capability, CodecPluginDef& def, const std::string& storeName);
+bool TranslateCapToPluginDef(const CodecCapbility& capability, CodecPluginDef& def, const std::string& packageName);
 
 /**
  * translate type T into type U
@@ -421,19 +421,19 @@ std::shared_ptr<CodecPlugin> HCodecCreator(const std::string& name)
     return std::make_shared<CodecAdapter>(name);
 }
 
-bool TranslateCapToPluginDef(const CodecCapbility& capability, CodecPluginDef& def, const std::string& storeName)
+bool TranslateCapToPluginDef(const CodecCapbility& capability, CodecPluginDef& def, const std::string& packageName)
 {
     if (!Translates(capability.type, def.codecType)) {
         MEDIA_LOG_E("codec type of plugin " PUBLIC_LOG_S "." PUBLIC_LOG_S " mismatched",
-                    storeName.c_str(), capability.name);
+                    packageName.c_str(), capability.name);
         return false;
     }
     if (!TranslateCapability(capability, def)) {
         MEDIA_LOG_E("codec capability of plugin " PUBLIC_LOG_S "." PUBLIC_LOG_S " translate failed",
-                    storeName.c_str(), capability.name);
+                    packageName.c_str(), capability.name);
         return false;
     }
-    def.name = storeName + "." + capability.name;
+    def.name = packageName + "." + capability.name;
     def.creator = HCodecCreator;
     return true;
 }
@@ -558,39 +558,40 @@ int32_t OutputBufferAvailableWrapper(UINTPTR userData, CodecOutputInfo *outBuf)
 }
 
 // register
-Status RegisterOneCodecStore(const std::shared_ptr<OHOS::Media::Plugin::Register>& reg, const std::string& storeName,
-                             const HCodec* hCodec)
+Status RegisterOneCodecPackage(const std::shared_ptr<OHOS::Media::Plugin::Register>& reg,
+                               const std::string& packageName,
+                               const HCodec* hCodec)
 {
     if (hCodec == nullptr) {
-        MEDIA_LOG_E("codec store " PUBLIC_LOG_S " has no valid hcodec", storeName.c_str());
+        MEDIA_LOG_E("codec package " PUBLIC_LOG_S " has no valid hcodec", packageName.c_str());
         return Status::ERROR_INVALID_DATA;
     }
     std::dynamic_pointer_cast<OHOS::Media::Plugin::PackageRegister>(reg)->AddPackage(
-        {hCodec->codecInfVersion, storeName, hCodec->codecLicense});
+        {hCodec->codecInfVersion, packageName, hCodec->codecLicense});
     if (!hCodec->Init || !hCodec->EnumerateCapability) {
-        MEDIA_LOG_E("code store plugin " PUBLIC_LOG_S " has no Init or EnumerateCapability functions",
-                    storeName.c_str());
+        MEDIA_LOG_E("code package plugin " PUBLIC_LOG_S " has no Init or EnumerateCapability functions",
+                    packageName.c_str());
         return Status::ERROR_INVALID_DATA;
     }
     auto ret = hCodec->Init();
     if (ret != 0) {
-        MEDIA_LOG_E("codec plugin store " PUBLIC_LOG_S " init error", storeName.c_str());
+        MEDIA_LOG_E("codec plugin package " PUBLIC_LOG_S " init error", packageName.c_str());
         return TranslateRets(ret);
     }
     int index = 0;
     CodecCapbility capability;
     while (hCodec->EnumerateCapability(index++, &capability) == 0) {
         CodecPluginDef definition;
-        if (TranslateCapToPluginDef(capability, definition, storeName)) {
+        if (TranslateCapToPluginDef(capability, definition, packageName)) {
             UpdateDefRank(definition, *hCodec, capability);
             if (reg->AddPlugin(definition) != Status::OK) {
                 MEDIA_LOG_E("add plugin " PUBLIC_LOG_S " failed", definition.name.c_str());
             } else {
-                // store the hcodec into map
+                // package the hcodec into map
                 auto tmp = std::make_shared<HCodecWrapper>();
                 tmp->hCodec_ = std::make_shared<HCodec>(*hCodec);
                 g_PluginCodecMap[definition.name] = tmp;
-                g_CodecStoreMap.insert({storeName, definition.name});
+                g_CodecPackageMap.insert({packageName, definition.name});
             }
         } else {
             MEDIA_LOG_E("failed to translate capability to plugin def");
@@ -598,20 +599,20 @@ Status RegisterOneCodecStore(const std::shared_ptr<OHOS::Media::Plugin::Register
     }
     if (hCodec->Deinit) {
         if (hCodec->Deinit() != 0) {
-            MEDIA_LOG_W("codec store " PUBLIC_LOG_S " deinit failed", storeName.c_str());
+            MEDIA_LOG_W("codec package " PUBLIC_LOG_S " deinit failed", packageName.c_str());
         }
     }
     return Status::OK;
 }
 
-void UnRegisterOneCodecStore(const std::string& storeName)
+void UnRegisterOneCodecPackage(const std::string& packageName)
 {
-    auto ite = g_CodecStoreMap.equal_range(storeName);
-    if (ite.first != std::end(g_CodecStoreMap)) {
+    auto ite = g_CodecPackageMap.equal_range(packageName);
+    if (ite.first != std::end(g_CodecPackageMap)) {
         for (auto ptr = ite.first; ptr != ite.second; ptr++) {
             g_PluginCodecMap.erase(ptr->second);
         }
-        g_CodecStoreMap.erase(ite.first, ite.second);
+        g_CodecPackageMap.erase(ite.first, ite.second);
     }
 }
 
@@ -780,7 +781,7 @@ std::shared_ptr<Plugin::Allocator> CodecAdapter::GetAllocator()
 
 Plugin::Status CodecAdapter::SetCallback(Callback* cb)
 {
-    return Status::ERROR_UNIMPLEMENTED;
+    return Status::OK;
 }
 
 static uint32_t Translate2HCodecBufferFlagSet(uint64_t pluginFlags)

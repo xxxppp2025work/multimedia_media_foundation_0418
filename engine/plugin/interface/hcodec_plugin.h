@@ -45,7 +45,7 @@ typedef struct {
     uint32_t codecInfVersion;
 } HCodec;
 
-#define CODEC_STORE_DEFINITION(storeName, license, rank) \
+#define CODEC_PACKAGE_DEFINITION(packageName, license, rank) \
 static int32_t CodecInit(); \
 static int32_t CodecDeinit(); \
 static int32_t CodecEnumerateCapability(uint32_t index, CodecCapbility* cap); \
@@ -65,7 +65,7 @@ static int32_t CodecQueueOutput(CODEC_HANDLETYPE handle, CodecOutputInfo* outInf
 static int32_t CodecDequeueOutput(CODEC_HANDLETYPE handle, uint32_t timeoutMs, \
                                   int* acquireFd, CodecOutputInfo* outInfo); \
 static int32_t CodecSetCallback(CODEC_HANDLETYPE handle, const CodecCallback* cb, UINTPTR instance); \
-static OHOS::Media::Plugin::HCodec PLUGIN_PASTE(HCodec_, storeName) = { \
+static OHOS::Media::Plugin::HCodec PLUGIN_PASTE(HCodec_, packageName) = { \
     .Init = CodecInit, \
     .Deinit = CodecDeinit, \
     .EnumerateCapability = CodecEnumerateCapability, \
@@ -87,9 +87,9 @@ static OHOS::Media::Plugin::HCodec PLUGIN_PASTE(HCodec_, storeName) = { \
     .codecLicense = (license), \
     .codecInfVersion = PLUGIN_INTERFACE_VERSION, \
 }; \
-PLUGIN_EXPORT OHOS::Media::Plugin::HCodec* PLUGIN_PASTE(GetHCodec_, storeName)() \
+PLUGIN_EXPORT OHOS::Media::Plugin::HCodec* PLUGIN_PASTE(GetHCodec_, packageName)() \
 { \
-    return &(PLUGIN_PASTE(HCodec_, storeName)); \
+    return &(PLUGIN_PASTE(HCodec_, packageName)); \
 }
 } // Plugin
 } // Media
