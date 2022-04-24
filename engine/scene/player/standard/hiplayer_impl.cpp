@@ -196,7 +196,11 @@ int32_t HiPlayerImpl::Seek(int32_t mSeconds, PlayerSeekMode mode)
     NZERO_RETURN(GetDuration(durationMs));
     FALSE_RETURN_V(mSeconds <= durationMs, TransErrorCode(ErrorCode::ERROR_INVALID_PARAMETER_VALUE));
     auto smode = Transform2SeekMode(mode);
-    return TransErrorCode(fsm_.SendEventAsync(Intent::SEEK, SeekInfo{hstTime, smode}));
+    auto ret = TransErrorCode(fsm_.SendEventAsync(Intent::SEEK, SeekInfo{hstTime, smode}));
+    if (!ret) {
+        ret = Play();
+    }
+    return ret;
 }
 
 int32_t HiPlayerImpl::SetVolume(float leftVolume, float rightVolume)
