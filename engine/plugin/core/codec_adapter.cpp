@@ -568,19 +568,24 @@ Status RegisterOneCodecPackage(const std::shared_ptr<OHOS::Media::Plugin::Regist
     }
     std::dynamic_pointer_cast<OHOS::Media::Plugin::PackageRegister>(reg)->AddPackage(
         {hCodec->codecInfVersion, packageName, hCodec->codecLicense});
-    if (!hCodec->Init || !hCodec->EnumerateCapability) {
-        MEDIA_LOG_E("code package plugin " PUBLIC_LOG_S " has no Init or EnumerateCapability functions",
+    if (!hCodec->CreateComponent || !hCodec->GetComponentCapabilityList) {
+        MEDIA_LOG_E("code package plugin " PUBLIC_LOG_S " has no Create or EnumerateCapability functions",
                     packageName.c_str());
         return Status::ERROR_INVALID_DATA;
     }
-    auto ret = hCodec->Init();
+    CodecComponentType* codecComponent = nullptr;
+    void* appData = nullptr;
+    int32_t appDataSize;
+    struct HdfRemoteService* remote = nullptr;
+    CodecCallbackType* callbacks = nullptr;
+    auto ret = hCodec->CreateComponent(&codecComponent, const_cast<char *>(packageName.c_str()), appData, appDataSize, callbacks);
     if (ret != 0) {
         MEDIA_LOG_E("codec plugin package " PUBLIC_LOG_S " init error", packageName.c_str());
         return TranslateRets(ret);
     }
     int index = 0;
     CodecCapbility capability;
-    while (hCodec->EnumerateCapability(index++, &capability) == 0) {
+    while (hCodec->GetComponentCapabilityList(index++, &capability) == 0) {
         CodecPluginDef definition;
         if (TranslateCapToPluginDef(capability, definition, packageName)) {
             UpdateDefRank(definition, *hCodec, capability);
@@ -620,9 +625,9 @@ void UnRegisterOneCodecPackage(const std::string& packageName)
 CodecAdapter::CodecAdapter(std::string name) : CodecPlugin(std::forward<std::string>(name))
 {
     using namespace std::placeholders;
-    callback_.OnEvent = OnEventWrapper;
-    callback_.InputBufferAvailable = InputBufferAvailableWrapper;
-    callback_.OutputBufferAvailable = OutputBufferAvailableWrapper;
+//    callback_.OnEvent = OnEventWrapper;
+//    callback_.InputBufferAvailable = InputBufferAvailableWrapper;
+//    callback_.OutputBufferAvailable = OutputBufferAvailableWrapper;
     size_t codecBufferInfoSize = sizeof(CodecBufferInfo);
     auto inputTmp = std::unique_ptr<uint8_t[]>(new (std::nothrow) uint8_t[codecBufferInfoSize],
                                                std::default_delete<uint8_t[]>());
@@ -663,8 +668,8 @@ Plugin::Status CodecAdapter::Init()
 void CodecAdapter::ReleaseCodecHandle()
 {
     if (handle_) {
-        if (hCodec_->SetCallback) {
-            hCodec_->SetCallback(handle_, nullptr, 0);
+        if (hCodec_->SetCallbacks) {
+            hCodec_->SetCallbacks(handle_, nullptr, 0);
         }
         if (hCodec_->Destroy) {
             auto ret = hCodec_->Destroy(handle_);
@@ -689,8 +694,8 @@ Status CodecAdapter::CreateCodecHandle()
     }
     std::string codecName = pluginName_.substr(firstDotPos + 1);
     int32_t res = hCodec_->Create(codecName.c_str(), param_, 0, &handle_);
-    if (res == CODEC_SUCCESS && hCodec_->SetCallback) {
-        hCodec_->SetCallback(handle_, &callback_, reinterpret_cast<UINTPTR>(this));
+    if (res == CODEC_SUCCESS && hCodec_->SetCallbacks) {
+        hCodec_->SetCallbacks(handle_, &callback_, reinterpret_cast<UINTPTR>(this));
     }
     if (res != CODEC_SUCCESS) {
         MEDIA_LOG_E("create codec handle error with hdi code " PUBLIC_LOG_D32, res);

@@ -16,73 +16,117 @@
 #ifndef HISTREAMER_PLUGIN_INTF_HCODEC_PLUGIN_H
 #define HISTREAMER_PLUGIN_INTF_HCODEC_PLUGIN_H
 
-#include "codec_type.h"
+#include "codec_component_if.h"
+#include "codec_component_manager.h"
+#include "codec_component_type.h"
 #include "plugin_definition.h"
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
 typedef struct {
-    int32_t (*Init)();
-    int32_t (*Deinit)();
-    int32_t (*EnumerateCapability)(uint32_t index, CodecCapbility* cap);
-    int32_t (*GetCapability)(AvCodecMime mime, CodecType type, uint32_t flags, CodecCapbility* cap);
-    int32_t (*Create)(const char* name, const Param* attr, int len, CODEC_HANDLETYPE* handle);
-    int32_t (*Destroy)(CODEC_HANDLETYPE handle);
-    int32_t (*SetPortMode)(CODEC_HANDLETYPE handle, DirectionType type, BufferMode mode);
-    int32_t (*SetParameter)(CODEC_HANDLETYPE handle, const Param* params, int paramCnt);
-    int32_t (*GetParameter)(CODEC_HANDLETYPE handle, Param* params, int paramCnt);
-    int32_t (*Start)(CODEC_HANDLETYPE handle);
-    int32_t (*Stop)(CODEC_HANDLETYPE handle);
-    int32_t (*Flush)(CODEC_HANDLETYPE handle, DirectionType directType);
-    int32_t (*QueueInput)(CODEC_HANDLETYPE handle, const CodecInputInfo* inputData, uint32_t timeoutMs);
-    int32_t (*DequeInput)(CODEC_HANDLETYPE handle, uint32_t timeoutMs, CodecInputInfo* inputData);
-    int32_t (*QueueOutput)(CODEC_HANDLETYPE handle, CodecOutputInfo* outInfo, uint32_t timeoutMs, int releaseFenceFd);
-    int32_t (*DequeueOutput)(CODEC_HANDLETYPE handle, uint32_t timeoutMs, int* acquireFd, CodecOutputInfo* outInfo);
-    int32_t (*SetCallback)(CODEC_HANDLETYPE handle, const CodecCallback* cb, UINTPTR instance);
+    int32_t (*GetComponentNum)();
+    int32_t (*GetComponentCapabilityList)(CodecCompCapability *capList, int32_t count);
+    int32_t (*CreateComponent)(struct CodecComponentType **component, char *compName, void *appData,
+                               int32_t appDataSize, struct CodecCallbackType *callbacks);
+    int32_t (*DestoryComponent)(struct CodecComponentType *component);
+    int32_t (*GetComponentVersion)(struct CodecComponentType *self, struct CompVerInfo *verInfo);
+    int32_t (*SendCommand)(struct CodecComponentType *self, enum OMX_COMMANDTYPE cmd, uint32_t param,
+                           int8_t *cmdData, uint32_t cmdDataLen);
+    int32_t (*GetParameter)(struct CodecComponentType *self, uint32_t paramIndex, int8_t *paramStruct,
+                            uint32_t paramStructLen);
+    int32_t (*SetParameter)(struct CodecComponentType *self, uint32_t index, int8_t *paramStruct,
+                            uint32_t paramStructLen);
+    int32_t (*GetConfig)(struct CodecComponentType *self, uint32_t index, int8_t *cfgStruct, uint32_t cfgStructLen);
+    int32_t (*SetConfig)(struct CodecComponentType *self, uint32_t index, int8_t *cfgStruct, uint32_t cfgStructLen);
+    int32_t (*GetExtensionIndex)(struct CodecComponentType *self, const char *paramName, uint32_t *indexType);
+    int32_t (*GetState)(struct CodecComponentType *self, enum OMX_STATETYPE *state);
+    int32_t (*ComponentTunnelRequest)(struct CodecComponentType *self, uint32_t port, int32_t tunneledComp,
+                                      uint32_t tunneledPort, struct OMX_TUNNELSETUPTYPE *tunnelSetup);
+    int32_t (*UseBuffer)(struct CodecComponentType *self, uint32_t portIndex, struct OmxCodecBuffer *buffer);
+    int32_t (*AllocateBuffer)(struct CodecComponentType *self, uint32_t portIndex, struct OmxCodecBuffer *buffer);
+    int32_t (*FreeBuffer)(struct CodecComponentType *self, uint32_t portIndex, const struct OmxCodecBuffer *buffer);
+    int32_t (*EmptyThisBuffer)(struct CodecComponentType *self, const struct OmxCodecBuffer *buffer);
+    int32_t (*FillThisBuffer)(struct CodecComponentType *self, const struct OmxCodecBuffer *buffer);
+    int32_t (*SetCallbacks)(struct CodecComponentType *self, struct CodecCallbackType *callback,
+                            int8_t *appData, uint32_t appDataLen);
+    int32_t (*ComponentDeInit)(struct CodecComponentType *self);
+    int32_t (*UseEglImage)(struct CodecComponentType *self, struct OmxCodecBuffer *buffer, uint32_t portIndex,
+                           int8_t *eglImage, uint32_t eglImageLen);
+    int32_t (*ComponentRoleEnum)(struct CodecComponentType *self, uint8_t *role, uint32_t roleLen, uint32_t index);
+    int32_t (*EventHandler)(struct CodecCallbackType *self, enum OMX_EVENTTYPE event, struct EventInfo *info);
+    int32_t (*EmptyBufferDone)(struct CodecCallbackType *self, int8_t *appData,
+                               uint32_t appDataLen, const struct OmxCodecBuffer *buffer);
+    int32_t (*FillBufferDone)(struct CodecCallbackType *self, int8_t* appData,
+                              uint32_t appDataLen, struct OmxCodecBuffer* buffer);
     int32_t codecRank;
     LicenseType codecLicense;
     uint32_t codecInfVersion;
 } HCodec;
 
 #define CODEC_PACKAGE_DEFINITION(packageName, license, rank) \
-static int32_t CodecInit(); \
-static int32_t CodecDeinit(); \
-static int32_t CodecEnumerateCapability(uint32_t index, CodecCapbility* cap); \
-static int32_t CodecGetCapability(AvCodecMime mime, CodecType type, uint32_t flags, CodecCapbility* cap); \
-static int32_t CodecCreate(const char* name, const Param *attr, int len, CODEC_HANDLETYPE *handle); \
-static int32_t CodecDestroy(CODEC_HANDLETYPE handle); \
-static int32_t CodecSetPortMode(CODEC_HANDLETYPE handle, DirectionType type, BufferMode mode); \
-static int32_t CodecSetParameter(CODEC_HANDLETYPE handle, const Param* params, int paramCnt); \
-static int32_t CodecGetParameter(CODEC_HANDLETYPE handle, Param* params, int paramCnt); \
-static int32_t CodecStart(CODEC_HANDLETYPE handle); \
-static int32_t CodecStop(CODEC_HANDLETYPE handle); \
-static int32_t CodecFlush(CODEC_HANDLETYPE handle, DirectionType directType); \
-static int32_t CodecQueueInput(CODEC_HANDLETYPE handle, const CodecInputInfo* inputData, uint32_t timeoutMs); \
-static int32_t CodecDequeInput(CODEC_HANDLETYPE handle, uint32_t timeoutMs, CodecInputInfo* inputData); \
-static int32_t CodecQueueOutput(CODEC_HANDLETYPE handle, CodecOutputInfo* outInfo,                        \
-                                uint32_t timeoutMs, int releaseFenceFd); \
-static int32_t CodecDequeueOutput(CODEC_HANDLETYPE handle, uint32_t timeoutMs, \
-                                  int* acquireFd, CodecOutputInfo* outInfo); \
-static int32_t CodecSetCallback(CODEC_HANDLETYPE handle, const CodecCallback* cb, UINTPTR instance); \
+static int32_t CodecGetComponentNum(); \
+static int32_t CodecGetComponentCapabilityList(CodecCompCapability *capList, int32_t count); \
+static int32_t CodecCreateComponent(struct CodecComponentType **component, char *compName, void *appData, \
+                                    int32_t appDataSize, struct CodecCallbackType *callbacks); \
+static int32_t CodecDestoryComponent(struct CodecComponentType *component); \
+static int32_t CodecGetComponentVersion(struct CodecComponentType *self, struct CompVerInfo *verInfo); \
+static int32_t CodecSendCommand(struct CodecComponentType *self, enum OMX_COMMANDTYPE cmd, uint32_t param, \
+                                int8_t *cmdData, uint32_t cmdDataLen); \
+static int32_t CodecGetParameter(struct CodecComponentType *self, uint32_t paramIndex, int8_t *paramStruct, \
+                                 uint32_t paramStructLen); \
+static int32_t CodecSetParameter(struct CodecComponentType *self, uint32_t index, int8_t *paramStruct, \
+                                 uint32_t paramStructLen); \
+static int32_t CodecGetConfig(struct CodecComponentType *self, uint32_t index, int8_t *cfgStruct,         \
+                              uint32_t cfgStructLen); \
+static int32_t CodecSetConfig(struct CodecComponentType *self, uint32_t index, int8_t *cfgStruct,         \
+                              uint32_t cfgStructLen); \
+static int32_t CodecGetExtensionIndex(struct CodecComponentType *self, const char *paramName, uint32_t *indexType); \
+static int32_t CodecGetState(struct CodecComponentType *self, enum OMX_STATETYPE *state); \
+static int32_t CodecComponentTunnelRequest(struct CodecComponentType *self, uint32_t port, int32_t tunneledComp, \
+                                           uint32_t tunneledPort, struct OMX_TUNNELSETUPTYPE *tunnelSetup); \
+static int32_t CodecUseBuffer(struct CodecComponentType *self, uint32_t portIndex, struct OmxCodecBuffer *buffer); \
+static int32_t CodecAllocateBuffer(struct CodecComponentType *self, uint32_t portIndex, struct OmxCodecBuffer *buffer); \
+static int32_t CodecFreeBuffer(struct CodecComponentType *self, uint32_t portIndex, const struct OmxCodecBuffer *buffer); \
+static int32_t CodecEmptyThisBuffer(struct CodecComponentType *self, const struct OmxCodecBuffer *buffer); \
+static int32_t CodecFillThisBuffer(struct CodecComponentType *self, const struct OmxCodecBuffer *buffer); \
+static int32_t CodecSetCallbacks(struct CodecComponentType *self, struct CodecCallbackType *callback,    \
+                                 int8_t *appData, uint32_t appDataLen); \
+static int32_t CodecComponentDeInit(struct CodecComponentType *self); \
+static int32_t CodecUseEglImage(struct CodecComponentType *self, struct OmxCodecBuffer *buffer, uint32_t portIndex, \
+                                int8_t *eglImage, uint32_t eglImageLen); \
+static int32_t CodecComponentRoleEnum(struct CodecComponentType *self, uint8_t *role, uint32_t roleLen, uint32_t index); \
+static int32_t CodecEventHandler(struct CodecCallbackType *self, enum OMX_EVENTTYPE event, struct EventInfo *info); \
+static int32_t CodecEmptyBufferDone(struct CodecCallbackType *self, int8_t *appData, uint32_t appDataLen, \
+                                    const struct OmxCodecBuffer *buffer);      \
+static int32_t CodecFillBufferDone(struct CodecCallbackType *self, int8_t* appData,uint32_t appDataLen, \
+                                   struct OmxCodecBuffer* buffer);    \
 static OHOS::Media::Plugin::HCodec PLUGIN_PASTE(HCodec_, packageName) = { \
-    .Init = CodecInit, \
-    .Deinit = CodecDeinit, \
-    .EnumerateCapability = CodecEnumerateCapability, \
-    .GetCapability = CodecGetCapability, \
-    .Create = CodecCreate, \
-    .Destroy = CodecDestroy, \
-    .SetPortMode = CodecSetPortMode, \
-    .SetParameter = CodecSetParameter, \
+    .GetComponentNum = CodecGetComponentNum, \
+    .GetComponentCapabilityList = CodecGetComponentCapabilityList, \
+    .CreateComponent = CodecCreateComponent, \
+    .DestoryComponent = CodecDestoryComponent, \
+    .GetComponentVersion = CodecGetComponentVersion, \
+    .SendCommand = CodecSendCommand, \
     .GetParameter = CodecGetParameter, \
-    .Start = CodecStart, \
-    .Stop = CodecStop, \
-    .Flush = CodecFlush, \
-    .QueueInput = CodecQueueInput, \
-    .DequeInput = CodecDequeInput, \
-    .QueueOutput = CodecQueueOutput, \
-    .DequeueOutput = CodecDequeueOutput, \
-    .SetCallback = CodecSetCallback, \
+    .SetParameter = CodecSetParameter, \
+    .GetConfig = CodecGetConfig, \
+    .SetConfig = CodecSetConfig, \
+    .GetExtensionIndex = CodecGetExtensionIndex, \
+    .GetState = CodecGetState, \
+    .ComponentTunnelRequest = CodecComponentTunnelRequest, \
+    .UseBuffer = CodecUseBuffer, \
+    .AllocateBuffer = CodecAllocateBuffer, \
+    .FreeBuffer = CodecFreeBuffer, \
+    .EmptyThisBuffer = CodecEmptyThisBuffer, \
+    .FillThisBuffer = CodecFillThisBuffer, \
+    .SetCallbacks = CodecSetCallbacks, \
+    .ComponentDeInit = CodecComponentDeInit, \
+    .UseEglImage = CodecUseEglImage, \
+    .ComponentRoleEnum = CodecComponentRoleEnum, \
+    .EventHandler = CodecEventHandler, \
+    .EmptyBufferDone = CodecEmptyBufferDone, \
+    .FillBufferDone = CodecFillBufferDone, \
     .codecRank = (rank), \
     .codecLicense = (license), \
     .codecInfVersion = PLUGIN_INTERFACE_VERSION, \

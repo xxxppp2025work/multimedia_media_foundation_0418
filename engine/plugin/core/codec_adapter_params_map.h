@@ -16,7 +16,7 @@
 #ifndef HISTREAMER_PLUGIN_CORE_CODEC_ADAPTER_PARAMS_MAP_H
 #define HISTREAMER_PLUGIN_CORE_CODEC_ADAPTER_PARAMS_MAP_H
 
-#include "interface/codec_type.h"
+#include "codec_component_type.h"
 #include "utils/constants.h"
 
 namespace OHOS {
@@ -49,14 +49,14 @@ const static std::pair<::AudioSampleRate, uint32_t> g_sampleRateMap[] = {
     {::AudioSampleRate::AUD_SAMPLE_RATE_96000, 96000},
 };
 
-const static std::pair<::AudioSoundMode, Plugin::AudioChannelLayout> g_channelLayoutMap[] = {
-    {::AudioSoundMode::AUD_SOUND_MODE_MONO, Plugin::AudioChannelLayout::MONO},
-    {::AudioSoundMode::AUD_SOUND_MODE_STEREO, Plugin::AudioChannelLayout::STEREO},
-};
+//const static std::pair<::AudioSoundMode, Plugin::AudioChannelLayout> g_channelLayoutMap[] = {
+//    {::AudioSoundMode::AUD_SOUND_MODE_MONO, Plugin::AudioChannelLayout::MONO},
+//    {::AudioSoundMode::AUD_SOUND_MODE_STEREO, Plugin::AudioChannelLayout::STEREO},
+//};
 
-const static std::pair<::StreamFlagType, uint64_t> g_bufferFlagMap[] = {
-    {::StreamFlagType::STREAM_FLAG_EOS, BUFFER_FLAG_EOS},
-};
+//const static std::pair<::StreamFlagType, uint64_t> g_bufferFlagMap[] = {
+//    {::StreamFlagType::STREAM_FLAG_EOS, BUFFER_FLAG_EOS},
+//};
 
 const static std::pair<::Profile, Plugin::AudioAacProfile> g_aacProfileMap[] = {
     {::Profile::AAC_LC_PROFILE, Plugin::AudioAacProfile::LC},
@@ -67,10 +67,10 @@ const static std::pair<::Profile, Plugin::AudioAacProfile> g_aacProfileMap[] = {
     {::Profile::AAC_ELD_PROFILE, Plugin::AudioAacProfile::ELD},
 };
 
-const static std::pair<::AvCodecMime, std::string> mimeMap[] = {
-    {::AvCodecMime::MEDIA_MIMETYPE_AUDIO_MP3, OHOS::Media::MEDIA_MIME_AUDIO_MPEG},
-    {::AvCodecMime::MEDIA_MIMETYPE_AUDIO_PCM, OHOS::Media::MEDIA_MIME_AUDIO_RAW},
-};
+//const static std::pair<::AvCodecMime, std::string> mimeMap[] = {
+//    {::AvCodecMime::MEDIA_MIMETYPE_AUDIO_MP3, OHOS::Media::MEDIA_MIME_AUDIO_MPEG},
+//    {::AvCodecMime::MEDIA_MIMETYPE_AUDIO_PCM, OHOS::Media::MEDIA_MIME_AUDIO_RAW},
+//};
 
 const static std::pair<::CodecType, Plugin::CodecType> codecTypeMap[] = {
     {::CodecType::VIDEO_DECODER, Plugin::CodecType::VIDEO_DECODER},
@@ -79,15 +79,15 @@ const static std::pair<::CodecType, Plugin::CodecType> codecTypeMap[] = {
     {::CodecType::AUDIO_ENCODER, Plugin::CodecType::AUDIO_ENCODER},
 };
 
-const static std::pair<int32_t, Status> retStatusMap[] = {
-    {CODEC_SUCCESS,        Status::OK},
-    {CODEC_ERR_UNKNOWN,    Status::ERROR_UNKNOWN},
-    {CODEC_RECEIVE_EOS,    Status::END_OF_STREAM},
-    {CODEC_ERR_INVALID_OP, Status::ERROR_INVALID_OPERATION},
-    {CODEC_ERR_INVALID_PARAMETER, Status::ERROR_INVALID_PARAMETER},
-    {CODEC_ERR_AGAIN, Status::ERROR_AGAIN},
-    {CODEC_ERR_NO_MEMORY, Status::ERROR_NO_MEMORY},
-};
+//const static std::pair<int32_t, Status> retStatusMap[] = {
+//    {CODEC_SUCCESS,        Status::OK},
+//    {CODEC_ERR_UNKNOWN,    Status::ERROR_UNKNOWN},
+//    {CODEC_RECEIVE_EOS,    Status::END_OF_STREAM},
+//    {CODEC_ERR_INVALID_OP, Status::ERROR_INVALID_OPERATION},
+//    {CODEC_ERR_INVALID_PARAMETER, Status::ERROR_INVALID_PARAMETER},
+//    {CODEC_ERR_AGAIN, Status::ERROR_AGAIN},
+//    {CODEC_ERR_NO_MEMORY, Status::ERROR_NO_MEMORY},
+//};
 
 struct HCodecWrapper {
     std::shared_ptr<HCodec> hCodec_ {};
