@@ -374,7 +374,7 @@ bool FFmpegDemuxerPlugin::IsSelectedTrack(int32_t trackId)
 
 void FFmpegDemuxerPlugin::SaveFileInfoToMetaInfo(TagMap& meta)
 {
-    meta.clear();
+    meta.Clear();
     AVDictionaryEntry* tag = nullptr;
     while ((tag = av_dict_get(formatContext_->metadata, "", tag, AV_DICT_IGNORE_SUFFIX))) {
         Tag target;
@@ -383,18 +383,41 @@ void FFmpegDemuxerPlugin::SaveFileInfoToMetaInfo(TagMap& meta)
             continue;
         }
         if (target != Media::Plugin::Tag::MEDIA_DATE) {
-            meta.insert({target, std::string(tag->value)});
+            switch (target) {
+                case Tag::MEDIA_TITLE:
+                    meta.Insert<Tag::MEDIA_TITLE>(std::string(tag->value));
+                case Tag::MEDIA_ARTIST:
+                    meta.Insert<Tag::MEDIA_ARTIST>(std::string(tag->value));
+                case Tag::MEDIA_LYRICIST:
+                    meta.Insert<Tag::MEDIA_LYRICIST>(std::string(tag->value));
+                case Tag::MEDIA_ALBUM:
+                    meta.Insert<Tag::MEDIA_ALBUM>(std::string(tag->value));
+                case Tag::MEDIA_ALBUM_ARTIST:
+                    meta.Insert<Tag::MEDIA_ALBUM_ARTIST>(std::string(tag->value));
+                case Tag::MEDIA_COMMENT:
+                    meta.Insert<Tag::MEDIA_COMMENT>(std::string(tag->value));
+                case Tag::MEDIA_GENRE:
+                    meta.Insert<Tag::MEDIA_GENRE>(std::string(tag->value));
+                case Tag::MEDIA_COPYRIGHT:
+                    meta.Insert<Tag::MEDIA_COPYRIGHT>(std::string(tag->value));
+                case Tag::MEDIA_LANGUAGE:
+                    meta.Insert<Tag::MEDIA_LANGUAGE>(std::string(tag->value));
+                case Tag::MEDIA_DESCRIPTION:
+                    meta.Insert<Tag::MEDIA_DESCRIPTION>(std::string(tag->value));
+                case Tag::MEDIA_LYRICS:
+                    meta.Insert<Tag::MEDIA_LYRICS>(std::string(tag->value));
+            }
         } else {
             uint32_t year = 0;
             uint32_t month = 0;
             uint32_t day = 0;
             if (sscanf_s(tag->value, "%04u-%02u-%02u", &year, &month, &day) == 3) { // 3
-                meta.insert({Tag::MEDIA_DATE, RemoveDelimiter(tag->value, '-')});
+                meta.Insert<Tag::MEDIA_DATE>(RemoveDelimiter(tag->value, '-'));
             }
         }
     }
     int64_t nanoSec = formatContext_->duration * (HST_SECOND / AV_TIME_BASE);
-    meta.insert({Tag::MEDIA_DURATION, static_cast<uint64_t>(nanoSec)});
+    meta.Insert<Tag::MEDIA_DURATION>(nanoSec);
 }
 
 bool FFmpegDemuxerPlugin::ParseMediaData()
@@ -412,7 +435,7 @@ bool FFmpegDemuxerPlugin::ParseMediaData()
 
     CppExt::make_unique<MediaInfo>().swap(mediaInfo_);
     size_t streamCnt = formatContext_->nb_streams;
-    mediaInfo_->general.clear();
+    mediaInfo_->general.Clear();
     mediaInfo_->tracks.resize(streamCnt);
     for (size_t i = 0; i < streamCnt; ++i) {
         auto& avStream = *formatContext_->streams[i];
