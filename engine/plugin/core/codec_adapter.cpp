@@ -19,8 +19,9 @@
 
 #include <functional>
 #include <utility>
-
+#include "libavcodec/codec.h"
 #include "codec_adapter_params_map.h"
+#include "codec_component_manager.h"
 #include "foundation/log.h"
 
 namespace OHOS {
@@ -557,6 +558,104 @@ int32_t OutputBufferAvailableWrapper(UINTPTR userData, CodecOutputInfo *outBuf)
     return 0;
 }
 
+void FillInAudioPortCap(AudioPortCap& portCap, const AVCodec* avCodec)
+{
+    size_t index = 0;
+    if (avCodec->supported_samplerates != nullptr) {
+        for (index = 0; avCodec->supported_samplerates[index] != 0 && index < SAMPLE_RATE_NUM; ++index) {
+            if (g_sampleRateMap.count(avCodec->supported_samplerates[index]) != 0) {
+                portCap.sampleRate[index] = g_sampleRateMap.find(avCodec->supported_samplerates[index])->second;
+            }
+        }
+    }
+    for (; index < SAMPLE_RATE_NUM; ++index) {
+        portCap.sampleRate[index] = AUD_SAMPLE_RATE_INVALID;
+    }
+    if (avCodec->sample_fmts != nullptr) {
+        for (index = 0; avCodec->sample_fmts[index] != AV_SAMPLE_FMT_NONE && index < SAMPLE_FMT_NUM; ++index) {
+            ::AudioSampleFormat hFormat;
+            if (Translates(avCodec->sample_fmts[index], hFormat)) {
+                portCap.sampleFormats[index] = hFormat;
+            }
+        }
+    }
+    for (; index < SAMPLE_FMT_NUM; ++index) {
+        portCap.sampleFormats[index] = AUDIO_SAMPLE_FMT_INVALID;
+    }
+    if (avCodec->channel_layouts != nullptr) {
+        for (index = 0; avCodec->channel_layouts[index] != 0; ++index) {
+            // need to impl
+        }
+        // no interface for layout
+    }
+    for (index = 0; index < CHANNEL_NUM; index++) {
+        portCap.channelCount[index] = -1;
+    }
+}
+
+bool InitCapabilityByAvCodec(CodecCompCapability& cap, const AVCodec* avCodec)
+{
+    if (g_idRoleMap.count(avCodec->id) == 0) {
+        MEDIA_LOG_W("AVCodecID not find");
+        return false;
+    }
+    // codec type
+    ::CodecType codecType;
+    bool foundType = false;
+    for (const auto& item : g_mediaTypeMap) {
+        if (std::get<0>(item) == avCodec->type && std::get<1>(item) == av_codec_is_decoder(avCodec)) {
+            foundType = true;
+            codecType = std::get<2>(item); // 2
+            break;
+        }
+    }
+    if (!foundType) {
+        MEDIA_LOG_W("media type mismatch");
+        return false;
+    }
+    cap.type = codecType;
+    // codec name
+    (void)strcpy(cap.compName, avCodec->name);
+    cap.role = g_idRoleMap.find(avCodec->id)->second;
+    for (int32_t& supportProfile : cap.supportProfiles) {
+        supportProfile = INVALID_PROFILE;
+    }
+    cap.isSoftwareCodec = (avCodec->capabilities & AV_CODEC_CAP_HARDWARE) == 0;
+    cap.capsMask = 0;
+    cap.processModeMask = PROCESS_BLOCKING_INPUT_BUFFER | PROCESS_BLOCKING_OUTPUT_BUFFER |
+                          PROCESS_NONBLOCKING_INPUT_BUFFER | PROCESS_NONBLOCKING_OUTPUT_BUFFER;
+    cap.bitRate = {0, INT32_MAX};
+    FillInAudioPortCap(cap.port.audio, avCodec);
+    return true;
+}
+
+int32_t CodecCreateComponent(struct CodecComponentType** component, char* compName, void* appData,
+                             int32_t appDataSize, struct CodecCallbackType* callbacks)
+{
+    if (component == nullptr) {
+        MEDIA_LOG_E("codec component " PUBLIC_LOG_S "has no valid component", compName);
+    }
+    const AVCodec* codec;
+    void* ite = nullptr;
+    MEDIA_LOG_I("registering audio decoders by codec interface");
+    while ((codec = av_codec_iterate(&ite))) {
+        if (!av_codec_is_decoder(codec) || codec->type != AVMEDIA_TYPE_AUDIO) {
+            continue;
+        }
+        if (g_idRoleMap.count(codec->id) == 0) {
+            MEDIA_LOG_D("codec " PUBLIC_LOG_S "(" PUBLIC_LOG_S ") is not supported right now",
+                        codec->name, codec->long_name);
+            continue;
+        }
+        CodecCompCapability codecCapability;
+        if (InitCapabilityByAvCodec(codecCapability, codec)) {
+            g_codecMap[codecCapability.compName] = std::shared_ptr<AVCodec>(const_cast<AVCodec*>(codec), [](void* ptr) {});
+            g_allCapability.emplace_back(codecCapability);
+        }
+    }
+    // todo ...
+}
+
 // register
 Status RegisterOneCodecPackage(const std::shared_ptr<OHOS::Media::Plugin::Register>& reg,
                                const std::string& packageName,
@@ -568,40 +667,38 @@ Status RegisterOneCodecPackage(const std::shared_ptr<OHOS::Media::Plugin::Regist
     }
     std::dynamic_pointer_cast<OHOS::Media::Plugin::PackageRegister>(reg)->AddPackage(
         {hCodec->codecInfVersion, packageName, hCodec->codecLicense});
-    if (!hCodec->CreateComponent || !hCodec->GetComponentCapabilityList) {
-        MEDIA_LOG_E("code package plugin " PUBLIC_LOG_S " has no Create or EnumerateCapability functions",
-                    packageName.c_str());
-        return Status::ERROR_INVALID_DATA;
-    }
     CodecComponentType* codecComponent = nullptr;
     void* appData = nullptr;
     int32_t appDataSize;
     struct HdfRemoteService* remote = nullptr;
     CodecCallbackType* callbacks = nullptr;
-    auto ret = hCodec->CreateComponent(&codecComponent, const_cast<char *>(packageName.c_str()), appData, appDataSize, callbacks);
+
+    auto ret = CodecCreateComponent(&codecComponent, const_cast<char *>(packageName.c_str()), appData, appDataSize, callbacks);
     if (ret != 0) {
         MEDIA_LOG_E("codec plugin package " PUBLIC_LOG_S " init error", packageName.c_str());
         return TranslateRets(ret);
     }
-    int index = 0;
-    CodecCapbility capability;
-    while (hCodec->GetComponentCapabilityList(index++, &capability) == 0) {
-        CodecPluginDef definition;
-        if (TranslateCapToPluginDef(capability, definition, packageName)) {
-            UpdateDefRank(definition, *hCodec, capability);
-            if (reg->AddPlugin(definition) != Status::OK) {
-                MEDIA_LOG_E("add plugin " PUBLIC_LOG_S " failed", definition.name.c_str());
-            } else {
-                // package the hcodec into map
-                auto tmp = std::make_shared<HCodecWrapper>();
-                tmp->hCodec_ = std::make_shared<HCodec>(*hCodec);
-                g_PluginCodecMap[definition.name] = tmp;
-                g_CodecPackageMap.insert({packageName, definition.name});
-            }
-        } else {
-            MEDIA_LOG_E("failed to translate capability to plugin def");
-        }
-    }
+//    int index = 0;
+    int32_t count;
+    CodecCompCapability* capability;
+    hCodec->GetComponentCapabilityList(capability, count);
+//    while (hCodec->EnumerateCapability(index++, &capability) == 0) {
+//        CodecPluginDef definition;
+//        if (TranslateCapToPluginDef(capability, definition, packageName)) {
+//            UpdateDefRank(definition, *hCodec, capability);
+//            if (reg->AddPlugin(definition) != Status::OK) {
+//                MEDIA_LOG_E("add plugin " PUBLIC_LOG_S " failed", definition.name.c_str());
+//            } else {
+//                // package the hcodec into map
+//                auto tmp = std::make_shared<HCodecWrapper>();
+//                tmp->hCodec_ = std::make_shared<HCodec>(*hCodec);
+//                g_PluginCodecMap[definition.name] = tmp;
+//                g_CodecPackageMap.insert({packageName, definition.name});
+//            }
+//        } else {
+//            MEDIA_LOG_E("failed to translate capability to plugin def");
+//        }
+//    }
     if (hCodec->Deinit) {
         if (hCodec->Deinit() != 0) {
             MEDIA_LOG_W("codec package " PUBLIC_LOG_S " deinit failed", packageName.c_str());

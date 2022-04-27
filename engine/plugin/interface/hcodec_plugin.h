@@ -25,11 +25,6 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 typedef struct {
-    int32_t (*GetComponentNum)();
-    int32_t (*GetComponentCapabilityList)(CodecCompCapability *capList, int32_t count);
-    int32_t (*CreateComponent)(struct CodecComponentType **component, char *compName, void *appData,
-                               int32_t appDataSize, struct CodecCallbackType *callbacks);
-    int32_t (*DestoryComponent)(struct CodecComponentType *component);
     int32_t (*GetComponentVersion)(struct CodecComponentType *self, struct CompVerInfo *verInfo);
     int32_t (*SendCommand)(struct CodecComponentType *self, enum OMX_COMMANDTYPE cmd, uint32_t param,
                            int8_t *cmdData, uint32_t cmdDataLen);
@@ -54,22 +49,12 @@ typedef struct {
     int32_t (*UseEglImage)(struct CodecComponentType *self, struct OmxCodecBuffer *buffer, uint32_t portIndex,
                            int8_t *eglImage, uint32_t eglImageLen);
     int32_t (*ComponentRoleEnum)(struct CodecComponentType *self, uint8_t *role, uint32_t roleLen, uint32_t index);
-    int32_t (*EventHandler)(struct CodecCallbackType *self, enum OMX_EVENTTYPE event, struct EventInfo *info);
-    int32_t (*EmptyBufferDone)(struct CodecCallbackType *self, int8_t *appData,
-                               uint32_t appDataLen, const struct OmxCodecBuffer *buffer);
-    int32_t (*FillBufferDone)(struct CodecCallbackType *self, int8_t* appData,
-                              uint32_t appDataLen, struct OmxCodecBuffer* buffer);
     int32_t codecRank;
     LicenseType codecLicense;
     uint32_t codecInfVersion;
 } HCodec;
 
 #define CODEC_PACKAGE_DEFINITION(packageName, license, rank) \
-static int32_t CodecGetComponentNum(); \
-static int32_t CodecGetComponentCapabilityList(CodecCompCapability *capList, int32_t count); \
-static int32_t CodecCreateComponent(struct CodecComponentType **component, char *compName, void *appData, \
-                                    int32_t appDataSize, struct CodecCallbackType *callbacks); \
-static int32_t CodecDestoryComponent(struct CodecComponentType *component); \
 static int32_t CodecGetComponentVersion(struct CodecComponentType *self, struct CompVerInfo *verInfo); \
 static int32_t CodecSendCommand(struct CodecComponentType *self, enum OMX_COMMANDTYPE cmd, uint32_t param, \
                                 int8_t *cmdData, uint32_t cmdDataLen); \
@@ -96,16 +81,7 @@ static int32_t CodecComponentDeInit(struct CodecComponentType *self); \
 static int32_t CodecUseEglImage(struct CodecComponentType *self, struct OmxCodecBuffer *buffer, uint32_t portIndex, \
                                 int8_t *eglImage, uint32_t eglImageLen); \
 static int32_t CodecComponentRoleEnum(struct CodecComponentType *self, uint8_t *role, uint32_t roleLen, uint32_t index); \
-static int32_t CodecEventHandler(struct CodecCallbackType *self, enum OMX_EVENTTYPE event, struct EventInfo *info); \
-static int32_t CodecEmptyBufferDone(struct CodecCallbackType *self, int8_t *appData, uint32_t appDataLen, \
-                                    const struct OmxCodecBuffer *buffer);      \
-static int32_t CodecFillBufferDone(struct CodecCallbackType *self, int8_t* appData,uint32_t appDataLen, \
-                                   struct OmxCodecBuffer* buffer);    \
 static OHOS::Media::Plugin::HCodec PLUGIN_PASTE(HCodec_, packageName) = { \
-    .GetComponentNum = CodecGetComponentNum, \
-    .GetComponentCapabilityList = CodecGetComponentCapabilityList, \
-    .CreateComponent = CodecCreateComponent, \
-    .DestoryComponent = CodecDestoryComponent, \
     .GetComponentVersion = CodecGetComponentVersion, \
     .SendCommand = CodecSendCommand, \
     .GetParameter = CodecGetParameter, \
@@ -124,9 +100,6 @@ static OHOS::Media::Plugin::HCodec PLUGIN_PASTE(HCodec_, packageName) = { \
     .ComponentDeInit = CodecComponentDeInit, \
     .UseEglImage = CodecUseEglImage, \
     .ComponentRoleEnum = CodecComponentRoleEnum, \
-    .EventHandler = CodecEventHandler, \
-    .EmptyBufferDone = CodecEmptyBufferDone, \
-    .FillBufferDone = CodecFillBufferDone, \
     .codecRank = (rank), \
     .codecLicense = (license), \
     .codecInfVersion = PLUGIN_INTERFACE_VERSION, \

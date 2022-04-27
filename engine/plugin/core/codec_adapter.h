@@ -70,30 +70,30 @@ private:
     Status SendOutputBuffer();
     void ReleaseCodecHandle();
     Status CreateCodecHandle();
-    int32_t GetParameterWrapper(Param& param);
-    int32_t SetParameterWrapper(const Param& param);
-
-    // hcodec callbacks
-    friend int32_t OnEventWrapper(UINTPTR userData, EventType event, uint32_t length, char eventData[]);
-    int32_t OnEvent(EventType event, uint32_t length, char eventData[]);
-    friend int32_t InputBufferAvailableWrapper(UINTPTR userData, CodecInputInfo *inBuf);
-    int32_t InputBufferAvailable(CodecInputInfo *inBuf);
-    friend int32_t OutputBufferAvailableWrapper(UINTPTR userData, CodecOutputInfo *outBuf);
-    int32_t OutputBufferAvailable(CodecOutputInfo *outBuf);
+//    int32_t GetParameterWrapper(Param& param);
+//    int32_t SetParameterWrapper(const Param& param);
+//
+//    // hcodec callbacks
+//    friend int32_t OnEventWrapper(UINTPTR userData, EventType event, uint32_t length, char eventData[]);
+//    int32_t OnEvent(EventType event, uint32_t length, char eventData[]);
+//    friend int32_t InputBufferAvailableWrapper(UINTPTR userData, CodecInputInfo *inBuf);
+//    int32_t InputBufferAvailable(CodecInputInfo *inBuf);
+//    friend int32_t OutputBufferAvailableWrapper(UINTPTR userData, CodecOutputInfo *outBuf);
+//    int32_t OutputBufferAvailable(CodecOutputInfo *outBuf);
 
     static Status UpdateCodecInInfo(std::unique_ptr<uint8_t[]>& cacheInfo, size_t& inInfoSize,
                                     const std::shared_ptr<Buffer>& buffer);
     static Status UpdateCodecOutInfo(std::unique_ptr<uint8_t[]>& cacheInfo, size_t& outInfoSize,
                                     const std::shared_ptr<Buffer>& buffer);
-    void TransBuffer2CodecInputInfo(const std::shared_ptr<Plugin::Buffer>& pluginBuffer,
-                                    CodecInputInfo* inputInfo,
-                                    bool clearBuffer);
-    void TransBuffer2CodecOutputInfo(const std::shared_ptr<Plugin::Buffer>& pluginBuffer,
-                                     CodecOutputInfo* outputInfo,
-                                     bool clearBuffer);
-    CodecBufferInfo* UpdateCodecBufferInfo(uint8_t* outPtr, size_t offset, size_t length, size_t capability);
-    Status FindThenPatchInBuffer(std::shared_ptr<Plugin::Buffer>& buffer, const CodecInputInfo* inInfo);
-    Status FindThenPatchOutBuffer(std::shared_ptr<Plugin::Buffer>& buffer, const CodecOutputInfo* outInfo);
+//    void TransBuffer2CodecInputInfo(const std::shared_ptr<Plugin::Buffer>& pluginBuffer,
+//                                    CodecInputInfo* inputInfo,
+//                                    bool clearBuffer);
+//    void TransBuffer2CodecOutputInfo(const std::shared_ptr<Plugin::Buffer>& pluginBuffer,
+//                                     CodecOutputInfo* outputInfo,
+//                                     bool clearBuffer);
+//    CodecBufferInfo* UpdateCodecBufferInfo(uint8_t* outPtr, size_t offset, size_t length, size_t capability);
+//    Status FindThenPatchInBuffer(std::shared_ptr<Plugin::Buffer>& buffer, const CodecInputInfo* inInfo);
+//    Status FindThenPatchOutBuffer(std::shared_ptr<Plugin::Buffer>& buffer, const CodecOutputInfo* outInfo);
 
     class ProtectedAddrBufferMap {
     public:

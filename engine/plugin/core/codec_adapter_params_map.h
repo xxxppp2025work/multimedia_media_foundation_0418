@@ -35,18 +35,32 @@ const static std::pair<::AudioSampleFormat, Plugin::AudioSampleFormat> g_sampleF
     {::AudioSampleFormat::AUDIO_SAMPLE_FMT_DOUBLEP, Plugin::AudioSampleFormat::F64P},
 };
 
-const static std::pair<::AudioSampleRate, uint32_t> g_sampleRateMap[] = {
-    {::AudioSampleRate::AUD_SAMPLE_RATE_8000, 8000},
-    {::AudioSampleRate::AUD_SAMPLE_RATE_12000, 12000},
-    {::AudioSampleRate::AUD_SAMPLE_RATE_11025, 11025},
-    {::AudioSampleRate::AUD_SAMPLE_RATE_16000, 16000},
-    {::AudioSampleRate::AUD_SAMPLE_RATE_22050, 22050},
-    {::AudioSampleRate::AUD_SAMPLE_RATE_24000, 24000},
-    {::AudioSampleRate::AUD_SAMPLE_RATE_32000, 32000},
-    {::AudioSampleRate::AUD_SAMPLE_RATE_44100, 44100},
-    {::AudioSampleRate::AUD_SAMPLE_RATE_48000, 48000},
-    {::AudioSampleRate::AUD_SAMPLE_RATE_64000, 64000},
-    {::AudioSampleRate::AUD_SAMPLE_RATE_96000, 96000},
+//const static std::pair<::AudioSampleRate, uint32_t> g_sampleRateMap[] = {
+//    {::AudioSampleRate::AUD_SAMPLE_RATE_8000, 8000},
+//    {::AudioSampleRate::AUD_SAMPLE_RATE_12000, 12000},
+//    {::AudioSampleRate::AUD_SAMPLE_RATE_11025, 11025},
+//    {::AudioSampleRate::AUD_SAMPLE_RATE_16000, 16000},
+//    {::AudioSampleRate::AUD_SAMPLE_RATE_22050, 22050},
+//    {::AudioSampleRate::AUD_SAMPLE_RATE_24000, 24000},
+//    {::AudioSampleRate::AUD_SAMPLE_RATE_32000, 32000},
+//    {::AudioSampleRate::AUD_SAMPLE_RATE_44100, 44100},
+//    {::AudioSampleRate::AUD_SAMPLE_RATE_48000, 48000},
+//    {::AudioSampleRate::AUD_SAMPLE_RATE_64000, 64000},
+//    {::AudioSampleRate::AUD_SAMPLE_RATE_96000, 96000},
+//};
+
+const std::map<uint32_t, ::AudioSampleRate> g_sampleRateMap = {
+    {8000, ::AudioSampleRate::AUD_SAMPLE_RATE_8000},
+    {12000, ::AudioSampleRate::AUD_SAMPLE_RATE_12000},
+    {11025, ::AudioSampleRate::AUD_SAMPLE_RATE_11025},
+    {16000, ::AudioSampleRate::AUD_SAMPLE_RATE_16000},
+    {22050, ::AudioSampleRate::AUD_SAMPLE_RATE_22050},
+    {24000, ::AudioSampleRate::AUD_SAMPLE_RATE_24000},
+    {32000, ::AudioSampleRate::AUD_SAMPLE_RATE_32000},
+    {44100, ::AudioSampleRate::AUD_SAMPLE_RATE_44100},
+    {48000, ::AudioSampleRate::AUD_SAMPLE_RATE_48000},
+    {64000, ::AudioSampleRate::AUD_SAMPLE_RATE_64000},
+    {96000, ::AudioSampleRate::AUD_SAMPLE_RATE_96000},
 };
 
 //const static std::pair<::AudioSoundMode, Plugin::AudioChannelLayout> g_channelLayoutMap[] = {
@@ -89,6 +103,19 @@ const static std::pair<::CodecType, Plugin::CodecType> codecTypeMap[] = {
 //    {CODEC_ERR_NO_MEMORY, Status::ERROR_NO_MEMORY},
 //};
 
+const std::map<AVCodecID, ::AvCodecRole> g_idRoleMap = {
+    {AV_CODEC_ID_MP3, ::AvCodecRole::MEDIA_ROLETYPE_AUDIO_MP3},
+    {AV_CODEC_ID_AAC, ::AvCodecRole::MEDIA_ROLETYPE_AUDIO_AAC},
+};
+
+// bool indicates whether decoder or not
+const std::tuple<AVMediaType, bool, ::CodecType> g_mediaTypeMap[] = {
+    {AVMediaType::AVMEDIA_TYPE_AUDIO, true, ::CodecType::AUDIO_DECODER},
+    {AVMediaType::AVMEDIA_TYPE_AUDIO, false, ::CodecType::AUDIO_ENCODER},
+    {AVMediaType::AVMEDIA_TYPE_VIDEO, true, ::CodecType::VIDEO_DECODER},
+    {AVMediaType::AVMEDIA_TYPE_VIDEO, false, ::CodecType::VIDEO_ENCODER},
+};
+
 struct HCodecWrapper {
     std::shared_ptr<HCodec> hCodec_ {};
     std::weak_ptr<HCodecStub> hCodecStub_ {};
@@ -110,6 +137,9 @@ std::map<std::string, std::shared_ptr<HCodecWrapper>> g_PluginCodecMap;
  * @value The name of a plugin
  */
 std::multimap<std::string, std::string> g_CodecPackageMap;
+
+std::map<std::string, std::shared_ptr<const AVCodec>> g_codecMap;
+std::vector<CodecCompCapability> g_allCapability;
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS

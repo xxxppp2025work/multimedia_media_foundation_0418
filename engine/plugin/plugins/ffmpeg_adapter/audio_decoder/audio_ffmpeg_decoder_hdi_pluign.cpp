@@ -16,43 +16,30 @@
 #define HST_LOG_TAG "Hdi_Ff_Au_Decoder"
 
 #include "audio_ffmpeg_decoder_hdi_pluign.h"
+
 #include <map>
 #include <vector>
 #include "foundation/log.h"
+#include "hdf_base.h"
 #include "plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
 #include "utils/blocking_queue.h"
 
 namespace {
 using namespace OHOS::Media::Plugin;
-std::map<std::string, std::shared_ptr<const AVCodec>> g_codecMap;
-std::vector<CodecCapbility> g_allCapability;
 
-const std::map<AVCodecID, ::AvCodecMime> g_idMimeMap = {
-    {AV_CODEC_ID_MP3, ::AvCodecMime::MEDIA_MIMETYPE_AUDIO_MP3},
-    {AV_CODEC_ID_AAC, ::AvCodecMime::MEDIA_MIMETYPE_AUDIO_AAC},
-};
+
+//const std::map<AVCodecID, ::AvCodecRole> g_idRoleMap = {
+//    {AV_CODEC_ID_MP3, ::AvCodecRole::MEDIA_ROLETYPE_AUDIO_MP3},
+//    {AV_CODEC_ID_AAC, ::AvCodecRole::MEDIA_ROLETYPE_AUDIO_AAC},
+//};
 
 // bool indicates whether decoder or not
-const std::tuple<AVMediaType, bool, ::CodecType> g_mediaTypeMap[] = {
-    {AVMediaType::AVMEDIA_TYPE_AUDIO, true, ::CodecType::AUDIO_DECODER},
-    {AVMediaType::AVMEDIA_TYPE_AUDIO, false, ::CodecType::AUDIO_ENCODER},
-    {AVMediaType::AVMEDIA_TYPE_VIDEO, true, ::CodecType::VIDEO_DECODER},
-    {AVMediaType::AVMEDIA_TYPE_VIDEO, false, ::CodecType::VIDEO_ENCODER},
-};
-
-const std::map<uint32_t, ::AudioSampleRate> g_sampleRateMap = {
-    {8000, ::AudioSampleRate::AUD_SAMPLE_RATE_8000},
-    {12000, ::AudioSampleRate::AUD_SAMPLE_RATE_12000},
-    {11025, ::AudioSampleRate::AUD_SAMPLE_RATE_11025},
-    {16000, ::AudioSampleRate::AUD_SAMPLE_RATE_16000},
-    {22050, ::AudioSampleRate::AUD_SAMPLE_RATE_22050},
-    {24000, ::AudioSampleRate::AUD_SAMPLE_RATE_24000},
-    {32000, ::AudioSampleRate::AUD_SAMPLE_RATE_32000},
-    {44100, ::AudioSampleRate::AUD_SAMPLE_RATE_44100},
-    {48000, ::AudioSampleRate::AUD_SAMPLE_RATE_48000},
-    {64000, ::AudioSampleRate::AUD_SAMPLE_RATE_64000},
-    {96000, ::AudioSampleRate::AUD_SAMPLE_RATE_96000},
-};
+//const std::tuple<AVMediaType, bool, ::CodecType> g_mediaTypeMap[] = {
+//    {AVMediaType::AVMEDIA_TYPE_AUDIO, true, ::CodecType::AUDIO_DECODER},
+//    {AVMediaType::AVMEDIA_TYPE_AUDIO, false, ::CodecType::AUDIO_ENCODER},
+//    {AVMediaType::AVMEDIA_TYPE_VIDEO, true, ::CodecType::VIDEO_DECODER},
+//    {AVMediaType::AVMEDIA_TYPE_VIDEO, false, ::CodecType::VIDEO_ENCODER},
+//};
 
 const std::pair<AVSampleFormat, ::AudioSampleFormat> g_sampleFormatMap[] = {
     {AV_SAMPLE_FMT_U8, ::AudioSampleFormat::AUDIO_SAMPLE_FMT_U8},
@@ -135,78 +122,6 @@ bool Translates(const ::AudioSampleFormat& hFormat, AVSampleFormat& ffFormat)
                                   sizeof(g_sampleFormatMap) / sizeof (g_sampleFormatMap[0]));
 }
 
-void FillInAudioPortCap(AudioPortCap& portCap, const AVCodec* avCodec)
-{
-    size_t index = 0;
-    if (avCodec->supported_samplerates != nullptr) {
-        for (index = 0; avCodec->supported_samplerates[index] != 0 && index < SAMPLE_RATE_NUM; ++index) {
-            if (g_sampleRateMap.count(avCodec->supported_samplerates[index]) != 0) {
-                portCap.sampleRate[index] = g_sampleRateMap.find(avCodec->supported_samplerates[index])->second;
-            }
-        }
-    }
-    for (; index < SAMPLE_RATE_NUM; ++index) {
-        portCap.sampleRate[index] = AUD_SAMPLE_RATE_INVALID;
-    }
-    if (avCodec->sample_fmts != nullptr) {
-        for (index = 0; avCodec->sample_fmts[index] != AV_SAMPLE_FMT_NONE && index < SAMPLE_FMT_NUM; ++index) {
-            ::AudioSampleFormat hFormat;
-            if (Translates(avCodec->sample_fmts[index], hFormat)) {
-                portCap.sampleFormats[index] = hFormat;
-            }
-        }
-    }
-    for (; index < SAMPLE_FMT_NUM; ++index) {
-        portCap.sampleFormats[index] = AUDIO_SAMPLE_FMT_INVALID;
-    }
-    if (avCodec->channel_layouts != nullptr) {
-        for (index = 0; avCodec->channel_layouts[index] != 0; ++index) {
-            // need to impl
-        }
-        // no interface for layout
-    }
-    for (index = 0; index < CHANNEL_NUM; index++) {
-        portCap.channelCount[index] = -1;
-    }
-}
-
-bool InitCapabilityByAvCodec(CodecCapbility& cap, const AVCodec* avCodec)
-{
-    if (g_idMimeMap.count(avCodec->id) == 0) {
-        return false;
-    }
-    // codec type
-    ::CodecType codecType;
-    bool foundType = false;
-    for (const auto& item : g_mediaTypeMap) {
-        if (std::get<0>(item) == avCodec->type && std::get<1>(item) == av_codec_is_decoder(avCodec)) {
-            foundType = true;
-            codecType = std::get<2>(item); // 2
-            break;
-        }
-    }
-    if (!foundType) {
-        MEDIA_LOG_W("media type mismatch");
-        return false;
-    }
-    cap.type = codecType;
-    // codec name
-    cap.name = avCodec->name;
-    cap.mime = g_idMimeMap.find(avCodec->id)->second;
-    for (int32_t& supportProfile : cap.supportProfiles) {
-        supportProfile = INVALID_PROFILE;
-    }
-    cap.isSoftwareCodec = (avCodec->capabilities & AV_CODEC_CAP_HARDWARE) == 0;
-    cap.capsMask = 0;
-    cap.allocateMask = ALLOCATE_INPUT_BUFFER_USER | ALLOCATE_OUTPUT_BUFFER_USER;
-    cap.inputBufferNum = {1, 1};
-    cap.outputBufferNum = {1, 1};
-    cap.bitRate = {0, INT32_MAX};
-    cap.bufferSize = 1;
-    FillInAudioPortCap(cap.Port.audio, avCodec);
-    return true;
-}
-
 uint32_t GetWidth(AVSampleFormat sampleFormat)
 {
     switch (sampleFormat) {
@@ -248,41 +163,28 @@ namespace Plugin {
 namespace Ffmpeg {
 CODEC_PACKAGE_DEFINITION(HdiTest_Ffmpeg, OHOS::Media::Plugin::LicenseType::APACHE_V2, 50);
 
-int32_t CodecInit()
-{
-    const AVCodec* codec;
-    void* ite = nullptr;
-    MEDIA_LOG_I("registering audio decoders by codec interface");
-    while ((codec = av_codec_iterate(&ite))) {
-        if (!av_codec_is_decoder(codec) || codec->type != AVMEDIA_TYPE_AUDIO) {
-            continue;
-        }
-        if (g_idMimeMap.count(codec->id) == 0) {
-            MEDIA_LOG_D("codec " PUBLIC_LOG_S "(" PUBLIC_LOG_S ") is not supported right now",
-                        codec->name, codec->long_name);
-            continue;
-        }
-        CodecCapbility codecCapability;
-        if (InitCapabilityByAvCodec(codecCapability, codec)) {
-            g_codecMap[codecCapability.name] = std::shared_ptr<AVCodec>(const_cast<AVCodec*>(codec), [](void* ptr) {});
-            g_allCapability.emplace_back(codecCapability);
-        }
-    }
-    return CODEC_SUCCESS;
-}
 int32_t CodecDeinit()
 {
     g_codecMap.clear();
     g_allCapability.clear();
-    return CODEC_SUCCESS;
+    return HDF_SUCCESS;
 }
-int32_t CodecEnumerateCapability(uint32_t index, CodecCapbility* cap)
+//int32_t CodecEnumerateCapability(uint32_t index, CodecCapbility* cap)
+//{
+//    if (index >= g_allCapability.size()) {
+//        return -1;
+//    }
+//    *cap = g_allCapability[index];
+//    return CODEC_SUCCESS;
+//}
+
+int32_t CodecGetComponentCapabilityList(CodecCompCapability *capList, int32_t count)
 {
-    if (index >= g_allCapability.size()) {
-        return -1;
+    if (count >= g_allCapability.size()) {
+        return HDF_ERR_INVALID_PARAM;
     }
-    *cap = g_allCapability[index];
-    return CODEC_SUCCESS;
+    capList = g_allCapability[count];
+    return HDF_SUCCESS;
 }
 int32_t CodecGetCapability(AvCodecMime mime, CodecType type, uint32_t Codecflags, CodecCapbility* cap)
 {
