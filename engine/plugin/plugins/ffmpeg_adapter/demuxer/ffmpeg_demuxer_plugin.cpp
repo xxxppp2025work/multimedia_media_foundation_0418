@@ -381,43 +381,7 @@ void FFmpegDemuxerPlugin::SaveFileInfoToMetaInfo(TagMap& meta)
             continue;
         }
         if (target != Media::Plugin::Tag::MEDIA_DATE) {
-            switch (target) {
-                case Tag::MEDIA_TITLE:
-                    meta.Insert<Tag::MEDIA_TITLE>(std::string(tag->value));
-                    break;
-                case Tag::MEDIA_ARTIST:
-                    meta.Insert<Tag::MEDIA_ARTIST>(std::string(tag->value));
-                    break;
-                case Tag::MEDIA_LYRICIST:
-                    meta.Insert<Tag::MEDIA_LYRICIST>(std::string(tag->value));
-                    break;
-                case Tag::MEDIA_ALBUM:
-                    meta.Insert<Tag::MEDIA_ALBUM>(std::string(tag->value));
-                    break;
-                case Tag::MEDIA_ALBUM_ARTIST:
-                    meta.Insert<Tag::MEDIA_ALBUM_ARTIST>(std::string(tag->value));
-                    break;
-                case Tag::MEDIA_COMMENT:
-                    meta.Insert<Tag::MEDIA_COMMENT>(std::string(tag->value));
-                    break;
-                case Tag::MEDIA_GENRE:
-                    meta.Insert<Tag::MEDIA_GENRE>(std::string(tag->value));
-                    break;
-                case Tag::MEDIA_COPYRIGHT:
-                    meta.Insert<Tag::MEDIA_COPYRIGHT>(std::string(tag->value));
-                    break;
-                case Tag::MEDIA_LANGUAGE:
-                    meta.Insert<Tag::MEDIA_LANGUAGE>(std::string(tag->value));
-                    break;
-                case Tag::MEDIA_DESCRIPTION:
-                    meta.Insert<Tag::MEDIA_DESCRIPTION>(std::string(tag->value));
-                    break;
-                case Tag::MEDIA_LYRICS:
-                    meta.Insert<Tag::MEDIA_LYRICS>(std::string(tag->value));
-                    break;
-                default:
-                    break;
-            }
+            InsertTagForMedia(meta, tag);
         } else {
             uint32_t year = 0;
             uint32_t month = 0;

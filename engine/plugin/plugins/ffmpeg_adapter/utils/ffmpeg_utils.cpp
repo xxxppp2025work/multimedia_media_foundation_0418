@@ -100,6 +100,21 @@ const std::map<std::string, Tag> g_tagMap = {
     {"description", Tag::MEDIA_DESCRIPTION},
     {"lyrics", Tag::MEDIA_LYRICS},
 };
+
+std::map<std::string, std::function<void(TagMap, AVDictionaryEntry*)>> g_map = {
+        {"title", [](TagMap meta, AVDictionaryEntry* tag) {meta.Insert<Tag::MEDIA_TITLE>(tag->value); }},
+        {"artist", [](TagMap meta, AVDictionaryEntry* tag) {meta.Insert<Tag::MEDIA_ARTIST>(tag->value); }},
+        {"lyricist", [](TagMap meta, AVDictionaryEntry* tag) {meta.Insert<Tag::MEDIA_LYRICIST>(tag->value); }},
+        {"album", [](TagMap meta, AVDictionaryEntry* tag) {meta.Insert<Tag::MEDIA_ALBUM>(tag->value); }},
+        {"album-artist", [](TagMap meta, AVDictionaryEntry* tag) {meta.Insert<Tag::MEDIA_ALBUM_ARTIST>(tag->value); }},
+        {"comment", [](TagMap meta, AVDictionaryEntry* tag) {meta.Insert<Tag::MEDIA_COMMENT>(tag->value); }},
+        {"genre", [](TagMap meta, AVDictionaryEntry* tag) {meta.Insert<Tag::MEDIA_GENRE>(tag->value); }},
+        {"copyright", [](TagMap meta, AVDictionaryEntry* tag) {meta.Insert<Tag::MEDIA_COPYRIGHT>(tag->value); }},
+        {"language", [](TagMap meta, AVDictionaryEntry* tag) {meta.Insert<Tag::MEDIA_LANGUAGE>(tag->value); }},
+        {"description", [](TagMap meta, AVDictionaryEntry* tag) {meta.Insert<Tag::MEDIA_DESCRIPTION>(tag->value); }},
+        {"lyrics", [](TagMap meta, AVDictionaryEntry* tag) {meta.Insert<Tag::MEDIA_LYRICS>(tag->value); }}
+};
+
 const std::vector<std::pair<AudioAacProfile, int32_t>> g_AacProfileMap = {
     {AudioAacProfile::MAIN, FF_PROFILE_AAC_MAIN},
     {AudioAacProfile::LC, FF_PROFILE_AAC_LOW},
@@ -344,6 +359,13 @@ bool FindTagByAvMetaName(const std::string& metaName, Tag& tag)
     }
     tag = ite->second;
     return true;
+}
+
+void InsertTagForMedia(TagMap& meta, AVDictionaryEntry* tag)
+{
+    for(auto e : g_map) {
+        e.second(meta, tag);
+    }
 }
 
 AudioAacProfile ConvAacProfileFromFfmpeg(int32_t ffmpegProfile)

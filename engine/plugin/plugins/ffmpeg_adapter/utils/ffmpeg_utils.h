@@ -89,6 +89,8 @@ bool FindAvMetaNameByTag(Tag tag, std::string& metaName);
 
 bool FindTagByAvMetaName(const std::string& metaName, Tag& tag);
 
+void InsertTagForMedia(TagMap& meta, AVDictionaryEntry* tag);
+
 AudioAacProfile ConvAacProfileFromFfmpeg (int32_t ffmpegProfile);
 
 int32_t ConvAacProfileToFfmpeg (AudioAacProfile profile);

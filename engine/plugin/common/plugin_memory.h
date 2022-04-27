@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_MEM_ALLOCATOR_H
-#define HISTREAMER_MEM_ALLOCATOR_H
+#ifndef HISTREAMER_PLUGIN_MEMORY_H
+#define HISTREAMER_PLUGIN_MEMORY_H
 
 #include <cstdint>
 #include <memory>
@@ -23,7 +23,6 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 constexpr size_t INVALID_POSITION = -1;
-
 /**
  * @enum MemoryType
  *
@@ -172,4 +171,4 @@ private:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_MEM_ALLOCATOR_H
+#endif // HISTREAMER_PLUGIN_MEMORY_H

@@ -20,7 +20,7 @@
 #include <map>
 #include <vector>
 
-#include "mem_allocator.h"
+#include "plugin_memory.h"
 #include "tag_map.h"
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
 #include "refbase.h"
