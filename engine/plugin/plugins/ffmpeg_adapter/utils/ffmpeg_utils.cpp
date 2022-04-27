@@ -22,6 +22,7 @@
 #include "libavutil/pixfmt.h"
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/common/plugin_time.h"
+#include "plugin/common/tag_map.h"
 
 namespace OHOS {
 namespace Media {
