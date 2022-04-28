@@ -21,6 +21,7 @@
 #include "foundation/cpp_ext/algorithm_ext.h"
 #include "foundation/log.h"
 #include "foundation/osal/thread/scoped_lock.h"
+#include "foundation/osal/utils/util.h"
 #include "plugin/common/plugin_time.h"
 #include "utils/constants.h"
 
@@ -648,6 +649,21 @@ Status AudioServerSinkPlugin::Flush()
         return Status::OK;
     }
     MEDIA_LOG_E("audioRenderer_ Flush() fail");
+    return Status::ERROR_UNKNOWN;
+}
+
+Status AudioServerSinkPlugin::Drain()
+{
+    MEDIA_LOG_I("Drain entered.");
+    OSAL::ScopedLock lock(renderMutex_);
+    if (audioRenderer_ == nullptr) {
+        return Status::ERROR_WRONG_STATE;
+    }
+    if (audioRenderer_->Drain()) {
+        MEDIA_LOG_I("audioRenderer_ Drain() success");
+        return Status::OK;
+    }
+    MEDIA_LOG_E("audioRenderer_ Drain() fail");
     return Status::ERROR_UNKNOWN;
 }
 } // namespace AuSrSinkPlugin
