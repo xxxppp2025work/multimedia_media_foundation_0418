@@ -129,8 +129,7 @@ private:
     std::shared_ptr<Plugin::HCodecStub> stub_ {};
 
 //    OSAL::Mutex handleMutex_{};
-//    CODEC_HANDLETYPE handle_ {nullptr}; // = new (std::nothrow) AudioFfmpegDecoderHdiPlugin(g_codecMap.find(name)->second);
-    void* handle_ {nullptr};
+    CodecComponentType* component_ {nullptr};
 
     //
     ::CodecCallbackType callback_ {};

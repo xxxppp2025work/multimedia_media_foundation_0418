@@ -26,6 +26,7 @@ extern "C" {
 
 #include <memory>
 #include <vector>
+#include "codec_component_if.h"
 #include "foundation/osal/thread/mutex.h"
 #include "plugin/interface/hcodec_plugin.h"
 

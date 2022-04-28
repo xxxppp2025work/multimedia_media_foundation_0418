@@ -23,6 +23,7 @@
 #include "codec_adapter_params_map.h"
 #include "codec_component_manager.h"
 #include "foundation/log.h"
+#include "hdf_base.h"
 
 namespace OHOS {
 namespace Media {
@@ -69,7 +70,7 @@ private:
     std::shared_ptr<HCodec> hCodec_;
 };
 
-bool TranslateCapToPluginDef(const CodecCapbility& capability, CodecPluginDef& def, const std::string& packageName);
+bool TranslateCapToPluginDef(const CodecCompCapability* capability, CodecPluginDef& def, const std::string& packageName);
 
 /**
  * translate type T into type U
@@ -393,9 +394,9 @@ bool TranslateAudioDecoderCap(const CodecCapbility& cap, CodecPluginDef& def)
     return true;
 }
 
-bool TranslateCapability(const CodecCapbility& cap, CodecPluginDef& def)
+bool TranslateCapability(const CodecCompCapability* cap, CodecPluginDef& def)
 {
-    switch (cap.type) {
+    switch (cap->type) {
         case ::CodecType::AUDIO_DECODER:
             // in caps
             return TranslateAudioDecoderCap(cap, def);
@@ -422,19 +423,19 @@ std::shared_ptr<CodecPlugin> HCodecCreator(const std::string& name)
     return std::make_shared<CodecAdapter>(name);
 }
 
-bool TranslateCapToPluginDef(const CodecCapbility& capability, CodecPluginDef& def, const std::string& packageName)
+bool TranslateCapToPluginDef(const CodecCompCapability* capability, CodecPluginDef& def, const std::string& packageName)
 {
-    if (!Translates(capability.type, def.codecType)) {
+    if (!Translates(capability->type, def.codecType)) {
         MEDIA_LOG_E("codec type of plugin " PUBLIC_LOG_S "." PUBLIC_LOG_S " mismatched",
-                    packageName.c_str(), capability.name);
+                    packageName.c_str(), capability->compName);
         return false;
     }
     if (!TranslateCapability(capability, def)) {
         MEDIA_LOG_E("codec capability of plugin " PUBLIC_LOG_S "." PUBLIC_LOG_S " translate failed",
-                    packageName.c_str(), capability.name);
+                    packageName.c_str(), capability->compName);
         return false;
     }
-    def.name = packageName + "." + capability.name;
+    def.name = packageName + "." + capability->compName;
     def.creator = HCodecCreator;
     return true;
 }
@@ -524,37 +525,29 @@ Status ProduceThenTranslateTag(Plugin::Tag tag, const std::function<int32_t(Para
     return Status::OK;
 }
 
-static void UpdateDefRank(CodecPluginDef& def, const HCodec& hCodec, const CodecCapbility& codecCap)
+static void UpdateDefRank(CodecPluginDef& def, const HCodec& hCodec, const CodecCompCapability* codecCap)
 {
     def.rank = hCodec.codecRank;
-    if (!codecCap.isSoftwareCodec) {
+    if (!codecCap->isSoftwareCodec) {
         // Not adapted yet: shall we improve the rank in order to prefer hardware codec ??
         def.rank += 10; // 10
     }
 }
 
-int32_t OnEventWrapper(UINTPTR userData, EventType event, uint32_t length, char eventData[])
+int32_t OnEventWrapper(struct CodecCallbackType *self, enum OMX_EVENTTYPE event, struct EventInfo *info)
 {
-    if (userData) {
-        auto ptr = reinterpret_cast<CodecAdapter*>(userData);
-        return ptr->OnEvent(event, length, eventData);
-    }
     return 0;
 }
-int32_t InputBufferAvailableWrapper(UINTPTR userData, CodecInputInfo *inBuf)
+
+int32_t InputBufferAvailableWrapper(struct CodecCallbackType *self, int8_t *appData,
+                                    uint32_t appDataLen, const struct OmxCodecBuffer *buffer)
 {
-    if (userData) {
-        auto ptr = reinterpret_cast<CodecAdapter*>(userData);
-        return ptr->InputBufferAvailable(inBuf);
-    }
     return 0;
 }
-int32_t OutputBufferAvailableWrapper(UINTPTR userData, CodecOutputInfo *outBuf)
+
+int32_t OutputBufferAvailableWrapper(struct CodecCallbackType *self, int8_t* appData,
+                                     uint32_t appDataLen, struct OmxCodecBuffer* buffer)
 {
-    if (userData) {
-        auto ptr = reinterpret_cast<CodecAdapter*>(userData);
-        return ptr->OutputBufferAvailable(outBuf);
-    }
     return 0;
 }
 
@@ -629,12 +622,8 @@ bool InitCapabilityByAvCodec(CodecCompCapability& cap, const AVCodec* avCodec)
     return true;
 }
 
-int32_t CodecCreateComponent(struct CodecComponentType** component, char* compName, void* appData,
-                             int32_t appDataSize, struct CodecCallbackType* callbacks)
+int32_t InitComponent()
 {
-    if (component == nullptr) {
-        MEDIA_LOG_E("codec component " PUBLIC_LOG_S "has no valid component", compName);
-    }
     const AVCodec* codec;
     void* ite = nullptr;
     MEDIA_LOG_I("registering audio decoders by codec interface");
@@ -653,7 +642,28 @@ int32_t CodecCreateComponent(struct CodecComponentType** component, char* compNa
             g_allCapability.emplace_back(codecCapability);
         }
     }
-    // todo ...
+    return HDF_SUCCESS;
+}
+
+int32_t DeinitComponent()
+{
+    g_codecMap.clear();
+    g_allCapability.clear();
+    return HDF_SUCCESS;
+}
+
+int32_t GetComponentNum()
+{
+    return static_cast<int32_t>(g_allCapability.size());
+}
+
+int32_t CodecGetComponentCapabilityList(CodecCompCapability *capList, int32_t count)
+{
+    if (count < 0) {
+        return -1;
+    }
+    *capList = g_allCapability[count];
+    return HDF_SUCCESS;
 }
 
 // register
@@ -667,42 +677,33 @@ Status RegisterOneCodecPackage(const std::shared_ptr<OHOS::Media::Plugin::Regist
     }
     std::dynamic_pointer_cast<OHOS::Media::Plugin::PackageRegister>(reg)->AddPackage(
         {hCodec->codecInfVersion, packageName, hCodec->codecLicense});
-    CodecComponentType* codecComponent = nullptr;
-    void* appData = nullptr;
-    int32_t appDataSize;
-    struct HdfRemoteService* remote = nullptr;
-    CodecCallbackType* callbacks = nullptr;
-
-    auto ret = CodecCreateComponent(&codecComponent, const_cast<char *>(packageName.c_str()), appData, appDataSize, callbacks);
+    auto ret = InitComponent();
     if (ret != 0) {
         MEDIA_LOG_E("codec plugin package " PUBLIC_LOG_S " init error", packageName.c_str());
         return TranslateRets(ret);
     }
-//    int index = 0;
-    int32_t count;
+    int32_t count = GetComponentNum();
     CodecCompCapability* capability;
-    hCodec->GetComponentCapabilityList(capability, count);
-//    while (hCodec->EnumerateCapability(index++, &capability) == 0) {
-//        CodecPluginDef definition;
-//        if (TranslateCapToPluginDef(capability, definition, packageName)) {
-//            UpdateDefRank(definition, *hCodec, capability);
-//            if (reg->AddPlugin(definition) != Status::OK) {
-//                MEDIA_LOG_E("add plugin " PUBLIC_LOG_S " failed", definition.name.c_str());
-//            } else {
-//                // package the hcodec into map
-//                auto tmp = std::make_shared<HCodecWrapper>();
-//                tmp->hCodec_ = std::make_shared<HCodec>(*hCodec);
-//                g_PluginCodecMap[definition.name] = tmp;
-//                g_CodecPackageMap.insert({packageName, definition.name});
-//            }
-//        } else {
-//            MEDIA_LOG_E("failed to translate capability to plugin def");
-//        }
-//    }
-    if (hCodec->Deinit) {
-        if (hCodec->Deinit() != 0) {
-            MEDIA_LOG_W("codec package " PUBLIC_LOG_S " deinit failed", packageName.c_str());
+    while (count--) {
+        CodecGetComponentCapabilityList(capability, count);
+        CodecPluginDef definition;
+        if (TranslateCapToPluginDef(capability, definition, packageName)) {
+            UpdateDefRank(definition, *hCodec, capability);
+            if (reg->AddPlugin(definition) != Status::OK) {
+                MEDIA_LOG_E("add plugin " PUBLIC_LOG_S " failed", definition.name.c_str());
+            } else {
+                // package the hcodec into map
+                auto tmp = std::make_shared<HCodecWrapper>();
+                tmp->hCodec_ = std::make_shared<HCodec>(*hCodec);
+                g_PluginCodecMap[definition.name] = tmp;
+                g_CodecPackageMap.insert({packageName, definition.name});
+            }
+        } else {
+            MEDIA_LOG_E("failed to translate capability to plugin def");
         }
+    }
+    if (DeinitComponent() != 0) {
+        MEDIA_LOG_W("codec package " PUBLIC_LOG_S " deinit failed", packageName.c_str());
     }
     return Status::OK;
 }
@@ -722,10 +723,10 @@ void UnRegisterOneCodecPackage(const std::string& packageName)
 CodecAdapter::CodecAdapter(std::string name) : CodecPlugin(std::forward<std::string>(name))
 {
     using namespace std::placeholders;
-//    callback_.OnEvent = OnEventWrapper;
-//    callback_.InputBufferAvailable = InputBufferAvailableWrapper;
-//    callback_.OutputBufferAvailable = OutputBufferAvailableWrapper;
-    size_t codecBufferInfoSize = sizeof(CodecBufferInfo);
+    callback_.EventHandler = OnEventWrapper;
+    callback_.EmptyBufferDone = InputBufferAvailableWrapper;
+    callback_.FillBufferDone = OutputBufferAvailableWrapper;
+    size_t codecBufferInfoSize = sizeof(OmxCodecBuffer);
     auto inputTmp = std::unique_ptr<uint8_t[]>(new (std::nothrow) uint8_t[codecBufferInfoSize],
                                                std::default_delete<uint8_t[]>());
     if (inputTmp == nullptr) {
@@ -757,32 +758,12 @@ Plugin::Status CodecAdapter::Init()
             }
         }
     }
-    ReleaseCodecHandle();
     // create codec
     return CreateCodecHandle();
 }
 
-void CodecAdapter::ReleaseCodecHandle()
-{
-    if (handle_) {
-        if (hCodec_->SetCallbacks) {
-            hCodec_->SetCallbacks(handle_, nullptr, 0);
-        }
-        if (hCodec_->Destroy) {
-            auto ret = hCodec_->Destroy(handle_);
-            if (ret != 0) {
-                MEDIA_LOG_E("release codecHandle " PUBLIC_LOG_P " failed with hdiCodec " PUBLIC_LOG_D32, handle_, ret);
-            }
-        }
-        handle_ = nullptr;
-    }
-}
 Status CodecAdapter::CreateCodecHandle()
 {
-    if (!hCodec_->Create) {
-        MEDIA_LOG_E("create codec handle error since we have no Creator");
-        return Status::ERROR_WRONG_STATE;
-    }
     auto firstDotPos = pluginName_.find_first_of('.');
     if (firstDotPos == std::string::npos) {
         MEDIA_LOG_E("create codec handle error with plugin name " PUBLIC_LOG_S ", which is wrong format",
@@ -790,14 +771,21 @@ Status CodecAdapter::CreateCodecHandle()
         return Status::ERROR_UNSUPPORTED_FORMAT;
     }
     std::string codecName = pluginName_.substr(firstDotPos + 1);
-    int32_t res = hCodec_->Create(codecName.c_str(), param_, 0, &handle_);
-    if (res == CODEC_SUCCESS && hCodec_->SetCallbacks) {
-        hCodec_->SetCallbacks(handle_, &callback_, reinterpret_cast<UINTPTR>(this));
+    void* appData = nullptr;
+    int32_t appDataSize;
+    struct HdfRemoteService* remote = nullptr;
+    CodecCallbackType* callbacks = nullptr;
+    int32_t ret = hCodec_->CreateComponent(&component_, const_cast<char *>(codecName.c_str()),
+                                           appData, appDataSize, callbacks);
+    if (ret == HDF_SUCCESS && hCodec_->SetCallbacks) {
+        hCodec_->SetCallbacks(component_, &callback_, reinterpret_cast<UINTPTR>(this));
+//        SetCallbacks(struct CodecComponentType *self, struct CodecCallbackType *callback,
+//        int8_t *appData, uint32_t appDataLen)
     }
-    if (res != CODEC_SUCCESS) {
-        MEDIA_LOG_E("create codec handle error with hdi code " PUBLIC_LOG_D32, res);
+    if (ret != HDF_SUCCESS) {
+        MEDIA_LOG_E("create codec handle error with hdi code " PUBLIC_LOG_D32, ret);
     }
-    return TranslateRets(res);
+    return TranslateRets(ret);
 }
 
 Plugin::Status CodecAdapter::Deinit()
@@ -817,8 +805,8 @@ Plugin::Status CodecAdapter::Prepare()
 Plugin::Status CodecAdapter::Start()
 {
     int32_t res = CODEC_ERR_INVALID_OP;
-    if (handle_ && hCodec_->Start) {
-        res = hCodec_->Start(handle_);
+    if (component_ && hCodec_->Start) {
+        res = hCodec_->Start(component_);
     }
     return TranslateRets(res);
 }
@@ -826,8 +814,8 @@ Plugin::Status CodecAdapter::Start()
 Plugin::Status CodecAdapter::Stop()
 {
     int32_t res = CODEC_ERR_INVALID_OP;
-    if (handle_ && hCodec_->Stop) {
-        res =hCodec_->Stop(handle_);
+    if (component_ && hCodec_->Stop) {
+        res =hCodec_->Stop(component_);
     }
     return TranslateRets(res);
 }
@@ -840,16 +828,16 @@ bool CodecAdapter::IsParameterSupported(Plugin::Tag tag)
 int32_t CodecAdapter::GetParameterWrapper(Param& param)
 {
     int32_t ret = CODEC_ERR_INVALID_OP;
-    if (handle_ && hCodec_->GetParameter) {
-        ret = hCodec_->GetParameter(handle_, &param, 1);
+    if (component_ && hCodec_->GetParameter) {
+        ret = hCodec_->GetParameter(component_, &param, 1);
     }
     return ret;
 }
 int32_t CodecAdapter::SetParameterWrapper(const Param& param)
 {
     int32_t ret = CODEC_ERR_INVALID_OP;
-    if (handle_ && hCodec_->SetParameter) {
-        ret = hCodec_->SetParameter(handle_, &param, 1);
+    if (component_ && hCodec_->SetParameter) {
+        ret = hCodec_->SetParameter(component_, &param, 1);
     }
     return ret;
 }
@@ -961,8 +949,8 @@ Status CodecAdapter::QueueInputBuffer(const std::shared_ptr<Plugin::Buffer> &inp
     TransBuffer2CodecInputInfo(inputBuffer, info, false);
     int32_t ret = CODEC_ERR_INVALID_OP;
     {
-        if (handle_ && hCodec_->QueueInput) {
-            ret = hCodec_->QueueInput(handle_, info, timeoutMs);
+        if (component_ && hCodec_->QueueInput) {
+            ret = hCodec_->QueueInput(component_, info, timeoutMs);
         }
     }
     if (ret == CODEC_SUCCESS) {
@@ -977,9 +965,9 @@ Status CodecAdapter::DequeueInputBuffer(std::shared_ptr<Plugin::Buffer> &inputBu
     // Not adapted yet: should fix this
     CodecInputInfo ioInfo;
     {
-        if (handle_ && hCodec_->DequeInput) {
+        if (component_ && hCodec_->DequeInput) {
             // Not adapted yet: how to allocate memory for ioinfo when buffer cnt is unknown
-            ret = hCodec_->DequeInput(handle_, timeoutMs, &ioInfo);
+            ret = hCodec_->DequeInput(component_, timeoutMs, &ioInfo);
         }
     }
     if (ret == CODEC_SUCCESS) {
@@ -1002,8 +990,8 @@ Status CodecAdapter::QueueOutputBuffer(const std::shared_ptr<Plugin::Buffer> &ou
     TransBuffer2CodecOutputInfo(outputBuffers, info, true);
     int32_t ret = CODEC_ERR_INVALID_OP;
     {
-        if (handle_ && hCodec_->QueueOutput) {
-            ret = hCodec_->QueueOutput(handle_, info, timeoutMs, -1);
+        if (component_ && hCodec_->QueueOutput) {
+            ret = hCodec_->QueueOutput(component_, info, timeoutMs, -1);
         }
     }
     if (ret == CODEC_SUCCESS) {
@@ -1021,9 +1009,9 @@ Status CodecAdapter::SendOutputBuffer()
     int32_t ret = CODEC_ERR_INVALID_OP;
     auto ioInfo = reinterpret_cast<CodecOutputInfo *>(cacheQueueOutputIoInfo_.get());
     {
-        if (handle_ && hCodec_->DequeueOutput) {
+        if (component_ && hCodec_->DequeueOutput) {
             // Not adapted yet: how to allocate memory for ioinfo when buffer cnt is unknown
-            ret = hCodec_->DequeueOutput(handle_, timeoutMs, nullptr, ioInfo);
+            ret = hCodec_->DequeueOutput(component_, timeoutMs, nullptr, ioInfo);
         }
     }
     if (ret == CODEC_SUCCESS) {
@@ -1038,8 +1026,8 @@ Status CodecAdapter::Flush()
 {
     int32_t ret = CODEC_ERR_INVALID_OP;
     {
-        if (handle_ && hCodec_->Flush) {
-            ret = hCodec_->Flush(handle_, ALL_TYPE);
+        if (component_ && hCodec_->Flush) {
+            ret = hCodec_->Flush(component_, ALL_TYPE);
         } else {
             ret = CODEC_SUCCESS;
         }

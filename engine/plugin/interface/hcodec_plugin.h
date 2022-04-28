@@ -25,6 +25,9 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 typedef struct {
+    int32_t (*CreateComponent)(struct CodecComponentType **component, char *compName, void *appData,
+                               int32_t appDataSize, struct CodecCallbackType *callbacks);
+    int32_t (*DestoryComponent)(struct CodecComponentType *component);
     int32_t (*GetComponentVersion)(struct CodecComponentType *self, struct CompVerInfo *verInfo);
     int32_t (*SendCommand)(struct CodecComponentType *self, enum OMX_COMMANDTYPE cmd, uint32_t param,
                            int8_t *cmdData, uint32_t cmdDataLen);
@@ -55,6 +58,9 @@ typedef struct {
 } HCodec;
 
 #define CODEC_PACKAGE_DEFINITION(packageName, license, rank) \
+static int32_t CodecCreateComponent(struct CodecComponentType **component, char *compName, void *appData, \
+                                  int32_t appDataSize, struct CodecCallbackType *callbacks); \
+static int32_t CodecDestoryComponent(struct CodecComponentType *component);   \
 static int32_t CodecGetComponentVersion(struct CodecComponentType *self, struct CompVerInfo *verInfo); \
 static int32_t CodecSendCommand(struct CodecComponentType *self, enum OMX_COMMANDTYPE cmd, uint32_t param, \
                                 int8_t *cmdData, uint32_t cmdDataLen); \
@@ -81,8 +87,10 @@ static int32_t CodecComponentDeInit(struct CodecComponentType *self); \
 static int32_t CodecUseEglImage(struct CodecComponentType *self, struct OmxCodecBuffer *buffer, uint32_t portIndex, \
                                 int8_t *eglImage, uint32_t eglImageLen); \
 static int32_t CodecComponentRoleEnum(struct CodecComponentType *self, uint8_t *role, uint32_t roleLen, uint32_t index); \
-static OHOS::Media::Plugin::HCodec PLUGIN_PASTE(HCodec_, packageName) = { \
-    .GetComponentVersion = CodecGetComponentVersion, \
+static OHOS::Media::Plugin::HCodec PLUGIN_PASTE(HCodec_, packageName) = {                                 \
+    .CreateComponent = CodecCreateComponent,                  \
+    .DestoryComponent = CodecDestoryComponent,      \
+    .GetComponentVersion = CodecGetComponentVersion,  \
     .SendCommand = CodecSendCommand, \
     .GetParameter = CodecGetParameter, \
     .SetParameter = CodecSetParameter, \

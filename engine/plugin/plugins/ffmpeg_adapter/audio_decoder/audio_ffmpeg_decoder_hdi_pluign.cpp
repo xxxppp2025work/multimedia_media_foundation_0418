@@ -19,6 +19,7 @@
 
 #include <map>
 #include <vector>
+#include "plugin/core/codec_adapter_params_map.h"
 #include "foundation/log.h"
 #include "hdf_base.h"
 #include "plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
@@ -163,52 +164,29 @@ namespace Plugin {
 namespace Ffmpeg {
 CODEC_PACKAGE_DEFINITION(HdiTest_Ffmpeg, OHOS::Media::Plugin::LicenseType::APACHE_V2, 50);
 
-int32_t CodecDeinit()
+int32_t CodecCreateComponent(struct CodecComponentType** component, char* compName, void* appData,
+                             int32_t appDataSize, struct CodecCallbackType* callbacks)
 {
-    g_codecMap.clear();
-    g_allCapability.clear();
-    return HDF_SUCCESS;
-}
-//int32_t CodecEnumerateCapability(uint32_t index, CodecCapbility* cap)
-//{
-//    if (index >= g_allCapability.size()) {
-//        return -1;
-//    }
-//    *cap = g_allCapability[index];
-//    return CODEC_SUCCESS;
-//}
-
-int32_t CodecGetComponentCapabilityList(CodecCompCapability *capList, int32_t count)
-{
-    if (count >= g_allCapability.size()) {
+    (void)appData;
+    (void)appDataSize;
+    (void)callbacks;
+    if (g_codecMap.count(compName) == 0) {
         return HDF_ERR_INVALID_PARAM;
     }
-    capList = g_allCapability[count];
-    return HDF_SUCCESS;
-}
-int32_t CodecGetCapability(AvCodecMime mime, CodecType type, uint32_t Codecflags, CodecCapbility* cap)
-{
-    return -1;
-}
-int32_t CodecCreate(const char* name, const Param* attr, int len, CODEC_HANDLETYPE* handle)
-{
-    (void)attr;
-    (void)len;
-    if (g_codecMap.count(name) == 0) {
-        return CODEC_ERR_INVALID_PARAMETER;
-    }
-    auto tmp = new (std::nothrow) AudioFfmpegDecoderHdiPlugin(g_codecMap.find(name)->second);
+    auto tmp = new (std::nothrow) AudioFfmpegDecoderHdiPlugin(g_codecMap.find(compName)->second);
+//    auto tmp = new (std::nothrow) CodecComponentType;
     if (tmp == nullptr) {
-        return CODEC_ERR_UNKNOWN;
+        return HDF_ERR_MALLOC_FAIL;
     }
     int32_t ret = tmp->Init();
-    if (ret == CODEC_SUCCESS) {
-        *handle = tmp;
+    if (ret == HDF_SUCCESS) {
+        *component = tmp;
     } else {
         delete tmp;
     }
     return ret;
 }
+
 static int32_t CodecDestroy(CODEC_HANDLETYPE handle)
 {
     if (handle != nullptr) {
