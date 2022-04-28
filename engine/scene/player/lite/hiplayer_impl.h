@@ -31,11 +31,13 @@
 #include "osal/thread/mutex.h"
 #include "pipeline/core/error_code.h"
 #include "pipeline/core/filter_callback.h"
+#include "pipeline/core/media_sync_manager.h"
 #include "pipeline/core/pipeline.h"
 #include "pipeline/core/pipeline_core.h"
 #include "pipeline/filters/codec/audio_decoder/audio_decoder_filter.h"
 #include "pipeline/filters/sink/audio_sink/audio_sink_filter.h"
 #include "play_executor.h"
+#include "scene/common/media_stat_stub.h"
 #include "scene/lite/hiplayer.h"
 
 namespace OHOS {
@@ -134,42 +136,7 @@ public:
     ErrorCode DoOnError(ErrorCode) override;
 
 private:
-    enum class MediaType : int32_t { AUDIO, VIDEO, BUTT };
-
     static Plugin::SeekMode Transform2SeekMode(PlayerSeekMode mode);
-
-    struct MediaStat {
-        MediaType mediaType {MediaType::BUTT};
-        std::atomic<int64_t> currentPositionMs {0};
-        std::atomic<bool> completeEventReceived {false};
-        explicit MediaStat(MediaType mediaType) : mediaType(mediaType)
-        {
-        }
-        MediaStat(const MediaStat& other) : mediaType(other.mediaType)
-        {
-            currentPositionMs = other.currentPositionMs.load();
-            completeEventReceived = other.completeEventReceived.load();
-        }
-        MediaStat& operator=(const MediaStat& other)
-        {
-            currentPositionMs = other.currentPositionMs.load();
-            completeEventReceived = other.completeEventReceived.load();
-            return *this;
-        }
-    };
-
-    class MediaStats {
-    public:
-        MediaStats() = default;
-        void Reset();
-        void Append(MediaType mediaType);
-        void ReceiveEvent(EventType eventType, int64_t param = 0);
-        int64_t GetCurrentPosition();
-        bool IsEventCompleteAllReceived();
-
-    private:
-        std::vector<MediaStat> mediaStats;
-    };
 
     HiPlayerImpl();
     HiPlayerImpl(const HiPlayerImpl& other);
@@ -215,7 +182,9 @@ private:
     std::weak_ptr<PlayerCallback> callback_;
     float volume_;
     std::atomic<ErrorCode> errorCode_;
-    MediaStats mediaStats_;
+    MediaStatStub mediaStats_;
+
+    Pipeline::MediaSyncManager syncManager_;
 };
 } // namespace Media
 } // namespace OHOS

@@ -18,7 +18,6 @@
 
 #include "hiplayer_impl.h"
 #include "foundation/log.h"
-#include "pipeline/core/clock_manager.h"
 #include "pipeline/factory/filter_factory.h"
 #include "scene/player/standard/media_utils.h"
 #include "plugin/common/media_source.h"
@@ -63,12 +62,13 @@ HiPlayerImpl::HiPlayerImpl()
     videoSink_ =
         FilterFactory::Instance().CreateFilterWithType<VideoSinkFilter>("builtin.player.videosink", "videoSink");
     FALSE_RETURN(videoSink_ != nullptr);
+    videoSink_->SetSyncCenter(&syncManager_);
 #endif
 #endif
     FALSE_RETURN(audioSource_ != nullptr);
     FALSE_RETURN(demuxer_ != nullptr);
     FALSE_RETURN(audioSink_ != nullptr);
-
+    audioSink_->SetSyncCenter(&syncManager_);
     pipeline_ = std::make_shared<PipelineCore>();
 }
 
@@ -77,7 +77,6 @@ HiPlayerImpl::~HiPlayerImpl()
     MEDIA_LOG_I("dtor called.");
     fsm_.SendEventAsync(Intent::STOP, {});
     fsm_.Stop();
-    ClockManager::Instance().ClearProviders();
 }
 
 ErrorCode HiPlayerImpl::Init()
@@ -273,14 +272,10 @@ void HiPlayerImpl::OnEvent(const Event& event)
             fsm_.SendEventAsync(Intent::NOTIFY_READY);
             break;
         case EventType::EVENT_COMPLETE:
-            mediaStats_.ReceiveEvent(EventType::EVENT_COMPLETE, 0);
+            mediaStats_.ReceiveEvent(event);
             if (mediaStats_.IsEventCompleteAllReceived()) {
                 fsm_.SendEventAsync(Intent::NOTIFY_COMPLETE);
             }
-            break;
-        case EventType::EVENT_AUDIO_PROGRESS:
-            mediaStats_.ReceiveEvent(EventType::EVENT_AUDIO_PROGRESS,
-                                     Plugin::AnyCast<int64_t>(event.param));
             break;
         case EventType::EVENT_PLUGIN_ERROR: {
             Plugin::PluginEvent pluginEvent = Plugin::AnyCast<Plugin::PluginEvent>(event.param);
@@ -331,6 +326,7 @@ ErrorCode HiPlayerImpl::PrepareFilters()
 ErrorCode HiPlayerImpl::DoPlay()
 {
     (void)SetVolume(volume_);
+    syncManager_.Resume();
     auto ret = pipeline_->Start();
     if (ret == ErrorCode::SUCCESS) {
         pipelineStates_ = PlayerStates::PLAYER_STARTED;
@@ -341,6 +337,7 @@ ErrorCode HiPlayerImpl::DoPlay()
 ErrorCode HiPlayerImpl::DoPause()
 {
     auto ret = pipeline_->Pause();
+    syncManager_.Pause();
     if (ret == ErrorCode::SUCCESS) {
         pipelineStates_ = PlayerStates::PLAYER_PAUSED;
     }
@@ -350,6 +347,7 @@ ErrorCode HiPlayerImpl::DoPause()
 ErrorCode HiPlayerImpl::DoResume()
 {
     (void)SetVolume(volume_);
+    syncManager_.Resume();
     auto ret = pipeline_->Resume();
     if (ret == ErrorCode::SUCCESS) {
         pipelineStates_ = PlayerStates::PLAYER_STARTED;
@@ -361,6 +359,7 @@ ErrorCode HiPlayerImpl::DoStop()
 {
     mediaStats_.Reset();
     auto ret = pipeline_->Stop();
+    syncManager_.Reset();
     if (ret == ErrorCode::SUCCESS) {
         pipelineStates_ = PlayerStates::PLAYER_STOPPED;
     }
@@ -378,11 +377,8 @@ ErrorCode HiPlayerImpl::DoSeek(bool allowed, int64_t hstTime, Plugin::SeekMode m
         pipeline_->FlushEnd();
         PROFILE_END("Flush end");
         PROFILE_RESET();
+        syncManager_.Seek(hstTime);
         rtv = demuxer_->SeekTo(hstTime, mode);
-        if (rtv == ErrorCode::SUCCESS) {
-            mediaStats_.ReceiveEvent(EventType::EVENT_AUDIO_PROGRESS, hstTime);
-            mediaStats_.ReceiveEvent(EventType::EVENT_VIDEO_PROGRESS, hstTime);
-        }
         PROFILE_END("SeekTo");
     }
     auto ptr = obs_.lock();
@@ -495,9 +491,7 @@ int32_t HiPlayerImpl::Reset()
 
 int32_t HiPlayerImpl::GetCurrentTime(int32_t& currentPositionMs)
 {
-    currentPositionMs = Plugin::HstTime2Ms(mediaStats_.GetCurrentPosition());
-    MEDIA_LOG_D("GetCurrentTime entered, Media pos: " PUBLIC_LOG_D64 " currentTime: " PUBLIC_LOG_D32,
-                mediaStats_.GetCurrentPosition(), currentPositionMs);
+    currentPositionMs = Plugin::HstTime2Ms(syncManager_.GetMediaTimeNow());
     return TransErrorCode(ErrorCode::SUCCESS);
 }
 
@@ -609,7 +603,7 @@ ErrorCode HiPlayerImpl::NewAudioPortFound(Filter* filter, const Plugin::Any& par
                                               audioSink_->GetInPort(PORT_NAME_DEFAULT)));
                 ActiveFilters({newAudioDecoder.get(), audioSink_.get()});
             }
-            mediaStats_.Append(MediaStatStub::MediaType::AUDIO);
+            mediaStats_.Append(audioSink_->GetName());
             rtv = ErrorCode::SUCCESS;
             break;
         }
@@ -646,6 +640,7 @@ ErrorCode HiPlayerImpl::NewVideoPortFound(Filter* filter, const Plugin::Any& par
                     toPort = videoSink_->GetInPort(PORT_NAME_DEFAULT);
                     FAIL_LOG(pipeline_->LinkPorts(fromPort, toPort));  // link ports
                     newFilters.push_back(videoSink_.get());
+                    mediaStats_.Append(videoSink_->GetName());
                 }
             }
         }
