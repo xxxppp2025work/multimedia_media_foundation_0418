@@ -655,6 +655,21 @@ Status AudioServerSinkPlugin::Flush()
     MEDIA_LOG_E("audioRenderer_ Flush() fail");
     return Status::ERROR_UNKNOWN;
 }
+
+Status AudioServerSinkPlugin::Drain()
+{
+    MEDIA_LOG_I("Drain entered.");
+    OSAL::ScopedLock lock(renderMutex_);
+    if (audioRenderer_ == nullptr) {
+        return Status::ERROR_WRONG_STATE;
+    }
+    if (audioRenderer_->Drain()) {
+        MEDIA_LOG_I("audioRenderer_ Drain() success");
+        return Status::OK;
+    }
+    MEDIA_LOG_E("audioRenderer_ Drain() fail");
+    return Status::ERROR_UNKNOWN;
+}
 } // namespace AuSrSinkPlugin
 } // Plugin
 } // namespace Media
