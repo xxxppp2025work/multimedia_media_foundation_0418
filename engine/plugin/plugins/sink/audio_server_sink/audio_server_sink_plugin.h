@@ -44,83 +44,82 @@ public:
 
     ~AudioServerSinkPlugin() override;
 
-    Status Init() override;
+    Plugin::Status Init() override;
 
-    Status Deinit() override;
+    Plugin::Status Deinit() override;
 
-    Status Prepare() override;
+    Plugin::Status Prepare() override;
 
-    Status Reset() override;
+    Plugin::Status Reset() override;
 
-    Status Start() override;
+    Plugin::Status Start() override;
 
-    Status Stop() override;
+    Plugin::Status Stop() override;
 
-    Status GetParameter(Tag tag, ValueType& para) override;
+    Plugin::Status GetParameter(Plugin::Tag tag, Plugin::ValueType& para) override;
 
-    Status SetParameter(Tag tag, const ValueType& para) override;
+    Plugin::Status SetParameter(Plugin::Tag tag, const Plugin::ValueType& para) override;
 
-    std::shared_ptr<Allocator> GetAllocator() override
+    std::shared_ptr<Plugin::Allocator> GetAllocator() override
     {
         return nullptr;
     }
 
-    Status SetCallback(Callback* cb) override
+    Plugin::Status SetCallback(Plugin::Callback* cb) override
     {
-        return Status::OK;
+        return Plugin::Status::OK;
     }
 
-    Status GetMute(bool& mute) override
+    Plugin::Status GetMute(bool& mute) override
     {
-        return Status::OK;
+        return Plugin::Status::OK;
     }
 
-    Status SetMute(bool mute) override
+    Plugin::Status SetMute(bool mute) override
     {
-        return Status::OK;
+        return Plugin::Status::OK;
     }
 
-    Status GetVolume(float& volume) override;
+    Plugin::Status GetVolume(float& volume) override;
 
-    Status SetVolume(float volume) override;
+    Plugin::Status SetVolume(float volume) override;
 
-    Status GetSpeed(float& speed) override
+    Plugin::Status GetSpeed(float& speed) override
     {
-        return Status::OK;
+        return Plugin::Status::OK;
     }
 
-    Status SetSpeed(float speed) override
+    Plugin::Status SetSpeed(float speed) override
     {
-        return Status::OK;
+        return Plugin::Status::OK;
     }
 
-    Status Pause() override;
+    Plugin::Status Pause() override;
 
-    Status Resume() override;
+    Plugin::Status Resume() override;
 
-    Status GetLatency(uint64_t& hstTime) override;
+    Plugin::Status GetLatency(uint64_t& hstTime) override;
 
-    Status GetFrameSize(size_t& size) override
+    Plugin::Status GetFrameSize(size_t& size) override
     {
-        return Status::OK;
+        return Plugin::Status::OK;
     }
 
-    Status GetFrameCount(uint32_t& count) override
+    Plugin::Status GetFrameCount(uint32_t& count) override
     {
-        return Status::OK;
+        return Plugin::Status::OK;
     }
 
-    Status Write(const std::shared_ptr<Buffer>& input) override;
+    Plugin::Status Write(const std::shared_ptr<Plugin::Buffer>& input) override;
 
-    Status Flush() override;
+    Plugin::Status Flush() override;
 
-    Status Drain() override;
 private:
     void ReleaseRender();
     bool StopRender();
     bool AssignSampleRateIfSupported(uint32_t sampleRate);
     bool AssignChannelNumIfSupported(uint32_t channelNum);
-    bool AssignSampleFmtIfSupported(AudioSampleFormat sampleFormat);
+    bool AssignSampleFmtIfSupported(Plugin::AudioSampleFormat sampleFormat);
 
     OSAL::Mutex renderMutex_ {};
     std::unique_ptr<AudioStandard::AudioRenderer> audioRenderer_;
@@ -130,7 +129,7 @@ private:
     AVSampleFormat reSrcFfFmt_ {AV_SAMPLE_FMT_NONE};
     const AudioStandard::AudioSampleFormat reStdDestFmt_ {AudioStandard::AudioSampleFormat::SAMPLE_S16LE};
     const AVSampleFormat reFfDestFmt_ {AV_SAMPLE_FMT_S16};
-    AudioChannelLayout channelLayout_ {};
+    Plugin::AudioChannelLayout channelLayout_ {};
     uint32_t channels_ {};
     uint32_t samplesPerFrame_ {};
     uint32_t sampleRate_ {};
