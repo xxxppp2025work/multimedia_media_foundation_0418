@@ -19,6 +19,7 @@
 #include <functional>
 #include "foundation/cpp_ext/memory_ext.h"
 #include "foundation/log.h"
+#include "foundation/osal/utils/util.h"
 #include "foundation/pre_defines.h"
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/common/plugin_buffer.h"
@@ -147,7 +148,7 @@ Status SdlAudioSinkPlugin::Prepare()
     wantedSpec_.silence = 0;
     wantedSpec_.callback = SDLAudioCallback;
     if (SDL_OpenAudio(&wantedSpec_, nullptr) < 0) {
-        MEDIA_LOG_E("sdl cannot open audio with error: " PUBLIC_LOG "s", SDL_GetError());
+        MEDIA_LOG_E("sdl cannot open audio with error: " PUBLIC_LOG_S, SDL_GetError());
         return Status::ERROR_UNKNOWN;
     }
 
@@ -193,11 +194,14 @@ Status SdlAudioSinkPlugin::Start()
 
 Status SdlAudioSinkPlugin::Stop()
 {
+    MEDIA_LOG_I("SDL SINK Stop...");
+    (void)Drain();
     rb->SetActive(false);
     SDL_PauseAudio(1);
     Flush();
     SDL_CloseAudio();
-    SDL_Quit();
+    // SDL_Quit(); // Hang on playing video + audio
+    MEDIA_LOG_I("SDL SINK Stop end");
     return Status::OK;
 }
 
@@ -301,6 +305,7 @@ Status SdlAudioSinkPlugin::SetSpeed(float speed)
 Status SdlAudioSinkPlugin::Pause()
 {
     MEDIA_LOG_I("Paused");
+    (void)Drain();
     SDL_PauseAudio(1);
     return Status::OK;
 }
@@ -372,6 +377,16 @@ Status SdlAudioSinkPlugin::Flush()
     return Status::OK;
 }
 
+Status SdlAudioSinkPlugin::Drain()
+{
+    MEDIA_LOG_I("Drain begin");
+    while (rb->GetSize()) {
+        OSAL::SleepFor(10);  // 10
+    }
+    MEDIA_LOG_I("Drain end");
+    return Status::OK;
+}
+
 void SdlAudioSinkPlugin::AudioCallback(void* userdata, uint8_t* stream, int len) // NOLINT: void*
 {
     UNUSED_VARIABLE(userdata);
@@ -387,7 +402,7 @@ void SdlAudioSinkPlugin::AudioCallback(void* userdata, uint8_t* stream, int len)
     SDL_memset(stream, 0, len);
     SDL_MixAudio(stream, mixCache_.data(), realLen, volume_);
     SDL_PauseAudio(0);
-    MEDIA_LOG_D("sdl audio callback end with " PUBLIC_LOG "zu", realLen);
+    MEDIA_LOG_D("sdl audio callback end with " PUBLIC_LOG_ZU, realLen);
 }
 } // namespace Sdl
 } // namespace Plugin

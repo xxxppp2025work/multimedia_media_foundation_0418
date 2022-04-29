@@ -52,7 +52,7 @@ Status LoadAndInitAdapter(AudioManager* audioManager, AudioAdapterDescriptor* de
     }
     if (audioManager->LoadAdapter(audioManager, descriptor, adapter) < 0) {
         *adapter = nullptr;
-        MEDIA_LOG_W("failed to load adapter " PUBLIC_LOG "s", descriptor->adapterName);
+        MEDIA_LOG_W("failed to load adapter " PUBLIC_LOG_S, descriptor->adapterName);
         return Status::ERROR_UNSUPPORTED_FORMAT;
     }
     if (*adapter == nullptr) {
@@ -67,10 +67,10 @@ Status LoadAndInitAdapter(AudioManager* audioManager, AudioAdapterDescriptor* de
         } else {
             break;
         }
-        MEDIA_LOG_I("retry init port on adapter " PUBLIC_LOG "s", descriptor->adapterName);
+        MEDIA_LOG_I("retry init port on adapter " PUBLIC_LOG_S, descriptor->adapterName);
     } while (++retryCnt < MAX_RETRY_CNT);
     if (retryCnt >= MAX_RETRY_CNT) {
-        MEDIA_LOG_W("cannot init port on adapter " PUBLIC_LOG "s after retry " PUBLIC_LOG "d times",
+        MEDIA_LOG_W("cannot init port on adapter " PUBLIC_LOG_S " after retry " PUBLIC_LOG_D32 " times",
                     descriptor->adapterName, retryCnt);
         audioManager->UnloadAdapter(audioManager, *adapter);
         *adapter = nullptr;
@@ -153,9 +153,9 @@ void RegisterOutportOnAdapter(const std::shared_ptr<Register>& reg, const AudioA
     sinkPluginDef.rank = RANK100;
     if (reg->AddPlugin(sinkPluginDef) == Status::OK) {
         g_sinkInfos[sinkPluginDef.name] = std::make_pair(pIndex, usingDefaultCaps);
-        MEDIA_LOG_D("register plugin " PUBLIC_LOG "s succ.", desc.adapterName);
+        MEDIA_LOG_D("register plugin " PUBLIC_LOG_S " succ.", desc.adapterName);
     } else {
-        MEDIA_LOG_W("register plugin " PUBLIC_LOG "s failed", desc.adapterName);
+        MEDIA_LOG_W("register plugin " PUBLIC_LOG_S " failed", desc.adapterName);
     }
 }
 
@@ -195,10 +195,10 @@ inline Status AssignIfCastSuccess(T& lvalue, const Any& anyValue, const char* ta
 {
     if (anyValue.SameTypeWith(typeid(T))) {
         lvalue = AnyCast<const T&>(anyValue);
-        MEDIA_LOG_I("AssignIfCastSuccess found " PUBLIC_LOG "s", tagName);
+        MEDIA_LOG_I("AssignIfCastSuccess found " PUBLIC_LOG_S, tagName);
         return Status::OK;
     } else {
-        MEDIA_LOG_W("tag:" PUBLIC_LOG "s value type mismatch", tagName);
+        MEDIA_LOG_W("tag:" PUBLIC_LOG_S " value type mismatch", tagName);
         return Status::ERROR_MISMATCHED_TYPE;
     }
 }
@@ -217,7 +217,7 @@ namespace HosLite {
 using namespace OHOS::Media::Plugin;
 
 HdiSink::HdiSink(std::string name)
-    : Plugin::AudioSinkPlugin(std::move(name)), audioManager_(nullptr), cacheData_(), processing_(false), renderCond_()
+    : AudioSinkPlugin(std::move(name)), audioManager_(nullptr), cacheData_(), processing_(false), renderCond_()
 {
     // default is media
     sampleAttributes_.type = AUDIO_IN_MEDIA;
@@ -253,7 +253,7 @@ Status HdiSink::Init()
         break;
     }
     if (audioAdapter_ == nullptr) {
-        MEDIA_LOG_E("cannot find adapter with name " PUBLIC_LOG "s", pluginName_.c_str());
+        MEDIA_LOG_E("cannot find adapter with name " PUBLIC_LOG_S, pluginName_.c_str());
         return Status::ERROR_UNKNOWN;
     }
     return Status::OK;
@@ -262,7 +262,7 @@ Status HdiSink::Init()
 Media::Plugin::Status HdiSink::ReleaseRender()
 {
     {
-        OHOS::Media::OSAL::ScopedLock lock(renderMutex_);
+        OSAL::ScopedLock lock(renderMutex_);
         if (audioAdapter_ != nullptr && audioRender_ != nullptr) {
             audioAdapter_->DestroyRender(audioAdapter_, audioRender_);
             audioRender_ = nullptr;
@@ -364,19 +364,19 @@ Status HdiSink::Prepare()
     deviceDescriptor_.pins = PIN_OUT_SPEAKER;
     deviceDescriptor_.desc = nullptr;
 
-    MEDIA_LOG_I("create render: " PUBLIC_LOG "s, port: " PUBLIC_LOG "d:\ncategory " PUBLIC_LOG
-                "s,\nchannels " PUBLIC_LOG "d, sampleRate " PUBLIC_LOG "d,\n"
-                " audioChannelMask " PUBLIC_LOG "x, format " PUBLIC_LOG "d,\nisSignedData " PUBLIC_LOG
-                "d, interleaved " PUBLIC_LOG "d,\nperiod " PUBLIC_LOG "u, frameSize " PUBLIC_LOG "u",
+    MEDIA_LOG_I("create render: " PUBLIC_LOG_S ", port: " PUBLIC_LOG_D32 ":\ncategory " PUBLIC_LOG
+                "s,\nchannels " PUBLIC_LOG_D32 ", sampleRate " PUBLIC_LOG_D32 ",\n"
+                " audioChannelMask " PUBLIC_LOG "x, format " PUBLIC_LOG_D32 ",\nisSignedData " PUBLIC_LOG
+                "d, interleaved " PUBLIC_LOG_D32 ",\nperiod " PUBLIC_LOG_U32 ", frameSize " PUBLIC_LOG_U32,
                 adapterDescriptor_.adapterName, deviceDescriptor_.portId,
                 (sampleAttributes_.type == AUDIO_IN_MEDIA) ? "media" : "communication", sampleAttributes_.channelCount,
                 sampleAttributes_.sampleRate, channelMask_, sampleAttributes_.format, sampleAttributes_.isSignedData,
                 sampleAttributes_.interleaved, sampleAttributes_.period, sampleAttributes_.frameSize);
     {
-        OHOS::Media::OSAL::ScopedLock lock(renderMutex_);
+        OSAL::ScopedLock lock(renderMutex_);
         auto ret = audioAdapter_->CreateRender(audioAdapter_, &deviceDescriptor_, &sampleAttributes_, &audioRender_);
         if (ret != 0) {
-            MEDIA_LOG_E("cannot create render with error code " PUBLIC_LOG PRIu64 "x",
+            MEDIA_LOG_E("cannot create render with error code " PUBLIC_LOG_U64 "x",
                         static_cast<uint64_t>(ret));
             audioRender_ = nullptr;
             return Status::ERROR_UNKNOWN;
@@ -405,7 +405,7 @@ Status HdiSink::Reset()
 Status HdiSink::Start()
 {
     MEDIA_LOG_I("Start entered.");
-    OHOS::Media::OSAL::ScopedLock lock(renderMutex_);
+    OSAL::ScopedLock lock(renderMutex_);
     if (audioRender_ == nullptr) {
         MEDIA_LOG_E("no available render");
         return Status::ERROR_UNKNOWN;
@@ -422,7 +422,7 @@ Status HdiSink::Start()
 Status HdiSink::Stop()
 {
     MEDIA_LOG_I("Stop Entered");
-    OHOS::Media::OSAL::ScopedLock lock(renderMutex_);
+    OSAL::ScopedLock lock(renderMutex_);
     processing_ = false;
     renderCond_.NotifyOne();
     if (audioRender_ == nullptr) {
@@ -450,7 +450,7 @@ Status HdiSink::SetCallback(Callback* cb)
 
 Status HdiSink::GetMute(bool& mute)
 {
-    OHOS::Media::OSAL::ScopedLock lock(renderMutex_);
+    OSAL::ScopedLock lock(renderMutex_);
     if (audioRender_ == nullptr) {
         MEDIA_LOG_W("no render available, get mute must be called after prepared");
         return Status::ERROR_WRONG_STATE;
@@ -465,7 +465,7 @@ Status HdiSink::GetMute(bool& mute)
 Status HdiSink::SetMute(bool mute)
 {
     // todo when to set mute
-    OHOS::Media::OSAL::ScopedLock lock(renderMutex_);
+    OSAL::ScopedLock lock(renderMutex_);
     if (audioRender_ == nullptr) {
         MEDIA_LOG_W("no render available, set mute must be called after prepare");
         return Status::ERROR_WRONG_STATE;
@@ -479,7 +479,7 @@ Status HdiSink::SetMute(bool mute)
 
 Status HdiSink::GetVolume(float& volume)
 {
-    OHOS::Media::OSAL::ScopedLock lock(renderMutex_);
+    OSAL::ScopedLock lock(renderMutex_);
     if (audioRender_ == nullptr) {
         MEDIA_LOG_W("no render available, get volume must be called after prepare");
         return Status::ERROR_WRONG_STATE;
@@ -493,7 +493,7 @@ Status HdiSink::GetVolume(float& volume)
 
 Status HdiSink::SetVolume(float volume)
 {
-    OHOS::Media::OSAL::ScopedLock lock(renderMutex_);
+    OSAL::ScopedLock lock(renderMutex_);
     if (audioRender_ == nullptr) {
         MEDIA_LOG_W("no render available, set volume must be called after prepare");
         return Status::ERROR_WRONG_STATE;
@@ -510,7 +510,7 @@ Status HdiSink::SetVolume(float volume)
 
 Status HdiSink::GetSpeed(float& speed)
 {
-    OHOS::Media::OSAL::ScopedLock lock(renderMutex_);
+    OSAL::ScopedLock lock(renderMutex_);
     if (audioRender_ == nullptr) {
         MEDIA_LOG_W("no render available, get speed must be called after prepare");
         return Status::ERROR_WRONG_STATE;
@@ -524,7 +524,7 @@ Status HdiSink::GetSpeed(float& speed)
 
 Status HdiSink::SetSpeed(float speed)
 {
-    OHOS::Media::OSAL::ScopedLock lock(renderMutex_);
+    OSAL::ScopedLock lock(renderMutex_);
     if (audioRender_ == nullptr) {
         MEDIA_LOG_W("no render available, set speed must be called after prepare");
         return Status::ERROR_WRONG_STATE;
@@ -539,7 +539,7 @@ Status HdiSink::SetSpeed(float speed)
 Status HdiSink::Pause()
 {
     MEDIA_LOG_I("Pause Entered");
-    OHOS::Media::OSAL::ScopedLock lock(renderMutex_);
+    OSAL::ScopedLock lock(renderMutex_);
     processing_ = false;
     renderCond_.NotifyOne();
     if (audioRender_ != nullptr && audioRender_->control.Pause(audioRender_) != 0) {
@@ -552,7 +552,7 @@ Status HdiSink::Pause()
 Status HdiSink::Resume()
 {
     MEDIA_LOG_I("Resume Entered");
-    OHOS::Media::OSAL::ScopedLock lock(renderMutex_);
+    OSAL::ScopedLock lock(renderMutex_);
     processing_ = true;
     if (audioRender_ != nullptr && audioRender_->control.Resume(audioRender_) != 0) {
         MEDIA_LOG_E("resume failed");
@@ -563,7 +563,7 @@ Status HdiSink::Resume()
 
 Status HdiSink::GetLatency(uint64_t& hstTime)
 {
-    OHOS::Media::OSAL::ScopedLock lock(renderMutex_);
+    OSAL::ScopedLock lock(renderMutex_);
     if (audioRender_ == nullptr) {
         MEDIA_LOG_W("no render available, get latency must be called after prepare");
         return Status::ERROR_WRONG_STATE;
@@ -609,6 +609,8 @@ Status HdiSink::Write(const std::shared_ptr<Buffer>& input)
     }
     Status status = Status::OK;
     if ((input->flag & BUFFER_FLAG_EOS) != 0) {
+        AudioDrainNotifyType audioDrainNotifyType { AudioDrainNotifyType::AUDIO_DRAIN_NORMAL_MODE };
+        audioRender_->DrainBuffer(audioRender_, &audioDrainNotifyType);
         // TODO: call DrainBuffer, but now this function is invalid.
     } else {
         status = Status::ERROR_INVALID_PARAMETER;
@@ -619,7 +621,7 @@ Status HdiSink::Write(const std::shared_ptr<Buffer>& input)
 Status HdiSink::Flush()
 {
     MEDIA_LOG_I("Flush Entered");
-    OHOS::Media::OSAL::ScopedLock lock(renderMutex_);
+    OSAL::ScopedLock lock(renderMutex_);
     if (audioRender_ == nullptr) {
         MEDIA_LOG_E("no render available, flush must be called after prepare");
         return Status::ERROR_WRONG_STATE;
@@ -629,6 +631,23 @@ Status HdiSink::Flush()
         return Status::ERROR_UNKNOWN;
     }
     MEDIA_LOG_I("Flush Exited.");
+    return Status::OK;
+}
+
+Status HdiSink::Drain()
+{
+    MEDIA_LOG_I("Drain Entered");
+    OSAL::ScopedLock lock(renderMutex_);
+    if (audioRender_ == nullptr) {
+        MEDIA_LOG_E("Drain Exited Error.");
+        return Status::ERROR_WRONG_STATE;
+    }
+    AudioDrainNotifyType audioDrainNotifyType { AudioDrainNotifyType::AUDIO_DRAIN_NORMAL_MODE };
+    if (audioRender_->DrainBuffer(audioRender_, &audioDrainNotifyType) != 0) {
+        MEDIA_LOG_E("Drain Exited Error.");
+        return Status::ERROR_UNKNOWN;
+    }
+    MEDIA_LOG_I("Drain Exited.");
     return Status::OK;
 }
 
@@ -697,7 +716,7 @@ void HdiSink::RenderFrame(const std::shared_ptr<Buffer>& input)
         int32_t ret = 0;
         uint64_t renderSize = 0;
         {
-            OHOS::Media::OSAL::ScopedLock lock(renderMutex_);
+            OSAL::ScopedLock lock(renderMutex_);
             if (audioRender_ == nullptr) {
                 break;
             }
@@ -714,7 +733,7 @@ void HdiSink::RenderFrame(const std::shared_ptr<Buffer>& input)
                 OSAL::ScopedLock lock(renderMutex_);
                 renderCond_.WaitFor(lock, timeoutMs, [this] { return processing_.load() == false; });
             } else {
-                MEDIA_LOG_E("renderFrame buffer error " PUBLIC_LOG "d", ret);
+                MEDIA_LOG_E("renderFrame buffer error " PUBLIC_LOG_D32, ret);
                 break;
             }
         }

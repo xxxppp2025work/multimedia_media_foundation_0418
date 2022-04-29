@@ -88,6 +88,7 @@ public:
 
     Status Flush() override;
 
+    Status Drain() override;
 private:
     void AudioCallback(void* userdata, uint8_t* stream, int len); // NOLINT: void*
 
