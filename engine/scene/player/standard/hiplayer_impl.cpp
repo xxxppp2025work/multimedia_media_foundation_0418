@@ -101,7 +101,12 @@ ErrorCode HiPlayerImpl::Init()
     } else {
         pipeline_->UnlinkPrevFilters();
         pipeline_->RemoveFilterChain(audioSource_.get());
-        pipelineStates_ = PLAYER_STATE_ERROR;
+        pipelineStates_ = PlayerStates::PLAYER_STATE_ERROR;
+    }
+    auto ptr = obs_.lock();
+    if (ptr != nullptr) {
+        Format format;
+        ptr->OnInfo(INFO_TYPE_STATE_CHANGE, pipelineStates_, format);
     }
     return ret;
 }
@@ -278,10 +283,18 @@ void HiPlayerImpl::OnEvent(const Event& event)
                 fsm_.SendEventAsync(Intent::NOTIFY_COMPLETE);
             }
             break;
-        case EventType::EVENT_AUDIO_PROGRESS:
+        case EventType::EVENT_AUDIO_PROGRESS: {
             mediaStats_.ReceiveEvent(EventType::EVENT_AUDIO_PROGRESS,
                                      Plugin::AnyCast<int64_t>(event.param));
+            auto ptr = obs_.lock();
+            if (ptr != nullptr) {
+                Format format;
+                int32_t currentPositionMs;
+                (void)GetCurrentTime(currentPositionMs);
+                ptr->OnInfo(INFO_TYPE_POSITION_UPDATE, currentPositionMs, format);
+            }
             break;
+        }
         case EventType::EVENT_PLUGIN_ERROR: {
             Plugin::PluginEvent pluginEvent = Plugin::AnyCast<Plugin::PluginEvent>(event.param);
             MEDIA_LOG_I("Receive PLUGIN_ERROR, type:  " PUBLIC_LOG_D32, CppExt::to_underlying(pluginEvent.type));
@@ -314,9 +327,20 @@ void HiPlayerImpl::OnEvent(const Event& event)
     }
 }
 
-ErrorCode HiPlayerImpl::DoSetSource(const std::shared_ptr<MediaSource>& source) const
+ErrorCode HiPlayerImpl::DoSetSource(const std::shared_ptr<MediaSource>& source)
 {
-    return audioSource_->SetSource(source);
+    auto ret = audioSource_->SetSource(source);
+    if (ret == ErrorCode::SUCCESS) {
+        pipelineStates_ = PlayerStates::PLAYER_PREPARING;
+    } else {
+        pipelineStates_ = PlayerStates::PLAYER_STATE_ERROR;
+        auto ptr = obs_.lock();
+        if (ptr != nullptr) {
+            Format format;
+            ptr->OnInfo(INFO_TYPE_STATE_CHANGE, pipelineStates_, format);
+        }
+    }
+    return ret;
 }
 
 ErrorCode HiPlayerImpl::PrepareFilters()
@@ -324,6 +348,13 @@ ErrorCode HiPlayerImpl::PrepareFilters()
     auto ret = pipeline_->Prepare();
     if (ret == ErrorCode::SUCCESS) {
         pipelineStates_ = PlayerStates::PLAYER_PREPARED;
+    } else {
+        pipelineStates_ = PlayerStates::PLAYER_STATE_ERROR;
+        auto ptr = obs_.lock();
+        if (ptr != nullptr) {
+            Format format;
+            ptr->OnInfo(INFO_TYPE_STATE_CHANGE, pipelineStates_, format);
+        }
     }
     return ret;
 }
@@ -334,6 +365,13 @@ ErrorCode HiPlayerImpl::DoPlay()
     auto ret = pipeline_->Start();
     if (ret == ErrorCode::SUCCESS) {
         pipelineStates_ = PlayerStates::PLAYER_STARTED;
+    } else {
+        pipelineStates_ = PlayerStates::PLAYER_STATE_ERROR;
+        auto ptr = obs_.lock();
+        if (ptr != nullptr) {
+            Format format;
+            ptr->OnInfo(INFO_TYPE_STATE_CHANGE, pipelineStates_, format);
+        }
     }
     return ret;
 }
@@ -343,6 +381,13 @@ ErrorCode HiPlayerImpl::DoPause()
     auto ret = pipeline_->Pause();
     if (ret == ErrorCode::SUCCESS) {
         pipelineStates_ = PlayerStates::PLAYER_PAUSED;
+    } else {
+        pipelineStates_ = PlayerStates::PLAYER_STATE_ERROR;
+        auto ptr = obs_.lock();
+        if (ptr != nullptr) {
+            Format format;
+            ptr->OnInfo(INFO_TYPE_STATE_CHANGE, pipelineStates_, format);
+        }
     }
     return ret;
 }
@@ -353,6 +398,13 @@ ErrorCode HiPlayerImpl::DoResume()
     auto ret = pipeline_->Resume();
     if (ret == ErrorCode::SUCCESS) {
         pipelineStates_ = PlayerStates::PLAYER_STARTED;
+    } else {
+        pipelineStates_ = PlayerStates::PLAYER_STATE_ERROR;
+        auto ptr = obs_.lock();
+        if (ptr != nullptr) {
+            Format format;
+            ptr->OnInfo(INFO_TYPE_STATE_CHANGE, pipelineStates_, format);
+        }
     }
     return ret;
 }
@@ -363,6 +415,13 @@ ErrorCode HiPlayerImpl::DoStop()
     auto ret = pipeline_->Stop();
     if (ret == ErrorCode::SUCCESS) {
         pipelineStates_ = PlayerStates::PLAYER_STOPPED;
+    } else {
+        pipelineStates_ = PlayerStates::PLAYER_STATE_ERROR;
+        auto ptr = obs_.lock();
+        if (ptr != nullptr) {
+            Format format;
+            ptr->OnInfo(INFO_TYPE_STATE_CHANGE, pipelineStates_, format);
+        }
     }
     return ret;
 }
@@ -405,6 +464,11 @@ ErrorCode HiPlayerImpl::DoOnReady()
     for (auto& streamMeta : demuxer_->GetStreamMetaInfo()) {
         streamMeta_.push_back(streamMeta);
     }
+    auto ptr = obs_.lock();
+    if (ptr != nullptr) {
+        Format format;
+        ptr->OnInfo(INFO_TYPE_STATE_CHANGE, pipelineStates_, format);
+    }
     return ErrorCode::SUCCESS;
 }
 
@@ -427,11 +491,13 @@ ErrorCode HiPlayerImpl::DoOnComplete()
 ErrorCode HiPlayerImpl::DoOnError(ErrorCode errorCode)
 {
     errorCode_ = errorCode;
+    pipelineStates_ = PlayerStates::PLAYER_STATE_ERROR;
     auto ptr = obs_.lock();
     if (ptr != nullptr) {
         ptr->OnError(PLAYER_ERROR, TransErrorCode(errorCode));
+        Format format;
+        ptr->OnInfo(INFO_TYPE_STATE_CHANGE, pipelineStates_, format);
     }
-    pipelineStates_ = PlayerStates::PLAYER_STATE_ERROR;
     return ErrorCode::SUCCESS;
 }
 
@@ -447,8 +513,15 @@ ErrorCode HiPlayerImpl::SetVolume(float volume)
         MEDIA_LOG_I("set volume " PUBLIC_LOG_F, volume);
         ret = audioSink_->SetVolume(volume);
     }
-    if (ret != ErrorCode::SUCCESS) {
-        MEDIA_LOG_E("SetVolume failed with error " PUBLIC_LOG_D32, static_cast<int>(ret));
+    auto ptr = obs_.lock();
+    if (ptr != nullptr) {
+        if (ret != ErrorCode::SUCCESS) {
+            MEDIA_LOG_E("SetVolume failed with error " PUBLIC_LOG_D32, static_cast<int>(ret));
+            ptr->OnError(PLAYER_ERROR, TransErrorCode(ret));
+        } else {
+            Format format;
+            ptr->OnInfo(INFO_TYPE_VOLUME_CHANGE, volume, format);
+        }
     }
     return ret;
 }
@@ -490,6 +563,11 @@ int32_t HiPlayerImpl::Reset()
     pipelineStates_ = PlayerStates::PLAYER_IDLE;
     singleLoop_ = false;
     mediaStats_.Reset();
+    auto ptr = obs_.lock();
+    if (ptr != nullptr) {
+        Format format;
+        ptr->OnInfo(INFO_TYPE_STATE_CHANGE, pipelineStates_, format);
+    }
     return TransErrorCode(ErrorCode::SUCCESS);
 }
 
