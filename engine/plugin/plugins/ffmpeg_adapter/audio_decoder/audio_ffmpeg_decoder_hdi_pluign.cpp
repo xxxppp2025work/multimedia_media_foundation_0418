@@ -151,10 +151,9 @@ uint32_t GetWidth(AVSampleFormat sampleFormat)
 #define CAST_HANDLE_AND_CALL(handle, operator, ...) \
 do { \
     if (handle == nullptr) { \
-    return CODEC_ERR_INVALID_PARAMETER; \
+    return HDF_ERR_INVALID_PARAM; \
     } \
-    auto ptr = reinterpret_cast<AudioFfmpegDecoderHdiPlugin*>(handle); \
-    return ptr->operator(__VA_ARGS__); \
+    return handle->operator(__VA_ARGS__); \
 } while (0)
 }
 
@@ -162,6 +161,7 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace Ffmpeg {
+AudioFfmpegDecoderHdiPlugin* handle {nullptr};
 CODEC_PACKAGE_DEFINITION(HdiTest_Ffmpeg, OHOS::Media::Plugin::LicenseType::APACHE_V2, 50);
 
 int32_t CodecCreateComponent(struct CodecComponentType** component, char* compName, void* appData,
@@ -173,12 +173,12 @@ int32_t CodecCreateComponent(struct CodecComponentType** component, char* compNa
     if (g_codecMap.count(compName) == 0) {
         return HDF_ERR_INVALID_PARAM;
     }
-    auto tmp = new (std::nothrow) AudioFfmpegDecoderHdiPlugin(g_codecMap.find(compName)->second);
-//    auto tmp = new (std::nothrow) CodecComponentType;
-    if (tmp == nullptr) {
+    auto tmp = new (std::nothrow) CodecComponentType;
+    handle = new (std::nothrow) AudioFfmpegDecoderHdiPlugin(g_codecMap.find(compName)->second);
+    if (tmp == nullptr || handle == nullptr) {
         return HDF_ERR_MALLOC_FAIL;
     }
-    int32_t ret = tmp->Init();
+    int32_t ret = handle->Init();
     if (ret == HDF_SUCCESS) {
         *component = tmp;
     } else {
@@ -187,37 +187,96 @@ int32_t CodecCreateComponent(struct CodecComponentType** component, char* compNa
     return ret;
 }
 
-static int32_t CodecDestroy(CODEC_HANDLETYPE handle)
+static int32_t CodecDestoryComponent(struct CodecComponentType* component)
 {
-    if (handle != nullptr) {
-        delete reinterpret_cast<AudioFfmpegDecoderHdiPlugin*>(handle);
+    if (component != nullptr) {
+        delete component;
     }
-    return CODEC_SUCCESS;
+    if (handle != nullptr) {
+        delete handle;
+    }
+    return HDF_SUCCESS;
 }
-static int32_t CodecSetPortMode(CODEC_HANDLETYPE handle, DirectionType type, BufferMode mode)
+
+static int32_t CodecGetComponentVersion(struct CodecComponentType *self, struct CompVerInfo *verInfo)
 {
     return -1;
 }
-static int32_t CodecSetParameter(CODEC_HANDLETYPE handle, const Param* params, int paramCnt)
-{
-    CAST_HANDLE_AND_CALL(handle, SetParameter, params, paramCnt);
-}
-static int32_t CodecGetParameter(CODEC_HANDLETYPE handle, Param* params, int paramCnt)
+static int32_t CodecSendCommand(struct CodecComponentType *self, enum OMX_COMMANDTYPE cmd, uint32_t param,
+                                int8_t *cmdData, uint32_t cmdDataLen)
 {
     return -1;
 }
-static int32_t CodecStart(CODEC_HANDLETYPE handle)
+static int32_t CodecGetParameter(struct CodecComponentType *self, uint32_t paramIndex, int8_t *paramStruct,
+                                 uint32_t paramStructLen)
 {
-    CAST_HANDLE_AND_CALL(handle, Start);
+    return -1;
 }
-static int32_t CodecStop(CODEC_HANDLETYPE handle)
+static int32_t CodecSetParameter(struct CodecComponentType* self, uint32_t index, int8_t* paramStruct,
+                                 uint32_t paramStructLen)
 {
-    CAST_HANDLE_AND_CALL(handle, Stop);
+    CAST_HANDLE_AND_CALL(handle, SetParameter, index, paramStruct, paramStructLen);
 }
-static int32_t CodecFlush(CODEC_HANDLETYPE handle, DirectionType directType)
+static int32_t CodecGetConfig(struct CodecComponentType* self, uint32_t index, int8_t* cfgStruct, uint32_t cfgStructLen)
 {
-    CAST_HANDLE_AND_CALL(handle, Flush, directType);
+    return -1;
 }
+static int32_t CodecSetConfig(struct CodecComponentType *self, uint32_t index, int8_t *cfgStruct, uint32_t cfgStructLen)
+{
+    return -1;
+}
+static int32_t CodecGetExtensionIndex(struct CodecComponentType *self, const char *paramName, uint32_t *indexType)
+{
+    return -1;
+}
+static int32_t CodecGetState(struct CodecComponentType *self, enum OMX_STATETYPE *state)
+{
+    return -1;
+}
+static int32_t CodecComponentTunnelRequest(struct CodecComponentType *self, uint32_t port, int32_t tunneledComp,
+                                           uint32_t tunneledPort, struct OMX_TUNNELSETUPTYPE *tunnelSetup)
+{
+    return -1;
+}
+static int32_t CodecUseBuffer(struct CodecComponentType *self, uint32_t portIndex, struct OmxCodecBuffer *buffer)
+{
+    return -1;
+}
+static int32_t CodecAllocateBuffer(struct CodecComponentType *self, uint32_t portIndex, struct OmxCodecBuffer *buffer)
+{
+    return -1;
+}
+static int32_t CodecFreeBuffer(struct CodecComponentType *self, uint32_t portIndex, const struct OmxCodecBuffer *buffer)
+{
+    return -1;
+}
+static int32_t CodecEmptyThisBuffer(struct CodecComponentType *self, const struct OmxCodecBuffer *buffer)
+{
+    return -1;
+}
+static int32_t CodecFillThisBuffer(struct CodecComponentType *self, const struct OmxCodecBuffer *buffer)
+{
+    return -1;
+}
+static int32_t CodecSetCallbacks(struct CodecComponentType *self, struct CodecCallbackType *callback,
+                                 int8_t *appData, uint32_t appDataLen)
+{
+    return -1;
+}
+static int32_t CodecComponentDeInit(struct CodecComponentType *self)
+{
+    return -1;
+}
+static int32_t CodecUseEglImage(struct CodecComponentType *self, struct OmxCodecBuffer *buffer, uint32_t portIndex,
+                                int8_t *eglImage, uint32_t eglImageLen)
+{
+    return -1;
+}
+static int32_t CodecComponentRoleEnum(struct CodecComponentType *self, uint8_t *role, uint32_t roleLen, uint32_t index)
+{
+    return -1;
+}
+
 static int32_t CodecQueueInput(CODEC_HANDLETYPE handle, const CodecInputInfo* inputData, uint32_t timeoutMs)
 {
     CAST_HANDLE_AND_CALL(handle, QueueInput, inputData, timeoutMs);
@@ -236,11 +295,6 @@ static int32_t CodecDequeueOutput(CODEC_HANDLETYPE handle, uint32_t timeoutMs,
 {
     CAST_HANDLE_AND_CALL(handle, DequeueOutput, timeoutMs, acquireFd, outInfo);
 }
-static int32_t CodecSetCallback(CODEC_HANDLETYPE handle, const CodecCallback* cb, UINTPTR instance)
-{
-    return -1;
-}
-
 void CopyIoInfo(const CodecOutputInfo* src, CodecOutputInfo* dest)
 {
     size_t realLength = sizeof(CodecOutputInfo) + src->bufferCnt * sizeof(CodecBufferInfo);
@@ -258,12 +312,12 @@ AudioFfmpegDecoderHdiPlugin::~AudioFfmpegDecoderHdiPlugin()
 int32_t AudioFfmpegDecoderHdiPlugin::Init()
 {
     if (avCodec_ == nullptr) {
-        return CODEC_ERR_INVALID_OP;
+        return HDF_ERR_INVALID_PARAM;
     }
     {
         OSAL::ScopedLock lock(avMutex_);
         if (avCodecContext_ != nullptr) {
-            return CODEC_SUCCESS;
+            return HDF_SUCCESS;
         }
         auto context = avcodec_alloc_context3(avCodec_.get());
         if (context == nullptr) {
@@ -283,7 +337,7 @@ int32_t AudioFfmpegDecoderHdiPlugin::Init()
                 static_cast<uint32_t>(avCodecContext_->workaround_bugs) | static_cast<uint32_t>(FF_BUG_AUTODETECT);
         avCodecContext_->err_recognition = 1;
     }
-    return CODEC_SUCCESS;
+    return HDF_SUCCESS;
 }
 
 template<typename T>
@@ -305,7 +359,7 @@ bool AudioFfmpegDecoderHdiPlugin::FindInParameterThenAssign(T& target, ParamKey 
 int32_t AudioFfmpegDecoderHdiPlugin::SetParameter(const Param *params, int paramCnt)
 {
     if (params == nullptr || paramCnt <= 0) {
-        return CODEC_ERR_INVALID_PARAMETER;
+        return HDF_ERR_INVALID_PARAM;
     }
     uint32_t channels = 0;
     uint32_t sampleRate = 0;
@@ -318,7 +372,7 @@ int32_t AudioFfmpegDecoderHdiPlugin::SetParameter(const Param *params, int param
     {
         OSAL::ScopedLock lock (avMutex_);
         if (avCodecContext_ == nullptr) {
-            return CODEC_ERR_INVALID_OP;
+            return HDF_ERR_INVALID_PARAM;
         }
         if (findChannel) {
             avCodecContext_->channels = channels;
@@ -348,7 +402,7 @@ int32_t AudioFfmpegDecoderHdiPlugin::Start()
 {
     OSAL::ScopedLock lock(avMutex_);
     if (avCodecContext_ == nullptr) {
-        return CODEC_ERR_INVALID_OP;
+        return HDF_ERR_INVALID_PARAM;
     }
     auto res = avcodec_open2(avCodecContext_.get(), avCodec_.get(), nullptr);
     if (res != 0) {
@@ -361,7 +415,7 @@ int32_t AudioFfmpegDecoderHdiPlugin::Start()
 int32_t AudioFfmpegDecoderHdiPlugin::Stop()
 {
     OSAL::ScopedLock lock(avMutex_);
-    int32_t ret = CODEC_SUCCESS;
+    int32_t ret = HDF_SUCCESS;
     if (avCodecContext_ != nullptr) {
         auto res = avcodec_close(avCodecContext_.get());
         if (res != 0) {
@@ -379,26 +433,26 @@ int32_t AudioFfmpegDecoderHdiPlugin::Flush(DirectionType directType)
     if (avCodecContext_ != nullptr) {
         avcodec_flush_buffers(avCodecContext_.get());
     }
-    return CODEC_SUCCESS;
+    return HDF_SUCCESS;
 }
 
 int32_t AudioFfmpegDecoderHdiPlugin::QueueInput(const CodecInputInfo *inputData, uint32_t timeoutMs)
 {
     if (inputData != nullptr && inputData->bufferCnt == 0 && ((inputData->flag & STREAM_FLAG_EOS) == 0)) {
         MEDIA_LOG_E("empty input buffer without eos flag");
-        return CODEC_ERR_INVALID_PARAMETER;
+        return HDF_ERR_INVALID_PARAM;
     }
     {
         OSAL::ScopedLock lock(avMutex_);
         if (avCodecContext_ == nullptr) {
-            return CODEC_ERR_INVALID_OP;
+            return HDF_ERR_INVALID_PARAM;
         }
         return SendBufferLocked(inputData);
     }
 }
 int32_t AudioFfmpegDecoderHdiPlugin::DequeueInput(uint32_t timeoutMs, CodecInputInfo* inputData)
 {
-    return CODEC_SUCCESS;
+    return HDF_SUCCESS;
 }
 
 int32_t AudioFfmpegDecoderHdiPlugin::SendBufferLocked(const CodecInputInfo *inputData)
@@ -435,7 +489,7 @@ int32_t AudioFfmpegDecoderHdiPlugin::SendBufferLocked(const CodecInputInfo *inpu
     }
     auto ret = avcodec_send_packet(avCodecContext_.get(), packetPtr);
     if (ret == 0) {
-        return CODEC_SUCCESS;
+        return HDF_SUCCESS;
     } else if (ret == AVERROR(EAGAIN)) {
         return CODEC_ERR_AGAIN;
     } else {
@@ -447,10 +501,10 @@ int32_t AudioFfmpegDecoderHdiPlugin::SendBufferLocked(const CodecInputInfo *inpu
 int32_t AudioFfmpegDecoderHdiPlugin::QueueOutput(CodecOutputInfo *outInfo, uint32_t timeoutMs, int releaseFenceFd)
 {
     if (outInfo == nullptr) {
-        return CODEC_ERR_INVALID_PARAMETER;
+        return HDF_ERR_INVALID_PARAM;
     }
     outBuffer_ = outInfo;
-    return CODEC_SUCCESS;
+    return HDF_SUCCESS;
 }
 
 int32_t AudioFfmpegDecoderHdiPlugin::DequeueOutput(uint32_t timeoutMs, int *acquireFd, CodecOutputInfo *outInfo)
@@ -464,7 +518,7 @@ int32_t AudioFfmpegDecoderHdiPlugin::ReceiveBuffer()
 {
     OSAL::ScopedLock lock(avMutex_);
     if (avCodecContext_ == nullptr) {
-        return CODEC_ERR_INVALID_OP;
+        return HDF_ERR_INVALID_PARAM;
     }
     return ReceiveBufferLocked();
 }
@@ -481,7 +535,7 @@ int32_t AudioFfmpegDecoderHdiPlugin::ReceiveBufferLocked()
         outBuffer_->buffers->offset = 0;
         outBuffer_->buffers->length = 0;
         outBuffer_->flag = STREAM_FLAG_EOS;
-        status = CODEC_SUCCESS;
+        status = HDF_SUCCESS;
     } else if (ret == AVERROR(EAGAIN)) {
         status = CODEC_ERR_AGAIN;
     } else {
@@ -519,7 +573,7 @@ int32_t AudioFfmpegDecoderHdiPlugin::WriteToBuffer(CodecOutputInfo* inputData)
     inputData->buffers->length = outputSize;
     inputData->buffers->type = BUFFER_TYPE_VIRTUAL;
     inputData->timeStamp = static_cast<uint64_t>(cachedFrame_->pts);
-    return CODEC_SUCCESS;
+    return HDF_SUCCESS;
 }
 } // namespace Ffmpeg
 } // namespace Plugin

@@ -38,16 +38,40 @@ class AudioFfmpegDecoderHdiPlugin {
 public:
     explicit AudioFfmpegDecoderHdiPlugin(std::shared_ptr<const AVCodec> codec);
     ~AudioFfmpegDecoderHdiPlugin();
-    int32_t Init();
-    int32_t SetParameter(const Param* params, int paramCnt);
-    int32_t GetParameter(Param* params, int paramCnt);
-    int32_t Start();
-    int32_t Stop();
-    int32_t Flush(DirectionType directType);
-    int32_t QueueInput(const CodecInputInfo* inputData, uint32_t timeoutMs);
-    int32_t DequeueInput(uint32_t timeoutMs, CodecInputInfo* inputData);
-    int32_t QueueOutput(CodecOutputInfo* outInfo, uint32_t timeoutMs, int releaseFenceFd);
-    int32_t DequeueOutput(uint32_t timeoutMs, int* acquireFd, CodecOutputInfo* outInfo);
+    int32_t GetComponentVersion(struct CodecComponentType *self, struct CompVerInfo *verInfo);
+    int32_t SendCommand(struct CodecComponentType *self, enum OMX_COMMANDTYPE cmd, uint32_t param,
+                           int8_t *cmdData, uint32_t cmdDataLen);
+    int32_t GetParameter(struct CodecComponentType *self, uint32_t paramIndex, int8_t *paramStruct,
+                            uint32_t paramStructLen);
+    int32_t SetParameter(struct CodecComponentType *self, uint32_t index, int8_t *paramStruct,
+                            uint32_t paramStructLen);
+    int32_t GetConfig(struct CodecComponentType *self, uint32_t index, int8_t *cfgStruct, uint32_t cfgStructLen);
+    int32_t SetConfig(struct CodecComponentType *self, uint32_t index, int8_t *cfgStruct, uint32_t cfgStructLen);
+    int32_t GetExtensionIndex(struct CodecComponentType *self, const char *paramName, uint32_t *indexType);
+    int32_t GetState(struct CodecComponentType *self, enum OMX_STATETYPE *state);
+    int32_t ComponentTunnelRequest (struct CodecComponentType *self, uint32_t port, int32_t tunneledComp,
+                                      uint32_t tunneledPort, struct OMX_TUNNELSETUPTYPE *tunnelSetup);
+    int32_t UseBuffer (struct CodecComponentType *self, uint32_t portIndex, struct OmxCodecBuffer *buffer);
+    int32_t AllocateBuffer (struct CodecComponentType *self, uint32_t portIndex, struct OmxCodecBuffer *buffer);
+    int32_t FreeBuffer (struct CodecComponentType *self, uint32_t portIndex, const struct OmxCodecBuffer *buffer);
+    int32_t EmptyThisBuffer (struct CodecComponentType *self, const struct OmxCodecBuffer *buffer);
+    int32_t FillThisBuffer (struct CodecComponentType *self, const struct OmxCodecBuffer *buffer);
+    int32_t SetCallbacks (struct CodecComponentType *self, struct CodecCallbackType *callback,
+                            int8_t *appData, uint32_t appDataLen);
+    int32_t ComponentDeInit (struct CodecComponentType *self);
+    int32_t UseEglImage (struct CodecComponentType *self, struct OmxCodecBuffer *buffer, uint32_t portIndex,
+                           int8_t *eglImage, uint32_t eglImageLen);
+    int32_t ComponentRoleEnum (struct CodecComponentType *self, uint8_t *role, uint32_t roleLen, uint32_t index);
+//    int32_t Init();
+//    int32_t SetParameter(const Param* params, int paramCnt);
+//    int32_t GetParameter(Param* params, int paramCnt);
+//    int32_t Start();
+//    int32_t Stop();
+//    int32_t Flush(DirectionType directType);
+//    int32_t QueueInput(const CodecInputInfo* inputData, uint32_t timeoutMs);
+//    int32_t DequeueInput(uint32_t timeoutMs, CodecInputInfo* inputData);
+//    int32_t QueueOutput(CodecOutputInfo* outInfo, uint32_t timeoutMs, int releaseFenceFd);
+//    int32_t DequeueOutput(uint32_t timeoutMs, int* acquireFd, CodecOutputInfo* outInfo);
 
 private:
     template<typename T>

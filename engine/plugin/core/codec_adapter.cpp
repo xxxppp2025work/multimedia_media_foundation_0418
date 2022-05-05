@@ -777,11 +777,6 @@ Status CodecAdapter::CreateCodecHandle()
     CodecCallbackType* callbacks = nullptr;
     int32_t ret = hCodec_->CreateComponent(&component_, const_cast<char *>(codecName.c_str()),
                                            appData, appDataSize, callbacks);
-    if (ret == HDF_SUCCESS && hCodec_->SetCallbacks) {
-        hCodec_->SetCallbacks(component_, &callback_, reinterpret_cast<UINTPTR>(this));
-//        SetCallbacks(struct CodecComponentType *self, struct CodecCallbackType *callback,
-//        int8_t *appData, uint32_t appDataLen)
-    }
     if (ret != HDF_SUCCESS) {
         MEDIA_LOG_E("create codec handle error with hdi code " PUBLIC_LOG_D32, ret);
     }
@@ -804,8 +799,8 @@ Plugin::Status CodecAdapter::Prepare()
 
 Plugin::Status CodecAdapter::Start()
 {
-    int32_t res = CODEC_ERR_INVALID_OP;
-    if (component_ && hCodec_->Start) {
+    int32_t res = HDF_ERR_INVALID_PARAM;
+    if (component_ && hCodec_->SendCommand) {
         res = hCodec_->Start(component_);
     }
     return TranslateRets(res);
@@ -813,7 +808,7 @@ Plugin::Status CodecAdapter::Start()
 
 Plugin::Status CodecAdapter::Stop()
 {
-    int32_t res = CODEC_ERR_INVALID_OP;
+    int32_t res = HDF_ERR_INVALID_PARAM;
     if (component_ && hCodec_->Stop) {
         res =hCodec_->Stop(component_);
     }
@@ -827,7 +822,7 @@ bool CodecAdapter::IsParameterSupported(Plugin::Tag tag)
 
 int32_t CodecAdapter::GetParameterWrapper(Param& param)
 {
-    int32_t ret = CODEC_ERR_INVALID_OP;
+    int32_t ret = HDF_ERR_INVALID_PARAM;
     if (component_ && hCodec_->GetParameter) {
         ret = hCodec_->GetParameter(component_, &param, 1);
     }
@@ -835,7 +830,7 @@ int32_t CodecAdapter::GetParameterWrapper(Param& param)
 }
 int32_t CodecAdapter::SetParameterWrapper(const Param& param)
 {
-    int32_t ret = CODEC_ERR_INVALID_OP;
+    int32_t ret = HDF_ERR_INVALID_PARAM;
     if (component_ && hCodec_->SetParameter) {
         ret = hCodec_->SetParameter(component_, &param, 1);
     }
@@ -947,7 +942,7 @@ Status CodecAdapter::QueueInputBuffer(const std::shared_ptr<Plugin::Buffer> &inp
     }
     auto info = reinterpret_cast<CodecInputInfo*>(cacheInputIoInfo_.get());
     TransBuffer2CodecInputInfo(inputBuffer, info, false);
-    int32_t ret = CODEC_ERR_INVALID_OP;
+    int32_t ret = HDF_ERR_INVALID_PARAM;
     {
         if (component_ && hCodec_->QueueInput) {
             ret = hCodec_->QueueInput(component_, info, timeoutMs);
@@ -961,7 +956,7 @@ Status CodecAdapter::QueueInputBuffer(const std::shared_ptr<Plugin::Buffer> &inp
 
 Status CodecAdapter::DequeueInputBuffer(std::shared_ptr<Plugin::Buffer> &inputBuffer, int32_t timeoutMs)
 {
-    int32_t ret = CODEC_ERR_INVALID_OP;
+    int32_t ret = HDF_ERR_INVALID_PARAM;
     // Not adapted yet: should fix this
     CodecInputInfo ioInfo;
     {
@@ -988,7 +983,7 @@ Status CodecAdapter::QueueOutputBuffer(const std::shared_ptr<Plugin::Buffer> &ou
     UpdateCodecOutInfo(cacheDequeueOutputIoInfo_, cacheDequeueOutputIoInfoSize_, outputBuffers);
     auto info = reinterpret_cast<CodecOutputInfo*>(cacheQueueOutputIoInfo_.get());
     TransBuffer2CodecOutputInfo(outputBuffers, info, true);
-    int32_t ret = CODEC_ERR_INVALID_OP;
+    int32_t ret = HDF_ERR_INVALID_PARAM;
     {
         if (component_ && hCodec_->QueueOutput) {
             ret = hCodec_->QueueOutput(component_, info, timeoutMs, -1);
@@ -1006,7 +1001,7 @@ Status CodecAdapter::SendOutputBuffer()
     std::shared_ptr<Plugin::Buffer> outputBuffers = nullptr;
     int32_t timeoutMs = 0;
     Status status = Status::OK;
-    int32_t ret = CODEC_ERR_INVALID_OP;
+    int32_t ret = HDF_ERR_INVALID_PARAM;
     auto ioInfo = reinterpret_cast<CodecOutputInfo *>(cacheQueueOutputIoInfo_.get());
     {
         if (component_ && hCodec_->DequeueOutput) {
@@ -1024,7 +1019,7 @@ Status CodecAdapter::SendOutputBuffer()
 
 Status CodecAdapter::Flush()
 {
-    int32_t ret = CODEC_ERR_INVALID_OP;
+    int32_t ret = HDF_ERR_INVALID_PARAM;
     {
         if (component_ && hCodec_->Flush) {
             ret = hCodec_->Flush(component_, ALL_TYPE);
@@ -1049,7 +1044,7 @@ int32_t CodecAdapter::OnEvent(EventType event, uint32_t length, char *eventData)
 int32_t CodecAdapter::InputBufferAvailable(CodecInputInfo *inBuf)
 {
     if (inBuf == nullptr) {
-        return CODEC_ERR_INVALID_OP;
+        return HDF_ERR_INVALID_PARAM;
     }
     if (pluginDataCallback_) {
         std::shared_ptr<Plugin::Buffer> inputBuffer;
@@ -1065,7 +1060,7 @@ int32_t CodecAdapter::InputBufferAvailable(CodecInputInfo *inBuf)
 int32_t CodecAdapter::OutputBufferAvailable(CodecOutputInfo *outBuf)
 {
     if (outBuf == nullptr) {
-        return CODEC_ERR_INVALID_OP;
+        return HDF_ERR_INVALID_PARAM;
     }
     if (pluginDataCallback_) {
         std::shared_ptr<Plugin::Buffer> outputBuffer;
