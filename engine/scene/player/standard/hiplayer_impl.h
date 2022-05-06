@@ -108,7 +108,7 @@ private:
     void ActiveFilters(const std::vector<Pipeline::Filter*>& filters);
     void HandleAudioProgressEvent(const Event& event);
     void HandlePluginErrorEvent(const Event& event);
-
+    void RepotStateChanged(PlayerOnInfoType type, int32_t extra);
     OSAL::Mutex stateMutex_ {};
     OSAL::ConditionVariable cond_ {};
     StateMachine fsm_;
