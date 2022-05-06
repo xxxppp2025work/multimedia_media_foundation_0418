@@ -457,14 +457,14 @@ bool DemuxerFilter::PrepareStreams(const Plugin::MediaInfoHelper& mediaInfo)
 
 ErrorCode DemuxerFilter::ReadFrame(AVBuffer& buffer, uint32_t& trackId)
 {
-    MEDIA_LOG_D("ReadFrame called");
+    MEDIA_LOG_DD("ReadFrame called");
     ErrorCode result = ErrorCode::ERROR_UNKNOWN;
     auto rtv = plugin_->ReadFrame(buffer, 0);
     if (rtv == Plugin::Status::OK) {
         trackId = buffer.trackID;
         result = ErrorCode::SUCCESS;
     }
-    MEDIA_LOG_D("ReadFrame return with rtv = " PUBLIC_LOG_D32, static_cast<int32_t>(rtv));
+    MEDIA_LOG_DD("ReadFrame return with rtv = " PUBLIC_LOG_D32, static_cast<int32_t>(rtv));
     return (rtv != Plugin::Status::END_OF_STREAM) ? result : ErrorCode::END_OF_STREAM;
 }
 
