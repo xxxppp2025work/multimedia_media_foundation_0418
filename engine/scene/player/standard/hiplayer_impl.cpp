@@ -82,7 +82,7 @@ HiPlayerImpl::~HiPlayerImpl()
 
 ErrorCode HiPlayerImpl::Init()
 {
-    MEDIA_LOG_D("Init entered.");
+    MEDIA_LOG_I("Init entered.");
     errorCode_ = ErrorCode::SUCCESS;
     mediaStats_.Reset();
     if (initialized_.load()) {
@@ -113,7 +113,7 @@ ErrorCode HiPlayerImpl::Init()
 
 int32_t HiPlayerImpl::SetSource(const std::string& uri)
 {
-    MEDIA_LOG_D("SetSource entered source uri: " PUBLIC_LOG_S, uri.c_str());
+    MEDIA_LOG_I("SetSource entered source uri: " PUBLIC_LOG_S, uri.c_str());
     PROFILE_BEGIN("SetSource begin");
     auto ret = Init();
     if (ret == ErrorCode::SUCCESS) {
@@ -134,7 +134,7 @@ int32_t HiPlayerImpl::SetSource(const std::shared_ptr<IMediaDataSource>& dataSrc
 
 int32_t HiPlayerImpl::Prepare()
 {
-    MEDIA_LOG_D("Prepare entered, current fsm state: " PUBLIC_LOG_S ".", fsm_.GetCurrentState().c_str());
+    MEDIA_LOG_I("Prepare entered, current fsm state: " PUBLIC_LOG_S ".", fsm_.GetCurrentState().c_str());
     PROFILE_BEGIN();
     auto ret = fsm_.SendEvent(Intent::PREPARE);
     if (ret != ErrorCode::SUCCESS) {
@@ -148,7 +148,7 @@ int32_t HiPlayerImpl::Prepare()
 
 int HiPlayerImpl::PrepareAsync()
 {
-    MEDIA_LOG_D("Prepare async entered, current fsm state: " PUBLIC_LOG_S, fsm_.GetCurrentState().c_str());
+    MEDIA_LOG_I("Prepare async entered, current fsm state: " PUBLIC_LOG_S, fsm_.GetCurrentState().c_str());
     PROFILE_BEGIN();
     auto ret = fsm_.SendEventAsync(Intent::PREPARE);
     if (ret != ErrorCode::SUCCESS) {
@@ -162,7 +162,7 @@ int HiPlayerImpl::PrepareAsync()
 
 int32_t HiPlayerImpl::Play()
 {
-    MEDIA_LOG_D("Play entered.");
+    MEDIA_LOG_I("Play entered.");
     PROFILE_BEGIN();
     ErrorCode ret;
     if (pipelineStates_ == PlayerStates::PLAYER_PAUSED) {
@@ -176,7 +176,7 @@ int32_t HiPlayerImpl::Play()
 
 int32_t HiPlayerImpl::Pause()
 {
-    MEDIA_LOG_D("Pause entered.");
+    MEDIA_LOG_I("Pause entered.");
     PROFILE_BEGIN();
     auto ret = TransErrorCode(fsm_.SendEvent(Intent::PAUSE));
     PROFILE_END("Pause ret = " PUBLIC_LOG_D32, ret);
@@ -194,13 +194,13 @@ int32_t HiPlayerImpl::Stop()
 
 ErrorCode HiPlayerImpl::StopAsync()
 {
-    MEDIA_LOG_D("StopAsync entered.");
+    MEDIA_LOG_I("StopAsync entered.");
     return fsm_.SendEventAsync(Intent::STOP);
 }
 
 int32_t HiPlayerImpl::Seek(int32_t mSeconds, PlayerSeekMode mode)
 {
-    MEDIA_LOG_D("Seek entered.");
+    MEDIA_LOG_I("Seek entered.");
     int64_t hstTime = 0;
     int32_t durationMs = 0;
     if (!Plugin::Ms2HstTime(mSeconds, hstTime)) {
@@ -216,7 +216,7 @@ int32_t HiPlayerImpl::Seek(int32_t mSeconds, PlayerSeekMode mode)
 
 int32_t HiPlayerImpl::SetVolume(float leftVolume, float rightVolume)
 {
-    MEDIA_LOG_D("SetVolume entered.");
+    MEDIA_LOG_I("SetVolume entered.");
     if (leftVolume < 0 || leftVolume > MAX_MEDIA_VOLUME || rightVolume < 0 || rightVolume > MAX_MEDIA_VOLUME) {
         MEDIA_LOG_E("volume not valid, should be in range [0,100]");
         return TransErrorCode(ErrorCode::ERROR_INVALID_PARAMETER_VALUE);
@@ -248,22 +248,22 @@ int32_t HiPlayerImpl::SetVideoSurface(sptr<Surface> surface)
 
 int32_t HiPlayerImpl::GetVideoTrackInfo(std::vector<Format> &videoTrack)
 {
-    MEDIA_LOG_D("GetVideoTrackInfo entered.");
+    MEDIA_LOG_I("GetVideoTrackInfo entered.");
     return TransErrorCode(ErrorCode::ERROR_UNIMPLEMENTED);
 }
 int32_t HiPlayerImpl::GetAudioTrackInfo(std::vector<Format> &audioTrack)
 {
-    MEDIA_LOG_D("GetAudioTrackInfo entered.");
+    MEDIA_LOG_I("GetAudioTrackInfo entered.");
     return TransErrorCode(ErrorCode::ERROR_UNIMPLEMENTED);
 }
 int32_t HiPlayerImpl::GetVideoWidth()
 {
-    MEDIA_LOG_D("GetVideoWidth entered.");
+    MEDIA_LOG_I("GetVideoWidth entered.");
     return TransErrorCode(ErrorCode::ERROR_UNIMPLEMENTED);
 }
 int32_t HiPlayerImpl::GetVideoHeight()
 {
-    MEDIA_LOG_D("GetVideoHeight entered.");
+    MEDIA_LOG_I("GetVideoHeight entered.");
     return TransErrorCode(ErrorCode::ERROR_UNIMPLEMENTED);
 }
 
@@ -276,7 +276,7 @@ void HiPlayerImpl::HandleAudioProgressEvent(const Event& event)
         Format format;
         int32_t currentPositionMs;
         (void)GetCurrentTime(currentPositionMs);
-        MEDIA_LOG_D("EVENT_AUDIO_PROGRESS position updated: " PUBLIC_LOG_D32, currentPositionMs);
+        MEDIA_LOG_DD("EVENT_AUDIO_PROGRESS position updated: " PUBLIC_LOG_D32, currentPositionMs);
         ptr->OnInfo(INFO_TYPE_POSITION_UPDATE, currentPositionMs, format);
     }
 }
@@ -303,7 +303,9 @@ void HiPlayerImpl::HandlePluginErrorEvent(const Event& event)
 
 void HiPlayerImpl::OnEvent(const Event& event)
 {
-    MEDIA_LOG_D("[HiStreamer] OnEvent (" PUBLIC_LOG_S ")", GetEventName(event.type));
+    if (event.type != EventType::EVENT_AUDIO_PROGRESS) {
+        MEDIA_LOG_DD("[HiStreamer] OnEvent (" PUBLIC_LOG_S ")", GetEventName(event.type));
+    }
     switch (event.type) {
         case EventType::EVENT_ERROR: {
             fsm_.SendEventAsync(Intent::NOTIFY_ERROR, event.param);
@@ -515,7 +517,7 @@ ErrorCode HiPlayerImpl::DoOnError(ErrorCode errorCode)
 
 ErrorCode HiPlayerImpl::SetVolume(float volume)
 {
-    MEDIA_LOG_D("SetVolume entered.");
+    MEDIA_LOG_I("SetVolume entered.");
     if (audioSink_ == nullptr) {
         MEDIA_LOG_W("cannot set volume while audio sink filter is null");
         return ErrorCode::ERROR_AGAIN;
@@ -550,27 +552,27 @@ PFilter HiPlayerImpl::CreateAudioDecoder(const std::string& desc)
 
 int32_t HiPlayerImpl::SetLooping(bool loop)
 {
-    MEDIA_LOG_D("SetLooping entered.");
+    MEDIA_LOG_I("SetLooping entered.");
     singleLoop_ = loop;
     return TransErrorCode(ErrorCode::SUCCESS);
 }
 
 int32_t HiPlayerImpl::SetParameter(const Format& params)
 {
-    MEDIA_LOG_D("SetParameter entered.");
+    MEDIA_LOG_I("SetParameter entered.");
     return CppExt::to_underlying(ErrorCode::ERROR_UNIMPLEMENTED);
 }
 
 int32_t HiPlayerImpl::SetObs(const std::weak_ptr<IPlayerEngineObs>& obs)
 {
-    MEDIA_LOG_D("SetObs entered.");
+    MEDIA_LOG_I("SetObs entered.");
     obs_ = obs;
     return TransErrorCode(ErrorCode::SUCCESS);
 }
 
 int32_t HiPlayerImpl::Reset()
 {
-    MEDIA_LOG_D("Reset entered.");
+    MEDIA_LOG_I("Reset entered.");
     Stop();
     pipelineStates_ = PlayerStates::PLAYER_IDLE;
     singleLoop_ = false;
@@ -585,14 +587,12 @@ int32_t HiPlayerImpl::Reset()
 
 int32_t HiPlayerImpl::GetCurrentTime(int32_t& currentPositionMs)
 {
-    MEDIA_LOG_D("GetCurrentTime entered, currentTime: " PUBLIC_LOG_D32,  currentPositionMs);
     currentPositionMs = Plugin::HstTime2Ms(mediaStats_.GetCurrentPosition());
     return TransErrorCode(ErrorCode::SUCCESS);
 }
 
 int32_t HiPlayerImpl::GetDuration(int32_t& durationMs)
 {
-    MEDIA_LOG_D("GetDuration entered, duration: " PUBLIC_LOG_D32, durationMs);
     if (audioSource_ && !audioSource_->IsSeekable()) {
         durationMs = -1;
         return TransErrorCode(ErrorCode::SUCCESS);
@@ -626,13 +626,13 @@ int32_t HiPlayerImpl::GetDuration(int32_t& durationMs)
 
 int32_t HiPlayerImpl::SetPlaybackSpeed(PlaybackRateMode mode)
 {
-    MEDIA_LOG_D("SetPlaybackSpeed entered.");
+    MEDIA_LOG_I("SetPlaybackSpeed entered.");
     (void)mode;
     return TransErrorCode(ErrorCode::ERROR_UNIMPLEMENTED);
 }
 int32_t HiPlayerImpl::GetPlaybackSpeed(PlaybackRateMode& mode)
 {
-    MEDIA_LOG_D("GetPlaybackSpeed entered.");
+    MEDIA_LOG_I("GetPlaybackSpeed entered.");
     (void)mode;
     return TransErrorCode(ErrorCode::ERROR_UNIMPLEMENTED);
 }

@@ -100,6 +100,18 @@ inline std::string MediaGetFileName(std::string file)
 #define MEDIA_LOG_D(msg, ...) ((void)0)
 #endif
 
+#ifndef MEDIA_LOG_DEBUG_DETAIL
+#define MEDIA_LOG_DEBUG_DETAIL 0
+#endif
+
+#if !MEDIA_LOG_DEBUG_DETAIL
+#undef MEDIA_LOG_DD
+#define MEDIA_LOG_DD(msg, ...) ((void)0)
+#else
+#undef MEDIA_LOG_DD
+#define MEDIA_LOG_DD MEDIA_LOG_D
+#endif
+
 #ifndef NOK_RETURN
 #define NOK_RETURN(exec)                                                                                               \
     do {                                                                                                               \

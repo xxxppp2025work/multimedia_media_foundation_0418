@@ -617,7 +617,7 @@ Status AudioServerSinkPlugin::Write(const std::shared_ptr<Buffer>& input)
             length = res * av_get_bytes_per_sample(reFfDestFmt_) * channels_;
         }
     }
-    MEDIA_LOG_D("write data size " PUBLIC_LOG_ZU, length);
+    MEDIA_LOG_DD("write data size " PUBLIC_LOG_ZU, length);
     int32_t ret = -1;
     OSAL::ScopedLock lock(renderMutex_);
     FALSE_RETURN_V(audioRenderer_ != nullptr, Status::ERROR_WRONG_STATE);

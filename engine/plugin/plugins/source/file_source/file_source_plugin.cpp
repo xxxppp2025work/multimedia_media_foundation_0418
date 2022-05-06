@@ -167,18 +167,18 @@ Status FileSourcePlugin::Read(std::shared_ptr<Buffer>& buffer, size_t expectedLe
     expectedLen = std::min(static_cast<size_t>(fileSize_ - position_), expectedLen);
     expectedLen = std::min(bufData->GetCapacity(), expectedLen);
 
-    MEDIA_LOG_D("buffer position " PUBLIC_LOG_U64 ", expectedLen " PUBLIC_LOG_ZU, position_, expectedLen);
+    MEDIA_LOG_DD("buffer position " PUBLIC_LOG_U64 ", expectedLen " PUBLIC_LOG_ZU, position_, expectedLen);
     auto size = std::fread(bufData->GetWritableAddr(expectedLen), sizeof(char), expectedLen, fp_);
     bufData->UpdateDataSize(size);
     position_ += bufData->GetSize();
-    MEDIA_LOG_D("position_: " PUBLIC_LOG_U64 ", readSize: " PUBLIC_LOG_ZU,
+    MEDIA_LOG_DD("position_: " PUBLIC_LOG_U64 ", readSize: " PUBLIC_LOG_ZU,
                 position_, bufData->GetSize());
     return Status::OK;
 }
 
 Status FileSourcePlugin::GetSize(size_t& size)
 {
-    MEDIA_LOG_D("IN");
+    MEDIA_LOG_DD("IN");
     if (!fp_) {
         MEDIA_LOG_E("Need call SetSource() to open file first");
         return Status::ERROR_WRONG_STATE;
@@ -190,7 +190,7 @@ Status FileSourcePlugin::GetSize(size_t& size)
 
 bool FileSourcePlugin::IsSeekable()
 {
-    MEDIA_LOG_D("IN");
+    MEDIA_LOG_DD("IN");
     return isSeekable_;
 }
 

@@ -68,7 +68,7 @@ public:
         }
         que_.push(value);
         cvEmpty_.NotifyAll();
-        MEDIA_LOG_D("blocking queue " PUBLIC_LOG_S " Push succeed.", name_.c_str());
+        MEDIA_LOG_DD("blocking queue " PUBLIC_LOG_S " Push succeed.", name_.c_str());
         return true;
     }
     bool Push(const T& value, int timeoutMs)
