@@ -181,8 +181,7 @@ ErrorCode AudioSinkFilter::PushData(const std::string& inPort, const AVBufferPtr
     FAIL_LOG_MSG_W(err, "audio sink write failed");
     ReportCurrentPosition(static_cast<int64_t>(buffer->pts));
     if ((buffer->flag & BUFFER_FLAG_EOS) != 0) {
-        constexpr int waitTimeForPlaybackCompleteMs = 60;
-        OHOS::Media::OSAL::SleepFor(waitTimeForPlaybackCompleteMs);
+        plugin_->Drain();
         Event event{
             .srcFilter = name_,
             .type = EventType::EVENT_COMPLETE,

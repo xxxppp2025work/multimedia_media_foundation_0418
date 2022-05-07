@@ -22,6 +22,7 @@
 #include "libavutil/pixfmt.h"
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/common/plugin_time.h"
+#include "plugin/common/tag_value_map.h"
 
 namespace OHOS {
 namespace Media {
@@ -84,6 +85,7 @@ std::map<uint64_t, AudioChannelMasks> g_fromFFMPEGChannelLayout = {
     {AV_CH_STEREO_LEFT, AudioChannelMasks::STEREO_LEFT},
     {AV_CH_STEREO_RIGHT, AudioChannelMasks::STEREO_RIGHT},
 };
+
 
 const std::map<std::string, Tag> g_tagMap = {
     {"title", Tag::MEDIA_TITLE},

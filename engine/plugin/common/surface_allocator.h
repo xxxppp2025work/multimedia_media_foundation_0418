@@ -33,7 +33,7 @@ public:
     sptr<SurfaceBuffer> AllocSurfaceBuffer(size_t size);
 
     void* Alloc(size_t size) override;
-    void Free(void* ptr) override; // NOLINT: void*
+    void Free(void* ptr); // NOLINT: void*
 
     void Config(int32_t width, int32_t height, int32_t usage, int32_t format, int32_t strideAlign, int32_t timeout);
 

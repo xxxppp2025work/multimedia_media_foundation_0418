@@ -23,6 +23,7 @@
 #include "plugin_tags.h"
 #include "plugin_audio_tags.h"
 #include "plugin_video_tags.h"
+#include "tag_value_map.h"
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
 #include "refbase.h"
 #include "surface/surface.h"
@@ -214,6 +215,7 @@ private:
  * @since 1.0
  * @version 1.0
  */
+class TagMap;
 class BufferMeta {
 public:
     /// Destructor

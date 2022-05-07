@@ -46,7 +46,7 @@ static std::string g_fileSeparator = "\\";
 #else
 static std::string g_fileSeparator = "/";
 #endif
-static std::string g_libFileTail = HST_PLUGIN_FILE_TAIL;
+//static std::string g_libFileTail = HST_PLUGIN_FILE_TAIL;
 
 PluginRegister::~PluginRegister()
 {
@@ -313,7 +313,7 @@ void PluginRegister::RegisterStaticPlugins()
 
 void PluginRegister::RegisterDynamicPlugins()
 {
-    RegisterPluginsFromPath(HST_PLUGIN_PATH);
+    //RegisterPluginsFromPath(HST_PLUGIN_PATH);
 }
 
 void PluginRegister::RegisterPluginsFromPath(const char* libDirPath)
