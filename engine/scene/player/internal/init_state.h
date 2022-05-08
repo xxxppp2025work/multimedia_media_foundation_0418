@@ -17,6 +17,7 @@
 #define HISTREAMER_HIPLAYER_INIT_STATE_H
 
 #include <memory>
+
 #include "foundation/log.h"
 #include "osal/thread/mutex.h"
 #include "pipeline/core/error_code.h"
@@ -27,39 +28,31 @@ namespace OHOS {
 namespace Media {
 class InitState : public State {
 public:
-    explicit InitState(StateId stateId, PlayExecutor& executor) : State(stateId, "InitState", executor)
-    {
-    }
+    explicit InitState(StateId stateId, PlayExecutor &executor) : State(stateId, "InitState", executor) {}
 
     ~InitState() override = default;
 
     std::tuple<ErrorCode, Action> SetSource(const Plugin::Any& param) override
     {
-        OSAL::ScopedLock lock(mutex_);
         std::shared_ptr<MediaSource> source;
         if (!param.SameTypeWith(typeid(std::shared_ptr<MediaSource>)) ||
             !(source = Plugin::AnyCast<std::shared_ptr<MediaSource>>(param))) {
             return {ErrorCode::ERROR_INVALID_PARAMETER_TYPE, Action::ACTION_BUTT};
         }
         auto ret = executor_.DoSetSource(source);
-        Action action = ret == ErrorCode::SUCCESS ? Action::TRANS_TO_PREPARING : Action::ACTION_BUTT;
+        Action action = ret == ErrorCode::SUCCESS ? Action::TRANS_TO_INIT : Action::ACTION_BUTT;
         return {ret, action};
+    }
+
+    std::tuple<ErrorCode, Action> Prepare() override
+    {
+        return {ErrorCode::SUCCESS, Action::TRANS_TO_PREPARING};
     }
 
     std::tuple<ErrorCode, Action> Stop() override
     {
-        return {ErrorCode::SUCCESS, Action::ACTION_BUTT};
+        return {ErrorCode::SUCCESS, Action::TRANS_TO_STOPPED};
     }
-
-    std::tuple<ErrorCode, Action> Enter(Intent) override
-    {
-        OSAL::ScopedLock lock(mutex_);
-        auto ret = executor_.DoStop();
-        return {ret, Action::ACTION_BUTT};
-    }
-
-private:
-    OSAL::Mutex mutex_ {};
 };
 } // namespace Media
 } // namespace OHOS

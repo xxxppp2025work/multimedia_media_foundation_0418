@@ -25,6 +25,7 @@ namespace Media {
 int TransErrorCode(ErrorCode errorCode);
 PlayerStates TransStateId2PlayerState(StateId state);
 Plugin::SeekMode Transform2SeekMode(PlayerSeekMode mode);
+const std::string& StringnessPlayerState(PlayerStates state);
 }  // namespace Media
 }  // namespace OHOS
 
