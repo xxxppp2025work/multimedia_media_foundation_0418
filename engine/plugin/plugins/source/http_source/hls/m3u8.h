@@ -44,16 +44,16 @@ struct M3U8InitFile
 
 struct M3U8FragmentFile
 {
-    M3U8FragmentFile(std::string uri, std::string title, double duration, int sequence);
+    M3U8FragmentFile(std::string &uri, std::string &title, double duration, int sequence);
     std::string title_;
     double duration_;
     std::string uri_;
     int64_t sequence_;
-    bool discont_;
-    std::string key_;
-    int iv_[16];
-    int offset_;
-    int size_;
+    bool discont_{false};
+    std::string key_{};
+    int iv_[16]{0};
+    int offset_{-1};
+    int size_{0};
 };
 
 struct M3U8

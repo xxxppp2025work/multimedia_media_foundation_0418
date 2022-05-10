@@ -49,7 +49,8 @@ HttpSourcePlugin::HttpSourcePlugin(std::string name) noexcept
     : SourcePlugin(std::move(name)),
       bufferSize_(DEFAULT_BUFFER_SIZE),
       waterline_(0),
-      executor_(nullptr)
+      executor_(nullptr),
+      type_(HttpType::Http_TYPE)
 {
     MEDIA_LOG_D("HttpSourcePlugin IN");
 }

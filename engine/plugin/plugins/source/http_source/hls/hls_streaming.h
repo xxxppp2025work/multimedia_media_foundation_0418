@@ -26,14 +26,14 @@ namespace HttpPlugin {
 
 class HLSStreaming : public AdaptiveStreaming {
 public:
-    HLSStreaming(std::string url);
+    HLSStreaming(const std::string &url);
     ~HLSStreaming();
 
     bool ProcessManifest() override;
     bool UpdateManifest() override;
     bool GetDownloadList(std::shared_ptr<BlockingQueue<std::string>> downloadList) override;
 
-    void SetCurrentVariant(std::shared_ptr<M3U8VariantStream> variant);
+    void SetCurrentVariant(std::shared_ptr<M3U8VariantStream> &variant);
     bool UpdateM3U8();
 
 private:

@@ -27,7 +27,7 @@ namespace HttpPlugin {
 
 class AdaptiveStreaming {
 public:
-    AdaptiveStreaming(std::string url);
+    AdaptiveStreaming(const std::string &url);
     AdaptiveStreaming();
     ~AdaptiveStreaming();
 

@@ -21,7 +21,7 @@ namespace Media {
 namespace Plugin {
 namespace HttpPlugin {
 
-M3U8FragmentFile::M3U8FragmentFile(std::string uri, std::string title, double duration, int sequence)
+M3U8FragmentFile::M3U8FragmentFile(std::string &uri, std::string &title, double duration, int sequence)
 {
     uri_ = uri;
     title_ = title;

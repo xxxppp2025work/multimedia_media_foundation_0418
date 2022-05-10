@@ -20,7 +20,7 @@ namespace Media {
 namespace Plugin {
 namespace HttpPlugin {
 
-HLSStreaming::HLSStreaming(std::string url) : AdaptiveStreaming(url)
+HLSStreaming::HLSStreaming(const std::string &url) : AdaptiveStreaming(url)
 {
 
 }
@@ -30,7 +30,7 @@ HLSStreaming::~HLSStreaming()
 
 }
 
-void HLSStreaming::SetCurrentVariant(std::shared_ptr<M3U8VariantStream> variant)
+void HLSStreaming::SetCurrentVariant(std::shared_ptr<M3U8VariantStream> &variant)
 {
     currentVariant_ = variant;
 }

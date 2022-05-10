@@ -19,10 +19,9 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace HttpPlugin {
-AdaptiveStreaming::AdaptiveStreaming(std::string url)
+AdaptiveStreaming::AdaptiveStreaming(const std::string &url)
+    :uri_(url)
 {
-    uri_ = url;
-
     playListBuffer_ = std::make_shared<RingBuffer>(5*1024);
     playListBuffer_->Init();
     playListDownloader_ = std::make_shared<Downloader>();
