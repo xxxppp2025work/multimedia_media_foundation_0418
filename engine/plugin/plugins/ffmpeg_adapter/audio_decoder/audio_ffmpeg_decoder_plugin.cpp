@@ -508,6 +508,7 @@ Status AudioFfmpegDecoderPlugin::ReceiveFrameSucc(const std::shared_ptr<Buffer>&
         ioInfoMem->Write(cachedFrame_->data[0], outputSize);
     }
     ioInfo->pts = static_cast<uint64_t>(cachedFrame_->pts);
+    MEDIA_LOG_I("*******frame pts:" PUBLIC_LOG_D64, ioInfo->pts);
     return Status::OK;
 }
 /*
@@ -537,13 +538,21 @@ Status AudioFfmpegDecoderPlugin::ReceiveBufferLocked(const std::shared_ptr<Buffe
         if (cachedFrame_->pts != AV_NOPTS_VALUE) {
             preBufferGroupPts_ = curBufferGroupPts_;
             curBufferGroupPts_ = cachedFrame_->pts;
+            if (bufferGroupPtsDistance[0] == 0) {
+                bufferGroupPtsDistance[0] = abs(curBufferGroupPts_ - preBufferGroupPts_);
+            }
             bufferNum_ = bufferIndex_;
             bufferIndex_ = 1;
         } else {
-            bufferIndex_ ++;
-            cachedFrame_->pts = curBufferGroupPts_ + (curBufferGroupPts_ -preBufferGroupPts_) *
-                (bufferIndex_ - 1) / bufferNum_;
+            if (abs(curBufferGroupPts_ - preBufferGroupPts_) > bufferGroupPtsDistance[0]) {
+                cachedFrame_->pts = curBufferGroupPts_;
+            } else {
+                bufferIndex_++;
+                cachedFrame_->pts = curBufferGroupPts_ + abs(curBufferGroupPts_ - preBufferGroupPts_) *
+                                                         (bufferIndex_ - 1) / bufferNum_;
+            }
         }
+
         MEDIA_LOG_DD("receive one frame");
         status = ReceiveFrameSucc(ioInfo);
     } else if (ret == AVERROR_EOF) {
