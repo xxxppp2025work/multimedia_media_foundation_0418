@@ -24,6 +24,15 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace HttpPlugin {
+
+enum class HttpType : int32_t
+{
+    Http_TYPE_INVALID = -1,
+    Http_TYPE_M3U8,
+    Http_TYPE_DASH,
+    Http_TYPE,
+};
+
 class HttpSourcePlugin : public SourcePlugin {
 public:
     explicit HttpSourcePlugin(std::string name) noexcept;
@@ -47,6 +56,7 @@ public:
 private:
     void CloseUri();
 
+    HttpType type_;
     uint32_t bufferSize_;
     uint32_t waterline_;
     Callback* callback_ {};
