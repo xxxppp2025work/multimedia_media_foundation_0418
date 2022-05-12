@@ -110,9 +110,6 @@ ErrorCode HiPlayerImpl::Init()
 {
     MEDIA_LOG_I("Init entered.");
     mediaStats_.Reset();
-    if (initialized_.load()) {
-        return ErrorCode::SUCCESS;
-    }
     pipeline_->Init(this, this);
     ErrorCode ret = pipeline_->AddFilters({audioSource_.get(), demuxer_.get()});
     if (ret == ErrorCode::SUCCESS) {
@@ -425,7 +422,10 @@ ErrorCode HiPlayerImpl::DoStop()
 
 ErrorCode HiPlayerImpl::DoReset()
 {
-    return DoStop();
+    auto ret = DoStop();
+    pipeline_->UnlinkPrevFilters();
+    pipeline_->RemoveFilterChain(audioSource_.get());
+    return ret;
 }
 
 ErrorCode HiPlayerImpl::DoSeek(bool allowed, int64_t hstTime, Plugin::SeekMode mode)
