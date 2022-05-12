@@ -28,6 +28,16 @@ public:
     {
         return {executor_.DoStop(), Action::ACTION_BUTT};
     }
+
+    std::tuple<ErrorCode, Action> Reset() override
+    {
+        auto ret = executor_.DoReset();
+        if (ret == ErrorCode::SUCCESS) {
+            return {ret, Action::TRANS_TO_IDLE};
+        } else {
+            return {ret, Action::ACTION_BUTT};
+        }
+    }
 };
 } // namespace Media
 } // namespace OHOS

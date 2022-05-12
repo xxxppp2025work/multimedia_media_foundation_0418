@@ -53,6 +53,16 @@ public:
     {
         return {ErrorCode::SUCCESS, Action::TRANS_TO_STOPPED};
     }
+
+    std::tuple<ErrorCode, Action> Reset() override
+    {
+        auto ret = executor_.DoReset();
+        if (ret == ErrorCode::SUCCESS) {
+            return {ret, Action::TRANS_TO_IDLE};
+        } else {
+            return {ret, Action::ACTION_BUTT};
+        }
+    }
 };
 } // namespace Media
 } // namespace OHOS
