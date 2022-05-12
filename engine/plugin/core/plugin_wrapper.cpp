@@ -60,7 +60,7 @@ namespace Plugin {
 void ConvertToMediaInfoHelper(uint32_t pkgVersion, const MediaInfo& src, MediaInfoHelper& dest)
 {
     (void)(pkgVersion);
-    for (auto const& global : src.general) {
+    for (auto const & global : src.general) {
         dest.globalMeta.SetData(MetaID(global.first), global.second);
     }
     size_t streamSize = src.tracks.size();
