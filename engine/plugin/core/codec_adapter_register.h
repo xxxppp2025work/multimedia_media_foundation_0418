@@ -22,29 +22,17 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 extern void RegisterOneCodecPackage(const std::shared_ptr<OHOS::Media::Plugin::Register>& reg,
-                                    const std::string& packageName,
-                                    const HCodec* hCodec);
+                                    const std::string& packageName);
 extern void UnRegisterOneCodecPackage(const std::string& packageName);
-
-#define CODEC_Package_DECLARE(packageName) \
-extern "C" OHOS::Media::Plugin::HCodec* PLUGIN_PASTE(GetHCodec_, packageName)()
-
-#define REGISTER_CODEC_Package(packageName, reg) \
-RegisterOneCodecPackage(reg, #packageName, PLUGIN_PASTE(GetHCodec_, packageName)())
-
-#define UNREGISTER_CODEC_Package(packageName) \
-UnRegisterOneCodecPackage(#packageName)
-
-CODEC_Package_DECLARE(HdiTest_Ffmpeg);
 
 void RegisterStaticCodecPackages(std::shared_ptr<OHOS::Media::Plugin::Register> reg)
 {
-    REGISTER_CODEC_Package(HdiTest_Ffmpeg, reg);
+    RegisterOneCodecPackage(reg, "HdiTest_Ffmpeg");
 }
 
 void UnRegisterStaticCodecPackage()
 {
-    UNREGISTER_CODEC_Package(HdiTest_Ffmpeg);
+    UnRegisterOneCodecPackage("HdiTest_Ffmpeg");
 }
 } // namespace Plugin
 } // namespace Media

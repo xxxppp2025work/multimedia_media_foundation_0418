@@ -16,8 +16,18 @@
 #ifndef HISTREAMER_PLUGIN_CORE_CODEC_ADAPTER_PARAMS_MAP_H
 #define HISTREAMER_PLUGIN_CORE_CODEC_ADAPTER_PARAMS_MAP_H
 
-#include "codec_component_type.h"
+#include "common/plugin_buffer.h"
+#include "interface/codec_plugin.h"
 #include "utils/constants.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+#include "codec_component_type.h"
+#include "hdf_base.h"
+#ifdef __cplusplus
+};
+#endif
 
 namespace OHOS {
 namespace Media {
@@ -35,42 +45,42 @@ const static std::pair<::AudioSampleFormat, Plugin::AudioSampleFormat> g_sampleF
     {::AudioSampleFormat::AUDIO_SAMPLE_FMT_DOUBLEP, Plugin::AudioSampleFormat::F64P},
 };
 
-//const static std::pair<::AudioSampleRate, uint32_t> g_sampleRateMap[] = {
-//    {::AudioSampleRate::AUD_SAMPLE_RATE_8000, 8000},
-//    {::AudioSampleRate::AUD_SAMPLE_RATE_12000, 12000},
-//    {::AudioSampleRate::AUD_SAMPLE_RATE_11025, 11025},
-//    {::AudioSampleRate::AUD_SAMPLE_RATE_16000, 16000},
-//    {::AudioSampleRate::AUD_SAMPLE_RATE_22050, 22050},
-//    {::AudioSampleRate::AUD_SAMPLE_RATE_24000, 24000},
-//    {::AudioSampleRate::AUD_SAMPLE_RATE_32000, 32000},
-//    {::AudioSampleRate::AUD_SAMPLE_RATE_44100, 44100},
-//    {::AudioSampleRate::AUD_SAMPLE_RATE_48000, 48000},
-//    {::AudioSampleRate::AUD_SAMPLE_RATE_64000, 64000},
-//    {::AudioSampleRate::AUD_SAMPLE_RATE_96000, 96000},
-//};
-
-const std::map<uint32_t, ::AudioSampleRate> g_sampleRateMap = {
-    {8000, ::AudioSampleRate::AUD_SAMPLE_RATE_8000},
-    {12000, ::AudioSampleRate::AUD_SAMPLE_RATE_12000},
-    {11025, ::AudioSampleRate::AUD_SAMPLE_RATE_11025},
-    {16000, ::AudioSampleRate::AUD_SAMPLE_RATE_16000},
-    {22050, ::AudioSampleRate::AUD_SAMPLE_RATE_22050},
-    {24000, ::AudioSampleRate::AUD_SAMPLE_RATE_24000},
-    {32000, ::AudioSampleRate::AUD_SAMPLE_RATE_32000},
-    {44100, ::AudioSampleRate::AUD_SAMPLE_RATE_44100},
-    {48000, ::AudioSampleRate::AUD_SAMPLE_RATE_48000},
-    {64000, ::AudioSampleRate::AUD_SAMPLE_RATE_64000},
-    {96000, ::AudioSampleRate::AUD_SAMPLE_RATE_96000},
+const static std::pair<::AudioSampleRate, uint32_t> g_sampleRateMap[] = {
+    {::AudioSampleRate::AUD_SAMPLE_RATE_8000, 8000},
+    {::AudioSampleRate::AUD_SAMPLE_RATE_12000, 12000},
+    {::AudioSampleRate::AUD_SAMPLE_RATE_11025, 11025},
+    {::AudioSampleRate::AUD_SAMPLE_RATE_16000, 16000},
+    {::AudioSampleRate::AUD_SAMPLE_RATE_22050, 22050},
+    {::AudioSampleRate::AUD_SAMPLE_RATE_24000, 24000},
+    {::AudioSampleRate::AUD_SAMPLE_RATE_32000, 32000},
+    {::AudioSampleRate::AUD_SAMPLE_RATE_44100, 44100},
+    {::AudioSampleRate::AUD_SAMPLE_RATE_48000, 48000},
+    {::AudioSampleRate::AUD_SAMPLE_RATE_64000, 64000},
+    {::AudioSampleRate::AUD_SAMPLE_RATE_96000, 96000},
 };
+
+//const std::map<uint32_t, ::AudioSampleRate> g_sampleRateMap = {
+//    {8000, ::AudioSampleRate::AUD_SAMPLE_RATE_8000},
+//    {12000, ::AudioSampleRate::AUD_SAMPLE_RATE_12000},
+//    {11025, ::AudioSampleRate::AUD_SAMPLE_RATE_11025},
+//    {16000, ::AudioSampleRate::AUD_SAMPLE_RATE_16000},
+//    {22050, ::AudioSampleRate::AUD_SAMPLE_RATE_22050},
+//    {24000, ::AudioSampleRate::AUD_SAMPLE_RATE_24000},
+//    {32000, ::AudioSampleRate::AUD_SAMPLE_RATE_32000},
+//    {44100, ::AudioSampleRate::AUD_SAMPLE_RATE_44100},
+//    {48000, ::AudioSampleRate::AUD_SAMPLE_RATE_48000},
+//    {64000, ::AudioSampleRate::AUD_SAMPLE_RATE_64000},
+//    {96000, ::AudioSampleRate::AUD_SAMPLE_RATE_96000},
+//};
 
 //const static std::pair<::AudioSoundMode, Plugin::AudioChannelLayout> g_channelLayoutMap[] = {
 //    {::AudioSoundMode::AUD_SOUND_MODE_MONO, Plugin::AudioChannelLayout::MONO},
 //    {::AudioSoundMode::AUD_SOUND_MODE_STEREO, Plugin::AudioChannelLayout::STEREO},
 //};
 
-//const static std::pair<::StreamFlagType, uint64_t> g_bufferFlagMap[] = {
-//    {::StreamFlagType::STREAM_FLAG_EOS, BUFFER_FLAG_EOS},
-//};
+const static std::pair<uint32_t, uint64_t> g_bufferFlagMap[] = {
+    {OMX_BUFFERFLAG_EOS, BUFFER_FLAG_EOS},
+};
 
 const static std::pair<::Profile, Plugin::AudioAacProfile> g_aacProfileMap[] = {
     {::Profile::AAC_LC_PROFILE, Plugin::AudioAacProfile::LC},
@@ -81,11 +91,6 @@ const static std::pair<::Profile, Plugin::AudioAacProfile> g_aacProfileMap[] = {
     {::Profile::AAC_ELD_PROFILE, Plugin::AudioAacProfile::ELD},
 };
 
-//const static std::pair<::AvCodecMime, std::string> mimeMap[] = {
-//    {::AvCodecMime::MEDIA_MIMETYPE_AUDIO_MP3, OHOS::Media::MEDIA_MIME_AUDIO_MPEG},
-//    {::AvCodecMime::MEDIA_MIMETYPE_AUDIO_PCM, OHOS::Media::MEDIA_MIME_AUDIO_RAW},
-//};
-
 const static std::pair<::CodecType, Plugin::CodecType> codecTypeMap[] = {
     {::CodecType::VIDEO_DECODER, Plugin::CodecType::VIDEO_DECODER},
     {::CodecType::VIDEO_ENCODER, Plugin::CodecType::VIDEO_ENCODER},
@@ -93,15 +98,14 @@ const static std::pair<::CodecType, Plugin::CodecType> codecTypeMap[] = {
     {::CodecType::AUDIO_ENCODER, Plugin::CodecType::AUDIO_ENCODER},
 };
 
-//const static std::pair<int32_t, Status> retStatusMap[] = {
-//    {CODEC_SUCCESS,        Status::OK},
-//    {CODEC_ERR_UNKNOWN,    Status::ERROR_UNKNOWN},
-//    {CODEC_RECEIVE_EOS,    Status::END_OF_STREAM},
-//    {CODEC_ERR_INVALID_OP, Status::ERROR_INVALID_OPERATION},
-//    {CODEC_ERR_INVALID_PARAMETER, Status::ERROR_INVALID_PARAMETER},
-//    {CODEC_ERR_AGAIN, Status::ERROR_AGAIN},
-//    {CODEC_ERR_NO_MEMORY, Status::ERROR_NO_MEMORY},
-//};
+const static std::pair<int32_t, Status> retStatusMap[] = {
+    {HDF_SUCCESS, Status::OK},
+    {HDF_FAILURE, Status::ERROR_UNKNOWN},
+    {HDF_ERR_NOT_SUPPORT, Status::ERROR_INVALID_OPERATION},
+    {HDF_ERR_INVALID_PARAM, Status::ERROR_INVALID_PARAMETER},
+    {HDF_ERR_NOT_SUPPORT, Status::ERROR_AGAIN},
+    {HDF_ERR_MALLOC_FAIL, Status::ERROR_NO_MEMORY},
+};
 
 const std::map<AVCodecID, ::AvCodecRole> g_idRoleMap = {
     {AV_CODEC_ID_MP3, ::AvCodecRole::MEDIA_ROLETYPE_AUDIO_MP3},
@@ -117,8 +121,8 @@ const std::tuple<AVMediaType, bool, ::CodecType> g_mediaTypeMap[] = {
 };
 
 struct HCodecWrapper {
-    std::shared_ptr<HCodec> hCodec_ {};
-    std::weak_ptr<HCodecStub> hCodecStub_ {};
+    std::shared_ptr<CodecComponentManager> compManager_ {};
+    std::shared_ptr<CodecComponentType> compType_ {};
     OHOS::Media::OSAL::Mutex hCodecStubMutex_ {};
 };
 

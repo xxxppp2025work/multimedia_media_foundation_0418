@@ -42,12 +42,6 @@ Memory::Memory(size_t capacity, std::shared_ptr<Allocator> allocator, size_t ali
     offset = static_cast<size_t>(AlignUp((uintptr_t)addr.get(), (uintptr_t)align) - (uintptr_t)addr.get());
 }
 
-Memory::~Memory()
-{
-    addr.reset(); // release addr firstly in case of allocator has been already released
-    allocator.reset();
-}
-
 size_t Memory::GetCapacity()
 {
     return capacity;

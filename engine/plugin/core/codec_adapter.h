@@ -21,15 +21,24 @@
 #include "interface/codec_plugin.h"
 #include "plugin/interface/hcodec_plugin.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+#include "codec_component_manager.h"
+#include "hdf_base.h"
+#include "libavcodec/codec.h"
+#ifdef __cplusplus
+};
+#endif
+
+
+
 namespace OHOS {
 namespace Media {
 namespace Plugin {
 Status RegisterOneCodecPackage(const std::shared_ptr<OHOS::Media::Plugin::Register>& reg,
-                               const std::string& packageName,
-                               const HCodec* hCodec);
+                               const std::string& packageName);
 void UnRegisterOneCodecPackage(const std::string& packageName);
-
-class HCodecStub;
 
 class CodecAdapter : public CodecPlugin {
 public:
@@ -46,8 +55,6 @@ public:
 
     Plugin::Status Stop() override;
 
-    bool IsParameterSupported(Plugin::Tag tag);
-
     Plugin::Status GetParameter(Plugin::Tag tag, Plugin::ValueType& value) override;
 
     Plugin::Status SetParameter(Plugin::Tag tag, const Plugin::ValueType& value) override;
@@ -57,8 +64,6 @@ public:
     Plugin::Status SetCallback(Callback* cb) override;
 
     Status QueueInputBuffer(const std::shared_ptr<Buffer>& inputBuffer, int32_t timeoutMs) override;
-
-    Status DequeueInputBuffer(std::shared_ptr<Buffer>& inputBuffer, int32_t timeoutMs);
 
     Status QueueOutputBuffer(const std::shared_ptr<Buffer>& outputBuffers, int32_t timeoutMs) override;
 
@@ -70,30 +75,19 @@ private:
     Status SendOutputBuffer();
     void ReleaseCodecHandle();
     Status CreateCodecHandle();
-//    int32_t GetParameterWrapper(Param& param);
-//    int32_t SetParameterWrapper(const Param& param);
+    int32_t GetParameterWrapper(uint32_t paramIndex, int8_t *paramStruct, uint32_t paramStructLen);
+    int32_t SetParameterWrapper(uint32_t index, int8_t* paramStruct, uint32_t paramStructLen);
 //
 //    // hcodec callbacks
-//    friend int32_t OnEventWrapper(UINTPTR userData, EventType event, uint32_t length, char eventData[]);
-//    int32_t OnEvent(EventType event, uint32_t length, char eventData[]);
-//    friend int32_t InputBufferAvailableWrapper(UINTPTR userData, CodecInputInfo *inBuf);
-//    int32_t InputBufferAvailable(CodecInputInfo *inBuf);
-//    friend int32_t OutputBufferAvailableWrapper(UINTPTR userData, CodecOutputInfo *outBuf);
-//    int32_t OutputBufferAvailable(CodecOutputInfo *outBuf);
+    friend int32_t OnEventWrapper(struct CodecCallbackType *self, enum OMX_EVENTTYPE event, struct EventInfo *info);
+    friend int32_t EmptyBufferDoneWrapper(struct CodecCallbackType *self, int64_t appData, const struct OmxCodecBuffer *buffer);
+    friend int32_t FillBufferDoneWrapper(struct CodecCallbackType *self, int64_t appData, const struct OmxCodecBuffer *buffer);
+    int32_t InputBufferAvailable(OmxCodecBuffer *inBuf);
+    int32_t OutputBufferAvailable(OmxCodecBuffer *outBuf);
 
-    static Status UpdateCodecInInfo(std::unique_ptr<uint8_t[]>& cacheInfo, size_t& inInfoSize,
+    static Status UpdateCodecIoInfo(std::unique_ptr<uint8_t[]>& cacheInfo, size_t& ioInfoSize,
                                     const std::shared_ptr<Buffer>& buffer);
-    static Status UpdateCodecOutInfo(std::unique_ptr<uint8_t[]>& cacheInfo, size_t& outInfoSize,
-                                    const std::shared_ptr<Buffer>& buffer);
-//    void TransBuffer2CodecInputInfo(const std::shared_ptr<Plugin::Buffer>& pluginBuffer,
-//                                    CodecInputInfo* inputInfo,
-//                                    bool clearBuffer);
-//    void TransBuffer2CodecOutputInfo(const std::shared_ptr<Plugin::Buffer>& pluginBuffer,
-//                                     CodecOutputInfo* outputInfo,
-//                                     bool clearBuffer);
-//    CodecBufferInfo* UpdateCodecBufferInfo(uint8_t* outPtr, size_t offset, size_t length, size_t capability);
-//    Status FindThenPatchInBuffer(std::shared_ptr<Plugin::Buffer>& buffer, const CodecInputInfo* inInfo);
-//    Status FindThenPatchOutBuffer(std::shared_ptr<Plugin::Buffer>& buffer, const CodecOutputInfo* outInfo);
+    Status FindThenPatchBuffer(std::shared_ptr<Plugin::Buffer>& buffer, const OmxCodecBuffer* ioInfo);
 
     class ProtectedAddrBufferMap {
     public:
@@ -124,15 +118,10 @@ private:
         OSAL::Mutex mutex_;
         std::map<const uint8_t*, std::shared_ptr<Buffer>> storage_;
     };
+
 private:
-    std::shared_ptr<Plugin::HCodec> hCodec_ {};
-    std::shared_ptr<Plugin::HCodecStub> stub_ {};
-
-//    OSAL::Mutex handleMutex_{};
-    CodecComponentType* component_ {nullptr};
-
-    //
-    ::CodecCallbackType callback_ {};
+    std::shared_ptr<CodecComponentType> compType_ {};
+    std::shared_ptr<CodecCallbackType> codecCallback_ {};
 
     DataCallback* pluginDataCallback_ {};
 
@@ -149,8 +138,6 @@ private:
     std::unique_ptr<uint8_t[]> cacheCodecBufferInfo_ {};
 
     ProtectedAddrBufferMap bufferMap_ {};
-
-//    Param* param_ {};
 };
 } // namespace Plugin
 } // namespace Media

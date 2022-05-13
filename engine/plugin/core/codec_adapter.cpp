@@ -19,58 +19,35 @@
 
 #include <functional>
 #include <utility>
-#include "libavcodec/codec.h"
 #include "codec_adapter_params_map.h"
-#include "codec_component_manager.h"
 #include "foundation/log.h"
-#include "hdf_base.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+#include "OMX_Audio.h"
+#include "OMX_Video.h"
+#ifdef __cplusplus
+};
+#endif
+
+namespace {
+    std::shared_ptr<CodecComponentManager> g_compManager = nullptr;
+    uint32_t g_compId = 0;
+}
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
-class HCodecStub {
-public:
-    explicit HCodecStub(std::shared_ptr<HCodec> hCodec) : hCodec_(std::move(hCodec)) {}
-    ~HCodecStub()
-    {
-        Deinit();
-    }
+template <typename T>
+void InitParam(T& param)
+{
+    memset_s(&param, sizeof(param), 0x0, sizeof(param));
+    param.nSize = sizeof(param);
+//    param.nVersion = g_version;
+}
 
-    int32_t Init()
-    {
-        if (!inited_) {
-            if (!hCodec_->Init) {
-                return -1;
-            }
-            auto ret = hCodec_->Init();
-            if (ret == 0) {
-                inited_ = true;
-            }
-            return ret;
-        }
-        return 0;
-    }
-
-private:
-    int32_t Deinit()
-    {
-        if (inited_) {
-            if (!hCodec_->Deinit) {
-                return -1;
-            }
-            auto ret = hCodec_->Deinit();
-            if (ret == 0) {
-                inited_ = false;
-            }
-            return ret;
-        }
-        return 0;
-    }
-    bool inited_ {false};
-    std::shared_ptr<HCodec> hCodec_;
-};
-
-bool TranslateCapToPluginDef(const CodecCompCapability* capability, CodecPluginDef& def, const std::string& packageName);
+bool TranslateCapToPluginDef(const CodecCompCapability& capability, CodecPluginDef& def, const std::string& packageName);
 
 /**
  * translate type T into type U
@@ -114,7 +91,8 @@ bool Translates(const T& src, U& dest)
  */
 template <typename T, typename U>
 Status TranslateThenConsumeParam(Tag tag, const Plugin::ValueType& pluginValue,
-                                 const std::function<int32_t(const Param&)>& paramConsumer);
+                                 const std::function<int32_t(uint32_t index, int8_t* paramStruct, uint32_t paramStructLen)>& paramConsumer);
+
 
 /**
  * Produce param and then translate to tag
@@ -127,32 +105,32 @@ Status TranslateThenConsumeParam(Tag tag, const Plugin::ValueType& pluginValue,
  * @return
  */
 template <typename T, typename U>
-Status ProduceThenTranslateTag(Tag tag, const std::function<int32_t(Param&)>& paramProducer,
+Status ProduceThenTranslateTag(Tag tag, const std::function<int32_t(uint32_t paramIndex, int8_t* paramStruct, uint32_t paramStructLen)>& paramProducer,
                                Plugin::ValueType& pluginValue);
 
 using TranslateThenConsumeParamFunc =
-        std::function<Status(Tag, const Plugin::ValueType&, const std::function<int32_t(const Param&)>&)>;
+        std::function<Status(Tag, const Plugin::ValueType&, const std::function<int32_t(uint32_t index, int8_t* paramStruct, uint32_t paramStructLen)>& paramConsumer)>;
 using ProduceThenTranslateTagFunc =
-        std::function<Status(Tag, const std::function<int32_t(Param&)>&, Plugin::ValueType&)>;
+        std::function<Status(Tag, const std::function<int32_t(uint32_t paramIndex, int8_t* paramStruct, uint32_t paramStructLen)>&, Plugin::ValueType&)>;
 
-// ParamKey: indexes of parameter types, Definition in codec_type.h
-const static std::tuple<::ParamKey, Tag, TranslateThenConsumeParamFunc, ProduceThenTranslateTagFunc>
+// OMX_INDEXTYPE: indexes of parameter types, Definition in OMX_Index.h
+const static std::tuple<::OMX_INDEXTYPE, Tag, TranslateThenConsumeParamFunc, ProduceThenTranslateTagFunc>
     g_paramTagMap[] = {
-        {::ParamKey::KEY_BITRATE, Tag::MEDIA_BITRATE, TranslateThenConsumeParam<int64_t, uint32_t>,
-         ProduceThenTranslateTag<uint32_t, int64_t>},
-        {::ParamKey::KEY_SAMPLE_RATE, Tag::AUDIO_SAMPLE_RATE, TranslateThenConsumeParam<uint32_t, uint32_t>,
-         ProduceThenTranslateTag<uint32_t, uint32_t>},
-        {::ParamKey::KEY_AUDIO_SAMPLE_FORMAT, Tag::AUDIO_SAMPLE_FORMAT,
-         TranslateThenConsumeParam<Plugin::AudioSampleFormat, ::AudioSampleFormat>,
-         ProduceThenTranslateTag<::AudioSampleFormat, Plugin::AudioSampleFormat>},
-        {::ParamKey::KEY_CHANNEL_COUNT, Tag::AUDIO_CHANNELS, TranslateThenConsumeParam<uint32_t, uint32_t>,
-         ProduceThenTranslateTag<uint32_t, uint32_t>},
-        {::ParamKey::KEY_POINT_NUM_PER_FRAME, Tag::AUDIO_SAMPLE_PER_FRAME,
-         TranslateThenConsumeParam<uint32_t, uint32_t>,
-         ProduceThenTranslateTag<uint32_t, uint32_t>},
-        {::ParamKey::KEY_SOUND_MODE, Tag::AUDIO_CHANNEL_LAYOUT,
-         TranslateThenConsumeParam<::AudioSoundMode, Plugin::AudioChannelLayout>,
-         ProduceThenTranslateTag<Plugin::AudioChannelLayout, ::AudioSoundMode>},
+        {::OMX_INDEXTYPE::OMX_IndexParamVideoBitrate, Tag::MEDIA_CODEC_CONFIG,
+         TranslateThenConsumeParam<int64_t, OMX_VIDEO_PARAM_BITRATETYPE>,
+         ProduceThenTranslateTag<OMX_VIDEO_PARAM_BITRATETYPE, uint32_t>},
+        {::OMX_INDEXTYPE::OMX_IndexParamAudioPcm, Tag::VIDEO_WIDTH,
+         TranslateThenConsumeParam<uint32_t, OMX_AUDIO_PARAM_PCMMODETYPE>,
+         ProduceThenTranslateTag<OMX_AUDIO_PARAM_PCMMODETYPE, uint32_t>},
+        {::OMX_INDEXTYPE::OMX_IndexParamAudioRa, Tag::VIDEO_HEIGHT,
+         TranslateThenConsumeParam<Plugin::AudioSampleFormat, OMX_AUDIO_PARAM_RATYPE>,
+         ProduceThenTranslateTag<OMX_AUDIO_PARAM_RATYPE, Plugin::AudioSampleFormat>},
+        {::OMX_INDEXTYPE::OMX_IndexConfigAudioChannelVolume, Tag::VIDEO_PIXEL_FORMAT,
+         TranslateThenConsumeParam<uint32_t, OMX_AUDIO_CONFIG_CHANNELVOLUMETYPE>,
+         ProduceThenTranslateTag<OMX_AUDIO_CONFIG_CHANNELVOLUMETYPE, uint32_t>},
+        {::OMX_INDEXTYPE::OMX_IndexConfigVideoFramerate, Tag::AUDIO_SAMPLE_PER_FRAME,
+         TranslateThenConsumeParam<uint32_t, OMX_CONFIG_FRAMERATETYPE>,
+         ProduceThenTranslateTag<OMX_CONFIG_FRAMERATETYPE, uint32_t>},
 };
 
 template<typename T, typename U>
@@ -180,10 +158,13 @@ static bool ReverseTranslatesByMap(const U& u, T& t, const std::pair<T, U>* tran
 }
 
 template<>
-bool Translates(const ::AvCodecMime& avCodecMime, std::string& mime)
+bool Translates(const ::AvCodecRole& avCodecMime, std::string& mime)
 {
-    return TranslatesByMap<::AvCodecMime, std::string>(avCodecMime, mime, mimeMap,
-                                                       sizeof(mimeMap) / sizeof(mimeMap[0]));
+    const static std::pair<::AvCodecRole , std::string> mimeMap[] = {
+        {::AvCodecRole::MEDIA_ROLETYPE_AUDIO_MP3, OHOS::Media::MEDIA_MIME_AUDIO_MPEG},
+        {::AvCodecRole::MEDIA_ROLETYPE_AUDIO_PCM, OHOS::Media::MEDIA_MIME_AUDIO_RAW},
+    };
+    return TranslatesByMap<::AvCodecRole, std::string>(avCodecMime, mime, mimeMap, sizeof(mimeMap) / sizeof(mimeMap[0]));
 }
 
 template<>
@@ -220,42 +201,42 @@ bool Translates(const uint32_t& pluginRate, ::AudioSampleRate& sampleRate)
                                   sizeof(g_sampleRateMap) / sizeof(g_sampleRateMap[0]));
 }
 
-template <>
-bool Translates(const ::AudioSoundMode& soundMode, Plugin::AudioChannelLayout& layout)
+template<>
+bool Translates(const int64_t& mediaBitRate, OMX_VIDEO_PARAM_BITRATETYPE& omxBitRate)
 {
-    return TranslatesByMap(soundMode, layout, g_channelLayoutMap,
-                           sizeof(g_channelLayoutMap) / sizeof(g_channelLayoutMap[0]));
+    omxBitRate.nTargetBitrate = mediaBitRate;
+    return true;
 }
 
-template <>
-bool Translates(const Plugin::AudioChannelLayout& layout, ::AudioSoundMode& soundMode)
+template<>
+bool Translates(const OMX_VIDEO_PARAM_BITRATETYPE& omxBitRate, int64_t& mediaBitRate)
 {
-    return ReverseTranslatesByMap(layout, soundMode, g_channelLayoutMap,
-                                  sizeof(g_channelLayoutMap) / sizeof(g_channelLayoutMap[0]));
+    mediaBitRate = omxBitRate.nTargetBitrate;
+    return true;
 }
 
-template <>
-bool Translates(const uint32_t& paramKey, int64_t& tag)
+template<>
+bool Translates(const int64_t& mediaBitRate, OMX_AUDIO_PARAM_PCMMODETYPE& omxAudioPcmMode)
 {
-    tag = paramKey;
+    //
+    return true;
+}
+
+template<>
+bool Translates(const OMX_AUDIO_PARAM_PCMMODETYPE& omxAudioPcmMode, int64_t& mediaBitRate)
+{
+    //
     return true;
 }
 
 template <>
-bool Translates(const int64_t& tag, uint32_t& paramKey)
-{
-    paramKey = tag;
-    return true;
-}
-
-template <>
-bool Translates(const ::StreamFlagType& hdi, uint64_t& pluginFlag)
+bool Translates(const uint32_t& hdi, uint64_t& pluginFlag)
 {
     return TranslatesByMap(hdi, pluginFlag, g_bufferFlagMap, sizeof(g_bufferFlagMap) / sizeof(g_bufferFlagMap[0]));
 }
 
 template <>
-bool Translates(const uint64_t& pluginFlag, ::StreamFlagType& hdi)
+bool Translates(const uint64_t& pluginFlag, uint32_t& hdi)
 {
     return ReverseTranslatesByMap(pluginFlag, hdi, g_bufferFlagMap,
                                   sizeof(g_bufferFlagMap) / sizeof(g_bufferFlagMap[0]));
@@ -273,6 +254,86 @@ bool Translates(const Plugin::AudioAacProfile& aacProfile, ::Profile& hdiProfile
 {
     return ReverseTranslatesByMap(aacProfile, hdiProfile, g_aacProfileMap,
                                   sizeof(g_aacProfileMap) / sizeof (g_aacProfileMap[0]));
+}
+
+Status TranslateRets(const int32_t& ret)
+{
+    Status status = Status::ERROR_UNKNOWN;
+    TranslatesByMap(ret, status, retStatusMap, sizeof(retStatusMap) / sizeof(retStatusMap[0]));
+    return status;
+}
+
+template <typename T, typename U>
+Status TranslateThenConsumeParam(Tag tag, const Plugin::ValueType& pluginValue,
+                                 const std::function<int32_t(uint32_t index, int8_t* paramStruct, uint32_t paramStructLen)>& paramConsumer)
+
+{
+    OMX_INDEXTYPE indexType;
+    bool foundKey = false;
+    for (const auto& item : g_paramTagMap) {
+        if (tag == std::get<1>(item)) {
+            indexType = std::get<0>(item);
+            foundKey = true;
+            break;
+        }
+    }
+    if (!foundKey) {
+        MEDIA_LOG_E("Tag(" PUBLIC_LOG_D32 ") has no ParamKey to match", tag);
+        return Status::ERROR_MISMATCHED_TYPE;
+    }
+    if (pluginValue.Type() != typeid(T)) {
+        MEDIA_LOG_E("Tag(" PUBLIC_LOG_D32 ") value type mismatch", tag);
+        return Status::ERROR_MISMATCHED_TYPE;
+    }
+    auto t = Plugin::AnyCast<T>(pluginValue);
+    U u;
+    InitParam(u);
+    if (!Translates<T, U>(t, u)) {
+        MEDIA_LOG_E("failed to translate value of Tag(" PUBLIC_LOG_D32 ") into omx index type(" PUBLIC_LOG_D32 ") value",
+                    tag, indexType);
+        return Status::ERROR_MISMATCHED_TYPE;
+    }
+    int8_t* paramStruct = (int8_t*)&u;
+    uint32_t paramStructLen = sizeof(u);
+    auto ret = paramConsumer(indexType, paramStruct, paramStructLen);
+    if (ret != HDF_SUCCESS) {
+        MEDIA_LOG_E("consumer " PUBLIC_LOG_D32 " failed with hdi code " PUBLIC_LOG_D32, indexType, ret);
+    }
+    return TranslateRets(ret);
+}
+
+template <typename T, typename U>
+Status ProduceThenTranslateTag(Plugin::Tag tag,
+                               const std::function<int32_t(uint32_t paramIndex, int8_t* paramStruct, uint32_t paramStructLen)>& paramProducer,
+                               Plugin::ValueType& pluginValue)
+{
+    OMX_INDEXTYPE indexType;
+    bool foundKey = false;
+    for (const auto& item : g_paramTagMap) {
+        if (tag == std::get<1>(item)) {
+            indexType = std::get<0>(item);
+            foundKey = true;
+            break;
+        }
+    }
+    if (!foundKey) {
+        MEDIA_LOG_E("ParamKey(" PUBLIC_LOG_D32 ") has no tag to match", indexType);
+        return Status::ERROR_MISMATCHED_TYPE;
+    }
+    int8_t* paramStruct;
+    uint32_t paramStructLen;
+    auto ret = paramProducer(indexType, paramStruct, paramStructLen);
+    if (ret != HDF_SUCCESS) {
+        MEDIA_LOG_E("param producer of ParamKey(" PUBLIC_LOG_D32 ") failed with hdi code " PUBLIC_LOG_D32, indexType, ret);
+        return TranslateRets(ret);
+    }
+    T* t = reinterpret_cast<T*>(paramStruct);
+    U u;
+    if (Translates(*t, u)) {
+        return Status::ERROR_MISMATCHED_TYPE;
+    }
+    pluginValue = u;
+    return Status::OK;
 }
 
 void TranslateAudioPortCapSampleFormats(const AudioPortCap& audioPortCap, Capability& capability)
@@ -318,9 +379,9 @@ void TranslateAudioPortCapSampleRates(const AudioPortCap& audioPortCap, Capabili
     }
 }
 
-void TranslateAudioAacProfiles(const CodecCapbility& codecCapability, Capability& pluginCap)
+void TranslateAudioAacProfiles(const CodecCompCapability& codecCapability, Capability& pluginCap)
 {
-    if (codecCapability.mime != MEDIA_MIMETYPE_AUDIO_AAC) {
+    if (codecCapability.role != MEDIA_ROLETYPE_AUDIO_AAC) {
         return;
     }
     std::vector<Plugin::AudioAacProfile> profiles;
@@ -361,25 +422,25 @@ void TranslateAudioPortCapChannels(const AudioPortCap& audioPortCap, Capability&
     }
 }
 
-bool TranslateAudioDecoderCap(const CodecCapbility& cap, CodecPluginDef& def)
+bool TranslateAudioDecoderCap(const CodecCompCapability& compCap, CodecPluginDef& def)
 {
-    if (cap.type != ::CodecType::AUDIO_DECODER) {
+    if (compCap.type != ::CodecType::AUDIO_DECODER) {
         return false;
     }
     Capability inPluginCap;
     Capability outPluginCap;
 
     // input caps
-    if (!Translates(cap.mime, inPluginCap.mime)) {
-        MEDIA_LOG_W("cap mime " PUBLIC_LOG_D32 " mismatched", cap.mime);
+    if (!Translates(compCap.role, inPluginCap.mime)) {
+        MEDIA_LOG_W("cap mime " PUBLIC_LOG_D32 " mismatched", compCap.role);
         return false;
     }
-    TranslateAudioAacProfiles(cap, inPluginCap);
-    TranslateAudioPortCapSampleRates(cap.Port.audio, inPluginCap);
-    TranslateAudioPortCapChannels(cap.Port.audio, inPluginCap);
-    switch (cap.mime) {
+    TranslateAudioAacProfiles(compCap, inPluginCap);
+    TranslateAudioPortCapSampleRates(compCap.port.audio, inPluginCap);
+    TranslateAudioPortCapChannels(compCap.port.audio, inPluginCap);
+    switch (compCap.role) {
         // check for mp3
-        case MEDIA_MIMETYPE_AUDIO_MP3:
+        case MEDIA_ROLETYPE_AUDIO_MP3:
             inPluginCap.AppendFixedKey<uint32_t>(Capability::Key::AUDIO_MPEG_VERSION, 1)
                     .AppendIntervalKey<uint32_t>(Capability::Key::AUDIO_MPEG_LAYER, 1, 3); // 3
             break;
@@ -387,19 +448,19 @@ bool TranslateAudioDecoderCap(const CodecCapbility& cap, CodecPluginDef& def)
             break;
     }
     outPluginCap.SetMime(OHOS::Media::MEDIA_MIME_AUDIO_RAW);
-    TranslateAudioPortCapSampleFormats(cap.Port.audio, outPluginCap);
+    TranslateAudioPortCapSampleFormats(compCap.port.audio, outPluginCap);
 
     def.inCaps.emplace_back(inPluginCap);
     def.outCaps.emplace_back(outPluginCap);
     return true;
 }
 
-bool TranslateCapability(const CodecCompCapability* cap, CodecPluginDef& def)
+bool TranslateCapability(const CodecCompCapability& compCap, CodecPluginDef& def)
 {
-    switch (cap->type) {
+    switch (compCap.type) {
         case ::CodecType::AUDIO_DECODER:
             // in caps
-            return TranslateAudioDecoderCap(cap, def);
+            return TranslateAudioDecoderCap(compCap, def);
         case ::CodecType::VIDEO_DECODER: {
             // Not adapted yet
             break;
@@ -423,111 +484,26 @@ std::shared_ptr<CodecPlugin> HCodecCreator(const std::string& name)
     return std::make_shared<CodecAdapter>(name);
 }
 
-bool TranslateCapToPluginDef(const CodecCompCapability* capability, CodecPluginDef& def, const std::string& packageName)
+bool TranslateCapToPluginDef(const CodecCompCapability& capability, CodecPluginDef& def, const std::string& packageName)
 {
-    if (!Translates(capability->type, def.codecType)) {
+    if (!Translates(capability.type, def.codecType)) {
         MEDIA_LOG_E("codec type of plugin " PUBLIC_LOG_S "." PUBLIC_LOG_S " mismatched",
-                    packageName.c_str(), capability->compName);
+                    packageName.c_str(), capability.compName);
         return false;
     }
     if (!TranslateCapability(capability, def)) {
         MEDIA_LOG_E("codec capability of plugin " PUBLIC_LOG_S "." PUBLIC_LOG_S " translate failed",
-                    packageName.c_str(), capability->compName);
+                    packageName.c_str(), capability.compName);
         return false;
     }
-    def.name = packageName + "." + capability->compName;
+    def.name = packageName + "." + capability.compName;
     def.creator = HCodecCreator;
     return true;
 }
 
-Status TranslateRets(const int32_t& ret)
+static void UpdateDefRank(CodecPluginDef& def, const CodecComponentManager& hCodec, const CodecCompCapability* codecCap)
 {
-    Status status = Status::ERROR_UNKNOWN;
-    TranslatesByMap(ret, status, retStatusMap, sizeof(retStatusMap) / sizeof(retStatusMap[0]));
-    return status;
-}
-
-
-template <typename T, typename U>
-Status TranslateThenConsumeParam(Tag tag, const Plugin::ValueType& pluginValue,
-                                 const std::function<int32_t(const Param&)>& paramConsumer)
-{
-    ::ParamKey key;
-    bool foundKey = false;
-    for (const auto& item : g_paramTagMap) {
-        if (tag == std::get<1>(item)) {
-            key = std::get<0>(item);
-            foundKey = true;
-            break;
-        }
-    }
-    if (!foundKey) {
-        MEDIA_LOG_E("Tag(" PUBLIC_LOG_D32 ") has no ParamKey to match", tag);
-        return Status::ERROR_MISMATCHED_TYPE;
-    }
-    if (pluginValue.Type() != typeid(T)) {
-        MEDIA_LOG_E("Tag(" PUBLIC_LOG_D32 ") value type mismatch", tag);
-        return Status::ERROR_MISMATCHED_TYPE;
-    }
-    auto t = Plugin::AnyCast<T>(pluginValue);
-    U u;
-    if (!Translates<T, U>(t, u)) {
-        MEDIA_LOG_E("failed to translate value of Tag(" PUBLIC_LOG_D32 ") into ParamKey(" PUBLIC_LOG_D32 ") value",
-                    tag, key);
-        return Status::ERROR_MISMATCHED_TYPE;
-    }
-    ::Param param;
-    param.key = key;
-    param.size = sizeof(U);
-    param.val = &u;
-    auto res = paramConsumer(param);
-    if (res != CODEC_SUCCESS) {
-        MEDIA_LOG_E("consumer " PUBLIC_LOG_D32 " failed with hdi code " PUBLIC_LOG_D32, key, res);
-    }
-    return TranslateRets(res);
-}
-
-template <typename T, typename U>
-Status ProduceThenTranslateTag(Plugin::Tag tag, const std::function<int32_t(Param&)>& paramProducer,
-                               Plugin::ValueType& pluginValue)
-{
-    ::ParamKey key;
-    bool foundKey = false;
-    for (const auto& item : g_paramTagMap) {
-        if (tag == std::get<1>(item)) {
-            key = std::get<0>(item);
-            foundKey = true;
-            break;
-        }
-    }
-    if (!foundKey) {
-        MEDIA_LOG_E("ParamKey(" PUBLIC_LOG_D32 ") has no tag to match", key);
-        return Status::ERROR_MISMATCHED_TYPE;
-    }
-    ::Param param;
-    param.key = key;
-    auto res = paramProducer(param);
-    if (res != CODEC_SUCCESS) {
-        MEDIA_LOG_E("param producer of ParamKey(" PUBLIC_LOG_D32 ") failed with hdi code " PUBLIC_LOG_D32, key, res);
-        return TranslateRets(res);
-    }
-    if (sizeof(T) != param.size) {
-        MEDIA_LOG_E("ParamKey(" PUBLIC_LOG_D32 ") value size:" PUBLIC_LOG_D32 " not match " PUBLIC_LOG_ZU,
-                    key, param.size, sizeof(T));
-        return Status::ERROR_MISMATCHED_TYPE;
-    }
-    T* t = reinterpret_cast<T*>(param.val);
-    U u;
-    if (Translates(*t, u)) {
-        return Status::ERROR_MISMATCHED_TYPE;
-    }
-    pluginValue = u;
-    return Status::OK;
-}
-
-static void UpdateDefRank(CodecPluginDef& def, const HCodec& hCodec, const CodecCompCapability* codecCap)
-{
-    def.rank = hCodec.codecRank;
+    def.rank = 50;
     if (!codecCap->isSoftwareCodec) {
         // Not adapted yet: shall we improve the rank in order to prefer hardware codec ??
         def.rank += 10; // 10
@@ -539,110 +515,14 @@ int32_t OnEventWrapper(struct CodecCallbackType *self, enum OMX_EVENTTYPE event,
     return 0;
 }
 
-int32_t InputBufferAvailableWrapper(struct CodecCallbackType *self, int8_t *appData,
-                                    uint32_t appDataLen, const struct OmxCodecBuffer *buffer)
+int32_t EmptyBufferDoneWrapper(struct CodecCallbackType *self, int64_t appData, const struct OmxCodecBuffer *buffer)
 {
     return 0;
 }
 
-int32_t OutputBufferAvailableWrapper(struct CodecCallbackType *self, int8_t* appData,
-                                     uint32_t appDataLen, struct OmxCodecBuffer* buffer)
+int32_t FillBufferDoneWrapper(struct CodecCallbackType *self, int64_t appData, const struct OmxCodecBuffer *buffer)
 {
     return 0;
-}
-
-void FillInAudioPortCap(AudioPortCap& portCap, const AVCodec* avCodec)
-{
-    size_t index = 0;
-    if (avCodec->supported_samplerates != nullptr) {
-        for (index = 0; avCodec->supported_samplerates[index] != 0 && index < SAMPLE_RATE_NUM; ++index) {
-            if (g_sampleRateMap.count(avCodec->supported_samplerates[index]) != 0) {
-                portCap.sampleRate[index] = g_sampleRateMap.find(avCodec->supported_samplerates[index])->second;
-            }
-        }
-    }
-    for (; index < SAMPLE_RATE_NUM; ++index) {
-        portCap.sampleRate[index] = AUD_SAMPLE_RATE_INVALID;
-    }
-    if (avCodec->sample_fmts != nullptr) {
-        for (index = 0; avCodec->sample_fmts[index] != AV_SAMPLE_FMT_NONE && index < SAMPLE_FMT_NUM; ++index) {
-            ::AudioSampleFormat hFormat;
-            if (Translates(avCodec->sample_fmts[index], hFormat)) {
-                portCap.sampleFormats[index] = hFormat;
-            }
-        }
-    }
-    for (; index < SAMPLE_FMT_NUM; ++index) {
-        portCap.sampleFormats[index] = AUDIO_SAMPLE_FMT_INVALID;
-    }
-    if (avCodec->channel_layouts != nullptr) {
-        for (index = 0; avCodec->channel_layouts[index] != 0; ++index) {
-            // need to impl
-        }
-        // no interface for layout
-    }
-    for (index = 0; index < CHANNEL_NUM; index++) {
-        portCap.channelCount[index] = -1;
-    }
-}
-
-bool InitCapabilityByAvCodec(CodecCompCapability& cap, const AVCodec* avCodec)
-{
-    if (g_idRoleMap.count(avCodec->id) == 0) {
-        MEDIA_LOG_W("AVCodecID not find");
-        return false;
-    }
-    // codec type
-    ::CodecType codecType;
-    bool foundType = false;
-    for (const auto& item : g_mediaTypeMap) {
-        if (std::get<0>(item) == avCodec->type && std::get<1>(item) == av_codec_is_decoder(avCodec)) {
-            foundType = true;
-            codecType = std::get<2>(item); // 2
-            break;
-        }
-    }
-    if (!foundType) {
-        MEDIA_LOG_W("media type mismatch");
-        return false;
-    }
-    cap.type = codecType;
-    // codec name
-    (void)strcpy(cap.compName, avCodec->name);
-    cap.role = g_idRoleMap.find(avCodec->id)->second;
-    for (int32_t& supportProfile : cap.supportProfiles) {
-        supportProfile = INVALID_PROFILE;
-    }
-    cap.isSoftwareCodec = (avCodec->capabilities & AV_CODEC_CAP_HARDWARE) == 0;
-    cap.capsMask = 0;
-    cap.processModeMask = PROCESS_BLOCKING_INPUT_BUFFER | PROCESS_BLOCKING_OUTPUT_BUFFER |
-                          PROCESS_NONBLOCKING_INPUT_BUFFER | PROCESS_NONBLOCKING_OUTPUT_BUFFER;
-    cap.bitRate = {0, INT32_MAX};
-    FillInAudioPortCap(cap.port.audio, avCodec);
-    return true;
-}
-
-int32_t InitComponent()
-{
-    const AVCodec* codec;
-    void* ite = nullptr;
-    MEDIA_LOG_I("registering audio decoders by codec interface");
-    while ((codec = av_codec_iterate(&ite))) {
-        if (!av_codec_is_decoder(codec) || codec->type != AVMEDIA_TYPE_AUDIO) {
-            continue;
-        }
-        if (g_idRoleMap.count(codec->id) == 0) {
-            MEDIA_LOG_D("codec " PUBLIC_LOG_S "(" PUBLIC_LOG_S ") is not supported right now",
-                        codec->name, codec->long_name);
-            continue;
-        }
-        CodecCompCapability codecCapability;
-        if (InitCapabilityByAvCodec(codecCapability, codec)) {
-            g_codecMap[codecCapability.compName] = std::shared_ptr<AVCodec>(const_cast<AVCodec*>(codec), [](void* ptr) {});
-            g_allCapability.emplace_back(codecCapability);
-        }
-    }
-    return HDF_SUCCESS;
 }
 
 int32_t DeinitComponent()
@@ -652,58 +532,48 @@ int32_t DeinitComponent()
     return HDF_SUCCESS;
 }
 
-int32_t GetComponentNum()
+#ifdef _WIN32
+struct CodecComponentManager *GetCodecComponentManager(void)
 {
-    return static_cast<int32_t>(g_allCapability.size());
+    return new CodecComponentManager;
 }
 
-int32_t CodecGetComponentCapabilityList(CodecCompCapability *capList, int32_t count)
+void CodecComponentManagerRelease()
 {
-    if (count < 0) {
-        return -1;
-    }
-    *capList = g_allCapability[count];
-    return HDF_SUCCESS;
+    delete g_compManager.get();
 }
+#endif
 
 // register
 Status RegisterOneCodecPackage(const std::shared_ptr<OHOS::Media::Plugin::Register>& reg,
-                               const std::string& packageName,
-                               const HCodec* hCodec)
+                               const std::string& packageName)
 {
-    if (hCodec == nullptr) {
-        MEDIA_LOG_E("codec package " PUBLIC_LOG_S " has no valid hcodec", packageName.c_str());
+    g_compManager = std::shared_ptr<CodecComponentManager>(GetCodecComponentManager());
+    if (g_compManager == nullptr) {
+        MEDIA_LOG_E("codec package " PUBLIC_LOG_S " has no valid component manager", packageName.c_str());
         return Status::ERROR_INVALID_DATA;
     }
     std::dynamic_pointer_cast<OHOS::Media::Plugin::PackageRegister>(reg)->AddPackage(
-        {hCodec->codecInfVersion, packageName, hCodec->codecLicense});
-    auto ret = InitComponent();
-    if (ret != 0) {
-        MEDIA_LOG_E("codec plugin package " PUBLIC_LOG_S " init error", packageName.c_str());
-        return TranslateRets(ret);
-    }
-    int32_t count = GetComponentNum();
-    CodecCompCapability* capability;
+        {PLUGIN_INTERFACE_VERSION, packageName, OHOS::Media::Plugin::LicenseType::APACHE_V2});
+
+    int32_t count = g_compManager->GetComponentNum();
+    CodecCompCapability capability;
     while (count--) {
-        CodecGetComponentCapabilityList(capability, count);
+        g_compManager->GetComponentCapabilityList(&capability, count);
         CodecPluginDef definition;
         if (TranslateCapToPluginDef(capability, definition, packageName)) {
-            UpdateDefRank(definition, *hCodec, capability);
+            UpdateDefRank(definition, *g_compManager, &capability);
             if (reg->AddPlugin(definition) != Status::OK) {
                 MEDIA_LOG_E("add plugin " PUBLIC_LOG_S " failed", definition.name.c_str());
-            } else {
-                // package the hcodec into map
-                auto tmp = std::make_shared<HCodecWrapper>();
-                tmp->hCodec_ = std::make_shared<HCodec>(*hCodec);
-                g_PluginCodecMap[definition.name] = tmp;
-                g_CodecPackageMap.insert({packageName, definition.name});
             }
         } else {
             MEDIA_LOG_E("failed to translate capability to plugin def");
         }
     }
-    if (DeinitComponent() != 0) {
-        MEDIA_LOG_W("codec package " PUBLIC_LOG_S " deinit failed", packageName.c_str());
+    if (g_compManager->DestoryComponent) {
+        if (g_compManager->DestoryComponent(g_compId) != 0) {
+            MEDIA_LOG_W("codec package " PUBLIC_LOG_S " deinit failed", packageName.c_str());
+        }
     }
     return Status::OK;
 }
@@ -717,15 +587,16 @@ void UnRegisterOneCodecPackage(const std::string& packageName)
         }
         g_CodecPackageMap.erase(ite.first, ite.second);
     }
+    CodecComponentManagerRelease();
 }
 
 // codec adapter impl
 CodecAdapter::CodecAdapter(std::string name) : CodecPlugin(std::forward<std::string>(name))
 {
     using namespace std::placeholders;
-    callback_.EventHandler = OnEventWrapper;
-    callback_.EmptyBufferDone = InputBufferAvailableWrapper;
-    callback_.FillBufferDone = OutputBufferAvailableWrapper;
+    codecCallback_->EventHandler = OnEventWrapper;
+    codecCallback_->EmptyBufferDone = EmptyBufferDoneWrapper;
+    codecCallback_->FillBufferDone = FillBufferDoneWrapper;
     size_t codecBufferInfoSize = sizeof(OmxCodecBuffer);
     auto inputTmp = std::unique_ptr<uint8_t[]>(new (std::nothrow) uint8_t[codecBufferInfoSize],
                                                std::default_delete<uint8_t[]>());
@@ -742,22 +613,7 @@ Plugin::Status CodecAdapter::Init()
         return Status::ERROR_UNSUPPORTED_FORMAT;
     }
     auto wrapper = g_PluginCodecMap[pluginName_];
-    hCodec_ = wrapper->hCodec_;
-    {
-        OSAL::ScopedLock lock(wrapper->hCodecStubMutex_);
-        auto tmp = wrapper->hCodecStub_.lock();
-        if (tmp != nullptr) {
-            stub_ = tmp;
-        } else {
-            stub_ = std::make_shared<HCodecStub>(hCodec_);
-            Status ret = TranslateRets(stub_->Init());
-            if (ret == Status::OK) {
-                wrapper->hCodecStub_ = stub_;
-            } else {
-                return ret;
-            }
-        }
-    }
+    compType_ = wrapper->compType_;
     // create codec
     return CreateCodecHandle();
 }
@@ -771,12 +627,13 @@ Status CodecAdapter::CreateCodecHandle()
         return Status::ERROR_UNSUPPORTED_FORMAT;
     }
     std::string codecName = pluginName_.substr(firstDotPos + 1);
-    void* appData = nullptr;
+    int64_t appData;
     int32_t appDataSize;
     struct HdfRemoteService* remote = nullptr;
     CodecCallbackType* callbacks = nullptr;
-    int32_t ret = hCodec_->CreateComponent(&component_, const_cast<char *>(codecName.c_str()),
-                                           appData, appDataSize, callbacks);
+    auto codecCompType = compType_.get();
+    int32_t ret = g_compManager->CreateComponent(&codecCompType, &g_compId, const_cast<char*>(codecName.c_str()),
+                                                 appData, callbacks);
     if (ret != HDF_SUCCESS) {
         MEDIA_LOG_E("create codec handle error with hdi code " PUBLIC_LOG_D32, ret);
     }
@@ -785,10 +642,13 @@ Status CodecAdapter::CreateCodecHandle()
 
 Plugin::Status CodecAdapter::Deinit()
 {
-    ReleaseCodecHandle();
-    if (stub_) {
-        stub_.reset();
+    if (g_compManager) {
+        auto ret = g_compManager->DestoryComponent(g_compId);
+        if (ret != HDF_SUCCESS) {
+            MEDIA_LOG_E("destroy component " PUBLIC_LOG_P "failed with hdiComponent " PUBLIC_LOG_D32, compType_.get(), ret);
+        }
     }
+    compType_ = nullptr;
     return Status::OK;
 }
 
@@ -799,40 +659,27 @@ Plugin::Status CodecAdapter::Prepare()
 
 Plugin::Status CodecAdapter::Start()
 {
-    int32_t res = HDF_ERR_INVALID_PARAM;
-    if (component_ && hCodec_->SendCommand) {
-        res = hCodec_->Start(component_);
+    int32_t ret = HDF_ERR_INVALID_PARAM;
+    if (compType_ && compType_->SendCommand) {
+        ret = compType_->SendCommand(compType_.get(), OMX_CommandStateSet, OMX_StateExecuting, nullptr, 0);
     }
-    return TranslateRets(res);
+    return TranslateRets(ret);
 }
 
 Plugin::Status CodecAdapter::Stop()
 {
-    int32_t res = HDF_ERR_INVALID_PARAM;
-    if (component_ && hCodec_->Stop) {
-        res =hCodec_->Stop(component_);
+    int32_t ret = HDF_ERR_INVALID_PARAM;
+    if (compType_ && compType_->SendCommand) {
+        ret = compType_->SendCommand(compType_.get(), OMX_CommandStateSet, OMX_StatePause, nullptr, 0);
     }
-    return TranslateRets(res);
+    return TranslateRets(ret);
 }
 
-bool CodecAdapter::IsParameterSupported(Plugin::Tag tag)
-{
-    return false;
-}
-
-int32_t CodecAdapter::GetParameterWrapper(Param& param)
+int32_t CodecAdapter::GetParameterWrapper(uint32_t paramIndex, int8_t* paramStruct, uint32_t paramStructLen)
 {
     int32_t ret = HDF_ERR_INVALID_PARAM;
-    if (component_ && hCodec_->GetParameter) {
-        ret = hCodec_->GetParameter(component_, &param, 1);
-    }
-    return ret;
-}
-int32_t CodecAdapter::SetParameterWrapper(const Param& param)
-{
-    int32_t ret = HDF_ERR_INVALID_PARAM;
-    if (component_ && hCodec_->SetParameter) {
-        ret = hCodec_->SetParameter(component_, &param, 1);
+    if (compType_ && compType_->GetParameter) {
+        ret = compType_->GetParameter(compType_.get(), paramIndex, paramStruct, paramStructLen);
     }
     return ret;
 }
@@ -842,10 +689,19 @@ Plugin::Status CodecAdapter::GetParameter(Plugin::Tag tag, ValueType &value)
     for (const auto& item : g_paramTagMap) {
         if (std::get<1>(item) == tag) {
             return std::get<3>(item)(tag,
-                std::bind(&CodecAdapter::GetParameterWrapper, this, std::placeholders::_1), value);
+                std::bind(&CodecAdapter::GetParameterWrapper, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3), value);
         }
     }
     return Status::ERROR_MISMATCHED_TYPE;
+}
+
+int32_t CodecAdapter::SetParameterWrapper(uint32_t index, int8_t* paramStruct, uint32_t paramStructLen)
+{
+    int32_t ret = HDF_ERR_INVALID_PARAM;
+    if (compType_ && compType_->SetParameter) {
+        ret = compType_->SetParameter(compType_.get(), index, paramStruct, paramStructLen);
+    }
+    return ret;
 }
 
 Plugin::Status CodecAdapter::SetParameter(Plugin::Tag tag, const ValueType &value)
@@ -853,7 +709,7 @@ Plugin::Status CodecAdapter::SetParameter(Plugin::Tag tag, const ValueType &valu
     for (const auto& item : g_paramTagMap) {
         if (std::get<1>(item) == tag) {
             return std::get<2>(item)(tag, value,
-                    std::bind(&CodecAdapter::SetParameterWrapper, this, std::placeholders::_1));
+                    std::bind(&CodecAdapter::SetParameterWrapper, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
         }
     }
     return Status::ERROR_MISMATCHED_TYPE;
@@ -891,82 +747,70 @@ static uint64_t Translate2PluginBufferFlagSet(uint32_t hCodecFlags)
     return ret;
 }
 
-static bool PatchBufferWithIoInfo(const std::shared_ptr<Plugin::Buffer>& pluginBuffer, const CodecInputInfo& inInfo)
+static bool PatchBufferWithIoInfo(const std::shared_ptr<Plugin::Buffer>& pluginBuffer, const OmxCodecBuffer& inInfo)
 {
-    if (pluginBuffer->GetMemoryCount() != inInfo.bufferCnt) {
+    if (pluginBuffer->GetMemoryCount() != inInfo.allocLen) {
         MEDIA_LOG_W("cannot apply path when size of buffer and info are not matched");
         return false;
     }
     pluginBuffer->flag = Translate2PluginBufferFlagSet(inInfo.flag);
-    pluginBuffer->pts = inInfo.timeStamp;
+    pluginBuffer->pts = inInfo.pts;
+    if (inInfo.bufferType != CODEC_BUFFER_TYPE_VIRTUAL_ADDR) {
+        MEDIA_LOG_E("only support virtual memory buffer");
+        return false;
+    }
     for (uint32_t cnt = 0; cnt < pluginBuffer->GetMemoryCount(); cnt++) {
-        auto tmp = inInfo.buffers;
-        if (tmp->type != BUFFER_TYPE_VIRTUAL) {
-            MEDIA_LOG_E("only support virtual memory buffer");
-            return false;
-        }
-        pluginBuffer->GetMemory(cnt)->Patch(tmp->offset, tmp->length);
+        auto tmp = inInfo.buffer;
+        pluginBuffer->GetMemory(cnt)->Patch(inInfo.offset, inInfo.filledLen);
     }
     return true;
 }
 
-static bool PatchBufferWithIoInfo(const std::shared_ptr<Plugin::Buffer>& pluginBuffer, const CodecOutputInfo& outInfo)
+// ioinfo must be large enough to storage plugin buffer infos
+static void TransBuffer2CodecIoInfo(const std::shared_ptr<Plugin::Buffer>& pluginBuffer, OmxCodecBuffer* ioInfo,
+                                    bool clearBuffer = false)
 {
-    if (pluginBuffer->GetMemoryCount() != outInfo.bufferCnt) {
-        MEDIA_LOG_W("cannot apply path when size of buffer and info are not matched");
-        return false;
-    }
-    pluginBuffer->flag = Translate2PluginBufferFlagSet(outInfo.flag);
-    pluginBuffer->pts = outInfo.timeStamp;
-    for (uint32_t cnt = 0; cnt < pluginBuffer->GetMemoryCount(); cnt++) {
-        auto tmp = outInfo.buffers;
-        if (tmp->type != BUFFER_TYPE_VIRTUAL) {
-            MEDIA_LOG_E("only support virtual memory buffer");
-            return false;
+    ioInfo->flag = Translate2HCodecBufferFlagSet(pluginBuffer->flag);
+    ioInfo->pts = pluginBuffer->pts;
+//    ioInfo->bufferCnt = pluginBuffer->GetMemoryCount();
+    uint8_t * ptr;
+    size_t offset;
+    size_t length;
+    size_t capability;
+    for (int cnt = 0; cnt < pluginBuffer->GetMemoryCount(); cnt++) {
+        auto mem = pluginBuffer->GetMemory(cnt);
+        if (clearBuffer) {
+            mem->Reset();
         }
-        pluginBuffer->GetMemory(cnt)->Patch(tmp->offset, tmp->length);
+        mem->Extract(&ptr, offset, length, capability);
+        ioInfo->bufferType = CODEC_BUFFER_TYPE_VIRTUAL_ADDR;
+        ioInfo->buffer = ptr;
+        ioInfo->offset = static_cast<uint32_t>(offset);
+        ioInfo->bufferLen = static_cast<uint32_t>(length);
+        ioInfo->allocLen = static_cast<uint32_t>(capability);
     }
-    return true;
 }
 
 Status CodecAdapter::QueueInputBuffer(const std::shared_ptr<Plugin::Buffer> &inputBuffer, int32_t timeoutMs)
 {
-    // Not adapted yet: shall we keep input buffer inside in case of releasing?
     if (inputBuffer->IsEmpty() && !(inputBuffer->flag & BUFFER_FLAG_EOS)) {
         MEDIA_LOG_E("empty input buffer without eos flag");
         return Status::ERROR_INVALID_DATA;
     }
-    auto res = UpdateCodecInInfo(cacheInputIoInfo_, cacheInputIoInfoSize_, inputBuffer);
+    auto res = UpdateCodecIoInfo(cacheInputIoInfo_, cacheInputIoInfoSize_, inputBuffer);
     if (res != Status::OK) {
         return res;
     }
-    auto info = reinterpret_cast<CodecInputInfo*>(cacheInputIoInfo_.get());
-    TransBuffer2CodecInputInfo(inputBuffer, info, false);
+    auto info = reinterpret_cast<OmxCodecBuffer*>(cacheInputIoInfo_.get());
+    TransBuffer2CodecIoInfo(inputBuffer, info, false);
     int32_t ret = HDF_ERR_INVALID_PARAM;
     {
-        if (component_ && hCodec_->QueueInput) {
-            ret = hCodec_->QueueInput(component_, info, timeoutMs);
+        if (compType_ && compType_->EmptyThisBuffer) {
+            ret = compType_->EmptyThisBuffer(compType_.get(), info);
         }
     }
-    if (ret == CODEC_SUCCESS) {
+    if (ret == HDF_SUCCESS) {
         // Not adapted yet: we should keep output buffer inside in case of releasing?
-    }
-    return TranslateRets(ret);
-}
-
-Status CodecAdapter::DequeueInputBuffer(std::shared_ptr<Plugin::Buffer> &inputBuffer, int32_t timeoutMs)
-{
-    int32_t ret = HDF_ERR_INVALID_PARAM;
-    // Not adapted yet: should fix this
-    CodecInputInfo ioInfo;
-    {
-        if (component_ && hCodec_->DequeInput) {
-            // Not adapted yet: how to allocate memory for ioinfo when buffer cnt is unknown
-            ret = hCodec_->DequeInput(component_, timeoutMs, &ioInfo);
-        }
-    }
-    if (ret == CODEC_SUCCESS) {
-        return FindThenPatchInBuffer(inputBuffer, &ioInfo);
     }
     return TranslateRets(ret);
 }
@@ -976,22 +820,22 @@ Status CodecAdapter::QueueOutputBuffer(const std::shared_ptr<Plugin::Buffer> &ou
     if (outputBuffers == nullptr || outputBuffers->IsEmpty()) {
         return Status::ERROR_INVALID_PARAMETER;
     }
-    auto res = UpdateCodecOutInfo(cacheQueueOutputIoInfo_, cacheQueueOutputIoInfoSize_, outputBuffers);
+    auto res = UpdateCodecIoInfo(cacheQueueOutputIoInfo_, cacheQueueOutputIoInfoSize_, outputBuffers);
     if (res != Status::OK) {
         return res;
     }
-    UpdateCodecOutInfo(cacheDequeueOutputIoInfo_, cacheDequeueOutputIoInfoSize_, outputBuffers);
-    auto info = reinterpret_cast<CodecOutputInfo*>(cacheQueueOutputIoInfo_.get());
-    TransBuffer2CodecOutputInfo(outputBuffers, info, true);
+    UpdateCodecIoInfo(cacheDequeueOutputIoInfo_, cacheDequeueOutputIoInfoSize_, outputBuffers);
+    auto info = reinterpret_cast<OmxCodecBuffer*>(cacheQueueOutputIoInfo_.get());
+    TransBuffer2CodecIoInfo(outputBuffers, info, true);
     int32_t ret = HDF_ERR_INVALID_PARAM;
     {
-        if (component_ && hCodec_->QueueOutput) {
-            ret = hCodec_->QueueOutput(component_, info, timeoutMs, -1);
+        if (compType_ && compType_->FillThisBuffer) {
+            ret = compType_->FillThisBuffer(compType_.get(), info);
         }
     }
-    if (ret == CODEC_SUCCESS) {
+    if (ret == HDF_SUCCESS) {
         // Not adapted yet: we should keep output buffer inside in case of releasing?
-        bufferMap_.Insert(reinterpret_cast<uint8_t *>(info->buffers->buf), outputBuffers);
+        bufferMap_.Insert(reinterpret_cast<uint8_t *>(info->buffer), outputBuffers);
     }
     return SendOutputBuffer();
 }
@@ -1002,15 +846,14 @@ Status CodecAdapter::SendOutputBuffer()
     int32_t timeoutMs = 0;
     Status status = Status::OK;
     int32_t ret = HDF_ERR_INVALID_PARAM;
-    auto ioInfo = reinterpret_cast<CodecOutputInfo *>(cacheQueueOutputIoInfo_.get());
+    auto ioInfo = reinterpret_cast<OmxCodecBuffer*>(cacheQueueOutputIoInfo_.get());
     {
-        if (component_ && hCodec_->DequeueOutput) {
-            // Not adapted yet: how to allocate memory for ioinfo when buffer cnt is unknown
-            ret = hCodec_->DequeueOutput(component_, timeoutMs, nullptr, ioInfo);
+        if (codecCallback_ && codecCallback_->FillBufferDone) {
+            ret = codecCallback_->FillBufferDone(codecCallback_.get(), 0, ioInfo);
         }
     }
-    if (ret == CODEC_SUCCESS) {
-        status = FindThenPatchOutBuffer(outputBuffers, ioInfo);
+    if (ret == HDF_SUCCESS) {
+        status = FindThenPatchBuffer(outputBuffers, ioInfo);
         pluginDataCallback_->OnOutputBufferDone(outputBuffers);
         return status;
     }
@@ -1021,10 +864,10 @@ Status CodecAdapter::Flush()
 {
     int32_t ret = HDF_ERR_INVALID_PARAM;
     {
-        if (component_ && hCodec_->Flush) {
-            ret = hCodec_->Flush(component_, ALL_TYPE);
+        if (compType_ && compType_->SendCommand) {
+//            ret = compType_->SendCommand(compType_, OMX_CommandFlush, , nullptr, 0);
         } else {
-            ret = CODEC_SUCCESS;
+            ret = HDF_SUCCESS;
         }
     }
     return TranslateRets(ret);
@@ -1036,148 +879,57 @@ Status CodecAdapter::SetDataCallback(DataCallback* dataCallback)
     return Status::OK;
 }
 
-int32_t CodecAdapter::OnEvent(EventType event, uint32_t length, char *eventData)
-{
-    return 0;
-}
-
-int32_t CodecAdapter::InputBufferAvailable(CodecInputInfo *inBuf)
+int32_t CodecAdapter::InputBufferAvailable(OmxCodecBuffer *inBuf)
 {
     if (inBuf == nullptr) {
         return HDF_ERR_INVALID_PARAM;
     }
     if (pluginDataCallback_) {
         std::shared_ptr<Plugin::Buffer> inputBuffer;
-        if (FindThenPatchInBuffer(inputBuffer, inBuf) == Status::OK) {
+        if (FindThenPatchBuffer(inputBuffer, inBuf) == Status::OK) {
             pluginDataCallback_->OnInputBufferDone(inputBuffer);
         } else {
-            return CODEC_ERR_UNKNOWN;
+            return HDF_ERR_INVALID_PARAM;
         }
     }
-    return CODEC_SUCCESS;
+    return HDF_SUCCESS;
 }
 
-int32_t CodecAdapter::OutputBufferAvailable(CodecOutputInfo *outBuf)
+int32_t CodecAdapter::OutputBufferAvailable(OmxCodecBuffer *outBuf)
 {
     if (outBuf == nullptr) {
         return HDF_ERR_INVALID_PARAM;
     }
     if (pluginDataCallback_) {
         std::shared_ptr<Plugin::Buffer> outputBuffer;
-        if (FindThenPatchOutBuffer(outputBuffer, outBuf) == Status::OK) {
+        if (FindThenPatchBuffer(outputBuffer, outBuf) == Status::OK) {
             pluginDataCallback_->OnOutputBufferDone(outputBuffer);
         } else {
-            return CODEC_ERR_UNKNOWN;
+            return HDF_ERR_INVALID_PARAM;
         }
     }
-    return CODEC_SUCCESS;
+    return HDF_SUCCESS;
 }
 
-Status CodecAdapter::UpdateCodecInInfo(std::unique_ptr<uint8_t[]>& cacheInfo, size_t& inInfoSize,
+Status CodecAdapter::UpdateCodecIoInfo(std::unique_ptr<uint8_t[]>& cacheInfo, size_t& ioInfoSize,
                                        const std::shared_ptr<Buffer>& buffer)
 {
-    size_t codecIoInfoSize = sizeof(CodecInputInfo) + buffer->GetMemoryCount() * sizeof(CodecBufferInfo);
-    if (codecIoInfoSize > inInfoSize) {
+    size_t codecIoInfoSize = buffer->GetMemoryCount() * sizeof(OmxCodecBuffer);
+    if (codecIoInfoSize > ioInfoSize) {
         auto tmp = std::unique_ptr<uint8_t[]>(new (std::nothrow) uint8_t[codecIoInfoSize],
                                               std::default_delete<uint8_t[]>());
         if (tmp == nullptr) {
             return Status::ERROR_NO_MEMORY;
         }
         cacheInfo.swap(tmp);
-        inInfoSize = codecIoInfoSize;
+        ioInfoSize = codecIoInfoSize;
     }
     return Status::OK;
 }
 
-Status CodecAdapter::UpdateCodecOutInfo(std::unique_ptr<uint8_t[]>& cacheInfo, size_t& outInfoSize,
-                                        const std::shared_ptr<Buffer>& buffer)
+Status CodecAdapter::FindThenPatchBuffer(std::shared_ptr<Plugin::Buffer>& buffer, const OmxCodecBuffer* outInfo)
 {
-    size_t codecIoInfoSize = sizeof(CodecOutputInfo) + buffer->GetMemoryCount() * sizeof(CodecBufferInfo);
-    if (codecIoInfoSize > outInfoSize) {
-        auto tmp = std::unique_ptr<uint8_t[]>(new (std::nothrow) uint8_t[codecIoInfoSize],
-                                              std::default_delete<uint8_t[]>());
-        if (tmp == nullptr) {
-            return Status::ERROR_NO_MEMORY;
-        }
-        cacheInfo.swap(tmp);
-        outInfoSize = codecIoInfoSize;
-    }
-    return Status::OK;
-}
-
-// inputInfo must be large enough to storage plugin buffer infos
-void CodecAdapter::TransBuffer2CodecInputInfo(const std::shared_ptr<Plugin::Buffer>& pluginBuffer,
-                                              CodecInputInfo* inputInfo,
-                                              bool clearBuffer)
-{
-    inputInfo->flag = Translate2HCodecBufferFlagSet(pluginBuffer->flag);
-    inputInfo->timeStamp = pluginBuffer->pts;
-    inputInfo->bufferCnt = pluginBuffer->GetMemoryCount();
-    uint8_t* ptr;
-    size_t offset;
-    size_t length;
-    size_t capability;
-    for (int cnt = 0; cnt < pluginBuffer->GetMemoryCount(); cnt++) {
-        auto mem = pluginBuffer->GetMemory(cnt);
-        if (clearBuffer) {
-            mem->Reset();
-        }
-        mem->Extract(&ptr, offset, length, capability);
-        inputInfo->buffers = UpdateCodecBufferInfo(ptr, offset, length, capability);
-    }
-}
-
-// outputInfo must be large enough to storage plugin buffer infos
-void CodecAdapter::TransBuffer2CodecOutputInfo(const std::shared_ptr<Plugin::Buffer>& pluginBuffer,
-                                               CodecOutputInfo* outputInfo,
-                                               bool clearBuffer = false)
-{
-    outputInfo->flag = Translate2HCodecBufferFlagSet(pluginBuffer->flag);
-    outputInfo->timeStamp = pluginBuffer->pts;
-    outputInfo->bufferCnt = pluginBuffer->GetMemoryCount();
-    uint8_t* ptr;
-    size_t offset;
-    size_t length;
-    size_t capability;
-    for (int cnt = 0; cnt < pluginBuffer->GetMemoryCount(); cnt++) {
-        auto mem = pluginBuffer->GetMemory(cnt);
-        if (clearBuffer) {
-            mem->Reset();
-        }
-        mem->Extract(&ptr, offset, length, capability);
-        outputInfo->buffers = UpdateCodecBufferInfo(ptr, offset, length, capability);
-    }
-}
-
-CodecBufferInfo* CodecAdapter::UpdateCodecBufferInfo(uint8_t* outPtr, size_t offset, size_t length, size_t capability)
-{
-    auto cacheCodecBufferInfo = reinterpret_cast<CodecBufferInfo*>(cacheCodecBufferInfo_.get());
-    cacheCodecBufferInfo->type = BUFFER_TYPE_VIRTUAL;
-    cacheCodecBufferInfo->buf = reinterpret_cast<intptr_t>(outPtr);
-    cacheCodecBufferInfo->offset = static_cast<uint32_t>(offset);
-    cacheCodecBufferInfo->length = static_cast<uint32_t>(length);
-    cacheCodecBufferInfo->capacity = static_cast<uint32_t>(capability);
-    return cacheCodecBufferInfo;
-}
-
-Status CodecAdapter::FindThenPatchInBuffer(std::shared_ptr<Plugin::Buffer>& buffer, const CodecInputInfo* inInfo)
-{
-    auto tmp = bufferMap_.Erase(reinterpret_cast<const uint8_t*>(inInfo->buffers->buf));
-    if (tmp == nullptr) {
-        MEDIA_LOG_W("dequeue an unknown buffer");
-        return Status::ERROR_AGAIN;
-    }
-    if (!PatchBufferWithIoInfo(tmp, *inInfo)) {
-        MEDIA_LOG_E("failed to patch plugin buffer");
-        return Status::ERROR_UNKNOWN;
-    }
-    buffer = tmp;
-    return Status::OK;
-}
-
-Status CodecAdapter::FindThenPatchOutBuffer(std::shared_ptr<Plugin::Buffer>& buffer, const CodecOutputInfo* outInfo)
-{
-    auto tmp = bufferMap_.Erase(reinterpret_cast<const uint8_t*>(outInfo->buffers->buf));
+    auto tmp = bufferMap_.Erase(reinterpret_cast<const uint8_t*>(outInfo->buffer));
     if (tmp == nullptr) {
         MEDIA_LOG_W("dequeue an unknown buffer");
         return Status::ERROR_AGAIN;

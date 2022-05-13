@@ -96,7 +96,7 @@ public:
 
     virtual size_t GetCapacity();
 
-    size_t GetSize();
+    size_t GetSize() const;
 
     const uint8_t* GetReadOnlyData(size_t position = 0);
 
@@ -112,6 +112,24 @@ public:
     void Reset();
 
     MemoryType GetMemoryType();
+
+    /**
+     * @brief Get buffer information.
+     *
+     * @param outPtr         Pointer of the allocated virtual memory address.
+     * @param outOffset      Offset to the start position of the valid data in the buffer.
+     * @param outLength      Valid data size.
+     * @param outCapability  Allocated memory size.
+     */
+    void Extract(uint8_t** outPtr, size_t& outOffset, size_t& outLength, size_t& outCapability);
+
+    /**
+     * @brief Update buffer offset and size.
+     *
+     * @param inOffset   Offset to the start position of the valid data in the buffer.
+     * @param inLength   Valid data size.
+     */
+    void Patch(size_t inOffset, size_t inLength);
 
 protected:
     /**
