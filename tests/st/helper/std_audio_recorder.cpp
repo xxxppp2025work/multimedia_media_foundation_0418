@@ -17,9 +17,7 @@
 
 #include <thread>
 #include <chrono>
-
 #include "i_engine_factory.h"
-#include "i_recorder_engine.h"
 #include "foundation/log.h"
 
 extern "C" {
@@ -29,6 +27,7 @@ __attribute__((visibility("default"))) OHOS::Media::IEngineFactory* CreateEngine
 using namespace OHOS::Media;
 
 namespace OHOS::Media::Test {
+
 class RecorderEngineObs : public IRecorderEngineObs {
 public:
     ~RecorderEngineObs() override = default;
@@ -69,8 +68,12 @@ int32_t TestRecorderImpl::Configure(const AudioRecordSource& recordSource)
 {
     // TO DO: should use recordSource.pcmPath_ to read the pcm file.
     int32_t audioSourceId;
+   /* recordSource.bitRate_ = ;
+    recordSource.channel_ = ;
+    recordSource.channel_ = ;
+    recordSource.pcmPath_ = ;*/
     recorder_->SetAudioSource(recordSource.sourceType_,audioSourceId);
-    recorder->SetOutputFormat(recordSource.outputFormat_);
+    recorder_->SetOutputFormat(recordSource.outputFormat_);
     auto audSampleRate = AudSampleRate{recordSource.sampleRate_};
     auto audChannel = AudChannel{recordSource.channel_};
     auto audBitRate = AudBitRate{recordSource.bitRate_};
@@ -82,7 +85,7 @@ int32_t TestRecorderImpl::Configure(const AudioRecordSource& recordSource)
     recorder_->Configure(audioSourceId, auEncoder);
 
     auto outFilePath = OutFilePath{recordSource.outputPath_};
-    recorder->Configure(DUMMY_SOURCE_ID, outFilePath); // result record file name
+    recorder_->Configure(DUMMY_SOURCE_ID, outFilePath); // result record file name
 }
 
 int32_t TestRecorderImpl::Prepare()
@@ -109,5 +112,6 @@ int32_t TestRecorderImpl::Stop()
 {
     return recorder_->Stop();
 }
+
 }
 #endif

@@ -14,7 +14,7 @@
  */
 #include <string>
 #include <memory>
-
+#include "i_recorder_engine.h"
 namespace OHOS::Media::Test {
 class AudioRecordSource {
 public:
