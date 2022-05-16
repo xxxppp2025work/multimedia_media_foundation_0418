@@ -17,10 +17,16 @@
 
 #include <thread>
 #include <chrono>
+<<<<<<< HEAD
 #include <dirent.h>
 #include <sys/stat.h>
 
 #include "i_engine_factory.h"
+=======
+
+#include "i_engine_factory.h"
+#include "i_recorder_engine.h"
+>>>>>>> e37fa14 (Add audio recoder test helper.)
 #include "foundation/log.h"
 
 extern "C" {
@@ -36,7 +42,11 @@ public:
 
     void OnError(ErrorType errorType, int32_t errorCode) override
     {
+<<<<<<< HEAD
         MEDIA_LOG_I("media_standard recorder error : " PUBLIC_LOG_D32, errorCode);
+=======
+        MEDIA_LOG_I("media_standard recorder error : " PUBLIC_LOG_D32 ,errorCode);
+>>>>>>> e37fa14 (Add audio recoder test helper.)
     }
 
     void OnInfo(InfoType type, int32_t extra) override
@@ -53,7 +63,10 @@ public:
     int32_t Pause() override;
     int32_t Resume() override;
     int32_t Stop() override;
+<<<<<<< HEAD
     int32_t GetRecordedFile(std::string& path) override;
+=======
+>>>>>>> e37fa14 (Add audio recoder test helper.)
 private:
     std::unique_ptr<IRecorderEngine> recorder_;
 };
@@ -67,6 +80,7 @@ std::unique_ptr<TestRecorder> TestRecorder::CreateAudioRecorder()
     return std::make_unique<TestRecorderImpl>(std::move(recorder));
 }
 
+<<<<<<< HEAD
 std::string TestRecorder::GetOutputDir()
 {
     return std::string(HST_WORKING_DIR) + "/" + outputDirName;
@@ -82,12 +96,25 @@ int32_t TestRecorderImpl::Configure(const AudioRecordSource& recordSource)
     auto audChannel = AudChannel {recordSource.channel_};
     auto audBitRate = AudBitRate {recordSource.bitRate_};
     auto auEncoder = AudEnc {recordSource.encodeType_};
+=======
+int32_t TestRecorderImpl::Configure(const AudioRecordSource& recordSource)
+{
+    // TO DO: should use recordSource.pcmPath_ to read the pcm file.
+    int32_t audioSourceId;
+    recorder_->SetAudioSource(recordSource.sourceType_,audioSourceId);
+    recorder->SetOutputFormat(recordSource.outputFormat_);
+    auto audSampleRate = AudSampleRate{recordSource.sampleRate_};
+    auto audChannel = AudChannel{recordSource.channel_};
+    auto audBitRate = AudBitRate{recordSource.bitRate_};
+    auto auEncoder = AudEnc{recordSource.encodeType_};
+>>>>>>> e37fa14 (Add audio recoder test helper.)
 
     recorder_->Configure(audioSourceId, audSampleRate);
     recorder_->Configure(audioSourceId, audChannel);
     recorder_->Configure(audioSourceId, audBitRate);
     recorder_->Configure(audioSourceId, auEncoder);
 
+<<<<<<< HEAD
     if (recordSource.isFD_) {
         auto outFileFD = OutFd {recordSource.outFD_};
         return recorder_->Configure(DUMMY_SOURCE_ID, outFileFD);
@@ -97,6 +124,10 @@ int32_t TestRecorderImpl::Configure(const AudioRecordSource& recordSource)
     }
 
     return 0;
+=======
+    auto outFilePath = OutFilePath{recordSource.outputPath_};
+    recorder->Configure(DUMMY_SOURCE_ID, outFilePath); // result record file name
+>>>>>>> e37fa14 (Add audio recoder test helper.)
 }
 
 int32_t TestRecorderImpl::Prepare()
@@ -123,6 +154,7 @@ int32_t TestRecorderImpl::Stop()
 {
     return recorder_->Stop();
 }
+<<<<<<< HEAD
 
 // The file in output dir is the latest recorded file.
 int32_t TestRecorderImpl::GetRecordedFile(std::string& path)
@@ -147,5 +179,7 @@ int32_t TestRecorderImpl::GetRecordedFile(std::string& path)
     }
     return fileSize;
 }
+=======
+>>>>>>> e37fa14 (Add audio recoder test helper.)
 }
 #endif

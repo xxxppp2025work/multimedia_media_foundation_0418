@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+<<<<<<< HEAD
 #ifndef HISTREAMER_ST_TEST_RECORDER
 #define HISTREAMER_ST_TEST_RECORDER
 #include "audio_capture_creator.h"
@@ -20,6 +21,12 @@
 namespace OHOS::Media::Test {
 const std::string outputDirName = "audio_record_result";
 
+=======
+#include <string>
+#include <memory>
+
+namespace OHOS::Media::Test {
+>>>>>>> e37fa14 (Add audio recoder test helper.)
 class AudioRecordSource {
 public:
     explicit AudioRecordSource(std::string pcmPath,
@@ -29,7 +36,11 @@ public:
                                AudioSourceType sourceType = AudioSourceType::AUDIO_MIC,
                                AudioCodecFormat encodeType = AudioCodecFormat::AAC_LC,
                                OutputFormatType outputFormat = OutputFormatType::FORMAT_M4A,
+<<<<<<< HEAD
                                std::string outputPath = outputDirName) :  // current_dir/audio_record_result/
+=======
+                               std::string outputPath = "audio_record_result") :  // current_dir/audio_record_result/
+>>>>>>> e37fa14 (Add audio recoder test helper.)
                                pcmPath_(std::move(pcmPath)),
                                sampleRate_(sampleRate),
                                channel_(channel),
@@ -39,19 +50,26 @@ public:
                                outputFormat_(outputFormat),
                                outputPath_(std::move(outputPath))
                                {}
+<<<<<<< HEAD
 public:
     void UseOutFd(int32_t fdUri)
     {
         isFD_ = true;
         outFD_ = fdUri;
     }
+=======
+
+>>>>>>> e37fa14 (Add audio recoder test helper.)
 private:
     std::string pcmPath_;
     int32_t sampleRate_;
     int32_t channel_;
     int32_t bitRate_;
+<<<<<<< HEAD
     int32_t outFD_;
     bool isFD_;
+=======
+>>>>>>> e37fa14 (Add audio recoder test helper.)
     AudioSourceType sourceType_;
     AudioCodecFormat encodeType_;
     OutputFormatType outputFormat_;
@@ -63,7 +81,10 @@ private:
 class TestRecorder {
 public:
     static std::unique_ptr<TestRecorder> CreateAudioRecorder();
+<<<<<<< HEAD
     static std::string GetOutputDir();
+=======
+>>>>>>> e37fa14 (Add audio recoder test helper.)
     virtual ~TestRecorder() = default;
     virtual int32_t Configure(const AudioRecordSource& recordSource) = 0;
     virtual int32_t Prepare() = 0;
@@ -71,7 +92,12 @@ public:
     virtual int32_t Pause() = 0;
     virtual int32_t Resume() = 0;
     virtual int32_t Stop() = 0;
+<<<<<<< HEAD
     virtual int32_t GetRecordedFile(std::string& path) = 0; // for testing, return file size
 };
 }
 #endif
+=======
+};
+}
+>>>>>>> e37fa14 (Add audio recoder test helper.)
