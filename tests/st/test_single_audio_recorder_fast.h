@@ -25,22 +25,23 @@
 #include "foundation/log.h"
 
 using namespace OHOS::Media::Test;
+// @fixture(tags=debuging)
 FIXTURE(DataDrivenSingleAudioRecorderTestFast)
 {
     DATA_PROVIDER(pcmSources, 100,
-    DATA_GROUP(AudioRecordSource(std::string(RESOURCE_DIR "/PCM/XXX.pcm")),
-               44100, 2, 320000), std::string(RESOURCE_DIR "/AUDIO_REC_RESULT/XXX_AAC_LC.m4a"));
+                  DATA_GROUP(AudioRecordSource(std::string(RESOURCE_DIR "/PCM/AudioData.pcm"), 44100, 2, 320000),
+                          std::string(RESOURCE_DIR "/AUDIO_REC_RESULT/XXX_AAC_LC.m4a")));
 
     // @test(data="pcmSources", tags=fast)
-    PTEST((const AudioRecordSource& recordSource, std::string resultPath), Test single audio recorder)
+    PTEST((const AudioRecordSource recordSource, std::string resultPath), Test single audio recorder)
     {
         std::unique_ptr<TestRecorder> recorder = TestRecorder::CreateAudioRecorder();
         ASSERT_EQ(0, recorder->Configure(recordSource));
         ASSERT_EQ(0, recorder->Prepare());
         ASSERT_EQ(0, recorder->Start());
-        OSAL::SleepFor(1000);
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
         ASSERT_EQ(0, recorder->Pause());
-        OSAL::SleepFor(1000);
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
         ASSERT_EQ(0, recorder->Resume());
         ASSERT_EQ(0, recorder->Stop());
         // compare record result should be the same as expect resultPath

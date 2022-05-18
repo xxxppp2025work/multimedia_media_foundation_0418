@@ -19,7 +19,6 @@
 #include <chrono>
 
 #include "i_engine_factory.h"
-#include "i_recorder_engine.h"
 #include "foundation/log.h"
 
 extern "C" {
@@ -68,9 +67,10 @@ std::unique_ptr<TestRecorder> TestRecorder::CreateAudioRecorder()
 int32_t TestRecorderImpl::Configure(const AudioRecordSource& recordSource)
 {
     // TO DO: should use recordSource.pcmPath_ to read the pcm file.
-    int32_t audioSourceId;
+    int32_t audioSourceId = 0;
+    OHOS::AudioStandard::AudioCaptureCreator::GetInstance().SetPcmPath(recordSource.pcmPath_);
     recorder_->SetAudioSource(recordSource.sourceType_,audioSourceId);
-    recorder->SetOutputFormat(recordSource.outputFormat_);
+    recorder_->SetOutputFormat(recordSource.outputFormat_);
     auto audSampleRate = AudSampleRate{recordSource.sampleRate_};
     auto audChannel = AudChannel{recordSource.channel_};
     auto audBitRate = AudBitRate{recordSource.bitRate_};
@@ -82,7 +82,7 @@ int32_t TestRecorderImpl::Configure(const AudioRecordSource& recordSource)
     recorder_->Configure(audioSourceId, auEncoder);
 
     auto outFilePath = OutFilePath{recordSource.outputPath_};
-    recorder->Configure(DUMMY_SOURCE_ID, outFilePath); // result record file name
+    return recorder_->Configure(DUMMY_SOURCE_ID, outFilePath); // result record file name
 }
 
 int32_t TestRecorderImpl::Prepare()

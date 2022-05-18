@@ -14,6 +14,8 @@
  */
 #include <string>
 #include <memory>
+#include "audio_capture_creator.h"
+#include "i_recorder_engine.h"
 
 namespace OHOS::Media::Test {
 class AudioRecordSource {
