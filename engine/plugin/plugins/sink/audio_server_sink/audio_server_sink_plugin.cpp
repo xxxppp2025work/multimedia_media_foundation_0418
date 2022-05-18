@@ -633,9 +633,6 @@ Status AudioServerSinkPlugin::Write(const std::shared_ptr<Buffer>& input)
         buffer += ret;
         length -= ret;
     }
-    if (input->flag & BUFFER_FLAG_EOS) {
-        audioRenderer_->Drain();
-    }
     return ret >= 0 ? Status::OK : Status::ERROR_UNKNOWN;
 }
 
@@ -652,6 +649,25 @@ Status AudioServerSinkPlugin::Flush()
     }
     MEDIA_LOG_E("audioRenderer_ Flush() fail");
     return Status::ERROR_UNKNOWN;
+}
+
+Status  AudioServerSinkPlugin::Drain()
+{
+    MEDIA_LOG_I("Drain entered.");
+    OSAL::ScopedLock lock(renderMutex_);
+    if (audioRenderer_ == nullptr) {
+        return Status::ERROR_WRONG_STATE;
+    }
+    auto res = audioRenderer_->Drain();
+    uint64_t latency = 0;
+    audioRenderer_->GetLatency(latency);
+    latency /= 1000; // cast into ms
+    if (!res || latency > 50) { // latency too large
+        MEDIA_LOG_W("drain failed or latency is too large, will sleep " PUBLIC_LOG_U64 " ms, aka. latency", latency);
+        OSAL::SleepFor(latency);
+    }
+    MEDIA_LOG_I("audioRenderer_ Drain() success");
+    return Status::OK;
 }
 } // namespace AuSrSinkPlugin
 } // Plugin
