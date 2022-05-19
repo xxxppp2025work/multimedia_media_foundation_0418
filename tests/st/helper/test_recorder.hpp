@@ -14,6 +14,7 @@
  */
 #include <string>
 #include <memory>
+#include "recorder.h"
 
 namespace OHOS::Media::Test {
 class AudioRecordSource {
