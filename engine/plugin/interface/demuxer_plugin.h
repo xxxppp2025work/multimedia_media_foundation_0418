@@ -73,6 +73,16 @@ struct DataSource {
      *  @retval OK: Plugin reset succeeded.
      */
     virtual Status GetSize(size_t& size) = 0;
+
+    /**
+     * @brief Indicates that the current data source can be seek.
+     *
+     * The function is valid only after INITIALIZED state.
+     *
+     * @return  Execution status return
+     *  @retval OK: Plugin reset succeeded.
+     */
+    virtual Seekable GetSeekable() = 0;
 };
 
 /**
