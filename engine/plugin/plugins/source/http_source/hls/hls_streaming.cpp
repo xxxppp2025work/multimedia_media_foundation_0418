@@ -14,56 +14,44 @@
  */
 #define HST_LOG_TAG "HlsStreaming"
 #include "hls_streaming.h"
+#include <mutex>
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace HttpPlugin {
-HLSStreaming::HLSStreaming(const std::string& url) : AdaptiveStreaming(url)
+void HLSStreaming::FragmentListUpdateLoop()
 {
+    OSAL::SleepFor(5000); // 5000 how often is playlist updated
+    UpdateManifest();
 }
 
-void HLSStreaming::SetCurrentVariant(std::shared_ptr<M3U8VariantStream>& variant)
-{
-    currentVariant_ = variant;
-}
-
-bool HLSStreaming::UpdateM3U8()
-{
-    if (GetPlaylist(currentVariant_->m3u8_->uri_)) {
-        return currentVariant_->m3u8_->Update(playList_);
-    }
-    MEDIA_LOG_E("HLSStreaming::UpdateM3U8 Error");
-    return false;
-}
-
-bool HLSStreaming::ProcessManifest()
+void HLSStreaming::ProcessManifest()
 {
     auto uri = GetUri();
-    if (GetPlaylist(uri)) {
-        master_ = std::make_shared<M3U8MasterPlaylist>(playList_, uri);
-        SetCurrentVariant(master_->defaultVariant_);
-        if (!master_->isSimple_) {
-            return UpdateM3U8();
-        }
-        return true;
+    Open(uri);
+    master_ = std::make_shared<M3U8MasterPlaylist>(playList_, uri);
+    currentVariant_ = master_->defaultVariant_;
+    if (!master_->isSimple_) {
+        UpdateManifest();
     }
-    MEDIA_LOG_E("HLSStreaming::ProcessManifest Error");
-    return false;
 }
 
-bool HLSStreaming::UpdateManifest()
+void HLSStreaming::UpdateManifest()
 {
-    return UpdateM3U8();
+    std::once_flag flag;
+    std::call_once(flag, [this](){ Open(currentVariant_->m3u8_->uri_); });
+    currentVariant_->m3u8_->Update(playList_);
+    auto fragmentList = std::make_shared<BlockingQueue<std::string>>("FragmentList", 50); // 50
+    for (auto& file :  currentVariant_->m3u8_->files_) {
+        fragmentList->Push(file->uri_);
+    }
+    callback_->OnFragmentListChanged(fragmentList);
 }
 
-bool HLSStreaming::GetDownloadList(std::shared_ptr<BlockingQueue<std::string>>& downloadList)
+void HLSStreaming::SetFragmentListCallback(FragmentListChangeCallback* callback)
 {
-    std::shared_ptr<M3U8> m3u8 = currentVariant_->m3u8_;
-    for (auto& file : m3u8->files_) {
-        downloadList->Push(file->uri_);
-    }
-    return true;
+    callback_ = callback;
 }
 }
 }
