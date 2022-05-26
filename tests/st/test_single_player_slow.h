@@ -19,7 +19,7 @@
 
 using namespace OHOS::Media::Test;
 
-// @fixture(tags=slow)
+// @fixture(tags=audio_player_slow)
 FIXTURE(DataDrivenSinglePlayerTestSlow)
 {
     DATA_PROVIDER(myurls, 300,

@@ -22,7 +22,7 @@
 
 using namespace OHOS::Media::Test;
 
-// @fixture(tags=recorderdebug)
+// @fixture(tags=audio_recorder_slow)
 FIXTURE(DataDrivenSingleAudioRecorderTestSlow)
 {
     // file name: 44100_2_02.pcm,  44100 - sample rate, 2 - channel count, 02 - file index
