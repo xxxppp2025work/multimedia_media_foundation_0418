@@ -18,13 +18,10 @@
 
 #include <string>
 #include <memory>
-#include "plugin/plugins/source/http_source/download/client_factory.h"
+#include "plugin/interface/plugin_base.h"
 #include "plugin/plugins/source/http_source/download/downloader.h"
 #include "plugin/plugins/source/http_source/media_downloader.h"
 #include "ring_buffer.h"
-#include "plugin/plugins/source/http_source/download/network_client.h"
-#include "osal/thread/task.h"
-#include "plugin/interface/plugin_base.h"
 
 namespace OHOS {
 namespace Media {
@@ -33,24 +30,24 @@ namespace HttpPlugin {
 class HttpMediaDownloader : public MediaDownloader {
 public:
     HttpMediaDownloader() noexcept;
-    ~HttpMediaDownloader() override;
-    bool Open(const std::string &url) override;
+    ~HttpMediaDownloader() override = default;
+    bool Open(const std::string& url) override;
     void Close() override;
-    bool Read(unsigned char *buff, unsigned int wantReadLength, unsigned int &realReadLength, bool &isEos) override;
+    bool Read(unsigned char* buff, unsigned int wantReadLength, unsigned int& realReadLength, bool& isEos) override;
     bool Seek(int offset) override;
 
     size_t GetContentLength() const override;
+    double GetDuration() const override;
     bool IsStreaming() const override;
     void SetCallback(Callback* cb) override;
 private:
     void SaveData(uint8_t* data, uint32_t len, int64_t offset);
-    void OnDownloadStatus(DownloadStatus status, int32_t code);
+    void OnDownloadStatus(DownloadStatus status, std::shared_ptr<DownloadRequest>& request, int32_t code);
 
 private:
     std::shared_ptr<RingBuffer> buffer_;
-    std::shared_ptr<Downloader> downloader;
-    std::shared_ptr<DownloadRequest> request_;
-    bool isEos_ {false}; // file download finished
+    std::shared_ptr<Downloader> downloader_;
+    std::shared_ptr<DownloadRequest> downloadRequest_;
     Callback* callback_ {nullptr};
     bool aboveWaterline_ {false};
 };
