@@ -33,11 +33,14 @@
 
 using namespace OHOS::Media::Test;
 
-// @fixture(tags=debuging)
+// @fixture(tags=audio_recorder_fast)
 FIXTURE(DataDrivenSingleAudioRecorderTestFast)
 {
     // file name: 44100_2_02.pcm,  44100 - sample rate, 2 - channel count, 02 - file index
-    DATA_PROVIDER(pcmSources, 10,
+    DATA_PROVIDER(pcmSources, 1,
+    DATA_GROUP(AudioRecordSource(std::string(RESOURCE_DIR "/PCM/44100_2_02.pcm"), 44100, 2, 320000)));
+
+    DATA_PROVIDER(pcmFDSources, 1,
     DATA_GROUP(AudioRecordSource(std::string(RESOURCE_DIR "/PCM/44100_2_02.pcm"), 44100, 2, 320000)));
 
     SETUP()
@@ -47,6 +50,28 @@ FIXTURE(DataDrivenSingleAudioRecorderTestFast)
 
     TEARDOWN()
     {
+    }
+
+    // @test(data="pcmFDSources", tags=recordertest)
+    PTEST((AudioRecordSource recordSource), Test single audio fd recorder)
+    {
+        std::string filePath = std::string(RESOURCE_DIR "/test.m4a");
+        int32_t fd = open(filePath.c_str(), O_RDWR | O_CREAT | O_BINARY); // dont add O_APPEND
+        ASSERT_TRUE(fd >= 0);
+        std::unique_ptr<TestRecorder> recorder = TestRecorder::CreateAudioRecorder();
+        recordSource.setParam(true,fd);
+        ASSERT_EQ(0, recorder->Configure(recordSource));
+        ASSERT_EQ(0, recorder->Prepare());
+        ASSERT_EQ(0, recorder->Start());
+        std::this_thread::sleep_for(std::chrono::seconds(30));
+        ASSERT_EQ(0, recorder->Stop());
+        ASSERT_TRUE(close(fd) >= 0);
+        std::unique_ptr<TestPlayer> player = TestPlayer::Create();
+        ASSERT_EQ(0, player->SetSource(TestSource(filePath)));
+        ASSERT_EQ(0, player->Prepare());
+        ASSERT_EQ(0, player->Play());
+        std::this_thread::sleep_for(std::chrono::seconds(30));
+        ASSERT_EQ(0, player->Stop());
     }
 
     // @test(data="pcmSources", tags=fast)
@@ -59,7 +84,7 @@ FIXTURE(DataDrivenSingleAudioRecorderTestFast)
         std::this_thread::sleep_for(std::chrono::seconds(20));
         ASSERT_EQ(0, recorder->Stop());
 
-        std::string filePath;
+        std::string filePath ;
         ASSERT_TRUE(recorder->GetRecordedFile(filePath) > 0);
 
         std::unique_ptr<TestPlayer> player = TestPlayer::Create();

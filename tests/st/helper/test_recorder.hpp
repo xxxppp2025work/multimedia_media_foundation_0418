@@ -39,11 +39,18 @@ public:
                                outputFormat_(outputFormat),
                                outputPath_(std::move(outputPath))
                                {}
+public:
+    void setParam(bool type,int32_t outFD) {
+        type_ = type;
+        outFD_ = outFD;
+    }
 private:
     std::string pcmPath_;
     int32_t sampleRate_;
     int32_t channel_;
     int32_t bitRate_;
+    int32_t outFD_;
+    bool type_;
     AudioSourceType sourceType_;
     AudioCodecFormat encodeType_;
     OutputFormatType outputFormat_;
