@@ -68,6 +68,6 @@ HiStreamer插件列表如下:
 
 ## 相关仓<a name="section1533973044317"></a>
 
-- media_standard: <br>https://gitee.com/openharmony/multimedia_media_standard
+- [media_standard](https://gitee.com/openharmony/multimedia_media_standard)
 
-- media_lite: <br>https://gitee.com/openharmony/multimedia_media_lite
+- [media_lite](https://gitee.com/openharmony/multimedia_media_lite)
