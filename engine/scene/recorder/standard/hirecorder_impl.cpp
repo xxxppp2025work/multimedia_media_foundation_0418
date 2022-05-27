@@ -24,6 +24,8 @@
 #include "plugin/common/plugin_time.h"
 #include "recorder_utils.h"
 #include "utils/steady_clock.h"
+#include <sys/types.h>
+#include <unistd.h>
 
 namespace OHOS {
 namespace Media {
@@ -568,6 +570,7 @@ ErrorCode HiRecorderImpl::DoConfigureOther(const HstRecParam& param) const
             FALSE_RETURN_V_MSG_E(ptr != nullptr, ErrorCode::ERROR_INVALID_PARAMETER_VALUE,);
             MediaSink mediaSink {Plugin::ProtocolType::FD};
             mediaSink.SetFd(ptr->fd);
+            MEDIA_LOG_I("********hirecorder_impl fd seekable:" PUBLIC_LOG_D32, static_cast<int32_t>(lseek(ptr->fd, 0, SEEK_SET)));
             return outputSink_->SetSink(mediaSink);
         }
         case RecorderPublicParamType::MAX_DURATION: {

@@ -55,6 +55,7 @@ Status FileFdSinkPlugin::SetSink(const MediaSink& sink)
 {
     FALSE_RETURN_V((sink.GetProtocolType() == ProtocolType::FD && sink.GetFd() != -1), Status::ERROR_INVALID_DATA);
     fd_ =  sink.GetFd();
+    MEDIA_LOG_I("********plugin set fd seekable :" PUBLIC_LOG_D32, static_cast<int32_t>(lseek(fd_, 0, SEEK_SET)));
     return Status::OK;
 }
 
@@ -67,11 +68,11 @@ Status FileFdSinkPlugin::SeekTo(uint64_t offset)
 {
     FALSE_RETURN_V_MSG_E(fd_ != -1, Status::ERROR_WRONG_STATE, "no valid fd.");
     int64_t ret = lseek(fd_, offset, SEEK_SET);
-    MEDIA_LOG_I("********fd plugin seek ret:" PUBLIC_LOG_D64, ret);
     if (ret != -1) {
         MEDIA_LOG_I("now seek to " PUBLIC_LOG_D64, ret);
     } else {
         MEDIA_LOG_E("seek to " PUBLIC_LOG_U64 " failed due to " PUBLIC_LOG_S, offset, strerror(errno));
+        MEDIA_LOG_I("********plugin seek errno:" PUBLIC_LOG_D32,errno);
     }
     return Status::ERROR_UNKNOWN;
 }
