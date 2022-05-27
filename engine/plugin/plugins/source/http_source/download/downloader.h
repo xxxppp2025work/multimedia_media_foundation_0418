@@ -30,6 +30,8 @@ namespace Media {
 namespace Plugin {
 namespace HttpPlugin {
 enum struct DownloadStatus {
+    FINISHED,
+    PARTIAL_DOWNLOAD,
     SERVER_ERROR,
     CLIENT_ERROR
 };
@@ -84,6 +86,10 @@ private:
     int64_t startPos_;
     bool isDownloading_;
     int requestSize_;
+
+    int retryTimes {0};
+    NetworkClientErrorCode clientError {NetworkClientErrorCode::ERROR_OK};
+    NetworkServerErrorCode serverError {0};
 
     friend class Downloader;
 };

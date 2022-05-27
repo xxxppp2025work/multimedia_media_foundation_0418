@@ -18,6 +18,7 @@
 #include "http/http_media_downloader.h"
 #include "foundation/log.h"
 #include "http_source_plugin.h"
+#include "monitor/download_monitor.h"
 
 namespace OHOS {
 namespace Media {
@@ -155,10 +156,10 @@ Status HttpSourcePlugin::SetSource(std::shared_ptr<MediaSource> source)
     MEDIA_LOG_D("SetSource IN");
     auto uri = source->GetSourceUri();
     if (uri.find(".m3u8") != std::string::npos) {
-        executor_ = std::make_shared<HlsMediaDownloader>();
+        executor_ = std::make_shared<DownloadMonitor>(std::make_shared<HlsMediaDownloader>());
         type_ = HttpType::Http_TYPE_M3U8;
     } else if (uri.compare(0, 4, "http") == 0) { // 0 : position, 4: count
-        executor_ = std::make_shared<HttpMediaDownloader>();
+        executor_ = std::make_shared<DownloadMonitor>(std::make_shared<HttpMediaDownloader>());
         type_ = HttpType::Http_TYPE;
     }
     FALSE_RETURN_V(executor_ != nullptr, Status::ERROR_NULL_POINTER);

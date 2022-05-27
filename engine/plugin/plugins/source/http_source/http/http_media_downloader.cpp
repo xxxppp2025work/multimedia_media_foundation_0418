@@ -56,6 +56,13 @@ void HttpMediaDownloader::Close()
     downloader_->Stop();
 }
 
+void HttpMediaDownloader::Pause()
+{
+    buffer_->SetActive(false, false);
+    downloader_->Stop();
+    // TODO: close curl session
+}
+
 bool HttpMediaDownloader::Read(unsigned char* buff, unsigned int wantReadLength,
                                unsigned int& realReadLength, bool& isEos)
 {
@@ -130,6 +137,11 @@ void HttpMediaDownloader::OnDownloadStatus(DownloadStatus status, std::shared_pt
     MEDIA_LOG_I("OnDownloadStatus " PUBLIC_LOG_D32, status);
     (void)request;
     switch (status) {
+        case DownloadStatus::PARTIAL_DOWNLOAD:
+            //if (request->GetRetryTimes() > 0) {
+            //    monitorCallback->OnDownloadStatus(request);
+            //}
+            break;
         case DownloadStatus::CLIENT_ERROR:
             MEDIA_LOG_I("Send http client error, code " PUBLIC_LOG_D32, code);
             callback_->OnEvent({PluginEventType::CLIENT_ERROR, {code}, "http"});
