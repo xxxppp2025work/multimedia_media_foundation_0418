@@ -33,6 +33,7 @@ public:
     ~HttpMediaDownloader() override = default;
     bool Open(const std::string& url) override;
     void Close() override;
+    void Pause() override;
     bool Read(unsigned char* buff, unsigned int wantReadLength, unsigned int& realReadLength, bool& isEos) override;
     bool Seek(int offset) override;
 
@@ -40,6 +41,7 @@ public:
     double GetDuration() const override;
     bool IsStreaming() const override;
     void SetCallback(Callback* cb) override;
+    void SetMonitorCallback(MonitorCallback* cb) override {}
 private:
     void SaveData(uint8_t* data, uint32_t len, int64_t offset);
     void OnDownloadStatus(DownloadStatus status, std::shared_ptr<DownloadRequest>& request, int32_t code);

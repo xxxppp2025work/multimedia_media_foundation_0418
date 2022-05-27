@@ -18,6 +18,7 @@
 
 #include <string>
 #include "plugin/interface/plugin_base.h"
+#include "monitor/monitor_callback.h"
 
 namespace OHOS {
 namespace Media {
@@ -28,6 +29,7 @@ public:
     virtual ~MediaDownloader() = default;
     virtual bool Open(const std::string& url) = 0;
     virtual void Close() = 0;
+    virtual void Pause() = 0;
     virtual bool Read(unsigned char* buff, unsigned int wantReadLength, unsigned int& realReadLength, bool& isEos) = 0;
     virtual bool Seek(int offset) = 0;
 
@@ -35,6 +37,7 @@ public:
     virtual double GetDuration() const = 0;
     virtual bool IsStreaming() const = 0;
     virtual void SetCallback(Callback* cb) = 0;
+    virtual void SetMonitorCallback(MonitorCallback* cb) = 0;
 };
 }
 }
