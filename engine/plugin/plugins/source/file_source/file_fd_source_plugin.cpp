@@ -131,6 +131,11 @@ Status FileFdSourcePlugin::SeekTo(uint64_t offset)
     return Status::OK;
 }
 
+int64_t FileFdSourcePlugin::GetDuration()
+{
+    return DURATION_INVALID;
+}
+
 // uri format:fd://xxxx?offset=xxxx&size=xxx or fd://xxxx
 Status FileFdSourcePlugin::ParseUriInfo(const std::string& uri)
 {

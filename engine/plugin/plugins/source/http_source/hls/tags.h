@@ -18,6 +18,7 @@
 
 #include <list>
 #include <memory>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -30,7 +31,7 @@ public:
     Attribute(std::string name, std::string value);
     std::string GetName() const;
     Attribute UnescapeQuotes() const;
-    uint64_t Decimal() const;
+    int64_t Decimal() const;
     std::string QuotedString() const;
     double FloatingPoint() const;
     std::vector<uint8_t> HexSequence() const;

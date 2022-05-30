@@ -101,6 +101,13 @@ struct SourcePlugin : public PluginBase {
      *  @retval ERROR_INVALID_DATA: The offset is invalid.
      */
     virtual Status SeekTo(uint64_t offset) = 0;
+
+    /**
+     * @brief Get data source duration
+     *
+     * @return  media data duration
+     */
+    virtual int64_t GetDuration() = 0;
 };
 
 /// Source plugin api major number.

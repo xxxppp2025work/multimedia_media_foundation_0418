@@ -263,6 +263,10 @@ ErrorCode MediaSourceFilter::DoNegotiate(const std::shared_ptr<MediaSource>& sou
         }
         Seekable seekable = plugin_->GetSeekable();
         suffixMeta->SetInt32(Media::Plugin::MetaID::MEDIA_SEEKABLE, static_cast<int32_t>(seekable));
+        int64_t duration = plugin_->GetDuration();
+        if (duration != DURATION_INVALID) {
+            suffixMeta->SetInt64(Plugin::MetaID::MEDIA_DURATION, duration);
+        }
         Capability peerCap;
         auto tmpCap = MetaToCapability(*suffixMeta);
         Plugin::TagMap upstreamParams;

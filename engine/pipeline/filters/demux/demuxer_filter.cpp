@@ -38,7 +38,7 @@ public:
     Plugin::Status ReadAt(int64_t offset, std::shared_ptr<Plugin::Buffer>& buffer, size_t expectedLen) override;
     Plugin::Status GetSize(size_t& size) override;
     Plugin::Seekable GetSeekable() override;
-
+    int64_t GetDuration() override;
 private:
     const DemuxerFilter& filter;
 };
@@ -102,10 +102,16 @@ Plugin::Seekable DemuxerFilter::DataSourceImpl::GetSeekable()
     return filter.seekable_;
 }
 
+int64_t DemuxerFilter::DataSourceImpl::GetDuration()
+{
+    return filter.duration_;
+}
+
 DemuxerFilter::DemuxerFilter(std::string name)
     : FilterBase(std::move(name)),
       seekable_(Plugin::Seekable::INVALID),
       uriSuffix_(),
+      duration_(Plugin::DURATION_INVALID),
       mediaDataSize_(0),
       task_(nullptr),
       typeFinder_(nullptr),
@@ -242,6 +248,7 @@ bool DemuxerFilter::Configure(const std::string& inPort, const std::shared_ptr<c
     if (upstreamMeta->GetInt32(Plugin::MetaID::MEDIA_SEEKABLE, seekable)) {
         seekable_ = static_cast<Plugin::Seekable>(seekable);
     }
+    (void)upstreamMeta->GetInt64(Plugin::MetaID::MEDIA_DURATION, duration_);
     return upstreamMeta->GetString(Plugin::MetaID::MEDIA_FILE_EXTENSION, uriSuffix_);
 }
 

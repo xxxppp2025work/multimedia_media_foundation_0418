@@ -49,6 +49,11 @@ struct DataSourceWrapper : DataSource {
         return helper->GetSeekable();
     }
 
+    int64_t GetDuration() override
+    {
+        return helper->GetDuration();
+    }
+
 private:
     MEDIA_UNUSED uint32_t version;
     std::shared_ptr<DataSourceHelper> helper;

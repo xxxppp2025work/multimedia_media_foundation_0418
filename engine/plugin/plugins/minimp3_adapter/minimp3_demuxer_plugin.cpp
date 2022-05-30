@@ -381,6 +381,7 @@ size_t Minimp3DemuxerPlugin::GetTrackCount()
 {
     return 0;
 }
+
 Status Minimp3DemuxerPlugin::SelectTrack(int32_t trackId)
 {
     return Status::OK;

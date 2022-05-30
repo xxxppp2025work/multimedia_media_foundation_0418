@@ -37,6 +37,7 @@ struct DataSourceHelper {
     virtual Status ReadAt(int64_t offset, std::shared_ptr<Buffer> &buffer, size_t expectedLen) = 0;
     virtual Status GetSize(size_t &size) = 0;
     virtual Seekable GetSeekable() = 0;
+    virtual int64_t GetDuration() = 0;
 };
 
 struct DemuxerPlugin;

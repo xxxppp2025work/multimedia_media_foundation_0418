@@ -47,3 +47,8 @@ Status Source::SeekTo(uint64_t offset)
 {
     return source_->SeekTo(offset);
 }
+
+int64_t Source::GetDuration()
+{
+    return source_->GetDuration();
+}

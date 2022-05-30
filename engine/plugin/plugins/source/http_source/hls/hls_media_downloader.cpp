@@ -107,7 +107,7 @@ size_t HlsMediaDownloader::GetContentLength() const
     return 0;
 }
 
-double HlsMediaDownloader::GetDuration() const
+int64_t HlsMediaDownloader::GetDuration() const
 {
     return adaptiveStreaming_->GetDuration();
 }

@@ -130,6 +130,7 @@ private:
 
     Plugin::Seekable seekable_;
     std::string uriSuffix_;
+    int64_t duration_;
     uint64_t mediaDataSize_;
     std::shared_ptr<OSAL::Task> task_;
     std::shared_ptr<TypeFinder> typeFinder_;

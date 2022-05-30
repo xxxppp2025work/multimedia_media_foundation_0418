@@ -46,6 +46,8 @@ public:
 
     Status SeekTo(uint64_t offset);
 
+    int64_t GetDuration();
+
 private:
     friend class PluginManager;
 

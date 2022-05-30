@@ -14,8 +14,9 @@
  */
 #define HST_LOG_TAG "M3U8"
 
-#include "foundation/log.h"
 #include "m3u8.h"
+#include "foundation/log.h"
+#include "plugin/common/plugin_types.h"
 
 #include <utility>
 
@@ -75,7 +76,7 @@ bool M3U8::Update(std::string& playList)
 void M3U8::UpdateFromTags(std::list<std::shared_ptr<Tag>>& tags)
 {
     std::string uri, title;
-    double duration = 0;
+    int64_t duration = 0;
     bool discontinuity = false;
     for (auto& tag : tags) {
         switch (tag->GetType()) {
@@ -93,6 +94,9 @@ void M3U8::UpdateFromTags(std::list<std::shared_ptr<Tag>>& tags)
                 discontinuity = true;
                 break;
             }
+            case HlsTag::EXTXPLAYLISTTYPE:
+                GetPlayType(tag, isLive_);
+                break;
             case HlsTag::EXTINF:
                 GetExtInf(tag, duration, title);
                 break;
@@ -126,25 +130,38 @@ void M3U8::UpdateFromTags(std::list<std::shared_ptr<Tag>>& tags)
     }
 }
 
-void M3U8::GetExtInf(const std::shared_ptr<Tag>& tag, double& duration, std::string& title) const
+void M3U8::GetExtInf(const std::shared_ptr<Tag>& tag, int64_t& duration, std::string& title) const
 {
     auto item = std::static_pointer_cast<ValuesListTag>(tag);
-    duration =  item ->GetAttributeByName("DURATION")->FloatingPoint();
+    duration =  static_cast<int64_t>(item ->GetAttributeByName("DURATION")->FloatingPoint());
     title = item ->GetAttributeByName("TITLE")->QuotedString();
 }
 
-double M3U8::GetDuration() const
+void M3U8::GetPlayType(const std::shared_ptr<Tag>& tag, bool& isLive)
 {
-    double duration = 0;
-    for (auto e : files_) {
-        duration += e->duration_;
+    if (endlist_) {
+        isLive_ = false;
+    } else {
+        isLive_ = true;
     }
-    return duration;
+}
+
+int64_t M3U8::GetDuration() const
+{
+    if (!isLive()) {
+        int64_t duration = 0;
+        for (auto e : files_) {
+            duration += e->duration_;
+        }
+        return duration;
+    } else {
+        return DURATION_LIVE;
+    }
 }
 
 bool M3U8::isLive() const
 {
-    return true;
+    return isLive_;
 }
 
 M3U8VariantStream::M3U8VariantStream(std::string name, std::string uri, std::shared_ptr<M3U8> m3u8)
@@ -176,7 +193,7 @@ void M3U8MasterPlaylist::UpdateMediaPlaylist()
     defaultVariant_ = stream;
     m3u8->Update(playList_);
     duration_ = m3u8->GetDuration();
-    MEDIA_LOG_D("UpdateMediaPlaylist called" PUBLIC_LOG_F, duration_);
+    MEDIA_LOG_D("UpdateMediaPlaylist called, duration is :" PUBLIC_LOG_D64, duration_);
 }
 
 void M3U8MasterPlaylist::UpdateMasterPlaylist()

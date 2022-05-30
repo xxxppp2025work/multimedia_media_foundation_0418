@@ -82,6 +82,13 @@ struct DataSource {
      * @return  Seekable status
      */
     virtual Seekable GetSeekable() = 0;
+
+    /**
+     * @brief Get data source duration
+     *
+     * @return  media data duration
+     */
+    virtual int64_t GetDuration() = 0;
 };
 
 /**

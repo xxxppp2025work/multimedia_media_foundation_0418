@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 #define HST_LOG_TAG "HlsStreaming"
-#include <mutex>
 #include "hls_streaming.h"
 
 namespace OHOS {
@@ -54,7 +53,7 @@ void HLSStreaming::SetFragmentListCallback(FragmentListChangeCallback* callback)
     callback_ = callback;
 }
 
-double HLSStreaming::GetDuration() const
+int64_t HLSStreaming::GetDuration() const
 {
     return master_->duration_;
 }
