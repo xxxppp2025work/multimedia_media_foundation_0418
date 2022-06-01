@@ -223,6 +223,7 @@ int32_t HiRecorderImpl::Stop(bool isDrainAll)
 
 int32_t HiRecorderImpl::Reset()
 {
+    audioCount_.store(0);
     return Stop(false);
 }
 
