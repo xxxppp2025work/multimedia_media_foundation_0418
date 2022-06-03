@@ -113,11 +113,11 @@ double HlsMediaDownloader::GetDuration() const
     return adaptiveStreaming_->GetDuration();
 }
 
-bool HlsMediaDownloader::IsStreaming() const
-{
-    return true;
-}
 
+    bool HlsMediaDownloader::IsStreaming() const
+    {
+        return adaptiveStreaming_->IsStreaming();
+    }
 void HlsMediaDownloader::SetCallback(Callback* cb)
 {
     callback_ = cb;
