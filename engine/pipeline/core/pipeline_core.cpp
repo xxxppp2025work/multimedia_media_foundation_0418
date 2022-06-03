@@ -119,7 +119,7 @@ ErrorCode PipelineCore::Pause()
     if (state_ == FilterState::PAUSED) {
         return ErrorCode::SUCCESS;
     }
-    if (state_ != FilterState::READY && state_ != FilterState::RUNNING) {
+    if (state_ != FilterState::READY && state_ != FilterState::RUNNING  && state_ != FilterState::PREPARING) {
         return ErrorCode::ERROR_INVALID_OPERATION;
     }
     state_ = FilterState::PAUSED;
