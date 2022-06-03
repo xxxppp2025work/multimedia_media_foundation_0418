@@ -217,6 +217,7 @@ int32_t HiRecorderImpl::Stop(bool isDrainAll)
     cond_.WaitFor(lock, 3000, [this] { // 3000: time out
         return curFsmState_ == StateId::ERROR || curFsmState_ == StateId::INIT;
     });
+    audioCount_.store(0);
     FALSE_RETURN_V_MSG_E(curFsmState_ == StateId::INIT, ERR_UNKNOWN_REASON, "stop fail");
     return ERR_OK;
 }
