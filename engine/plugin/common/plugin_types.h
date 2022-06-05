@@ -65,6 +65,9 @@ enum class Seekable : int32_t {
     SEEKABLE = 1
 };
 
+constexpr int64_t DURATION_LIVE = -1;
+constexpr int64_t DURATION_INVALID = -2;
+
 /**
  * @enum Api Return Status.
  *

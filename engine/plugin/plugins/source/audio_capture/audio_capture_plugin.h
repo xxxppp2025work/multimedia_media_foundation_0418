@@ -44,6 +44,7 @@ public:
     Status GetSize(size_t& size) override;
     Seekable GetSeekable() override;
     Status SeekTo(uint64_t offset) override;
+    int64_t GetDuration() override;
 
 private:
     Status DoDeinit();

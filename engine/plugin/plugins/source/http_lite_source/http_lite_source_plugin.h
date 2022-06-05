@@ -51,6 +51,7 @@ public:
     Status GetSize(size_t &size) override;
     Seekable GetSeekable() override;
     Status SeekTo(uint64_t offset) override;
+    int64_t GetDuration() override;
     static void OnError(int httpError, int localError, void *param, int support_retry);
     Status OnHttpEvent(void *priv, int errorType, int32_t errorCode);
 

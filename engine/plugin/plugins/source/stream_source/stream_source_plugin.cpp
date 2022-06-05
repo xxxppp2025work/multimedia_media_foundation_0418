@@ -158,6 +158,11 @@ Status StreamSourcePlugin::SeekTo(uint64_t offset)
     MEDIA_LOG_D("IN");
     return Status::ERROR_UNIMPLEMENTED;
 }
+
+int64_t StreamSourcePlugin::GetDuration()
+{
+    return DURATION_INVALID;
+}
 } // namespace StreamSource
 } // namespace Plugin
 } // namespace Media

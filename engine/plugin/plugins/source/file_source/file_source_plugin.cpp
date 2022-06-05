@@ -214,6 +214,11 @@ Status FileSourcePlugin::SeekTo(uint64_t offset)
     return Status::OK;
 }
 
+int64_t FileSourcePlugin::GetDuration()
+{
+    return DURATION_INVALID;
+}
+
 Status FileSourcePlugin::ParseFileName(const std::string& uri)
 {
     if (uri.empty()) {

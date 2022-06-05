@@ -92,9 +92,9 @@ size_t HttpMediaDownloader::GetContentLength() const
     return downloadRequest_->GetFileContentLength();
 }
 
-double HttpMediaDownloader::GetDuration() const
+int64_t HttpMediaDownloader::GetDuration() const
 {
-    return 0;
+    return DURATION_INVALID;
 }
 
 bool HttpMediaDownloader::IsStreaming() const

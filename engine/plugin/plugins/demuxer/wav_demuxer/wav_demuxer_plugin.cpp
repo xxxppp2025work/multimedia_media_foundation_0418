@@ -196,14 +196,17 @@ size_t WavDemuxerPlugin::GetTrackCount()
 {
     return 0;
 }
+
 Status WavDemuxerPlugin::SelectTrack(int32_t trackId)
 {
     return Status::OK;
 }
+
 Status WavDemuxerPlugin::UnselectTrack(int32_t trackId)
 {
     return Status::OK;
 }
+
 Status WavDemuxerPlugin::GetSelectedTracks(std::vector<int32_t>& trackIds)
 {
     return Status::OK;

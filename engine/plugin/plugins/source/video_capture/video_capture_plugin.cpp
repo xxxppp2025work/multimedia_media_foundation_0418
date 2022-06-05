@@ -346,6 +346,11 @@ Status VideoCapturePlugin::SeekTo(uint64_t offset)
     return Status::ERROR_UNIMPLEMENTED;
 }
 
+int64_t VideoCapturePlugin::GetDuration()
+{
+    return DURATION_INVALID;
+}
+
 void VideoCapturePlugin::SurfaceConsumerListener::OnBufferAvailable()
 {
     return owner_.OnBufferAvailable();

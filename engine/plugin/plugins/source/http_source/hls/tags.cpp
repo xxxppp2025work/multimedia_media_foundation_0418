@@ -16,8 +16,6 @@
 #include "tags.h"
 #include <cstring>
 #include <sstream>
-#include <stack>
-#include <utility>
 
 namespace OHOS {
 namespace Media {
@@ -53,11 +51,11 @@ Attribute::Attribute(std::string name, std::string value)
 {
 }
 
-uint64_t Attribute::Decimal() const
+int64_t Attribute::Decimal() const
 {
     std::istringstream is(value_);
     is.imbue(std::locale("C"));
-    uint64_t ret;
+    int64_t ret;
     is >> ret;
     return ret;
 }

@@ -17,7 +17,6 @@
 #define HISTREAMER_M3U8_H
 
 #include <memory>
-#include <string>
 #include <list>
 #include "tags.h"
 
@@ -44,7 +43,7 @@ struct M3U8Fragment {
     M3U8Fragment(std::string uri, std::string title, double duration, int sequence, bool discont);
     std::string uri_;
     std::string title_;
-    double duration_;
+    int64_t duration_;
     int64_t sequence_;
     bool discont_ {false};
     std::string key_ {};
@@ -57,13 +56,15 @@ struct M3U8 {
     M3U8(std::string uri, std::string name);
     bool Update(std::string& playList);
     void UpdateFromTags(std::list<std::shared_ptr<Tag>>& tags);
-    void GetExtInf(const std::shared_ptr<Tag>& tag, double& duration, std::string& title) const;
-    double GetDuration() const;
+    void GetExtInf(const std::shared_ptr<Tag>& tag, int64_t& duration, std::string& title) const;
+    int64_t GetDuration() const;
+    void GetPlayType(const std::shared_ptr<Tag>& tag, bool& isLive);
     bool isLive() const;
 
     std::string uri_;
     std::string name_;
 
+    bool isLive_ {true};
     bool endlist_;
     int version_;
     double targetDuration_;
@@ -112,7 +113,7 @@ struct M3U8MasterPlaylist {
     int version_ {};
     bool isSimple_ {false};
     std::string playList_;
-    double duration_ {0};
+    int64_t duration_ {0};
 };
 }
 }

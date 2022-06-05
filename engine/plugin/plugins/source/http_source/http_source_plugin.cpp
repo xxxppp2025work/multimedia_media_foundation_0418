@@ -225,6 +225,11 @@ Status HttpSourcePlugin::SeekTo(uint64_t offset)
     return Status::OK;
 }
 
+int64_t HttpSourcePlugin::GetDuration()
+{
+    return executor_->GetDuration();
+}
+
 void HttpSourcePlugin::CloseUri()
 {
     OSAL::ScopedLock lock(mutex_);

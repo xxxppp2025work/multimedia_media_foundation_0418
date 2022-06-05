@@ -289,6 +289,11 @@ Status VideoFileCapturePlugin::SeekTo(uint64_t offset)
     UNUSED_VARIABLE(offset);
     return Status::ERROR_UNIMPLEMENTED;
 }
+
+int64_t VideoFileCapturePlugin::GetDuration()
+{
+    return DURATION_INVALID;
+}
 } // namespace VideoCapture
 } // namespace Plugin
 } // namespace Media

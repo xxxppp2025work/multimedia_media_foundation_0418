@@ -334,6 +334,11 @@ Status HttpSourcePlugin::SeekTo(uint64_t offset)
     return Status::OK;
 }
 
+int64_t HttpSourcePlugin::GetDuration()
+{
+    return DURATION_INVALID;
+}
+
 Status HttpSourcePlugin::OpenUri(std::string &url)
 {
     MEDIA_LOG_I("OpenUri IN");

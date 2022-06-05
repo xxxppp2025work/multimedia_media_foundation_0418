@@ -489,6 +489,11 @@ Status AudioCapturePlugin::SeekTo(uint64_t offset)
     (void)offset;
     return Status::ERROR_UNIMPLEMENTED;
 }
+
+int64_t AudioCapturePlugin::GetDuration()
+{
+    return DURATION_INVALID;
+}
 } // namespace AuCapturePlugin
 } // namespace Plugin
 } // namespace Media

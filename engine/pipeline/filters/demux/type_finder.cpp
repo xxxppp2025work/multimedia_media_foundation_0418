@@ -163,6 +163,11 @@ Plugin::Seekable TypeFinder::GetSeekable()
     return Plugin::Seekable::INVALID;
 }
 
+int64_t TypeFinder::GetDuration()
+{
+    return 0;
+}
+
 void TypeFinder::DoTask()
 {
     if (sniffNeeded_) {

@@ -47,6 +47,8 @@ public:
 
     Plugin::Seekable GetSeekable() override;
 
+    int64_t GetDuration() override;
+
 private:
     void DoTask();
 
