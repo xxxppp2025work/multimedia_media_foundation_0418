@@ -52,6 +52,12 @@ public:
     {
         return {ErrorCode::SUCCESS, Action::ACTION_BUTT};
     }
+
+    std::tuple<ErrorCode, Action> Prepare() override
+    {
+        return {ErrorCode::SUCCESS, Action::ACTION_BUTT};
+    }
+    
 private:
     OSAL::Mutex mutex_ {};
 };
