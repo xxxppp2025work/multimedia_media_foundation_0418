@@ -379,17 +379,19 @@ ErrorCode HiRecorderImpl::DoStop(const Plugin::Any& param)
 {
     ErrorCode ret = ErrorCode::SUCCESS;
     mediaStatStub_.Reset();
-    if (Plugin::AnyCast<bool>(param)) {
-        if (audioCapture_) {
-            ret = audioCapture_->SendEos();
-        }
+    if (curFsmState_ != StateId::READY) {
+        if (Plugin::AnyCast<bool>(param)) {
+            if (audioCapture_) {
+                ret = audioCapture_->SendEos();
+            }
 #ifdef VIDEO_SUPPORT
-        if (videoCapture_) {
-            ret = videoCapture_->SendEos();
-        }
+            if (videoCapture_) {
+                ret = videoCapture_->SendEos();
+            }
 #endif
-    } else {
-        ret = muxer_->SendEos();
+        } else {
+            ret = muxer_->SendEos();
+        }
     }
     return ret;
 }
