@@ -34,13 +34,8 @@ HiRecorderImpl::HiRecorderImpl() : fsm_(*this), curFsmState_(StateId::INIT)
 {
     MEDIA_LOG_I("hiRecorderImpl ctor");
     FilterFactory::Instance().Init();
-    muxer_ = FilterFactory::Instance().CreateFilterWithType<MuxerFilter>(
-            "builtin.recorder.muxer", "muxer");
-    outputSink_ = FilterFactory::Instance().CreateFilterWithType<OutputSinkFilter>(
-            "builtin.recorder.output_sink", "output_sink");
-    FALSE_RETURN(muxer_ != nullptr);
-    FALSE_RETURN(outputSink_ != nullptr);
-    pipeline_ = std::make_shared<PipelineCore>();
+    fsm_.SetStateCallback(this);
+    fsm_.Start();
 }
 
 HiRecorderImpl::~HiRecorderImpl()
@@ -51,10 +46,8 @@ HiRecorderImpl::~HiRecorderImpl()
 
 ErrorCode HiRecorderImpl::Init()
 {
-    if (initialized_.load()) {
-        return ErrorCode::SUCCESS;
-    }
     mediaStatStub_.Reset();
+    pipeline_ = std::make_shared<PipelineCore>();
     pipeline_->Init(this, nullptr);
     ErrorCode ret = pipeline_->AddFilters({muxer_.get(), outputSink_.get()});
     if (ret == ErrorCode::SUCCESS) {
@@ -62,9 +55,30 @@ ErrorCode HiRecorderImpl::Init()
     }
     FALSE_LOG(ret == ErrorCode::SUCCESS);
     if (ret == ErrorCode::SUCCESS) {
-        fsm_.SetStateCallback(this);
-        fsm_.Start();
-        initialized_ = true;
+        if (audioCapture_ && audioEncoder_) {
+            ret = pipeline_->AddFilters({audioCapture_.get(), audioEncoder_.get()});
+            FALSE_RETURN_V_MSG_E(ret == ErrorCode::SUCCESS, ret, "AddFilters audioCapture to pipeline fail");
+            ret = pipeline_->LinkFilters({audioCapture_.get(), audioEncoder_.get()});
+            FALSE_RETURN_V_MSG_E(ret == ErrorCode::SUCCESS, ret, "LinkFilters audioCapture and audioEncoder fail");
+            std::shared_ptr<InPort> muxerInPort{nullptr};
+            ret = muxer_->AddTrack(muxerInPort);
+            FALSE_RETURN_V_MSG_E(ret == ErrorCode::SUCCESS, ret, "muxer AddTrack fail");
+            ret = pipeline_->LinkPorts(audioEncoder_->GetOutPort(PORT_NAME_DEFAULT), muxerInPort);
+            FALSE_RETURN_V_MSG_E(ret == ErrorCode::SUCCESS, ret, "LinkPorts audioEncoderOutPort and muxerInPort fail");
+        }
+#ifdef VIDEO_SUPPORT
+        if (videoCapture_ && videoEncoder_) {
+            auto ret = pipeline_->AddFilters({videoCapture_.get(), videoEncoder_.get()});
+            FALSE_RETURN_V_MSG_E(ret == ErrorCode::SUCCESS, ret, "AddFilters videoCapture to pipeline fail");
+            ret = pipeline_->LinkFilters({videoCapture_.get(), videoEncoder_.get()});
+            FALSE_RETURN_V_MSG_E(ret == ErrorCode::SUCCESS, ret, "LinkFilters videoCapture and videoEncoder fail");
+            std::shared_ptr<InPort> muxerInPort {nullptr};
+            ret = muxer_->AddTrack(muxerInPort);
+            FALSE_RETURN_V_MSG_E(ret == ErrorCode::SUCCESS, ret, "muxer AddTrack fail");
+            ret = pipeline_->LinkPorts(videoEncoder_->GetOutPort(PORT_NAME_DEFAULT), muxerInPort);
+            FALSE_RETURN_V_MSG_E(ret == ErrorCode::SUCCESS, ret, "LinkPorts videoEncoderOutPort and muxerInPort fail");
+        }
+#endif
     } else {
         pipeline_->UnlinkPrevFilters();
         pipeline_->RemoveFilterChain(muxer_.get());
@@ -75,13 +89,15 @@ ErrorCode HiRecorderImpl::Init()
 int32_t HiRecorderImpl::SetAudioSource(AudioSourceType source, int32_t& sourceId)
 {
     PROFILE_BEGIN("SetAudioSource begin");
+    auto ret = CreateMuxSink();
+    FALSE_RETURN_V(ret == ErrorCode::SUCCESS, TransErrorCode(ret));
     sourceId = INVALID_SOURCE_ID;
     FALSE_RETURN_V(source != AudioSourceType::AUDIO_SOURCE_INVALID,
                    TransErrorCode(ErrorCode::ERROR_INVALID_PARAMETER_VALUE));
     FALSE_RETURN_V(audioCount_ < static_cast<int32_t>(AUDIO_SOURCE_MAX_COUNT),
                    TransErrorCode(ErrorCode::ERROR_INVALID_OPERATION));
     auto tempSourceId = SourceIdGenerator::GenerateAudioSourceId(audioCount_);
-    auto ret = SetAudioSourceInternal(source, tempSourceId);
+    ret = SetAudioSourceInternal(source, tempSourceId);
     if (ret == ErrorCode::SUCCESS) {
         audioCount_++;
         audioSourceId_ = tempSourceId;
@@ -95,13 +111,15 @@ int32_t HiRecorderImpl::SetVideoSource(VideoSourceType source, int32_t& sourceId
 {
 #ifdef VIDEO_SUPPORT
     PROFILE_BEGIN("SetVideoSource begin");
+    auto ret = CreateMuxSink();
+    FALSE_RETURN_V(ret == ErrorCode::SUCCESS, TransErrorCode(ret));
     sourceId = INVALID_SOURCE_ID;
     FALSE_RETURN_V(source != VideoSourceType::VIDEO_SOURCE_BUTT,
                    TransErrorCode(ErrorCode::ERROR_INVALID_PARAMETER_VALUE));
     FALSE_RETURN_V(videoCount_ < static_cast<int32_t>(VIDEO_SOURCE_MAX_COUNT),
                    TransErrorCode(ErrorCode::ERROR_INVALID_OPERATION));
     auto tempSourceId = SourceIdGenerator::GenerateVideoSourceId(videoCount_);
-    auto ret = SetVideoSourceInternal(source, tempSourceId);
+    ret = SetVideoSourceInternal(source, tempSourceId);
     if (ret == ErrorCode::SUCCESS) {
         videoCount_++;
         videoSourceId_ = tempSourceId;
@@ -166,12 +184,17 @@ int32_t HiRecorderImpl::Prepare()
 {
     MEDIA_LOG_D("Prepare entered, current fsm state: " PUBLIC_LOG_S ".", fsm_.GetCurrentState().c_str());
     PROFILE_BEGIN();
-    auto ret = fsm_.SendEvent(Intent::PREPARE);
-    if (ret != ErrorCode::SUCCESS) {
-        PROFILE_END("Prepare failed,");
-        MEDIA_LOG_E("prepare failed with error " PUBLIC_LOG_D32, ret);
-    } else {
-        PROFILE_END("Prepare successfully,");
+    auto ret = Init();
+    if (ret == ErrorCode::SUCCESS) {
+        MEDIA_LOG_D("Prepare entered, current fsm state: " PUBLIC_LOG_S ".", fsm_.GetCurrentState().c_str());
+        PROFILE_BEGIN();
+        ret = fsm_.SendEvent(Intent::PREPARE);
+        if (ret != ErrorCode::SUCCESS) {
+            PROFILE_END("Prepare failed,");
+            MEDIA_LOG_E("prepare failed with error " PUBLIC_LOG_D32, ret);
+        } else {
+            PROFILE_END("Prepare successfully,");
+        }
     }
     return TransErrorCode(ret);
 }
@@ -180,10 +203,15 @@ int32_t HiRecorderImpl::Start()
 {
     PROFILE_BEGIN();
     ErrorCode ret;
-    if (curFsmState_ == StateId::PAUSE) {
-        ret = fsm_.SendEvent(Intent::RESUME);
+    if (pipeline_ == nullptr) {
+        MEDIA_LOG_E("Null pipeline !");
+        ret = ErrorCode::ERROR_INVALID_OPERATION;
     } else {
-        ret = fsm_.SendEvent(Intent::START);
+        if (curFsmState_ == StateId::PAUSE) {
+            ret = fsm_.SendEvent(Intent::RESUME);
+        } else {
+            ret = fsm_.SendEvent(Intent::START);
+        }
     }
     PROFILE_END("Start ret = " PUBLIC_LOG_D32, TransErrorCode(ret));
     return TransErrorCode(ret);
@@ -192,26 +220,43 @@ int32_t HiRecorderImpl::Start()
 int32_t HiRecorderImpl::Pause()
 {
     PROFILE_BEGIN();
-    auto ret = TransErrorCode(fsm_.SendEvent(Intent::PAUSE));
-    PROFILE_END("Pause ret = " PUBLIC_LOG_D32, ret);
-    return ret;
+    ErrorCode ret;
+    if (pipeline_ == nullptr) {
+        MEDIA_LOG_E("Null pipeline !");
+        ret = ErrorCode::ERROR_INVALID_OPERATION;
+    } else {
+        ret = fsm_.SendEvent(Intent::PAUSE);
+    }
+    PROFILE_END("Pause ret = " PUBLIC_LOG_D32, TransErrorCode(ret));
+    return TransErrorCode(ret);
 }
 
 int32_t HiRecorderImpl::Resume()
 {
     PROFILE_BEGIN();
-    auto ret = TransErrorCode(fsm_.SendEvent(Intent::RESUME));
-    PROFILE_END("Resume ret = " PUBLIC_LOG_D32, ret);
-    return ret;
+    ErrorCode ret;
+    if (pipeline_ == nullptr) {
+        MEDIA_LOG_E("Null pipeline !");
+        ret = ErrorCode::ERROR_INVALID_OPERATION;
+    } else {
+        ret = fsm_.SendEvent(Intent::RESUME);
+    }
+    PROFILE_END("Resume ret = " PUBLIC_LOG_D32, TransErrorCode(ret));
+    return TransErrorCode(ret);
 }
 
 int32_t HiRecorderImpl::Stop(bool isDrainAll)
 {
     PROFILE_BEGIN();
+    MEDIA_LOG_I("Stop entered, current fsm state: " PUBLIC_LOG_S ".", fsm_.GetCurrentState().c_str());
+    if (pipeline_ == nullptr) {
+        return ERR_OK;
+    }
     MEDIA_LOG_D("Stop start, isDrainAll: " PUBLIC_LOG_U32, static_cast<uint32_t>(isDrainAll));
     outputFormatType_ = OutputFormatType::FORMAT_BUTT;
     auto ret = TransErrorCode(fsm_.SendEvent(Intent::STOP, isDrainAll));
     PROFILE_END("Stop ret = " PUBLIC_LOG_D32, ret);
+    pipeline_  = nullptr;
     FALSE_RETURN_V_MSG_E(ret == ERR_OK, ret, "send STOP event to fsm fail");
     OSAL::ScopedLock lock(stateMutex_);
     cond_.WaitFor(lock, 3000, [this] { // 3000: time out
@@ -303,7 +348,7 @@ ErrorCode HiRecorderImpl::DoSetAudioSource(const Plugin::Any& param) const
     }
 }
 
-ErrorCode HiRecorderImpl::DoConfigure(const Plugin::Any &param) const
+ErrorCode HiRecorderImpl::DoConfigure(const Plugin::Any& param) const
 {
     if (!param.SameTypeWith(typeid(HstRecParam))) {
         return ErrorCode::ERROR_INVALID_PARAMETER_TYPE;
@@ -367,7 +412,7 @@ ErrorCode HiRecorderImpl::DoStart()
 
 ErrorCode HiRecorderImpl::DoPause()
 {
-    return curFsmState_ == StateId::READY ? ErrorCode::SUCCESS: pipeline_->Pause();
+    return curFsmState_ == StateId::READY ? ErrorCode::SUCCESS : pipeline_->Pause();
 }
 
 ErrorCode HiRecorderImpl::DoResume()
@@ -379,24 +424,54 @@ ErrorCode HiRecorderImpl::DoStop(const Plugin::Any& param)
 {
     ErrorCode ret = ErrorCode::SUCCESS;
     mediaStatStub_.Reset();
-    if (Plugin::AnyCast<bool>(param)) {
-        if (audioCapture_) {
-            ret = audioCapture_->SendEos();
+    if (curFsmState_ == StateId::RECORDING || curFsmState_ == StateId::PAUSE) {
+        if (curFsmState_ == StateId::PAUSE) {
+            pipeline_->Start();
         }
+        if (Plugin::AnyCast<bool>(param)) {
+            if (audioCapture_) {
+                ret = audioCapture_->SendEos();
+            }
 #ifdef VIDEO_SUPPORT
-        if (videoCapture_) {
-            ret = videoCapture_->SendEos();
-        }
+            if (videoCapture_) {
+                ret = videoCapture_->SendEos();
+            }
 #endif
-    } else {
-        ret = muxer_->SendEos();
+        } else {
+            muxer_->SendEos();
+        }
+        ret = pipeline_->Stop();
     }
+    muxer_ = nullptr;
+    outputSink_ = nullptr;
+    audioCount_ = 0;
+    videoCount_ = 0;
+    audioSourceId_ = 0;
+    videoSourceId_ = 0;
+    pipeline_ = nullptr;
     return ret;
 }
 
 ErrorCode HiRecorderImpl::DoOnComplete()
 {
     return pipeline_->Stop();
+}
+
+ErrorCode HiRecorderImpl::CreateMuxSink()
+{
+    if (muxer_ && outputSink_) {
+        return ErrorCode::SUCCESS;
+    }
+    if (!muxer_) {
+        muxer_ = FilterFactory::Instance().CreateFilterWithType<MuxerFilter>("builtin.recorder.muxer", "muxer");
+    }
+    if (!outputSink_) {
+        outputSink_ = FilterFactory::Instance().CreateFilterWithType<OutputSinkFilter>("builtin.recorder.output_sink",
+                                                                                       "output_sink");
+    }
+    FALSE_RETURN_V(muxer_ != nullptr, ErrorCode::ERROR_INVALID_OPERATION);
+    FALSE_RETURN_V(outputSink_ != nullptr, ErrorCode::ERROR_INVALID_OPERATION);
+    return ErrorCode::SUCCESS;
 }
 
 ErrorCode HiRecorderImpl::SetAudioSourceInternal(AudioSourceType source, int32_t sourceId)
@@ -411,15 +486,6 @@ ErrorCode HiRecorderImpl::SetAudioSourceInternal(AudioSourceType source, int32_t
     appUid_ = IPCSkeleton::GetCallingUid();
     audioCapture_->SetParameter(static_cast<int32_t>(Plugin::Tag::APP_TOKEN_ID), appTokenId_);
     audioCapture_->SetParameter(static_cast<int32_t>(Plugin::Tag::APP_UID), appUid_);
-    auto ret = pipeline_->AddFilters({audioCapture_.get(), audioEncoder_.get()});
-    FALSE_RETURN_V_MSG_E(ret == ErrorCode::SUCCESS, ret, "AddFilters audioCapture to pipeline fail");
-    ret = pipeline_->LinkFilters({audioCapture_.get(), audioEncoder_.get()});
-    FALSE_RETURN_V_MSG_E(ret == ErrorCode::SUCCESS, ret, "LinkFilters audioCapture and audioEncoder fail");
-    std::shared_ptr<InPort> muxerInPort {nullptr};
-    ret = muxer_->AddTrack(muxerInPort);
-    FALSE_RETURN_V_MSG_E(ret == ErrorCode::SUCCESS, ret, "muxer AddTrack fail");
-    ret = pipeline_->LinkPorts(audioEncoder_->GetOutPort(PORT_NAME_DEFAULT), muxerInPort);
-    FALSE_RETURN_V_MSG_E(ret == ErrorCode::SUCCESS, ret, "LinkPorts audioEncoderOutPort and muxerInPort fail");
     return fsm_.SendEvent(Intent::SET_AUDIO_SOURCE,
                           std::pair<int32_t, Plugin::SrcInputType>(sourceId, TransAudioInputType(source)));
 }
@@ -433,16 +499,6 @@ ErrorCode HiRecorderImpl::SetVideoSourceInternal(VideoSourceType source, int32_t
             "builtin.recorder.videoencoder", "videoencoder");
     FALSE_RETURN_V_MSG_E(videoCapture_ != nullptr && videoEncoder_ != nullptr, ErrorCode::ERROR_UNKNOWN,
                          "create videoCapture/videoEncoder filter fail");
-    auto ret = pipeline_->AddFilters({videoCapture_.get(), videoEncoder_.get()});
-    FALSE_RETURN_V_MSG_E(ret == ErrorCode::SUCCESS, ret, "AddFilters videoCapture to pipeline fail");
-    ret = pipeline_->LinkFilters({videoCapture_.get(), videoEncoder_.get()});
-    FALSE_RETURN_V_MSG_E(ret == ErrorCode::SUCCESS, ret, "LinkFilters videoCapture and videoEncoder fail");
-    std::shared_ptr<InPort> muxerInPort {nullptr};
-    ret =muxer_->AddTrack(muxerInPort);
-    FALSE_RETURN_V_MSG_E(ret == ErrorCode::SUCCESS, ret, "muxer AddTrack fail");
-    ret = pipeline_->LinkPorts(videoEncoder_->GetOutPort(PORT_NAME_DEFAULT), muxerInPort);
-    FALSE_RETURN_V_MSG_E(ret == ErrorCode::SUCCESS, ret, "LinkPorts videoEncoderOutPort and muxerInPort fail");
-    MEDIA_LOG_E("SendEvent: SET_VIDEO_SOURCE");
     return fsm_.SendEvent(Intent::SET_VIDEO_SOURCE,
                           std::pair<int32_t, Plugin::SrcInputType>(sourceId, TransVideoInputType(source)));
 #else

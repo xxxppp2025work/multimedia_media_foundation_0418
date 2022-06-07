@@ -83,6 +83,7 @@ public:
     ErrorCode DoStop(const Plugin::Any& param) override;
     ErrorCode DoOnComplete() override;
 private:
+    ErrorCode CreateMuxSink();
     ErrorCode SetAudioSourceInternal(AudioSourceType source, int32_t sourceId);
     ErrorCode SetVideoSourceInternal(VideoSourceType source, int32_t sourceId);
     ErrorCode DoConfigureAudio(const HstRecParam& param) const;
@@ -103,8 +104,6 @@ private:
     StateMachine fsm_;
     std::atomic<StateId> curFsmState_;
     std::shared_ptr<Pipeline::PipelineCore> pipeline_;
-    std::atomic<bool> initialized_ {false};
-
     MediaStatStub mediaStatStub_ {};
 
     std::weak_ptr<IRecorderEngineObs> obs_ {};
