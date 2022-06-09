@@ -13,11 +13,11 @@
  * limitations under the License.
  */
 #include <chrono>
-#include <fcntl.h>
-#ifndef WIN32
-#include <sys/types.h>
-#include <unistd.h>
-#endif
+    #include <fcntl.h>
+    #ifndef WIN32
+    #include <sys/types.h>
+    #include <unistd.h>
+    #endif
 #include <math.h>
 #include <thread>
 #include "helper/test_player.hpp"
