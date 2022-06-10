@@ -56,7 +56,7 @@ std::unique_ptr<IRecorderEngine> HstEngineFactory::CreateRecorderEngine()
 #ifdef RECORDER_SUPPORT
     MEDIA_LOG_I("CreateRecorderEngine enter.");
     auto recorder = std::unique_ptr<Record::HiRecorderImpl>(new (std::nothrow) Record::HiRecorderImpl());
-    if (recorder && recorder->Init() == ErrorCode::SUCCESS) {
+    if (recorder) {
         return recorder;
     } else {
         MEDIA_LOG_E("create recorder failed or player init failed");
