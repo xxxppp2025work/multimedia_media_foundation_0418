@@ -193,7 +193,7 @@ ErrorCode OutputSinkFilter::ConfigureToPreparePlugin()
     auto err = TranslatePluginStatus(plugin_->SetSink(sink_));
     if (err != ErrorCode::SUCCESS) {
         MEDIA_LOG_E("Output sink configure error");
-        OnEvent({name_, EventType::EVENT_ERROR, err});
+        OnEvent({ name_, EventType::EVENT_ERROR, err });
         return err;
     }
     FAIL_RETURN_MSG_W(TranslatePluginStatus(plugin_->Prepare()), "plugin prepare failed");
