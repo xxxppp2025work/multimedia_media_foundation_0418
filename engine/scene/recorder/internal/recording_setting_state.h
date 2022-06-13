@@ -76,11 +76,6 @@ public:
         }
     }
 
-    std::tuple<ErrorCode, Action> Start() override
-    {
-        return {ErrorCode::SUCCESS, Action::ACTION_PENDING};
-    }
-
     std::tuple<ErrorCode, Action> Stop(const Plugin::Any& param) override
     {
         OSAL::ScopedLock lock(mutex_);

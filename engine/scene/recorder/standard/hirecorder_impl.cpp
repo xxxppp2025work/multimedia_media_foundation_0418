@@ -303,7 +303,7 @@ ErrorCode HiRecorderImpl::DoSetAudioSource(const Plugin::Any& param) const
     }
 }
 
-ErrorCode HiRecorderImpl::DoConfigure(const Plugin::Any &param) const
+ErrorCode HiRecorderImpl::DoConfigure(const Plugin::Any& param) const
 {
     if (!param.SameTypeWith(typeid(HstRecParam))) {
         return ErrorCode::ERROR_INVALID_PARAMETER_TYPE;
@@ -379,17 +379,20 @@ ErrorCode HiRecorderImpl::DoStop(const Plugin::Any& param)
 {
     ErrorCode ret = ErrorCode::SUCCESS;
     mediaStatStub_.Reset();
-    if (Plugin::AnyCast<bool>(param)) {
-        if (audioCapture_) {
-            ret = audioCapture_->SendEos();
-        }
+    if (curFsmState_ == StateId::PAUSE || curFsmState_ == StateId::RECORDING) {
+        if (Plugin::AnyCast<bool>(param)) {
+            if (audioCapture_) {
+                ret = audioCapture_->SendEos();
+            }
 #ifdef VIDEO_SUPPORT
-        if (videoCapture_) {
-            ret = videoCapture_->SendEos();
-        }
+            if (videoCapture_) {
+                ret = videoCapture_->SendEos();
+            }
 #endif
-    } else {
-        ret = muxer_->SendEos();
+        } else {
+            ret = muxer_->SendEos();
+        }
+        ret = pipeline_->Stop();
     }
     audioCount_ = 0;
     videoCount_ = 0;
