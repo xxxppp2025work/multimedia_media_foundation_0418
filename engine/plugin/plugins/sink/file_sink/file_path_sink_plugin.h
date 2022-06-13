@@ -44,6 +44,7 @@ private:
     std::string tmpFileName_ {};
     std::FILE* fp_;
     Seekable seekable_;
+    bool isEos_ {false};
 };
 }
 }

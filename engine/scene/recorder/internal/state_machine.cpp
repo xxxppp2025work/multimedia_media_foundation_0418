@@ -15,6 +15,7 @@
 
 #define HST_LOG_TAG "StateMachine"
 
+#include "osal/utils/util.h"
 #include "state_machine.h"
 #include "utils/steady_clock.h"
 
@@ -38,6 +39,9 @@ StateMachine::StateMachine(RecorderExecutor& executor)
 void StateMachine::Stop()
 {
     MEDIA_LOG_D("Stop called.");
+    while (!jobs_.Empty()) {
+        OSAL::SleepFor(10); // 10
+    }
     jobs_.SetActive(false);
     Task::Stop();
 }
