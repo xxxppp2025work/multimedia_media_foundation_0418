@@ -103,11 +103,13 @@ Status FilePathSinkPlugin::Flush()
         MEDIA_LOG_I("flush file");
         std::fflush(fp_);
     }
+    isEos_ = true;
     return Status::OK;
 }
 
 Status FilePathSinkPlugin::OpenFile()
 {
+    isEos_ = false;
     tmpFileName_ = OSAL::FileSystem::GetTmpFileName();
     fp_ = std::fopen(tmpFileName_.c_str(), "wb");
     if (fp_ == nullptr) {
@@ -132,7 +134,11 @@ void FilePathSinkPlugin::CloseFile()
         MEDIA_LOG_D("close file");
         std::fclose(fp_);
         fp_ = nullptr;
-        std::rename(tmpFileName_.c_str(), fileName_.c_str());
+        if (isEos_) {
+            std::rename(tmpFileName_.c_str(), fileName_.c_str());
+        } else {
+            std::remove(tmpFileName_.c_str());
+        }
     }
 }
 } // namespace FileSink

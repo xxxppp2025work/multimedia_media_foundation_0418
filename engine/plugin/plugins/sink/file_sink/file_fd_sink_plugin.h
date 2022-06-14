@@ -37,6 +37,7 @@ private:
     void CloseFd();
     int32_t fd_ {-1};
     Seekable seekable_;
+    bool isEos_ {false};
 };
 }
 }

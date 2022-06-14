@@ -19,8 +19,8 @@
 #include <fcntl.h>
 #else
 #include <sys/types.h>
-#include <unistd.h>
 #endif
+#include <unistd.h>
 #include "foundation/log.h"
 
 namespace OHOS {
@@ -94,6 +94,7 @@ Status FileFdSinkPlugin::Write(const std::shared_ptr<Buffer>& buffer)
 Status FileFdSinkPlugin::Flush()
 {
     MEDIA_LOG_D("OUT");
+    isEos_ = true;
     return Status::OK;
 }
 
@@ -101,8 +102,12 @@ void FileFdSinkPlugin::CloseFd()
 {
     if (fd_ != -1) {
         MEDIA_LOG_D("close fd");
+        if (!isEos_) {
+            ftruncate(fd_, 0);
+        }
         close(fd_);
         fd_ = -1;
+        isEos_ = false;
     }
 }
 } // namespace FileSink
