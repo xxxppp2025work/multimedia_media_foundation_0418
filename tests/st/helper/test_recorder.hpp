@@ -14,6 +14,8 @@
  */
 #ifndef HISTREAMER_ST_TEST_RECORDER
 #define HISTREAMER_ST_TEST_RECORDER
+#include <memory>
+#include <string>
 #include "audio_capture_creator.h"
 #include "i_recorder_engine.h"
 
@@ -68,6 +70,8 @@ public:
     virtual int32_t Pause() = 0;
     virtual int32_t Resume() = 0;
     virtual int32_t Stop() = 0;
+    virtual int32_t Reset() = 0;
+    virtual int32_t Release() = 0;
     virtual int32_t GetRecordedFile(std::string& path) = 0; // for testing, return file size
 };
 }

@@ -254,13 +254,14 @@ ErrorCode MuxerFilter::SendEos()
     OSAL::ScopedLock lock(pushDataMutex_);
     MEDIA_LOG_I("SendEos entered.");
     eos_ = true;
-    if (plugin_) {
+    if (hasWriteHeader_ && plugin_) {
         plugin_->WriteTrailer();
     }
     hasWriteHeader_ = false;
     auto buf = std::make_shared<AVBuffer>();
     buf->flag |= BUFFER_FLAG_EOS;
     outPorts_[0]->PushData(buf, -1);
+    metaCache_.clear();
     return ErrorCode::SUCCESS;
 }
 
@@ -320,6 +321,12 @@ Plugin::Status MuxerFilter::MuxerDataSink::WriteAt(int64_t offset, const std::sh
         muxerFilter_->outPorts_[0]->PushData(buffer, offset);
     }
     return Plugin::Status::OK;
+}
+
+ErrorCode MuxerFilter::Start()
+{
+    eos_ = false;
+    return FilterBase::Start();
 }
 } // Pipeline
 } // Media

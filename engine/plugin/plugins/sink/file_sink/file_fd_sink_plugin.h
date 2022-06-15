@@ -26,7 +26,7 @@ namespace FileSink {
 class FileFdSinkPlugin : public OutputSinkPlugin {
 public:
     explicit FileFdSinkPlugin(std::string name);
-    ~FileFdSinkPlugin() override = default;
+    ~FileFdSinkPlugin() override;
     // file fd sink
     Status SetSink(const MediaSink& sink) override;
     Seekable GetSeekable()  override;
@@ -34,7 +34,8 @@ public:
     Status Write(const std::shared_ptr<Buffer>& buffer) override;
     Status Flush() override;
 private:
-    int32_t fd_;
+    void CloseFd();
+    int32_t fd_ {-1};
     Seekable seekable_;
 };
 }

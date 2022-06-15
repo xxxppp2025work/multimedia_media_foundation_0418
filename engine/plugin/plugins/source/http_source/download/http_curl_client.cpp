@@ -17,6 +17,10 @@
 #include "foundation/log.h"
 #include "securec.h"
 
+#ifndef CA_DIR
+#define CA_DIR "/etc/ssl/certs/"
+#endif
+
 namespace OHOS {
 namespace Media {
 namespace Plugin {
@@ -35,13 +39,13 @@ HttpCurlClient::~HttpCurlClient()
 Status HttpCurlClient::Init()
 {
     curl_global_init(CURL_GLOBAL_ALL);
-    easyHandle_ = curl_easy_init();
-    FALSE_RETURN_V(easyHandle_ != nullptr, Status::ERROR_NULL_POINTER);
     return Status::OK;
 }
 
 Status HttpCurlClient::Open(const std::string& url)
 {
+    easyHandle_ = curl_easy_init();
+    FALSE_RETURN_V(easyHandle_ != nullptr, Status::ERROR_NULL_POINTER);
     InitCurlEnvironment(url);
     return Status::OK;
 }
@@ -50,6 +54,10 @@ Status HttpCurlClient::Close()
 {
     MEDIA_LOG_I("Close client");
     curl_easy_setopt(easyHandle_, CURLOPT_TIMEOUT, 1);
+    if (easyHandle_) {
+        curl_easy_cleanup(easyHandle_);
+        easyHandle_ = nullptr;
+    }
     return Status::OK;
 }
 
@@ -72,6 +80,7 @@ void HttpCurlClient::InitCurlEnvironment(const std::string& url)
     curl_easy_setopt(easyHandle_, CURLOPT_FOLLOWLOCATION, 1L);
 
     curl_easy_setopt(easyHandle_, CURLOPT_VERBOSE, 1);
+    curl_easy_setopt(easyHandle_,  CURLOPT_CAINFO, CA_DIR "cacert.pem");
 
     curl_easy_setopt(easyHandle_, CURLOPT_WRITEFUNCTION, rxBody_);
     curl_easy_setopt(easyHandle_, CURLOPT_WRITEDATA, userParam_);
@@ -88,6 +97,10 @@ void HttpCurlClient::InitCurlEnvironment(const std::string& url)
     curl_easy_setopt(easyHandle_, CURLOPT_TCP_KEEPINTVL, 5L); // 5 心跳
 }
 
+// RequestData run in HttpDownload thread,
+// Open, Close, Deinit run in other thread.
+// Should call Open before start HttpDownload thread.
+// Should Pause HttpDownload thread then Close, Deinit.
 Status HttpCurlClient::RequestData(long startPos, int len, NetworkServerErrorCode& serverCode,
                                    NetworkClientErrorCode& clientCode)
 {

@@ -40,11 +40,22 @@ public:
 
     std::tuple<ErrorCode, Action> Stop(const Plugin::Any& param) override
     {
-        OSAL::ScopedLock lock(mutex_);
-        auto ret = executor_.DoStop(param);
-        Action action = (ret == ErrorCode::SUCCESS) ? Action::TRANS_TO_INIT : Action::TRANS_TO_ERROR;
-        return {ret, action};
+        return {ErrorCode::ERROR_INVALID_OPERATION, Action::TRANS_TO_ERROR};
     }
+
+    std::tuple<ErrorCode, Action> Reset() override
+    {
+        OSAL::ScopedLock lock(mutex_);
+        FALSE_LOG(executor_.DoStop(false) == ErrorCode::SUCCESS);
+        return {ErrorCode::SUCCESS, Action::TRANS_TO_INIT};
+    }
+
+    std::tuple<ErrorCode, Action> Pause() override
+    {
+        MEDIA_LOG_D("Start in pause state.");
+        return {ErrorCode::SUCCESS, Action::TRANS_TO_PAUSE};
+    }
+
 private:
     OSAL::Mutex mutex_ {};
 };

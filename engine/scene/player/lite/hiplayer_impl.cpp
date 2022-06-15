@@ -38,6 +38,7 @@ HiPlayerImpl::HiPlayerImpl()
 {
     MEDIA_LOG_I("hiPlayerImpl ctor");
     FilterFactory::Instance().Init();
+    syncManager_ = std::make_shared<MediaSyncManager>();
 
     audioSource_ =
         FilterFactory::Instance().CreateFilterWithType<MediaSourceFilter>("builtin.player.mediasource", "mediaSource");
@@ -56,13 +57,13 @@ HiPlayerImpl::HiPlayerImpl()
     videoSink =
         FilterFactory::Instance().CreateFilterWithType<VideoSinkFilter>("builtin.player.videosink", "videoSink");
     FALSE_RETURN(videoSink != nullptr);
-    videoSink->SetSyncCenter(&syncManager_);
+    videoSink->SetSyncCenter(syncManager_);
 #endif
 #endif
     FALSE_RETURN(audioSource_ != nullptr);
     FALSE_RETURN(demuxer_ != nullptr);
     FALSE_RETURN(audioSink_ != nullptr);
-    audioSink_->SetSyncCenter(&syncManager_);
+    audioSink_->SetSyncCenter(syncManager_);
     pipeline_ = std::make_shared<PipelineCore>();
 }
 
@@ -94,6 +95,11 @@ HiPlayerImpl::~HiPlayerImpl()
     MEDIA_LOG_D("dtor called.");
     fsm_.SendEventAsync(Intent::STOP);
     fsm_.Stop();
+#ifdef VIDEO_SUPPORT
+    videoSink.reset();
+#endif
+    audioSink_.reset();
+    syncManager_.reset();
 }
 
 std::shared_ptr<HiPlayerImpl> HiPlayerImpl::CreateHiPlayerImpl()
@@ -149,10 +155,18 @@ int32_t HiPlayerImpl::Prepare()
     if (ret != ErrorCode::SUCCESS) {
         PROFILE_END("Prepare failed,");
         MEDIA_LOG_E("prepare failed with error " PUBLIC_LOG_D32, ret);
-    } else {
-        PROFILE_END("Prepare successfully,");
+        return CppExt::to_underlying(ret);
     }
-    return CppExt::to_underlying(ret);
+    OSAL::ScopedLock lock(stateMutex_);
+    if (curFsmState_ == StateId::PREPARING) { // Wait state change to ready
+        cond_.Wait(lock, [this] { return curFsmState_ != StateId::PREPARING; });
+    }
+    MEDIA_LOG_D("Prepare finished, current fsm state: " PUBLIC_LOG "s.", fsm_.GetCurrentState().c_str());
+    PROFILE_END("Prepare finished, current fsm state: " PUBLIC_LOG "s.", fsm_.GetCurrentState().c_str());
+    if (curFsmState_ == StateId::READY) {
+        return CppExt::to_underlying(ErrorCode::SUCCESS);
+    }
+    return CppExt::to_underlying(ErrorCode::ERROR_UNKNOWN);
 }
 
 PFilter HiPlayerImpl::CreateAudioDecoder(const std::string& desc)
@@ -217,6 +231,10 @@ int32_t HiPlayerImpl::Rewind(int64_t mSeconds, int32_t mode)
     MEDIA_LOG_D("Rewind durationMs : " PUBLIC_LOG_D64, durationMs);
     if (mSeconds >= durationMs) { // if exceeds change to duration
         mSeconds = durationMs;
+    }
+    if (audioSource_->GetSeekable() != Plugin::Seekable::SEEKABLE) {
+        MEDIA_LOG_E("Seek, invalid operation, audio source is unseekable or invalid");
+        return CppExt::to_underlying(ErrorCode::ERROR_INVALID_OPERATION);
     }
     if (!Plugin::Ms2HstTime(mSeconds, hstTime)) {
         return CppExt::to_underlying(ErrorCode::ERROR_INVALID_PARAMETER_VALUE);
@@ -319,7 +337,7 @@ ErrorCode HiPlayerImpl::PrepareFilters()
 
 ErrorCode HiPlayerImpl::DoPlay()
 {
-    syncManager_.Resume();
+    syncManager_->Resume();
     auto ret = pipeline_->Start();
     if (ret != ErrorCode::SUCCESS) {
         UpdateStateNoLock(PlayerStates::PLAYER_STATE_ERROR);
@@ -330,7 +348,7 @@ ErrorCode HiPlayerImpl::DoPlay()
 ErrorCode HiPlayerImpl::DoPause()
 {
     auto ret = pipeline_->Pause();
-    syncManager_.Pause();
+    syncManager_->Pause();
     if (ret != ErrorCode::SUCCESS) {
         UpdateStateNoLock(PlayerStates::PLAYER_STATE_ERROR);
     }
@@ -339,7 +357,7 @@ ErrorCode HiPlayerImpl::DoPause()
 
 ErrorCode HiPlayerImpl::DoResume()
 {
-    syncManager_.Resume();
+    syncManager_->Resume();
     auto ret = pipeline_->Resume();
     if (ret != ErrorCode::SUCCESS) {
         UpdateStateNoLock(PlayerStates::PLAYER_STATE_ERROR);
@@ -352,7 +370,7 @@ ErrorCode HiPlayerImpl::DoStop()
     MEDIA_LOG_I("HiPlayerImpl DoStop called, stop pipeline.");
     mediaStats_.Reset();
     auto ret = pipeline_->Stop();
-    syncManager_.Reset();
+    syncManager_->Reset();
     if (ret != ErrorCode::SUCCESS) {
         UpdateStateNoLock(PlayerStates::PLAYER_STATE_ERROR);
     }
@@ -376,7 +394,7 @@ ErrorCode HiPlayerImpl::DoSeek(bool allowed, int64_t hstTime, Plugin::SeekMode m
         pipeline_->FlushEnd();
         PROFILE_END("Flush end");
         PROFILE_RESET();
-        syncManager_.Seek(hstTime);
+        syncManager_->Seek(hstTime);
         rtv = demuxer_->SeekTo(hstTime, mode);
         PROFILE_END("SeekTo");
     }
@@ -510,7 +528,7 @@ int32_t HiPlayerImpl::GetPlayerState(int32_t& state)
 
 int32_t HiPlayerImpl::GetCurrentPosition(int64_t& currentPositionMs)
 {
-    currentPositionMs = Plugin::HstTime2Ms(syncManager_.GetMediaTimeNow());
+    currentPositionMs = Plugin::HstTime2Ms(syncManager_->GetMediaTimeNow());
     return CppExt::to_underlying(ErrorCode::SUCCESS);
 }
 
@@ -590,12 +608,12 @@ int32_t HiPlayerImpl::SetParameter(const Format& params)
 void HiPlayerImpl::OnStateChanged(StateId state)
 {
     MEDIA_LOG_I("OnStateChanged from " PUBLIC_LOG_D32 " to " PUBLIC_LOG_D32, curFsmState_.load(), state);
+    UpdateStateNoLock(TransStateId2PlayerState(state));
     {
         OSAL::ScopedLock lock(stateMutex_);
         curFsmState_ = state;
         cond_.NotifyOne();
     }
-    UpdateStateNoLock(TransStateId2PlayerState(state));
 }
 
 ErrorCode HiPlayerImpl::OnCallback(const FilterCallbackType& type, Filter* filter, const Plugin::Any& parameter)
@@ -789,6 +807,8 @@ Plugin::SeekMode HiPlayerImpl::Transform2SeekMode(PlayerSeekMode mode)
         case PlayerSeekMode::PLAYER_SEEK_CLOSEST_SYNC:
             return Plugin::SeekMode::SEEK_CLOSEST_SYNC;
         case PlayerSeekMode::PLAYER_SEEK_CLOSEST:
+            return Plugin::SeekMode::SEEK_CLOSEST;
+        default:
             return Plugin::SeekMode::SEEK_CLOSEST;
     }
 }

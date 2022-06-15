@@ -14,10 +14,11 @@
  */
 #define HST_LOG_TAG "HttpSourcePlugin"
 
+#include "http_source_plugin.h"
+#include "foundation/log.h"
 #include "hls/hls_media_downloader.h"
 #include "http/http_media_downloader.h"
-#include "foundation/log.h"
-#include "http_source_plugin.h"
+#include "monitor/download_monitor.h"
 
 namespace OHOS {
 namespace Media {
@@ -57,10 +58,7 @@ HttpSourcePlugin::HttpSourcePlugin(std::string name) noexcept
 HttpSourcePlugin::~HttpSourcePlugin()
 {
     MEDIA_LOG_D("~HttpSourcePlugin IN");
-    if (executor_ != nullptr) {
-        executor_->Close();
-        executor_ = nullptr;
-    }
+    CloseUri();
 }
 
 Status HttpSourcePlugin::Init()
@@ -141,6 +139,7 @@ Status HttpSourcePlugin::SetCallback(Callback* cb)
 {
     MEDIA_LOG_D("IN");
     callback_ = cb;
+    OSAL::ScopedLock lock(mutex_);
     if (executor_ != nullptr) {
         executor_->SetCallback(cb);
     }
@@ -150,12 +149,13 @@ Status HttpSourcePlugin::SetCallback(Callback* cb)
 Status HttpSourcePlugin::SetSource(std::shared_ptr<MediaSource> source)
 {
     MEDIA_LOG_D("SetSource IN");
+    OSAL::ScopedLock lock(mutex_);
     auto uri = source->GetSourceUri();
     if (uri.find(".m3u8") != std::string::npos) {
-        executor_ = std::make_shared<HlsMediaDownloader>();
+        executor_ = std::make_shared<DownloadMonitor>(std::make_shared<HlsMediaDownloader>());
         delayReady = false;
     } else if (uri.compare(0, 4, "http") == 0) { // 0 : position, 4: count
-        executor_ = std::make_shared<HttpMediaDownloader>();
+        executor_ = std::make_shared<DownloadMonitor>(std::make_shared<HttpMediaDownloader>());
     }
     FALSE_RETURN_V(executor_ != nullptr, Status::ERROR_NULL_POINTER);
 
@@ -177,6 +177,7 @@ std::shared_ptr<Allocator> HttpSourcePlugin::GetAllocator()
 Status HttpSourcePlugin::Read(std::shared_ptr<Buffer>& buffer, size_t expectedLen)
 {
     MEDIA_LOG_D("Read in");
+    OSAL::ScopedLock lock(mutex_);
     FALSE_RETURN_V(executor_ != nullptr, Status::ERROR_NULL_POINTER);
 
     if (buffer == nullptr) {
@@ -201,6 +202,7 @@ Status HttpSourcePlugin::Read(std::shared_ptr<Buffer>& buffer, size_t expectedLe
 Status HttpSourcePlugin::GetSize(size_t& size)
 {
     MEDIA_LOG_D("IN");
+    OSAL::ScopedLock lock(mutex_);
     FALSE_RETURN_V(executor_ != nullptr, Status::ERROR_NULL_POINTER);
     size = executor_->GetContentLength();
     return Status::OK;
@@ -209,12 +211,14 @@ Status HttpSourcePlugin::GetSize(size_t& size)
 Seekable HttpSourcePlugin::GetSeekable()
 {
     MEDIA_LOG_D("IN");
+    OSAL::ScopedLock lock(mutex_);
     FALSE_RETURN_V(executor_ != nullptr, Seekable::INVALID);
     return !executor_->IsStreaming() ? Seekable::SEEKABLE : Seekable::UNSEEKABLE;
 }
 
 Status HttpSourcePlugin::SeekTo(uint64_t offset)
 {
+    OSAL::ScopedLock lock(mutex_);
     FALSE_RETURN_V(executor_ != nullptr, Status::ERROR_NULL_POINTER);
     FALSE_RETURN_V(!executor_->IsStreaming(), Status::ERROR_INVALID_OPERATION);
     FALSE_RETURN_V(offset <= executor_->GetContentLength(), Status::ERROR_INVALID_PARAMETER);
@@ -224,6 +228,7 @@ Status HttpSourcePlugin::SeekTo(uint64_t offset)
 
 void HttpSourcePlugin::CloseUri()
 {
+    OSAL::ScopedLock lock(mutex_);
     if (executor_ != nullptr) {
         MEDIA_LOG_D("Close uri");
         executor_->Close();

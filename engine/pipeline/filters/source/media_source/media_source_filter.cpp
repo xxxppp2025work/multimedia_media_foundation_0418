@@ -202,17 +202,17 @@ ErrorCode MediaSourceFilter::PullData(const std::string& outPort, uint64_t offse
 ErrorCode MediaSourceFilter::Stop()
 {
     MEDIA_LOG_I("Stop entered.");
+    ErrorCode ret = ErrorCode::SUCCESS;
+    if (plugin_) {
+        ret = TranslatePluginStatus(plugin_->Stop()); // stop plugin first, then stop thread
+    }
     if (taskPtr_) {
-        taskPtr_->StopAsync();
+        taskPtr_->Stop();
     }
     mediaOffset_ = 0;
     seekable_ = Seekable::INVALID;
     protocol_.clear();
     uri_.clear();
-    ErrorCode ret = ErrorCode::SUCCESS;
-    if (plugin_) {
-        ret = TranslatePluginStatus(plugin_->Stop());
-    }
     return ret;
 }
 
@@ -247,6 +247,11 @@ void MediaSourceFilter::ActivateMode()
         }
         taskPtr_->Start();
     }
+}
+
+Plugin::Seekable MediaSourceFilter::GetSeekable() const
+{
+    return seekable_;
 }
 
 ErrorCode MediaSourceFilter::DoNegotiate(const std::shared_ptr<MediaSource>& source)
@@ -293,7 +298,9 @@ void MediaSourceFilter::ReadLoop()
     AVBufferPtr bufferPtr = nullptr;
     ErrorCode result = TranslatePluginStatus(plugin_->Read(bufferPtr, DEFAULT_READ_SIZE));
     if (result == ErrorCode::END_OF_STREAM) {
-        Stop();
+        if (taskPtr_) {
+            taskPtr_->StopAsync();
+        }
         bufferPtr->flag |= BUFFER_FLAG_EOS;
         outPorts_[0]->PushData(bufferPtr, mediaOffset_);
     } else if (result == ErrorCode::SUCCESS) {
@@ -302,7 +309,9 @@ void MediaSourceFilter::ReadLoop()
         auto size = memory->GetSize();
         FALSE_RETURN_MSG(size > 0 || (bufferPtr->flag & BUFFER_FLAG_EOS), "Read data size zero.");
         if (bufferPtr->flag & BUFFER_FLAG_EOS) {
-            Stop();
+            if (taskPtr_) {
+                taskPtr_->StopAsync();
+            }
         }
         outPorts_[0]->PushData(bufferPtr, mediaOffset_);
         mediaOffset_ += size;

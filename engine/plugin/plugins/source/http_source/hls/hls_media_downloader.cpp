@@ -31,7 +31,7 @@ HlsMediaDownloader::HlsMediaDownloader() noexcept
     buffer_ = std::make_shared<RingBuffer>(RING_BUFFER_SIZE);
     buffer_->Init();
 
-    downloader_ = std::make_shared<Downloader>();
+    downloader_ = std::make_shared<Downloader>("hlsMedia");
     downloadTask_ = std::make_shared<OSAL::Task>(std::string("FragmentDownload"));
     downloadTask_->RegisterHandler([this] { FragmentDownloadLoop(); });
 
@@ -41,10 +41,6 @@ HlsMediaDownloader::HlsMediaDownloader() noexcept
         SaveData(std::forward<decltype(data)>(data), std::forward<decltype(len)>(len),
                  std::forward<decltype(offset)>(offset));
     };
-    statusCallback_ = [this] (DownloadStatus&& status, std::shared_ptr<DownloadRequest>& request, int32_t code) {
-        OnDownloadStatus(std::forward<decltype(status)>(status), std::forward<decltype(request)>(request),
-            std::forward<decltype(code)>(code));
-    };
 }
 
 void HlsMediaDownloader::FragmentDownloadLoop()
@@ -52,7 +48,8 @@ void HlsMediaDownloader::FragmentDownloadLoop()
     std::string url = fragmentList_->Pop();
     if (!fragmentDownloadStart[url]) {
         fragmentDownloadStart[url] = true;
-        downloadRequest_ = std::make_shared<DownloadRequest>(url, dataSave_, statusCallback_);
+        // TO DO: If the fragment file is too large, should not requestWholeFile.
+        downloadRequest_ = std::make_shared<DownloadRequest>(url, dataSave_, statusCallback_, true);
         downloader_->Download(downloadRequest_, -1); // -1
         downloader_->Start();
     }
@@ -75,6 +72,14 @@ void HlsMediaDownloader::Close()
     adaptiveStreaming_->Stop();
     downloadTask_->Stop();
     downloader_->Stop();
+}
+
+void HlsMediaDownloader::Pause()
+{
+}
+
+void HlsMediaDownloader::Resume()
+{
 }
 
 bool HlsMediaDownloader::Read(unsigned char* buff, unsigned int wantReadLength,
@@ -114,7 +119,7 @@ double HlsMediaDownloader::GetDuration() const
 
 bool HlsMediaDownloader::IsStreaming() const
 {
-    return true;
+    return adaptiveStreaming_->IsStreaming();
 }
 
 void HlsMediaDownloader::SetCallback(Callback* cb)
@@ -134,20 +139,14 @@ void HlsMediaDownloader::SaveData(uint8_t* data, uint32_t len, int64_t offset)
     buffer_->WriteBuffer(data, len, offset);
 }
 
-void HlsMediaDownloader::OnDownloadStatus(DownloadStatus status, std::shared_ptr<DownloadRequest>& request,
-                                          int32_t code)
+void HlsMediaDownloader::SetStatusCallback(StatusCallbackFunc cb)
 {
-    MEDIA_LOG_I("OnDownloadStatus " PUBLIC_LOG_D32, status);
-    switch (status) {
-        case DownloadStatus::CLIENT_ERROR:
-            MEDIA_LOG_I("Send http client error, code " PUBLIC_LOG_D32, code);
-            break;
-        case DownloadStatus::SERVER_ERROR:
-            MEDIA_LOG_I("Send http server error, code " PUBLIC_LOG_D32, code);
-            break;
-        default:
-            MEDIA_LOG_E("Unknown download status.");
-    }
+    statusCallback_ = cb;
+}
+
+bool HlsMediaDownloader::Retry(const std::shared_ptr<DownloadRequest> &request)
+{
+    return downloader_->Retry(request);
 }
 }
 }
