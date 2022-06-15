@@ -16,6 +16,7 @@
 #ifndef HISTREAMER_PLUGIN_LOADER_H
 #define HISTREAMER_PLUGIN_LOADER_H
 
+#include <functional>
 #include "interface/plugin_base.h"
 #include "interface/plugin_definition.h"
 
@@ -32,9 +33,9 @@ public:
 
     static std::shared_ptr<PluginLoader> Create(const std::string &name, const std::string &path);
 
-    RegisterFunc FetchRegisterFunction();
+    std::function<Plugin::Status(std::shared_ptr<Register>)> FetchRegisterFunction();
 
-    UnregisterFunc FetchUnregisterFunction();
+    std::function<void()> FetchUnregisterFunction();
 
 private:
     PluginLoader(void* handler, std::string name); // NOLINT: void*
@@ -43,13 +44,15 @@ private:
 
     static std::shared_ptr<PluginLoader> CheckSymbol(void* handler, const std::string &name); // NOLINT: void*
 
+    static std::shared_ptr<PluginLoader> CheckCodecSymbol(void* handler, const std::string &name); // NOLINT: void*
+
     void UnLoadPluginFile();
 
 private:
     const void *handler_;
     const std::string name_;
-    RegisterFunc registerFunc_ {nullptr};
-    UnregisterFunc unregisterFunc_ {nullptr};
+    std::function<Plugin::Status(std::shared_ptr<Register>)> registerFunc_ {nullptr};
+    std::function<void(void)> unregisterFunc_ {nullptr};
 };
 } // namespace Plugin
 } // namespace Media

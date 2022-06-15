@@ -15,7 +15,10 @@
 
 #define HST_LOG_TAG "PluginLoader"
 
+#include "codec_adapter.h"
+#include "foundation/log.h"
 #include "plugin_loader.h"
+#include "plugin/interface/hcodec_plugin.h"
 
 #if defined(WIN32) || defined(_WIN32) || defined(__WIN32__)
 #include <Windows.h>
@@ -44,15 +47,21 @@ std::shared_ptr<PluginLoader> PluginLoader::Create(const std::string& name, cons
     if (name.empty() || path.empty()) {
         return {};
     }
-    return CheckSymbol(LoadPluginFile(path), name);
+    void* handler = LoadPluginFile(path);
+    FALSE_RETURN_V(handler != nullptr, {});
+    auto res = CheckSymbol(handler, name);
+    if (res == nullptr) {
+        res = CheckCodecSymbol(handler, name);
+    }
+    return res;
 }
 
-RegisterFunc PluginLoader::FetchRegisterFunction()
+std::function<Status(std::shared_ptr<Register>)> PluginLoader::FetchRegisterFunction()
 {
     return registerFunc_;
 }
 
-UnregisterFunc PluginLoader::FetchUnregisterFunction()
+std::function<void()> PluginLoader::FetchUnregisterFunction()
 {
     return unregisterFunc_;
 }
@@ -97,6 +106,27 @@ std::shared_ptr<PluginLoader> PluginLoader::CheckSymbol(void* handler, const std
             MEDIA_LOG_W("register or unregister found is not found in " PUBLIC_LOG_S, name.c_str());
         }
     }
+    return {};
+}
+
+std::shared_ptr<PluginLoader> PluginLoader::CheckCodecSymbol(void* handler, const std::string& name)
+{
+//    using GetHCodecFunc = OHOS::Media::Plugin::HCodec* (*)();
+//    if (handler) {
+//        std::string getHCodecFuncName = "GetHCodec_" + name;
+//        GetHCodecFunc getHCodecFunc = nullptr;
+//#if defined(WIN32) || defined(_WIN32) || defined(__WIN32__)
+//        getHCodecFunc = (GetHCodecFunc)(::GetProcAddress((HMODULE)handler, getHCodecFuncName.c_str()));
+//#else
+//        getHCodecFunc = (GetHCodecFunc)(::dlsym(handler, getHCodecFuncName.c_str()));
+//#endif
+//        if (getHCodecFunc) {
+//            std::shared_ptr<PluginLoader> loader(new PluginLoader(handler, name));
+//            loader->registerFunc_ = std::bind(RegisterOneCodecPackage, std::placeholders::_1, name, getHCodecFunc());
+//            loader->unregisterFunc_ = std::bind(UnRegisterOneCodecPackage, name);
+//            return loader;
+//        }
+//    }
     return {};
 }
 

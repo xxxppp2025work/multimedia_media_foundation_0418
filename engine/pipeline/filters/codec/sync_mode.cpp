@@ -95,7 +95,7 @@ ErrorCode SyncMode::FinishFrame()
     outBuffer->Reset();
     auto status = plugin_->QueueOutputBuffer(outBuffer, 0);
     if (status != Plugin::Status::OK && status != Plugin::Status::END_OF_STREAM) {
-        if (status != Plugin::Status::ERROR_NOT_ENOUGH_DATA) {
+        if (status != Plugin::Status::ERROR_AGAIN && status != Plugin::Status::ERROR_NOT_ENOUGH_DATA) {
             MEDIA_LOG_E("Queue output buffer to plugin fail: " PUBLIC_LOG_D32, static_cast<int32_t>((status)));
         }
     }
