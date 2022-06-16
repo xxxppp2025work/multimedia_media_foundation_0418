@@ -133,6 +133,7 @@ int32_t TestRecorderImpl::Reset()
 
 int32_t TestRecorderImpl::Release()
 {
+    std::this_thread::sleep_for(std::chrono::milliseconds(3000)); // 3000
     return 0;
 }
 
