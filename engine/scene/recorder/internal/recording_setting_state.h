@@ -53,7 +53,7 @@ public:
     {
         OSAL::ScopedLock lock(mutex_);
         auto ret = executor_.DoConfigure(param);
-        Action action = (ret == ErrorCode::SUCCESS) ? Action::TRANS_TO_RECORDING_SETTING : Action::ACTION_BUTT;
+        Action action = (ret == ErrorCode::SUCCESS) ? Action::TRANS_TO_RECORDING_SETTING : Action::TRANS_TO_ERROR;
         return {ret, action};
     }
 

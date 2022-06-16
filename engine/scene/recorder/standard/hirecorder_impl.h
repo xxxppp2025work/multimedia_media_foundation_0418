@@ -81,7 +81,9 @@ public:
     ErrorCode DoPause() override;
     ErrorCode DoResume() override;
     ErrorCode DoStop(const Plugin::Any& param) override;
+    ErrorCode DoReset() override;
     ErrorCode DoOnComplete() override;
+    ErrorCode DoOnError(ErrorCode errorCode) override;
 private:
     ErrorCode SetAudioSourceInternal(AudioSourceType source, int32_t sourceId);
     ErrorCode SetVideoSourceInternal(VideoSourceType source, int32_t sourceId);

@@ -114,6 +114,7 @@ std::tuple<ErrorCode, Action> State::Resume()
 
 std::tuple<ErrorCode, Action> State::Reset()
 {
+    FALSE_LOG(executor_.DoReset() == ErrorCode::SUCCESS);
     return {ErrorCode::SUCCESS, Action::TRANS_TO_INIT};
 }
 
@@ -124,7 +125,12 @@ std::tuple<ErrorCode, Action> State::OnReady()
 
 std::tuple<ErrorCode, Action> State::OnError(const Plugin::Any& param)
 {
-    return {ErrorCode::SUCCESS, Action::TRANS_TO_ERROR};
+    ErrorCode errorCode = ErrorCode::ERROR_UNKNOWN;
+    if (param.SameTypeWith(typeid(ErrorCode))) {
+        errorCode = Plugin::AnyCast<ErrorCode>(param);
+    }
+    auto ret = executor_.DoOnError(errorCode);
+    return {ret, Action::TRANS_TO_ERROR};
 }
 
 std::tuple<ErrorCode, Action> State::OnComplete()
