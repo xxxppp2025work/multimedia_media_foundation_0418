@@ -18,7 +18,13 @@
 
 #include <string>
 #include "network_client.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
 #include "curl/curl.h"
+#ifdef __cplusplus
+}
+#endif
 
 namespace OHOS {
 namespace Media {
@@ -43,7 +49,7 @@ public:
 
 private:
     void InitCurlEnvironment(const std::string& url);
-
+    void ParseUrlAndHeaders(const std::string &url) const;
 private:
     RxHeader rxHeader_;
     RxBody rxBody_;
