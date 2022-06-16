@@ -77,19 +77,8 @@ public:
         return ErrorCode::SUCCESS;
     }
 
-    virtual ErrorCode DoReset()
-    {
-        return ErrorCode::SUCCESS;
-    }
-
     virtual ErrorCode DoOnComplete()
     {
-        return ErrorCode::SUCCESS;
-    }
-
-    virtual ErrorCode DoOnError(ErrorCode errorCode)
-    {
-        (void)errorCode;
         return ErrorCode::SUCCESS;
     }
 };

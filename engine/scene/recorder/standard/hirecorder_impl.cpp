@@ -260,12 +260,19 @@ void HiRecorderImpl::OnEvent(const Event& event)
 {
     MEDIA_LOG_D("[HiStreamer] OnEvent (" PUBLIC_LOG_D32 ")", event.type);
     switch (event.type) {
-        case EventType::EVENT_ERROR:
+        case EventType::EVENT_ERROR: {
             fsm_.SendEventAsync(Intent::NOTIFY_ERROR, event.param);
+            auto ptr = obs_.lock();
+            if (ptr != nullptr) {
+                ptr->OnError(IRecorderEngineObs::ErrorType::ERROR_INTERNAL,
+                             TransErrorCode(Plugin::AnyCast<ErrorCode>(event.param)));
+            }
             break;
-        case EventType::EVENT_READY:
+        }
+        case EventType::EVENT_READY: {
             fsm_.SendEventAsync(Intent::NOTIFY_READY);
             break;
+        }
         case EventType::EVENT_COMPLETE:
             mediaStatStub_.ReceiveEvent(event);
             if (mediaStatStub_.IsEventCompleteAllReceived()) {
@@ -351,9 +358,6 @@ ErrorCode HiRecorderImpl::DoConfigure(const Plugin::Any &param) const
         default:
             break;
     }
-    if (ret != ErrorCode::SUCCESS) {
-        ret = fsm_.SendEventAsync(Intent::NOTIFY_ERROR, ret);
-    }
     return ret;
 }
 
@@ -419,31 +423,9 @@ ErrorCode HiRecorderImpl::DoStop(const Plugin::Any& param)
     return ret;
 }
 
-ErrorCode HiRecorderImpl::DoReset()
-{
-    ErrorCode ret = ErrorCode::SUCCESS;
-    if (curFsmState_ != StateId::INIT) {
-        audioCount_ = 0;
-        videoCount_ = 0;
-        audioSourceId_ = 0;
-        videoSourceId_ = 0;
-        ret = pipeline_->Stop();
-    }
-    return ret;
-}
-
 ErrorCode HiRecorderImpl::DoOnComplete()
 {
     return pipeline_->Stop();
-}
-
-ErrorCode HiRecorderImpl::DoOnError(ErrorCode errorCode)
-{
-    auto ptr = obs_.lock();
-    if (ptr != nullptr) {
-        ptr->OnError(IRecorderEngineObs::ErrorType::ERROR_INTERNAL, TransErrorCode(errorCode));
-    }
-    return ErrorCode::SUCCESS;
 }
 
 ErrorCode HiRecorderImpl::SetAudioSourceInternal(AudioSourceType source, int32_t sourceId)
@@ -506,19 +488,19 @@ ErrorCode HiRecorderImpl::DoConfigureAudio(const HstRecParam& param) const
     switch (param.stdParamType) {
         case RecorderPublicParamType::AUD_SAMPLERATE: {
             auto ptr = param.GetValPtr<AudSampleRate>();
-            FALSE_RETURN_V_MSG_E(ptr != nullptr && ptr->sampleRate != -1, ErrorCode::ERROR_INVALID_PARAMETER_VALUE,);
+            FALSE_RETURN_V_MSG_E(ptr != nullptr, ErrorCode::ERROR_INVALID_PARAMETER_VALUE,);
             return audioCapture_->SetParameter(static_cast<int32_t>(Plugin::Tag::AUDIO_SAMPLE_RATE),
                                                static_cast<uint32_t>(ptr->sampleRate));
         }
         case RecorderPublicParamType::AUD_CHANNEL: {
             auto ptr = param.GetValPtr<AudChannel>();
-            FALSE_RETURN_V_MSG_E(ptr != nullptr && ptr->channel != -1, ErrorCode::ERROR_INVALID_PARAMETER_VALUE,);
+            FALSE_RETURN_V_MSG_E(ptr != nullptr, ErrorCode::ERROR_INVALID_PARAMETER_VALUE,);
             return audioCapture_->SetParameter(static_cast<int32_t>(Plugin::Tag::AUDIO_CHANNELS),
                                                static_cast<uint32_t>(ptr->channel));
         }
         case RecorderPublicParamType::AUD_BITRATE: {
             auto ptr = param.GetValPtr<AudBitRate>();
-            FALSE_RETURN_V_MSG_E(ptr != nullptr && ptr->bitRate != -1, ErrorCode::ERROR_INVALID_PARAMETER_VALUE,);
+            FALSE_RETURN_V_MSG_E(ptr != nullptr, ErrorCode::ERROR_INVALID_PARAMETER_VALUE,);
             return audioCapture_->SetParameter(static_cast<int32_t>(Plugin::Tag::MEDIA_BITRATE),
                                                static_cast<int64_t>(ptr->bitRate));
         }
