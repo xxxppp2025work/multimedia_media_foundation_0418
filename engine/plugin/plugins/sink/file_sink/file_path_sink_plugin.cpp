@@ -118,6 +118,13 @@ Status FilePathSinkPlugin::Reset()
 Status FilePathSinkPlugin::OpenFile()
 {
     tmpFileName_ = OSAL::FileSystem::GetTmpFileName();
+#ifdef __linux__
+    char filePath[128];  // 128
+    memset(filePath, 0, sizeof(filePath));
+    realpath(tmpFileName_.c_str(), filePath);
+    std::string strTmp(filePath);
+    tmpFileName_ = strTmp;
+#endif
     fp_ = std::fopen(tmpFileName_.c_str(), "wb");
     if (fp_ == nullptr) {
         int32_t err = errno;
