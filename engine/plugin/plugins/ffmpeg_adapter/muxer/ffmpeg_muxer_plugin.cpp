@@ -360,7 +360,7 @@ Status FFmpegMuxerPlugin::Prepare()
         SetTagsOfTrack(outputFormat_.get(), formatContext_->streams[pair.first], pair.second);
     }
     SetTagsOfGeneral(formatContext_.get(), generalParameters_);
-    formatContext_->flags |= AVFMT_TS_NONSTRICT;
+    (unsigned int)formatContext_->flags |= AVFMT_TS_NONSTRICT;
     return Status::OK;
 }
 void FFmpegMuxerPlugin::ResetIoCtx(IOContext& ioContext)
