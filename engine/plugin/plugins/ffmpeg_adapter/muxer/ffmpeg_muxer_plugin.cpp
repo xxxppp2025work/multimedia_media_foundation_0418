@@ -452,7 +452,7 @@ Status FFmpegMuxerPlugin::WriteFrame(const std::shared_ptr<Plugin::Buffer>& buff
     cachePacket_->flags = 0;
     if (buffer->flag & BUFFER_FLAG_KEY_FRAME) {
         MEDIA_LOG_D("It is key frame");
-        cachePacket_->flags |= AV_PKT_FLAG_KEY;
+        (unsigned int)cachePacket_->flags |= AV_PKT_FLAG_KEY;
     }
     cachePacket_->duration = ConvertTimeToFFmpeg(buffer->duration, formatContext_->streams[trackId]->time_base);
     auto ret = av_write_frame(formatContext_.get(), cachePacket_.get());
