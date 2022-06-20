@@ -108,9 +108,9 @@ double HttpMediaDownloader::GetDuration() const
     return 0;
 }
 
-bool HttpMediaDownloader::IsStreaming() const
+StreamingStatus HttpMediaDownloader::GetStreaming()
 {
-    return downloadRequest_->IsChunked();
+    return downloadRequest_->IsChunked() ? StreamingStatus::EVENT : StreamingStatus::VOD;
 }
 
 void HttpMediaDownloader::SetCallback(Callback* cb)

@@ -32,6 +32,12 @@ enum struct DownloadStatus {
     PARTTAL_DOWNLOAD,
 };
 
+enum StreamingStatus : int32_t {
+    EVENT = 0,
+    VOD = 1,
+    UNKNOWN = -1
+};
+
 struct HeaderInfo {
     char contentType[32]; // 32 chars
     size_t fileContentLen {0};
