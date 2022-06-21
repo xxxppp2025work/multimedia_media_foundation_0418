@@ -110,9 +110,9 @@ double DownloadMonitor::GetDuration() const
     return downloader_->GetDuration();
 }
 
-bool DownloadMonitor::IsStreaming() const
+StreamingStatus DownloadMonitor::GetStreaming()
 {
-    return downloader_->IsStreaming();
+    return downloader_->GetStreaming();
 }
 
 void DownloadMonitor::SetCallback(Callback* cb)

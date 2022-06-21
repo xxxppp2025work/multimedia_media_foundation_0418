@@ -28,6 +28,7 @@ void HLSStreaming::FragmentListUpdateLoop()
 
 void HLSStreaming::ProcessManifest(std::string url)
 {
+    OSAL::ScopedLock lock(mutex_);
     url_ = url;
     master_ = nullptr;
     Open(url);
@@ -43,24 +44,27 @@ void HLSStreaming::SetFragmentListCallback(FragmentListChangeCallback* callback)
     callback_ = callback;
 }
 
-double HLSStreaming::GetDuration() const
+double HLSStreaming::GetDuration()
 {
+    OSAL::ScopedLock lock(mutex_);
     if (!master_) {
         return 0;
     }
     return master_->bLive_ ? -1.0 : master_->duration_; // -1.0
 }
 
-bool HLSStreaming::IsStreaming() const
+StreamingStatus HLSStreaming::GetStreaming()
 {
+    OSAL::ScopedLock lock(mutex_);
     if (master_ == nullptr) {
-        return true;
+        return StreamingStatus::UNKNOWN;
     }
-    return master_->bLive_;
+    return master_->bLive_ ? StreamingStatus::EVENT : StreamingStatus::VOD;
 }
 
 void HLSStreaming::ParseManifest()
 {
+    OSAL::ScopedLock lock(mutex_);
     if (!master_) {
         master_ = std::make_shared<M3U8MasterPlaylist>(playList_, url_);
         currentVariant_ = master_->defaultVariant_;

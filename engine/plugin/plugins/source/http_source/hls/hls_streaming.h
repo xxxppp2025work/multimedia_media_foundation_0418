@@ -33,9 +33,10 @@ public:
     void ParseManifest() override;
     void FragmentListUpdateLoop() override;
     void SetFragmentListCallback(FragmentListChangeCallback* callback) override;
-    double GetDuration() const override;
-    bool IsStreaming() const override;
+    double GetDuration() override;
+    StreamingStatus GetStreaming() override;
 private:
+    OSAL::Mutex mutex_;
     std::string url_ {};
     FragmentListChangeCallback* callback_ {nullptr};
     std::shared_ptr<M3U8MasterPlaylist> master_;
