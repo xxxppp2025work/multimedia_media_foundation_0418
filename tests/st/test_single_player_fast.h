@@ -86,6 +86,8 @@ FIXTURE(DataDrivenSinglePlayerTestFast)
     // @test(data="shortMusicUrls", tags=fast)
     PTEST((std::string url), Test single player play url music, and finished automatically)
     {
+        float leftVolume {1};
+        float rightVolume {1};
         std::unique_ptr<TestPlayer> player = TestPlayer::Create();
         ASSERT_EQ(0, player->SetSource(TestSource(url)));
         ASSERT_EQ(0, player->Prepare());
