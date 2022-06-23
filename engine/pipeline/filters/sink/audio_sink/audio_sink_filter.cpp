@@ -120,6 +120,12 @@ bool AudioSinkFilter::Negotiate(const std::string& inPort,
         [](const std::string& name) -> std::shared_ptr<Plugin::AudioSink> {
         return Plugin::PluginManager::Instance().CreateAudioSinkPlugin(name);
     });
+    Plugin::ValueType pluginValue;
+    if (plugin_->GetParameter(Tag::AUDIO_OUTPUT_CHANNELS, pluginValue) == Plugin::Status::OK) {
+        auto outputChannels = Plugin::AnyCast<uint32_t>(pluginValue);
+        downstreamParams.Insert<Tag::AUDIO_OUTPUT_CHANNELS>(outputChannels);
+        MEDIA_LOG_D("Get support outputChannels: " PUBLIC_LOG_U32, outputChannels);
+    }
     PROFILE_END("Audio Sink Negotiate end");
     return res;
 }

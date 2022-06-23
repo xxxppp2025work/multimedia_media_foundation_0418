@@ -76,6 +76,7 @@ public:
         tag == Tag::AUDIO_CHANNELS or
         tag == Tag::AUDIO_SAMPLE_RATE or
         tag == Tag::AUDIO_SAMPLE_PER_FRAME or
+        tag == Tag::AUDIO_OUTPUT_CHANNELS or
         tag == Tag::AUDIO_MPEG_VERSION or
         tag == Tag::AUDIO_MPEG_LAYER or
         tag == Tag::AUDIO_AAC_LEVEL or

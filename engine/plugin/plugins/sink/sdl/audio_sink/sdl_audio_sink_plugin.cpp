@@ -26,11 +26,13 @@
 #include "plugin/common/plugin_time.h"
 #include "plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
 #include "utils/constants.h"
+#include "pipeline/core/plugin_attr_desc.h"
 
 namespace {
 using namespace OHOS::Media::Plugin;
 using namespace Sdl;
 constexpr int MAX_AUDIO_FRAME_SIZE = 192000;
+constexpr uint32_t SUPPORT_OUTPUT_CHANNELS = 2;
 std::function<void(void*, uint8_t*, int)> g_audioCallback;
 
 void RegisterAudioCallback(std::function<void(void*, uint8_t*, int)> callback)
@@ -207,9 +209,17 @@ Status SdlAudioSinkPlugin::Stop()
 
 Status SdlAudioSinkPlugin::GetParameter(Tag tag, ValueType& value)
 {
-    UNUSED_VARIABLE(tag);
-    UNUSED_VARIABLE(value);
-    return Status::ERROR_UNIMPLEMENTED;
+    switch (tag) {
+        case Tag::AUDIO_OUTPUT_CHANNELS: {
+            value = SUPPORT_OUTPUT_CHANNELS;
+            break;
+        }
+        default: {
+            MEDIA_LOG_W("receive one parameter with unconcern key: " PUBLIC_LOG_S, Pipeline::Tag2String(tag));
+            break;
+        }
+    }
+    return Status::OK;
 }
 
 Status SdlAudioSinkPlugin::SetParameter(Tag tag, const ValueType& value)
@@ -220,9 +230,17 @@ Status SdlAudioSinkPlugin::SetParameter(Tag tag, const ValueType& value)
     }
 
     switch (tag) {
-        case Tag::AUDIO_CHANNELS: {
+        case Tag::AUDIO_OUTPUT_CHANNELS: {
             RETURN_ERROR_IF_CHECK_ERROR(uint32_t);
             channels_ = Plugin::AnyCast<uint32_t>(value);
+            if (channels_ > SUPPORT_OUTPUT_CHANNELS) {
+                channels_ = SUPPORT_OUTPUT_CHANNELS;
+            }
+            if (channels_ == 1) {
+                channelLayout_ = AV_CH_LAYOUT_MONO;
+            } else if (channels_ == 2) { // 2: STEREO
+                channelLayout_ = AV_CH_LAYOUT_STEREO;
+            }
             break;
         }
         case Tag::AUDIO_SAMPLE_RATE: {
@@ -235,20 +253,15 @@ Status SdlAudioSinkPlugin::SetParameter(Tag tag, const ValueType& value)
             samplesPerFrame_ = Plugin::AnyCast<uint32_t>(value);
             break;
         }
-        case Tag::AUDIO_CHANNEL_LAYOUT: {
-            RETURN_ERROR_IF_CHECK_ERROR(AudioChannelLayout);
-            auto channelLayout = Plugin::AnyCast<AudioChannelLayout>(value);
-            channelLayout_ = Ffmpeg::ConvertChannelLayoutToFFmpeg(channelLayout);
-            break;
-        }
         case Tag::AUDIO_SAMPLE_FORMAT: {
             RETURN_ERROR_IF_CHECK_ERROR(AudioSampleFormat);
             audioFormat_ = Plugin::AnyCast<AudioSampleFormat>(value);
             break;
         }
-        default:
-            MEDIA_LOG_W("receive one parameter with unconcern key");
+        default: {
+            MEDIA_LOG_W("receive one parameter with unconcern key: " PUBLIC_LOG_S, Pipeline::Tag2String(tag));
             break;
+        }
     }
     return Status::OK;
 }
