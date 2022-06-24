@@ -33,6 +33,7 @@ const char* State::GetStateName(StateId state)
         {StateId::STOPPED, "STOPPED"},
         {StateId::EOS, "EOS"},
         {StateId::BUTT, "BUTT"},
+        {StateId::ERROR, "ERROR"}
     };
     return stateDesc.at(state);
 }
@@ -66,6 +67,7 @@ const char* State::GetActionName(Action action)
         {Action::TRANS_TO_PAUSE, "TRANS_TO_PAUSE"},
         {Action::TRANS_TO_STOPPED, "TRANS_TO_STOPPED"},
         {Action::TRANS_TO_EOS, "TRANS_TO_EOS"},
+        {Action::TRANS_TO_ERROR, "TRANS_TO_ERROR"},
         {Action::ACTION_PENDING, "ACTION_PENDING"},
         {Action::ACTION_BUTT, "ACTION_BUTT"}
     };

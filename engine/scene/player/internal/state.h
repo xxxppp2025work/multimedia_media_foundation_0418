@@ -36,6 +36,7 @@ enum class StateId {
     PLAYING = 5,
     STOPPED = 6,
     EOS = 7,
+    ERROR = 8,
     BUTT,
 };
 
@@ -64,6 +65,7 @@ enum class Action {
     TRANS_TO_PAUSE,
     TRANS_TO_STOPPED,
     TRANS_TO_EOS,
+    TRANS_TO_ERROR,
     ACTION_PENDING,
     ACTION_BUTT
 };

@@ -33,7 +33,7 @@ public:
             return {ErrorCode::ERROR_INVALID_PARAMETER_TYPE, Action::ACTION_BUTT};
         }
         auto ret = executor_.DoSetSource(source);
-        Action action = ret == ErrorCode::SUCCESS ? Action::TRANS_TO_INIT : Action::ACTION_BUTT;
+        Action action = ret == ErrorCode::SUCCESS ? Action::TRANS_TO_INIT : Action::TRANS_TO_ERROR;
         return {ret, action};
     }
 

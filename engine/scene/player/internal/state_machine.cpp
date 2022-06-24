@@ -17,6 +17,7 @@
 
 #include "state_machine.h"
 #include "eos_state.h"
+#include "error_state.h"
 #include "idle_state.h"
 #include "init_state.h"
 #include "utils/steady_clock.h"
@@ -43,6 +44,7 @@ StateMachine::StateMachine(PlayExecutor& executor)
     AddState(std::make_shared<PauseState>(StateId::PAUSE, executor));
     AddState(std::make_shared<StoppedState>(StateId::STOPPED, executor));
     AddState(std::make_shared<EosState>(StateId::EOS, executor));
+    AddState(std::make_shared<ErrorState>(StateId::ERROR, executor));
 }
 
 void StateMachine::Stop()
@@ -161,6 +163,7 @@ void StateMachine::DoTask()
             }
             break;
         }
+        case Action::TRANS_TO_ERROR:
         case Action::ACTION_BUTT:
             // fall through
         default:
@@ -200,6 +203,9 @@ ErrorCode StateMachine::ProcAction(Action nextAction)
             break;
         case Action::TRANS_TO_EOS:
             nextState = states_[StateId::EOS];
+            break;
+        case Action::TRANS_TO_ERROR:
+            nextState = states_[StateId::ERROR];
             break;
         default:
             break;
