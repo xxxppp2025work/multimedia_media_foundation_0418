@@ -186,10 +186,20 @@ int HiPlayerImpl::PrepareAsync()
     if (ret != ErrorCode::SUCCESS) {
         PROFILE_END("Prepare async failed,");
         MEDIA_LOG_E("Prepare async failed with error " PUBLIC_LOG_D32, ret);
+        return TransErrorCode(ret);
     } else {
         PROFILE_END("Prepare async successfully,");
+        OSAL::ScopedLock lock(stateMutex_);
+        if (curFsmState_ == StateId::PREPARING) { // Wait state change to ready
+            cond_.Wait(lock, [this] { return curFsmState_ != StateId::PREPARING; });
+        }
+        MEDIA_LOG_D("Prepare PrepareAsync finished, current fsm state: " PUBLIC_LOG "s.", fsm_.GetCurrentState().c_str());
+        PROFILE_END("Prepare PrepareAsync finished, current fsm state: " PUBLIC_LOG "s.", fsm_.GetCurrentState().c_str());
+        if (curFsmState_ == StateId::READY) {
+            return TransErrorCode(ErrorCode::SUCCESS);
+        }
+        return TransErrorCode(ErrorCode::ERROR_UNKNOWN);
     }
-    return TransErrorCode(ret);
 }
 
 int32_t HiPlayerImpl::Play()
