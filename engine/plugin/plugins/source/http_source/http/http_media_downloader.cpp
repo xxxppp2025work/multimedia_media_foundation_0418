@@ -79,6 +79,15 @@ bool HttpMediaDownloader::Read(unsigned char* buff, unsigned int wantReadLength,
         realReadLength = 0;
         return false;
     }
+    do {
+        if (downloadRequest_->IsEos()) {
+            isEos = true;
+            realReadLength = 0;
+            return false;
+        }
+        OSAL::SleepFor(5); // 5
+    } while (buffer_->GetSize() == 0);
+
     realReadLength = buffer_->ReadBuffer(buff, wantReadLength, 2); // wait 2 times
     MEDIA_LOG_D("Read: wantReadLength " PUBLIC_LOG_D32 ", realReadLength " PUBLIC_LOG_D32 ", isEos "
                 PUBLIC_LOG_D32, wantReadLength, realReadLength, isEos);
