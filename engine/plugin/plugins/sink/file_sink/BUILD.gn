@@ -40,7 +40,7 @@ source_set("file_path_sink") {
 }
 
 if (hst_is_lite_sys) {
-  import("//build/lite/config/component/lite_component.gni")
+  import("//build/hb/config/component/lite_component.gni")
   lite_library("histreamer_plugin_FileFdSink") {
     if (ohos_kernel_type == "liteos_m") {
       target_type = "static_library"

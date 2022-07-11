@@ -32,7 +32,7 @@ source_set("streamsource") {
 
 if (hst_is_lite_sys) {
   #lite
-  import("//build/lite/config/component/lite_component.gni")
+  import("//build/hb/config/component/lite_component.gni")
   lite_library("histreamer_plugin_StreamSource") {
     if (ohos_kernel_type == "liteos_m") {
       target_type = "static_library"

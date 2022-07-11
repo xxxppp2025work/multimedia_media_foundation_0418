@@ -13,7 +13,7 @@
 #
 import("//foundation/multimedia/histreamer/config.gni")
 if (hst_is_lite_sys) {
-  import("//build/lite/config/component/lite_component.gni")
+  import("//build/hb/config/component/lite_component.gni")
 
   group("plugin_http_lite_source") {
     if (ohos_kernel_type == "liteos_m") {

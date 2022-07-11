@@ -23,7 +23,7 @@ group("plugin_hdi_adapter") {
 }
 
 if (hst_is_lite_sys) {
-  import("//build/lite/config/component/lite_component.gni")
+  import("//build/hb/config/component/lite_component.gni")
   plugin_hdi_adapter_src = [
     "sink/hos_au_sink.cpp",
     "utils/hdi_au_utils.cpp",
