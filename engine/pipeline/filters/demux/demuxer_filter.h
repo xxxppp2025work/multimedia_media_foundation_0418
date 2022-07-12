@@ -31,6 +31,8 @@
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
+class DemuxerMediaSource;
+
 class DemuxerFilter : public FilterBase {
 public:
     explicit DemuxerFilter(std::string name);
@@ -81,6 +83,8 @@ public:
 
 private:
     class DataSourceImpl;
+    friend class DemuxerSource;
+    friend class DemuxerStream;
 
     enum class DemuxerState { DEMUXER_STATE_NULL, DEMUXER_STATE_PARSE_HEADER, DEMUXER_STATE_PARSE_FRAME };
 
@@ -103,8 +107,6 @@ private:
 
     void Reset();
 
-    void InitTypeFinder();
-
     bool CreatePlugin(std::string pluginName);
 
     bool InitPlugin(std::string pluginName);
@@ -112,8 +114,6 @@ private:
     void ActivatePullMode();
 
     void ActivatePushMode();
-
-    void MediaTypeFound(std::string pluginName);
 
     void InitMediaMetaData(const Plugin::MediaInfoHelper& mediaInfo);
 
@@ -134,11 +134,18 @@ private:
     void UpdateStreamMeta(std::shared_ptr<Plugin::Meta>& streamMeta,
         Plugin::Capability& negotiatedCap, Plugin::TagMap& downstreamParams);
 
+    Plugin::Status GetMediaInfo(Plugin::MediaInfoHelper& mediaInfoHelper);
+
     void DemuxerLoop();
 
+    void Convert2MediaInfoHelper(Plugin::TagMap& tagMap, Plugin::MediaInfoHelper& dest);
+
+    std::shared_ptr<DemuxerMediaSource> source_;
     Plugin::Seekable seekable_;
     std::string uriSuffix_;
     uint64_t mediaDataSize_;
+    int64_t offset_;
+    Plugin::TagMap tagMap_;
     std::shared_ptr<OSAL::Task> task_;
     std::shared_ptr<TypeFinder> typeFinder_;
     std::shared_ptr<DataPacker> dataPacker_;

@@ -28,11 +28,12 @@
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
+class EmptyTypeFinder;
 class TypeFinder : public std::enable_shared_from_this<TypeFinder>, public Plugin::DataSourceHelper {
 public:
     TypeFinder();
 
-    ~TypeFinder() override;
+    virtual ~TypeFinder() override;
 
     void Init(std::string uriSuffix, size_t mediaDataSize, std::function<bool(uint64_t, size_t)> checkRange,
               std::function<bool(uint64_t, size_t, AVBufferPtr&)> peekRange);
@@ -48,6 +49,9 @@ public:
     Plugin::Seekable GetSeekable() override;
 
 private:
+
+    friend class EmptyTypeFinder;
+
     void DoTask();
 
     std::string SniffMediaType();
@@ -72,6 +76,16 @@ private:
     std::function<bool(uint64_t, size_t)> checkRange_;
     std::function<bool(uint64_t, size_t, AVBufferPtr&)> peekRange_;
     std::function<void(std::string)> typeFound_;
+};
+
+class EmptyTypeFinder : public TypeFinder {
+public:
+    void Init(std::string uriSuffix, size_t mediaDataSize, std::function<bool(uint64_t, size_t)> checkRange,
+              std::function<bool(uint64_t, size_t, AVBufferPtr&)> peekRange);
+
+    std::string FindMediaType();
+
+    void FindMediaTypeAsync(std::function<void(std::string)> typeFound);
 };
 } // namespace Pipeline
 } // namespace Media

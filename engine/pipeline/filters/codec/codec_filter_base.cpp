@@ -207,8 +207,7 @@ bool CodecFilterBase::Negotiate(const std::string& inPort,
             thisOut->mime = outCap.mime;
 
             // need to get the max buffer num from plugin capability when use hdi as codec plugin interfaces
-            Plugin::TagMap proposeParams;
-            if (targetOutPort->Negotiate(thisOut, capNegWithDownstream_, proposeParams, downstreamParams)) {
+            if (targetOutPort->Negotiate(thisOut, capNegWithDownstream_, upstreamParams, downstreamParams)) {
                 negotiatedCap = candidate.second;
                 selectedPluginInfo = candidate.first;
                 MEDIA_LOG_I("use plugin " PUBLIC_LOG_S, candidate.first->name.c_str());

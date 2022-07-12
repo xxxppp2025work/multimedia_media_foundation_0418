@@ -137,6 +137,11 @@ public:
     {
         return map_.find(tag);
     }
+
+    bool Empty()
+    {
+        return map_.empty();
+    }
 private:
     std::map<Tag, Any> map_;
 };

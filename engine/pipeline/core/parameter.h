@@ -32,6 +32,8 @@ const int32_t KEY_CODEC_PARAMETER_START = 0x00030000; // NOLINT: global variable
 
 // sink parameter start from 0x00400000
 const int32_t KEY_SINK_PARAMETER_START = 0x00040000; // NOLINT: global variable
+
+const int32_t APP_DEMUXER_PARAMS = KEY_DEMUXER_PARAMETER_START + 1;
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS

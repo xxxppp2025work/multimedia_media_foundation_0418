@@ -152,6 +152,20 @@ Plugin::Status TypeFinder::ReadAt(int64_t offset, std::shared_ptr<Plugin::Buffer
     return Plugin::Status::OK;
 }
 
+void EmptyTypeFinder::Init(std::string uriSuffix, size_t mediaDataSize, std::function<bool(uint64_t, size_t)> checkRange,
+          std::function<bool(uint64_t, size_t, AVBufferPtr&)> peekRange)
+{
+}
+
+std::string EmptyTypeFinder::FindMediaType()
+{
+    return std::string("stream");
+}
+
+void EmptyTypeFinder::FindMediaTypeAsync(std::function<void(std::string)> typeFound)
+{
+}
+
 Plugin::Status TypeFinder::GetSize(size_t& size)
 {
     size = mediaDataSize_;

@@ -16,10 +16,13 @@
 #define HST_LOG_TAG "HiPlayerImpl"
 
 #include "hiplayer_impl.h"
+#include <regex>
 #include "foundation/log.h"
 #include "hitrace_meter.h"
+#include "parameter.h"
 #include "pipeline/factory/filter_factory.h"
 #include "scene/player/standard/media_utils.h"
+#include "plugin_attr_desc.h"
 #include "plugin/common/media_source.h"
 #include "plugin/common/plugin_time.h"
 #include "plugin/core/plugin_meta.h"
@@ -46,7 +49,8 @@ HiPlayerImpl::HiPlayerImpl(int32_t appUid, int32_t appPid)
       fsm_(*this),
       curFsmState_(StateId::IDLE),
       volume_(-1.0f), // default negative, if app not set, will not set it.
-      mediaStats_()
+      mediaStats_(),
+      mediaInfo_(nullptr)
 {
     StartTrace(HITRACE_TAG_ZMEDIA, "Hst hiPlayerImpl ctor");
     MEDIA_LOG_I("hiPlayerImpl ctor");
@@ -707,7 +711,62 @@ int32_t HiPlayerImpl::SetParameter(const Format& params)
         params.GetIntValue(PlayerKeys::AUDIO_INTERRUPT_MODE, interruptMode);
         return SetAudioInterruptMode(interruptMode);
     }
-    return TransErrorCode(ErrorCode::ERROR_UNIMPLEMENTED);
+    if (params.GetFormatMap().find("DEMUX_MIME") != params.GetFormatMap().end()) {
+        std::regex reg(std::string("DEMUX_"));
+        InitMediaInfo();
+        for (const auto &item : params.GetFormatMap()) {
+            std::string key = item.first;
+            if (std::regex_search(key, reg)) {
+                auto data = std::regex_replace(key, reg, "");
+                auto formatData = item.second;
+                ErrorCode ret = SetDemuxerParameter(data, formatData);
+                if (ret != ErrorCode::SUCCESS) {
+                    return CppExt::to_underlying(ret);
+                }
+            }
+        }
+        auto ret = demuxer_->SetParameter(APP_DEMUXER_PARAMS, mediaInfo_->tracks[0]);
+        return CppExt::to_underlying(ret);
+    }
+    return CppExt::to_underlying(ErrorCode::ERROR_UNKNOWN);
+}
+
+ErrorCode HiPlayerImpl::SetDemuxerParameter(const std::string& data, FormatData& formatData)
+{
+    if (data == "MIME" && formatData.type == FORMAT_TYPE_STRING) {
+        mediaInfo_->tracks[0].Insert<Tag::MIME>(formatData.stringVal);
+    } else if (data == "AUDIO_CHANNEL_LAYOUT" && formatData.type == FORMAT_TYPE_STRING) {
+        Plugin::AudioChannelLayout audioChannelLayout;
+        if (!Value2Key<Plugin::AudioChannelLayout>(g_auChannelLayoutStrMap, formatData.stringVal.c_str(), audioChannelLayout)) {
+            return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
+        }
+        mediaInfo_->tracks[0].Insert<Tag::AUDIO_CHANNEL_LAYOUT>(audioChannelLayout);
+    } else if (data == "AUDIO_SAMPLE_RATE" && formatData.type == FORMAT_TYPE_INT32) {
+        mediaInfo_->tracks[0].Insert<Tag::AUDIO_SAMPLE_RATE>(static_cast<uint32_t>(formatData.val.int32Val));
+    } else if (data == "AUDIO_SAMPLE_FORMAT" && formatData.type == FORMAT_TYPE_STRING) {
+        Plugin::AudioSampleFormat audioSampleFormat;
+        if (!Value2Key<Plugin::AudioSampleFormat>(g_auSampleFmtStrMap, formatData.stringVal.c_str(), audioSampleFormat)) {
+            return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
+        }
+        mediaInfo_->tracks[0].Insert<Tag::AUDIO_SAMPLE_FORMAT>(audioSampleFormat);
+        auto bitsPerCodedSample = GetBytesPerSample(audioSampleFormat) * 8; // 8
+        mediaInfo_->tracks[0].Insert<Tag::BITS_PER_CODED_SAMPLE>(static_cast<uint32_t>(bitsPerCodedSample));
+    } else if (data == "AUDIO_SAMPLE_PER_FRAME" && formatData.type == FORMAT_TYPE_INT32) {
+        mediaInfo_->tracks[0].Insert<Tag::AUDIO_SAMPLE_PER_FRAME>(static_cast<uint32_t>(formatData.val.int32Val));
+    } else if (data == "AUDIO_CHANNELS" && formatData.type == FORMAT_TYPE_INT32) {
+        mediaInfo_->tracks[0].Insert<Tag::AUDIO_CHANNELS>(static_cast<uint32_t>(formatData.val.int32Val));
+    } else if (data == "MEDIA_BITRATE" && formatData.type == FORMAT_TYPE_INT64) {
+        mediaInfo_->tracks[0].Insert<Tag::MEDIA_BITRATE>(formatData.val.int64Val);
+    }
+    mediaInfo_->tracks[0].Insert<Tag::MEDIA_TYPE>(Plugin::MediaType::AUDIO);
+    return ErrorCode::SUCCESS;
+}
+
+void HiPlayerImpl::InitMediaInfo()
+{
+    mediaInfo_ = std::make_shared<Plugin::MediaInfo>();
+    mediaInfo_->tracks.resize(1);
+    mediaInfo_->tracks[0].Insert<Tag::TRACK_ID>(0);
 }
 
 int32_t HiPlayerImpl::SetObs(const std::weak_ptr<IPlayerEngineObs>& obs)
