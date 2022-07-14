@@ -18,6 +18,7 @@ source_set("std_engine_factory") {
       "//foundation/multimedia/histreamer/engine",
       "//foundation/multimedia/media_standard/services/services/engine_intf",
       "//base/startup/syspara_lite/interfaces/innerkits/native/syspara/include",
+      "//foundation/multimedia/media_standard/services/utils/include",
     ]
     public_deps = [
       "//base/startup/syspara_lite/interfaces/innerkits/native/syspara:syspara",
