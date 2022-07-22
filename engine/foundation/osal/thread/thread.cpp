@@ -46,7 +46,10 @@ Thread& Thread::operator=(Thread&& other) noexcept
 Thread::~Thread() noexcept
 {
     if (state_) {
-        pthread_join(id_, nullptr);
+        int retThread = pthread_join(id_, nullptr);
+        if (retThread != 0) {
+            MEDIA_LOG_D("~Thread pthread_join failed " PUBLIC_LOG_D32 , retThread);
+        }
     }
 }
 
