@@ -102,6 +102,7 @@ private:
     uint32_t channels_ {2}; // 2: STEREO
     uint32_t sampleRate_ {0};
     uint32_t samplesPerFrame_ {0};
+    uint32_t bitsPerSample_ {0};
     uint64_t channelLayout_ {0};
     AudioSampleFormat audioFormat_ {AudioSampleFormat::NONE};
     std::shared_ptr<SwrContext> swrCtx_ {nullptr};

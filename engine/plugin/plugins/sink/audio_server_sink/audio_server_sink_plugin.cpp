@@ -272,7 +272,7 @@ Status AudioServerSinkPlugin::Prepare()
             return Status::ERROR_UNKNOWN;
         }
     }
-    if (needReformat_) {
+    if (needReformat_ && bitsPerSample_) != 24) { // 24
         auto resampleSize = av_samples_get_buffer_size(nullptr, channels_, samplesPerFrame_, reFfDestFmt_, 0);
         resampleCache_ .reserve(resampleSize);
         resampleChannelAddr_.reserve(channels_);
@@ -512,6 +512,11 @@ Status AudioServerSinkPlugin::SetParameter(Tag tag, const ValueType& para)
                 "SAMPLE_PER_FRAME type should be uint32_t");
             samplesPerFrame_ = Plugin::AnyCast<uint32_t>(para);
             break;
+        case Tag::BITS_PER_CODED_SAMPLE: {
+            RETURN_ERROR_IF_CHECK_ERROR(uint32_t);
+            bitsPerSample_ = Plugin::AnyCast<uint32_t>(value);
+            break;
+        }
         case Tag::MEDIA_SEEKABLE:
             FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(Seekable)), Status::ERROR_MISMATCHED_TYPE,
                                  "MEDIA_SEEKABLE type should be Seekable");
@@ -594,22 +599,29 @@ Status AudioServerSinkPlugin::Write(const std::shared_ptr<Buffer>& input)
     auto* buffer = const_cast<uint8_t *>(mem->GetReadOnlyData());
     size_t length = mem->GetSize();
     if (needReformat_ && length > 0) {
-        size_t lineSize = mem->GetSize() / channels_;
-        std::vector<const uint8_t*> tmpInput(channels_);
-        tmpInput[0] = mem->GetReadOnlyData();
-        if (av_sample_fmt_is_planar(reSrcFfFmt_)) {
-            for (size_t i = 1; i < channels_; ++i) {
-                tmpInput[i] = tmpInput[i-1] + lineSize;
+        if (bitsPerSample_ != 24) { // 24
+            size_t lineSize = mem->GetSize() / channels_;
+            std::vector<const uint8_t*> tmpInput(channels_);
+            tmpInput[0] = mem->GetReadOnlyData();
+            if (av_sample_fmt_is_planar(reSrcFfFmt_)) {
+                for (size_t i = 1; i < channels_; ++i) {
+                    tmpInput[i] = tmpInput[i-1] + lineSize;
+                }
             }
-        }
-        auto samples = lineSize / av_get_bytes_per_sample(reSrcFfFmt_);
-        auto res = swr_convert(swrCtx_.get(), resampleChannelAddr_.data(), samples, tmpInput.data(), samples);
-        if (res < 0) {
-            MEDIA_LOG_E("resample input failed");
-            length = 0;
+            auto samples = lineSize / av_get_bytes_per_sample(reSrcFfFmt_);
+            auto res = swr_convert(swrCtx_.get(), resampleChannelAddr_.data(), samples, tmpInput.data(), samples);
+            if (res < 0) {
+                MEDIA_LOG_E("resample input failed");
+                length = 0;
+            } else {
+                buffer = resampleCache_.data();
+                length = res * av_get_bytes_per_sample(reFfDestFmt_) * channels_;
+            }
         } else {
-            buffer = resampleCache_.data();
-            length = res * av_get_bytes_per_sample(reFfDestFmt_) * channels_;
+            for (int i = 0; i < length / 3; i++) {
+                memcpy_s(buffer + i * 2, 2, buffer + i * 3 + 1, 2); // 2 3 1
+            }
+            length = length / 3 * 2;  // 3 2
         }
     }
     MEDIA_LOG_DD("write data size " PUBLIC_LOG_ZU, length);
