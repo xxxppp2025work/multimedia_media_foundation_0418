@@ -134,6 +134,7 @@ private:
     AudioChannelLayout channelLayout_ {};
     uint32_t channels_ {};
     uint32_t samplesPerFrame_ {};
+    uint32_t bitsPerSample_ {0};
     uint32_t sampleRate_ {};
     int64_t bitRate_ {0};
     int32_t appPid_ {0};
