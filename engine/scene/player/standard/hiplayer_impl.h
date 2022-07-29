@@ -56,6 +56,7 @@ public:
     HiPlayerImpl& operator=(const HiPlayerImpl& other) = delete;
     ErrorCode Init();
     // interface from PlayerInterface
+    int32_t SetRtspLatency(const uint32_t latency) override;
     int32_t SetSource(const std::string& uri) override;
     int32_t SetSource(const std::shared_ptr<IMediaDataSource>& dataSrc) override;
     int32_t Prepare() override;
