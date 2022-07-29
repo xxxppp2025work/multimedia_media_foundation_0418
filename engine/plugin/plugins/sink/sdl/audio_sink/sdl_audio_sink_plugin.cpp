@@ -156,7 +156,7 @@ Status SdlAudioSinkPlugin::Prepare()
         return Status::ERROR_UNKNOWN;
     }
 
-    if (needResample_) {
+    if (needResample_ && bitsPerSample_ != 24) { // 24
         auto destFrameSize = av_samples_get_buffer_size(nullptr, channels_, samplesPerFrame_, reFfDestFmt_, 0);
         resampleCache_.reserve(destFrameSize);
         resampleChannelAddr_.reserve(channels_);
@@ -246,16 +246,14 @@ Status SdlAudioSinkPlugin::SetParameter(Tag tag, const ValueType& value)
             MEDIA_LOG_D("Set outputChannels: " PUBLIC_LOG_U32, channels_);
             break;
         }
-        case Tag::AUDIO_SAMPLE_RATE: {
+        case Tag::AUDIO_SAMPLE_RATE:
             RETURN_ERROR_IF_CHECK_ERROR(uint32_t);
             sampleRate_ = Plugin::AnyCast<uint32_t>(value);
             break;
-        }
-        case Tag::AUDIO_SAMPLE_PER_FRAME: {
+        case Tag::AUDIO_SAMPLE_PER_FRAME:
             RETURN_ERROR_IF_CHECK_ERROR(uint32_t);
             samplesPerFrame_ = Plugin::AnyCast<uint32_t>(value);
             break;
-        }
         case Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT: {
             RETURN_ERROR_IF_CHECK_ERROR(AudioChannelLayout);
             auto chanLayout = Plugin::AnyCast<AudioChannelLayout>(value);
@@ -267,11 +265,14 @@ Status SdlAudioSinkPlugin::SetParameter(Tag tag, const ValueType& value)
             MEDIA_LOG_D("Set outputChannelLayout: " PUBLIC_LOG_U64, channelLayout_);
             break;
         }
-        case Tag::AUDIO_SAMPLE_FORMAT: {
+        case Tag::AUDIO_SAMPLE_FORMAT:
             RETURN_ERROR_IF_CHECK_ERROR(AudioSampleFormat);
             audioFormat_ = Plugin::AnyCast<AudioSampleFormat>(value);
             break;
-        }
+        case Tag::BITS_PER_CODED_SAMPLE:
+            RETURN_ERROR_IF_CHECK_ERROR(uint32_t);
+            bitsPerSample_ = Plugin::AnyCast<uint32_t>(value);
+            break;
         default: {
             MEDIA_LOG_W("receive one parameter with unconcern key: " PUBLIC_LOG_S, Pipeline::Tag2String(tag));
             break;
@@ -365,22 +366,25 @@ Status SdlAudioSinkPlugin::GetFrameCount(uint32_t& count)
 Status SdlAudioSinkPlugin::Write(const std::shared_ptr<Buffer>& inputInfo)
 {
     MEDIA_LOG_DD("SdlSink Write begin");
-    if (inputInfo == nullptr || inputInfo->IsEmpty()) {
-        return Status::OK;
-    }
+    FALSE_RETURN_V_MSG_W(inputInfo != nullptr && !inputInfo->IsEmpty(), Status::OK, "Receive empty buffer.");
     auto mem = inputInfo->GetMemory();
     auto* buffer = const_cast<uint8_t*>(mem->GetReadOnlyData());
     size_t length = mem->GetSize();
-    if (needResample_) {
-        size_t lineSize = mem->GetSize() / channels_;
+    if (needResample_ && bitsPerSample_ == 24) {  // 24
+        length /= 3;
+        for (size_t i = 0; i < length; i++) {
+            memcpy_s(buffer + i * 2, 2, buffer + i * 3 + 1, 2); // 2 3 1
+        }
+        length *= 2;  // 2
+    } else if (needResample_) {
+        size_t lineSize = length / channels_;
         std::vector<const uint8_t*> tmpInput(channels_);
-        tmpInput[0] = mem->GetReadOnlyData();
         if (av_sample_fmt_is_planar(reSrcFfFmt_)) {
             for (int i = 1; i < channels_; ++i) {
                 tmpInput[i] = tmpInput[i-1] + lineSize;
             }
         }
-        auto samples = lineSize / av_get_bytes_per_sample(reSrcFfFmt_);
+        auto samples = lineSize / av_get_bytes_per_sample(reFfDestFmt_);
         auto res = swr_convert(swrCtx_.get(), resampleChannelAddr_.data(), samples, tmpInput.data(), samples);
         if (res < 0) {
             MEDIA_LOG_E("resample input failed");

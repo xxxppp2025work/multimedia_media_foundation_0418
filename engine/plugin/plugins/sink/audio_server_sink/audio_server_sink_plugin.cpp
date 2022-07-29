@@ -272,7 +272,7 @@ Status AudioServerSinkPlugin::Prepare()
             return Status::ERROR_UNKNOWN;
         }
     }
-    if (needReformat_) {
+    if (needReformat_ && bitsPerSample_ != 24) { // 24
         auto resampleSize = av_samples_get_buffer_size(nullptr, channels_, samplesPerFrame_, reFfDestFmt_, 0);
         resampleCache_ .reserve(resampleSize);
         resampleChannelAddr_.reserve(channels_);
@@ -475,56 +475,56 @@ bool AudioServerSinkPlugin::AssignSampleFmtIfSupported(Plugin::AudioSampleFormat
 Status AudioServerSinkPlugin::SetParameter(Tag tag, const ValueType& para)
 {
     MEDIA_LOG_I("SetParameter entered, key: " PUBLIC_LOG_S, Pipeline::Tag2String(tag));
+#define RETURN_ERROR_IF_CHECK_ERROR(typenames)                                                                         \
+    if (!para.SameTypeWith(typeid(typenames))) {                                                                       \
+        return Status::ERROR_MISMATCHED_TYPE;                                                                          \
+    }
     switch (tag) {
         case Tag::AUDIO_SAMPLE_RATE:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(uint32_t)), Status::ERROR_MISMATCHED_TYPE,
-                "sample rate type should be uint32_t");
+            RETURN_ERROR_IF_CHECK_ERROR(uint32_t);
             FALSE_RETURN_V_MSG_E(AssignSampleRateIfSupported(Plugin::AnyCast<uint32_t>(para)),
                 Status::ERROR_INVALID_PARAMETER, "sampleRate isn't supported");
             break;
         case Tag::AUDIO_OUTPUT_CHANNELS:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(uint32_t)), Status::ERROR_MISMATCHED_TYPE,
-                "channels type should be uint32_t");
+            RETURN_ERROR_IF_CHECK_ERROR(uint32_t);
             channels_ = Plugin::AnyCast<uint32_t>(para);
             MEDIA_LOG_I("Set outputChannels: " PUBLIC_LOG_U32, channels_);
             FALSE_RETURN_V_MSG_E(AssignChannelNumIfSupported(channels_), Status::ERROR_INVALID_PARAMETER,
                 "channel isn't supported");
             break;
         case Tag::MEDIA_BITRATE:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(int64_t)), Status::ERROR_MISMATCHED_TYPE,
-                "bit rate type should be int64_t");
+            RETURN_ERROR_IF_CHECK_ERROR(int64_t);
             bitRate_ = Plugin::AnyCast<int64_t>(para);
             break;
         case Tag::AUDIO_SAMPLE_FORMAT:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(AudioSampleFormat)), Status::ERROR_MISMATCHED_TYPE,
-                "AudioSampleFormat type should be AudioSampleFormat");
+            RETURN_ERROR_IF_CHECK_ERROR(AudioSampleFormat);
             FALSE_RETURN_V_MSG_E(AssignSampleFmtIfSupported(Plugin::AnyCast<AudioSampleFormat>(para)),
                 Status::ERROR_INVALID_PARAMETER, "sampleFmt isn't supported by audio renderer or resample lib");
             break;
         case Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(AudioChannelLayout)), Status::ERROR_MISMATCHED_TYPE,
-                "channel layout type should be AudioChannelLayout");
+            RETURN_ERROR_IF_CHECK_ERROR(AudioChannelLayout);
             channelLayout_ = Plugin::AnyCast<AudioChannelLayout>(para);
             MEDIA_LOG_I("Set outputChannelLayout: " PUBLIC_LOG_U64, channelLayout_);
             break;
         case Tag::AUDIO_SAMPLE_PER_FRAME:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(uint32_t)), Status::ERROR_MISMATCHED_TYPE,
-                "SAMPLE_PER_FRAME type should be uint32_t");
+            RETURN_ERROR_IF_CHECK_ERROR(uint32_t);
             samplesPerFrame_ = Plugin::AnyCast<uint32_t>(para);
             break;
+        case Tag::BITS_PER_CODED_SAMPLE: {
+            RETURN_ERROR_IF_CHECK_ERROR(uint32_t);
+            bitsPerSample_ = Plugin::AnyCast<uint32_t>(para);
+            break;
+        }
         case Tag::MEDIA_SEEKABLE:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(Seekable)), Status::ERROR_MISMATCHED_TYPE,
-                                 "MEDIA_SEEKABLE type should be Seekable");
+            RETURN_ERROR_IF_CHECK_ERROR(Seekable);
             seekable_ = Plugin::AnyCast<Plugin::Seekable>(para);
             break;
         case Tag::APP_PID:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(int32_t)), Status::ERROR_MISMATCHED_TYPE,
-                "APP_PID type should be int32_t");
+            RETURN_ERROR_IF_CHECK_ERROR(int32_t);
             appPid_ = Plugin::AnyCast<int32_t>(para);
             break;
         case Tag::APP_UID:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(int32_t)), Status::ERROR_MISMATCHED_TYPE,
-                "APP_UID type should be int32_t");
+            RETURN_ERROR_IF_CHECK_ERROR(int32_t);
             appUid_ = Plugin::AnyCast<int32_t>(para);
             break;
         default:
@@ -593,8 +593,14 @@ Status AudioServerSinkPlugin::Write(const std::shared_ptr<Buffer>& input)
     auto mem = input->GetMemory();
     auto* buffer = const_cast<uint8_t *>(mem->GetReadOnlyData());
     size_t length = mem->GetSize();
-    if (needReformat_ && length > 0) {
-        size_t lineSize = mem->GetSize() / channels_;
+    if (needReformat_ && length > 0 && bitsPerSample_ == 24) { // 24
+        length /= 3;  // 3
+        for (size_t i = 0; i < length; i++) {
+            memcpy_s(buffer + i * 2, 2, buffer + i * 3 + 1, 2); // 2 3 1
+        }
+        length *= 2;  // 2
+    } else if (needReformat_ && length > 0) {
+        size_t lineSize = length / channels_;
         std::vector<const uint8_t*> tmpInput(channels_);
         tmpInput[0] = mem->GetReadOnlyData();
         if (av_sample_fmt_is_planar(reSrcFfFmt_)) {
@@ -622,7 +628,6 @@ Status AudioServerSinkPlugin::Write(const std::shared_ptr<Buffer>& input)
     FALSE_RETURN_V(audioRenderer_ != nullptr, Status::ERROR_WRONG_STATE);
     for (; length > 0;) {
         ret = audioRenderer_->Write(buffer, length);
-        MEDIA_LOG_DD("written data size " PUBLIC_LOG_D32, ret);
         if (ret < 0) {
             MEDIA_LOG_E("Write data error ret is: " PUBLIC_LOG_D32, ret);
             break;
@@ -631,6 +636,7 @@ Status AudioServerSinkPlugin::Write(const std::shared_ptr<Buffer>& input)
         }
         buffer += ret;
         length -= ret;
+        MEDIA_LOG_DD("written data size " PUBLIC_LOG_D32, ret);
     }
     return ret >= 0 ? Status::OK : Status::ERROR_UNKNOWN;
 }
