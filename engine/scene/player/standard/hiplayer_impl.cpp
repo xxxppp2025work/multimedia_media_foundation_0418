@@ -106,6 +106,12 @@ ErrorCode HiPlayerImpl::Init()
     return ret;
 }
 
+int32_t HiPlayerImpl::SetRtspLatency(const uint32_t latency)
+{
+    MEDIA_LOG_W("SetRtspLatency is temporarily not supported!");
+    return TransErrorCode(ErrorCode::ERROR_UNIMPLEMENTED);
+}
+
 int32_t HiPlayerImpl::SetSource(const std::string& uri)
 {
     PROFILE_BEGIN("SetSource begin");
