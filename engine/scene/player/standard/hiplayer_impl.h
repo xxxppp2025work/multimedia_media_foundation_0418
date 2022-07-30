@@ -76,8 +76,10 @@ public:
     int32_t SetPlaybackSpeed(PlaybackRateMode mode) override;
     int32_t GetPlaybackSpeed(PlaybackRateMode& mode) override;
 
-    int32_t GetVideoTrackInfo(std::vector<Format>& videoTrack) override;
-    int32_t GetAudioTrackInfo(std::vector<Format>& audioTrack) override;
+    int32_t SetCachedSizeLimit(int32_t size) override;
+    int32_t SetCachedDurationLimit(int32_t duration) override;
+    int32_t GetCachedSizeLimit() override;
+    int32_t GetCachedDurationLimit() override;
     int32_t GetVideoWidth() override;
     int32_t GetVideoHeight() override;
 

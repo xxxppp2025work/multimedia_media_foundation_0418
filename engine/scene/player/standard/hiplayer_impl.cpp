@@ -392,6 +392,25 @@ int32_t HiPlayerImpl::GetAudioTrackInfo(std::vector<Format>& audioTrack)
     return TransErrorCode(ErrorCode::SUCCESS);
 }
 
+int32_t HiPlayerImpl::SetCachedSizeLimit(int32_t size)
+{
+    (void) size;
+    return MSERR_OK;
+}
+int32_t HiPlayerImpl::SetCachedDurationLimit(int32_t duration)
+{
+    (void) duration;
+    return MSERR_OK;
+}
+int32_t HiPlayerImpl::GetCachedSizeLimit()
+{
+    return 0;
+}
+int32_t HiPlayerImpl::GetCachedDurationLimit()
+{
+    return 0;
+}
+
 int32_t HiPlayerImpl::GetVideoWidth()
 {
     MEDIA_LOG_I("GetVideoWidth entered.");
