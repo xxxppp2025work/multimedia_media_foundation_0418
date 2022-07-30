@@ -392,6 +392,16 @@ int32_t HiPlayerImpl::GetAudioTrackInfo(std::vector<Format>& audioTrack)
     return TransErrorCode(ErrorCode::SUCCESS);
 }
 
+int32_t HiPlayerImpl::SetTrackIndex(int32_t index)
+{
+    (void) index;
+    return MSERR_OK;
+}
+int32_t HiPlayerImpl::GetSelectedTrack(std::vector<int32_t> &trackIndex)
+{
+    (void) trackIndex;
+    return MSERR_OK;
+}
 int32_t HiPlayerImpl::GetVideoWidth()
 {
     MEDIA_LOG_I("GetVideoWidth entered.");
