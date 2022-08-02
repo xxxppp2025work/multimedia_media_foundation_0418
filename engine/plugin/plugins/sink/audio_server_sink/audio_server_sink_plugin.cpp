@@ -23,6 +23,7 @@
 #include "foundation/osal/thread/scoped_lock.h"
 #include "foundation/osal/utils/util.h"
 #include "plugin/common/plugin_time.h"
+#include "plugin/interface/plugin_base.h"
 #include "utils/constants.h"
 #include "pipeline/core/plugin_attr_desc.h"
 
@@ -30,6 +31,7 @@ namespace {
 using namespace OHOS::Media::Plugin;
 constexpr uint32_t DEFAULT_OUTPUT_CHANNELS = 2;
 constexpr AudioChannelLayout DEFAULT_OUTPUT_CHANNEL_LAYOUT = AudioChannelLayout::STEREO;
+Callback* callback_ {nullptr};
 class AudioRendererCallbackImpl : public OHOS::AudioStandard::AudioRendererCallback {
 public:
     explicit AudioRendererCallbackImpl(bool &isPaused) : isPaused_(isPaused) {}
@@ -40,6 +42,8 @@ private:
             switch (interruptEvent.hintType) {
                 case OHOS::AudioStandard::INTERRUPT_HINT_PAUSE:
                     isPaused_ = true;
+                    MEDIA_LOG_I("Send audio pause event,  " PUBLIC_LOG_F, isPaused_);
+                    callback_->OnEvent({PluginEventType::PAUSE, {isPaused_}, "audiofocus"});
                     break;
                 default:
                     isPaused_ = false;
@@ -50,6 +54,11 @@ private:
     void OnStateChange(const OHOS::AudioStandard::RendererState state) {}
     bool isPaused_ {false};
 };
+Status AudioServerSinkPlugin::SetCallback(Callback* cb)
+{
+    callback_ = cb;
+    return Status::OK;
+}
 const std::pair<OHOS::AudioStandard::AudioSamplingRate, uint32_t> g_auSampleRateMap[] = {
     {OHOS::AudioStandard::SAMPLE_RATE_8000, 8000},
     {OHOS::AudioStandard::SAMPLE_RATE_11025, 11025},
@@ -195,6 +204,11 @@ namespace Media {
 namespace Plugin {
 namespace AuSrSinkPlugin {
 using namespace OHOS::Media::Plugin;
+    Status AudioServerSinkPlugin::SetCallback(Callback* cb)
+    {
+        callback_ = cb;
+        return Status::OK;
+    }
 
 AudioServerSinkPlugin::AudioServerSinkPlugin(std::string name)
     : Plugin::AudioSinkPlugin(std::move(name)), audioRenderer_(nullptr)

@@ -458,6 +458,16 @@ void HiPlayerImpl::OnEvent(const Event& event)
             }
             break;
         }
+        case EventType::EVENT_AUDIO_PAUSE: {
+            Plugin::PluginEvent pluginEvent = Plugin::AnyCast<Plugin::PluginEvent>(event.param);
+            Format format;
+            if (pluginEvent.type == Plugin::PluginEventType::PAUSE)
+                fsm_.SendEventAsync(Intent::PAUSE, event.param);{
+                callbackLooper_.OnInfo(INFO_TYPE_STATE_CHANGE, pipelineStates_, format);
+                MEDIA_LOG_I("Receive AUDIO_PAUSE, type:  " PUBLIC_LOG_D32, CppExt::to_underlying(pluginEvent.type));
+            }
+            break;
+        }
         default:
             MEDIA_LOG_E("Unknown event(" PUBLIC_LOG_U32 ")", event.type);
     }
