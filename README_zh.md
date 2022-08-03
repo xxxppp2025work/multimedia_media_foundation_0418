@@ -17,9 +17,9 @@ HiStreamer是一个轻量级的媒体引擎组件，提供播放、录制等场�
 
 ## 逻辑架构<a name="section_histreamer_arch"></a>
 HiStreamer作为媒体引擎，向上对接player_framework(standard设备上)或者media_lite(mini/small设备上)，再对外提供应用API。它内部分为三层：
-- 应用场景封装层: 比如HiPlayer, HiRecorder。
+- 应用场景封装层: 比如HiPlayer和HiRecorder。
 - Pipeline框架层: 包括Pipeline框架，各个Filter节点实现。
-- 插件层: 包括插件框架，各种插件。
+- 插件层: 包括插件框架和各种插件。
 
 ![逻辑架构图](images/histreamer_architecture.png)
 
