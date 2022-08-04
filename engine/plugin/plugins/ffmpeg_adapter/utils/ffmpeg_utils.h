@@ -115,13 +115,20 @@ struct ResamplePara {
     AVSampleFormat srcFfFmt_ {AV_SAMPLE_FMT_NONE};
     AVSampleFormat destFmt_ {AV_SAMPLE_FMT_S16};
 };
-
+enum class ResampleType {
+    PLAYBACK,
+    RECORDING
+};
 class Resample {
 public:
-    Status Init(const ResamplePara& resamplePara);
+    Status Init(const ResamplePara& resamplePara, ResampleType resampleType = ResampleType::PLAYBACK);
     Status Convert(uint8_t*& destBuffer, size_t& destLength, uint8_t*& srcBuffer, const size_t& srcLength);
 private:
+    Status ConvertPlayback(uint8_t*& destBuffer, size_t& destLength, uint8_t*& srcBuffer, const size_t& srcLength);
+    Status ConvertRecording(uint8_t*& destBuffer, size_t& destLength, uint8_t*& srcBuffer, const size_t& srcLength);
+    std::vector<const uint8_t*> GetInputData(uint8_t*& srcBuffer, const size_t& srcLength) const;
     ResamplePara resamplePara_ {};
+    ResampleType resampleType_ {ResampleType::PLAYBACK};
     std::vector<uint8_t> resampleCache_ {};
     std::vector<uint8_t*> resampleChannelAddr_ {};
     std::shared_ptr<SwrContext> swrCtx_ {nullptr};
