@@ -34,7 +34,7 @@ using namespace VidSurfaceSinkPlugin;
 constexpr uint32_t DEFAULT_WIDTH = 640;
 constexpr uint32_t DEFAULT_HEIGHT = 480;
 constexpr uint32_t DEFAULT_BUFFER_NUM = 25;
-constexpr int32_t DEFAULT_STRIDE_ALIGN = 8;
+constexpr int32_t DEFAULT_STRIDE_ALIGN = 16;
 
 std::shared_ptr<VideoSinkPlugin> VideoSinkPluginCreator(const std::string& name)
 {
@@ -170,8 +170,8 @@ Status SurfaceSinkPlugin::Prepare()
         // need to convert pixel format when write
         needConvFormat = true;
     }
-    int32_t usage = HBM_USE_CPU_READ | HBM_USE_CPU_WRITE | HBM_USE_MEM_DMA;
-    mAllocator_->Config(static_cast<int32_t>(width_), static_cast<int32_t>(height_), usage, surfaceFmt,
+    int32_t usage = HBM_USE_CPU_READ | HBM_USE_CPU_WRITE | HBM_USE_MEM_DMA; // AlignUp(width_, 16);
+    mAllocator_->Config(static_cast<int32_t>(AlignUp(width_, 16)), static_cast<int32_t>(height_), usage, PixelFormat::PIXEL_FMT_YCBCR_420_SP,
                         DEFAULT_STRIDE_ALIGN, 0);
     MEDIA_LOG_D("Prepare success");
     return Status::OK;
