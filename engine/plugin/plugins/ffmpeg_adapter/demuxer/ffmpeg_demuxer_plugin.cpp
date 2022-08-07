@@ -251,16 +251,78 @@ bool FFmpegDemuxerPlugin::ConvertAVPacketToFrameInfo(const AVStream& avStream, c
             return false;
         }
         frameSize = pkt.size;
+        if (avStream.codecpar->codec_id == AV_CODEC_ID_H264) { // convert AVCC to Annex-B
+            if (!sendSpsPps_) {
+                GetExtraData(pkt);
+                addToHead_ = false;
+            }
+            ConvertLengthToStartCode(pkt);
+        }
     } else {
         MEDIA_LOG_W("unsupported codec type: " PUBLIC_LOG_D32, static_cast<int32_t>(avStream.codecpar->codec_type));
         return false;
     }
-    auto data = frameInfo.AllocMemory(allocator_, frameSize);
+    auto data = frameInfo.AllocMemory(allocator_, frameSize + extraDataSize_);
     if (data) {
-        size_t writeSize = data->Write(pkt.data, frameSize);
-        FALSE_LOG_MSG(writeSize == static_cast<size_t>(frameSize), "Copy data failed.");
+        size_t writeSize = 0;
+        if (!addToHead_) {
+            writeSize = data->Write(&extraDataBuffer_[0], extraDataSize_);
+            writeSize += data->Write(pkt.data, frameSize, extraDataSize_);
+            FALSE_LOG_MSG(writeSize == static_cast<size_t>(frameSize + extraDataSize_), "Copy data failed.");
+            addToHead_ = true;
+            extraDataSize_ = 0;
+        } else {
+            writeSize += data->Write(pkt.data, frameSize, extraDataSize_);
+            FALSE_LOG_MSG(writeSize == static_cast<size_t>(frameSize), "Copy data failed.");
+        }
     }
     return data != nullptr;
+}
+
+void FFmpegDemuxerPlugin::GetExtraData(const AVPacket& pkt)
+{
+    std::vector<uint8_t> startCode {0, 0, 0, 1};
+    int spsLength = 0;
+    int ppsLength = 0;
+
+    // extradata 数据指针，方便操作取其指针
+    uint8_t *ex = formatContext_.get()->streams[AVMEDIA_TYPE_VIDEO]->codecpar->extradata;
+
+    // extradata;第6字节后5位表示SPS个数，通常为1，这里就省略判断处理，严谨期间还是要判断
+    // 直接 取第7 8 俩字节作为SPS长度
+    spsLength = (ex[6] << 8) | ex[7];
+    MEDIA_LOG_D("spsLength: " PUBLIC_LOG_D32, spsLength);
+
+    // ex[8+spsLength]表示PPS个数，通常为1，这里就省略判断处理
+    // 取接下来两位作为PPS长度
+    ppsLength = (ex[8 + spsLength + 1] << 8) | ex[8 + spsLength + 2];
+    extraDataBuffer_.reserve(spsLength + ppsLength + 8);
+    extraDataBuffer_.assign(spsLength + ppsLength + 8, 0);
+
+    memcpy_s(&extraDataBuffer_[0], 4, &startCode[0], 4); // SPS data
+    memcpy_s(&extraDataBuffer_[0] + 4, spsLength, ex + 8, spsLength);
+    memcpy_s(&extraDataBuffer_[0] + spsLength + 4, 4, &startCode[0], 4); // PPS data
+    memcpy_s(&extraDataBuffer_[0] + spsLength + 8, ppsLength, ex + 8 + spsLength + 2 + 1, ppsLength);
+
+    sendSpsPps_ = true;
+    extraDataSize_ = extraDataBuffer_.size();
+}
+
+void FFmpegDemuxerPlugin::ConvertLengthToStartCode(const AVPacket& pkt)
+{
+    // 处理读到pkt中的数据，_avPacket->data中可能有多个NALU，循环处理
+    uint8_t startCode[4] = {0x00, 0x00, 0x00, 0x01};
+    if ((&pkt)->stream_index == AVMEDIA_TYPE_VIDEO) {
+        int nalLength = 0;
+        uint8_t *data = (&pkt)->data;
+        while (data < (&pkt)->data + (&pkt)->size) {
+            nalLength = (data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3]; // 取前4字节作为nal的长度
+            if (nalLength > 0) {
+                memcpy(data, startCode, 4);  // 拼起始码
+            }
+            data = data + 4 + nalLength; // 处理data中下一个NALU数据
+        }
+    }
 }
 
 Status FFmpegDemuxerPlugin::ReadFrame(Buffer& info, int32_t timeOutMs)
