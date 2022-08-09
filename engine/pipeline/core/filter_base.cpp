@@ -229,7 +229,7 @@ std::string FilterBase::NamePort(const std::string& mime)
 PInPort FilterBase::GetRouteInPort(const std::string& outPortName)
 {
     auto ite = std::find_if(routeMap_.begin(), routeMap_.end(),
-                            [&outPortName](const PairPort& pp) { return outPortName == pp.second; });
+        [&outPortName](const PairPort& pp) { return outPortName == pp.second; });
     if (ite == routeMap_.end()) {
         MEDIA_LOG_W("out port " PUBLIC_LOG_S " has no route map port", outPortName.c_str());
         return nullptr;
