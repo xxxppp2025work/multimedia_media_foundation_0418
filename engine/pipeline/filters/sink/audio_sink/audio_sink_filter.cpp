@@ -58,6 +58,7 @@ void AudioSinkFilter::Init(EventReceiver* receiver, FilterCallback* callback)
 {
     MediaSynchronousSink::Init(receiver, callback);
     outPorts_.clear();
+    plugin_->SetCallback(this);
 }
 
 ErrorCode AudioSinkFilter::SetPluginParameter(Tag tag, const Plugin::ValueType& value)

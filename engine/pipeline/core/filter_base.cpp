@@ -307,6 +307,7 @@ void FilterBase::OnEvent(const Plugin::PluginEvent &event)
             eventReceiver_->OnEvent({name_, EventType::EVENT_PLUGIN_ERROR, event});
         } else {
             eventReceiver_->OnEvent({name_, EventType::EVENT_PLUGIN_EVENT, event});
+            eventReceiver_->OnEvent({name_, EventType::EVENT_AUDIO_PAUSE, event});
         }
     }
 }

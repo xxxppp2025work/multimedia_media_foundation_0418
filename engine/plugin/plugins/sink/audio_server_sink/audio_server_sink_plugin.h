@@ -115,6 +115,7 @@ private:
     bool AssignChannelNumIfSupported(uint32_t channelNum);
     bool AssignSampleFmtIfSupported(AudioSampleFormat sampleFormat);
 
+    Callback* callback_;
     OSAL::Mutex renderMutex_ {};
     std::unique_ptr<AudioStandard::AudioRenderer> audioRenderer_;
     AudioStandard::AudioRendererParams rendererParams_ {};
