@@ -59,7 +59,9 @@
                 "//foundation/multimedia/histreamer:histreamer"
             ],
             "inner_kits": [],
-            "test": []
+            "test": [
+              "//foundation/multimedia/histreamer/test:histreamer_test"
+            ]
         }
     }
 }
