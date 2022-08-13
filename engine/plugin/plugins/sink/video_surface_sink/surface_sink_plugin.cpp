@@ -170,8 +170,9 @@ Status SurfaceSinkPlugin::Prepare()
         // need to convert pixel format when write
         needConvFormat = true;
     }
-    int32_t usage = HBM_USE_CPU_READ | HBM_USE_CPU_WRITE | HBM_USE_MEM_DMA; // AlignUp(width_, 16);
-    mAllocator_->Config(static_cast<int32_t>(AlignUp(width_, 16)), static_cast<int32_t>(height_), usage, PixelFormat::PIXEL_FMT_YCBCR_420_SP,
+    int32_t usage = HBM_USE_CPU_READ | HBM_USE_CPU_WRITE | HBM_USE_MEM_DMA; // AlignUp(width_, 16); PixelFormat::PIXEL_FMT_YCBCR_420_SP
+    surfaceFmt = PixelFormat::PIXEL_FMT_YCBCR_420_SP;
+    mAllocator_->Config(static_cast<int32_t>(width_), static_cast<int32_t>(height_), usage, surfaceFmt,
                         DEFAULT_STRIDE_ALIGN, 0);
     MEDIA_LOG_D("Prepare success");
     return Status::OK;
