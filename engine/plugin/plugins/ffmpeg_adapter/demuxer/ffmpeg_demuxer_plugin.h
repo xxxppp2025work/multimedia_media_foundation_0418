@@ -93,6 +93,13 @@ private:
 
     static int64_t AVSeek(void* opaque, int64_t offset, int whence); // NOLINT: void*
 
+    void ConvertLengthToStartCode(const AVPacket& pkt);
+    void GetExtraData(const AVPacket& pkt);
+
+    std::vector<uint8_t> extraDataBuffer_ {};
+    uint32_t extraDataSize_ {0};
+    bool sendSpsPps_ = false;
+    bool addToHead_ = true;
     double playbackSpeed_ {1.0};
     Seekable seekable_;
     IOContext ioContext_;
