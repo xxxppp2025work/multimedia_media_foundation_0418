@@ -555,15 +555,16 @@ Status HdiAdapter::QueueOutputBuffer(const std::shared_ptr<Plugin::Buffer>& outp
 
 Status HdiAdapter::Flush()
 {
-    MEDIA_LOG_D("Flush begin");
-    isFlush_ = true;
+    MEDIA_LOG_D("HdiAdapter Flush begin");\
     {
         OSAL::ScopedLock l(lockInputBuffers_);
         inBufQue_.clear();
     }
-    outBufQue_.SetActive(true);
     outBufQue_.Clear();
-    MEDIA_LOG_D("flush end");
+    outBufQue_.SetActive(true);
+    codecComp_->SendCommand(codecComp_, OMX_CommandFlush, (uint32_t)PortIndex::PORT_INDEX_INPUT, NULL, 0);
+    codecComp_->SendCommand(codecComp_, OMX_CommandFlush, (uint32_t)PortIndex::PORT_INDEX_OUTPUT, NULL, 0);
+    MEDIA_LOG_D("HdiAdapter Flush end");
     return Status::OK;
 }
 
@@ -876,6 +877,11 @@ void HdiAdapter::HandelEventCmdComplete(OMX_U32 data1, OMX_U32 data2)
     switch (data1) {
         case OMX_CommandStateSet:
             HandelEventStateSet(data2);
+            break;
+        case OMX_CommandFlush:
+            MEDIA_LOG_D("Receive Callback from OMX********");
+            FillAllTheOutBuffer();
+            HandleFrame();
             break;
         default:
             break;
