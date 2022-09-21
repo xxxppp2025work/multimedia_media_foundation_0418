@@ -25,6 +25,7 @@
 #include "utils/constants.h"
 #include "utils/steady_clock.h"
 #include "utils/dump_buffer.h"
+#include "hitrace_meter.h"
 
 namespace OHOS {
 namespace Media {
@@ -267,14 +268,17 @@ bool DemuxerFilter::Configure(const std::string &inPort, const std::shared_ptr<c
 
 ErrorCode DemuxerFilter::SeekTo(int64_t pos, Plugin::SeekMode mode)
 {
+    StartTrace(HITRACE_TAG_ZMEDIA, "DemuxerFilter SeekTo");
     if (!plugin_) {
         MEDIA_LOG_E("SeekTo failed due to no valid plugin");
+        FinishTrace(HITRACE_TAG_ZMEDIA);
         return ErrorCode::ERROR_INVALID_OPERATION;
     }
     auto rtv = TranslatePluginStatus(plugin_->SeekTo(-1, pos, mode));
     if (rtv != ErrorCode::SUCCESS) {
         MEDIA_LOG_E("SeekTo failed with return value: " PUBLIC_LOG_D32, static_cast<int>(rtv));
     }
+    FinishTrace(HITRACE_TAG_ZMEDIA);
     return rtv;
 }
 

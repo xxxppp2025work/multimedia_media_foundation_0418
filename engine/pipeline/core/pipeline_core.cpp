@@ -21,6 +21,7 @@
 #include "foundation/log.h"
 #include "osal/thread/scoped_lock.h"
 #include "utils/steady_clock.h"
+#include "hitrace_meter.h"
 
 namespace OHOS {
 namespace Media {
@@ -168,18 +169,22 @@ ErrorCode PipelineCore::Stop()
 
 void PipelineCore::FlushStart()
 {
+    StartTrace(HITRACE_TAG_ZMEDIA, "Pipeline FlushStart");
     for (auto it = filters_.rbegin(); it != filters_.rend(); ++it) {
         MEDIA_LOG_I("FlushStart for filter: " PUBLIC_LOG_S, (*it)->GetName().c_str());
         (*it)->FlushStart();
     }
+    FinishTrace(HITRACE_TAG_ZMEDIA);
 }
 
 void PipelineCore::FlushEnd()
 {
+    StartTrace(HITRACE_TAG_ZMEDIA, "Pipeline FlushEnd");
     for (auto it = filters_.rbegin(); it != filters_.rend(); ++it) {
         MEDIA_LOG_I("FlushEnd for filter: " PUBLIC_LOG_S, (*it)->GetName().c_str());
         (*it)->FlushEnd();
     }
+    FinishTrace(HITRACE_TAG_ZMEDIA);
 }
 
 FilterState PipelineCore::GetState()
