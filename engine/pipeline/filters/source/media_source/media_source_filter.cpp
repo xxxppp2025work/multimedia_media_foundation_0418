@@ -101,7 +101,7 @@ ErrorCode MediaSourceFilter::SetSource(const std::shared_ptr<MediaSource>& sourc
 
 ErrorCode MediaSourceFilter::InitPlugin(const std::shared_ptr<MediaSource>& source)
 {
-    StartTrace(HITRACE_TAG_ZMEDIA, "InitPlugin");
+    StartTrace(HITRACE_TAG_ZMEDIA, "MediaSourceFilter InitPlugin");
     MEDIA_LOG_D("IN");
     ErrorCode err = TranslatePluginStatus(plugin_->Init());
     if (err != ErrorCode::SUCCESS) {
@@ -239,7 +239,7 @@ void MediaSourceFilter::InitPorts()
 
 void MediaSourceFilter::ActivateMode()
 {
-    StartTrace(HITRACE_TAG_ZMEDIA, "ActivateMode");
+    StartTrace(HITRACE_TAG_ZMEDIA, "MediaSourceFilter ActivateMode");
     MEDIA_LOG_D("IN");
     do {
         if (plugin_) {
@@ -265,7 +265,7 @@ Plugin::Seekable MediaSourceFilter::GetSeekable() const
 
 ErrorCode MediaSourceFilter::DoNegotiate(const std::shared_ptr<MediaSource>& source)
 {
-    StartTrace(HITRACE_TAG_ZMEDIA, "DoNegotiate");
+    StartTrace(HITRACE_TAG_ZMEDIA, "MediaSourceFilter DoNegotiate");
     MEDIA_LOG_D("IN");
     SourceType sourceType = source->GetSourceType();
     std::shared_ptr<Plugin::Meta> meta = std::make_shared<Plugin::Meta>();
@@ -395,7 +395,7 @@ ErrorCode MediaSourceFilter::CreatePlugin(const std::shared_ptr<PluginInfo>& inf
 
 ErrorCode MediaSourceFilter::FindPlugin(const std::shared_ptr<MediaSource>& source)
 {
-    StartTrace(HITRACE_TAG_ZMEDIA, "FindPlugin");
+    StartTrace(HITRACE_TAG_ZMEDIA, "MediaSourceFilter FindPlugin");
     if (!ParseProtocol(source)) {
         MEDIA_LOG_E("Invalid source!");
         return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
