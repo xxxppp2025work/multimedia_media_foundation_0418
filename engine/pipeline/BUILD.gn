@@ -23,6 +23,7 @@ config("histreamer_pipeline_config") {
 }
 
 source_set("histreamer_pipeline") {
+  include_dirs = [ "//base/hiviewdfx/hitrace/interfaces/native/innerkits/include/hitrace_meter" ]
   sources = [
     "core/compatible_check.cpp",
     "core/error_code.cpp",

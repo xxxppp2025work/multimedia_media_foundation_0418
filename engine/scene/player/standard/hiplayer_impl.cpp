@@ -286,9 +286,11 @@ int32_t HiPlayerImpl::Seek(int32_t mSeconds, PlayerSeekMode mode)
     }
     if (audioSource_->GetSeekable() != Plugin::Seekable::SEEKABLE) {
         MEDIA_LOG_E("Seek, invalid operation, audio source is unseekable or invalid");
+        FinishTrace(HITRACE_TAG_ZMEDIA);
         return MSERR_INVALID_OPERATION;
     }
     if (!Plugin::Ms2HstTime(mSeconds, hstTime)) {
+        FinishTrace(HITRACE_TAG_ZMEDIA);
         return TransErrorCode(ErrorCode::ERROR_INVALID_PARAMETER_VALUE);
     }
     auto smode = Transform2SeekMode(mode);
@@ -300,6 +302,7 @@ int32_t HiPlayerImpl::Seek(int32_t mSeconds, PlayerSeekMode mode)
         if (ret != ErrorCode::SUCCESS) {
             seekInProgress_.store(false);
         }
+        FinishTrace(HITRACE_TAG_ZMEDIA);
         return TransErrorCode(ret);
     } else {
         MEDIA_LOG_D("Seek in progress. Record the seek request [" PUBLIC_LOG_D64 "," PUBLIC_LOG_D32 "]",
@@ -555,6 +558,7 @@ ErrorCode HiPlayerImpl::DoReset()
 
 ErrorCode HiPlayerImpl::DoSeek(int64_t hstTime, Plugin::SeekMode mode, bool appTriggered)
 {
+    StartTrace(HITRACE_TAG_ZMEDIA, "Hst player DoSeek");
     if (appTriggered) {
         fsm_.Notify(Intent::SEEK, ErrorCode::SUCCESS);
     }
@@ -594,8 +598,10 @@ ErrorCode HiPlayerImpl::DoSeek(int64_t hstTime, Plugin::SeekMode mode, bool appT
         seekInProgress_.store(false);
     }
     if (appTriggered) {
+        FinishTrace(HITRACE_TAG_ZMEDIA);
         return ErrorCode::ERROR_NO_NOTIFY;
     }
+    FinishTrace(HITRACE_TAG_ZMEDIA);
     return rtv;
 }
 

@@ -23,6 +23,7 @@
 #include "pipeline/core/type_define.h"
 #include "plugin/interface/source_plugin.h"
 #include "plugin/core/plugin_meta.h"
+#include "hitrace_meter.h"
 
 namespace OHOS {
 namespace Media {
@@ -100,13 +101,16 @@ ErrorCode MediaSourceFilter::SetSource(const std::shared_ptr<MediaSource>& sourc
 
 ErrorCode MediaSourceFilter::InitPlugin(const std::shared_ptr<MediaSource>& source)
 {
+    StartTrace(HITRACE_TAG_ZMEDIA, "MediaSourceFilter InitPlugin");
     MEDIA_LOG_D("IN");
     ErrorCode err = TranslatePluginStatus(plugin_->Init());
     if (err != ErrorCode::SUCCESS) {
+        FinishTrace(HITRACE_TAG_ZMEDIA);
         return err;
     }
     plugin_->SetCallback(this);
     pluginAllocator_ = plugin_->GetAllocator();
+    FinishTrace(HITRACE_TAG_ZMEDIA);
     return TranslatePluginStatus(plugin_->SetSource(source));
 }
 
@@ -235,6 +239,7 @@ void MediaSourceFilter::InitPorts()
 
 void MediaSourceFilter::ActivateMode()
 {
+    StartTrace(HITRACE_TAG_ZMEDIA, "MediaSourceFilter ActivateMode");
     MEDIA_LOG_D("IN");
     int32_t retry {0};
     do {
@@ -257,6 +262,7 @@ void MediaSourceFilter::ActivateMode()
         }
         taskPtr_->Start();
     }
+    FinishTrace(HITRACE_TAG_ZMEDIA);
 }
 
 Plugin::Seekable MediaSourceFilter::GetSeekable() const
@@ -266,6 +272,7 @@ Plugin::Seekable MediaSourceFilter::GetSeekable() const
 
 ErrorCode MediaSourceFilter::DoNegotiate(const std::shared_ptr<MediaSource>& source)
 {
+    StartTrace(HITRACE_TAG_ZMEDIA, "MediaSourceFilter DoNegotiate");
     MEDIA_LOG_D("IN");
     SourceType sourceType = source->GetSourceType();
     std::shared_ptr<Plugin::Meta> meta = std::make_shared<Plugin::Meta>();
@@ -288,8 +295,10 @@ ErrorCode MediaSourceFilter::DoNegotiate(const std::shared_ptr<MediaSource>& sou
     if (!GetOutPort(PORT_NAME_DEFAULT)->Negotiate(tmpCap, peerCap, upstreamParams, downstreamParams) ||
         !GetOutPort(PORT_NAME_DEFAULT)->Configure(meta, upstreamParams, downstreamParams)) {
         MEDIA_LOG_E("Negotiate fail!");
+        FinishTrace(HITRACE_TAG_ZMEDIA);
         return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
     }
+    FinishTrace(HITRACE_TAG_ZMEDIA);
     return ErrorCode::SUCCESS;
 }
 
@@ -393,6 +402,7 @@ ErrorCode MediaSourceFilter::CreatePlugin(const std::shared_ptr<PluginInfo>& inf
 
 ErrorCode MediaSourceFilter::FindPlugin(const std::shared_ptr<MediaSource>& source)
 {
+    StartTrace(HITRACE_TAG_ZMEDIA, "MediaSourceFilter FindPlugin");
     if (!ParseProtocol(source)) {
         MEDIA_LOG_E("Invalid source!");
         return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
@@ -414,12 +424,14 @@ ErrorCode MediaSourceFilter::FindPlugin(const std::shared_ptr<MediaSource>& sour
                     CreatePlugin(info, name, pluginManager) == ErrorCode::SUCCESS) {
                     MEDIA_LOG_I("supportProtocol:" PUBLIC_LOG_S " CreatePlugin " PUBLIC_LOG_S " success",
                                 protocol_.c_str(), name_.c_str());
+                    FinishTrace(HITRACE_TAG_ZMEDIA);
                     return ErrorCode::SUCCESS;
                 }
             }
         }
     }
     MEDIA_LOG_I("Cannot find any plugin");
+    FinishTrace(HITRACE_TAG_ZMEDIA);
     return ErrorCode::ERROR_UNSUPPORTED_FORMAT;
 }
 

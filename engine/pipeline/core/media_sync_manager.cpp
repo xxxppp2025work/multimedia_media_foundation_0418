@@ -23,6 +23,7 @@
 #include "foundation/osal/thread/scoped_lock.h"
 #include "plugin/common/plugin_time.h"
 #include "utils/steady_clock.h"
+#include "hitrace_meter.h"
 
 namespace OHOS {
 namespace Media {
@@ -199,11 +200,14 @@ ErrorCode MediaSyncManager::Pause()
 
 ErrorCode MediaSyncManager::Seek(int64_t mediaTime)
 {
+    StartTrace(HITRACE_TAG_ZMEDIA, "MediaSyncManager Seek");
     OSAL::ScopedLock lock(clockMutex_);
     if (minRangeStartOfMediaTime_ == HST_TIME_NONE || maxRangeEndOfMediaTime_ == HST_TIME_NONE) {
+        FinishTrace(HITRACE_TAG_ZMEDIA);
         return ErrorCode::ERROR_INVALID_OPERATION;
     }
     if (mediaTime > maxRangeEndOfMediaTime_ || mediaTime < minRangeStartOfMediaTime_) {
+        FinishTrace(HITRACE_TAG_ZMEDIA);
         return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
     }
     isSeeking_ = true;
@@ -211,6 +215,7 @@ ErrorCode MediaSyncManager::Seek(int64_t mediaTime)
     alreadySetSyncersShouldWait_ = false; // set already as false
     SetAllSyncShouldWaitNoLock(); // all suppliers should sync preroll again after seek
     ResetTimeAnchorNoLock(); // reset the time anchor
+    FinishTrace(HITRACE_TAG_ZMEDIA);
     return ErrorCode::SUCCESS;
 }
 
