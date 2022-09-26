@@ -24,7 +24,16 @@ config("histreamer_presets") {
     "-Wall",
     "-frtti",
     "-fexceptions",
+    "-fvisibility=hidden",
+    "-fvisibility-inlines-hidden",
+    "-flto=full",
   ]
+  ldflags = [
+     "-Wl,-Map=output.map",
+     "-flto=full",
+     "-s",
+  ]
+
   cflags_cc = cflags
   if (multimedia_histreamer_enable_recorder) {
     defines += [ "RECORDER_SUPPORT" ]
