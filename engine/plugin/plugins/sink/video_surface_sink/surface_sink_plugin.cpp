@@ -20,9 +20,9 @@
 #include "surface_sink_plugin.h"
 #include <functional>
 #include <algorithm>
-#include "string_ex.h"
-#include "param_wrapper.h"
-#include "surface_buffer_impl.h"
+//#include "string_ex.h"
+//#include "param_wrapper.h"
+//#include "surface_buffer_impl.h"
 #include "securec.h"
 #include "foundation/log.h"
 #include "utils/constants.h"
@@ -31,10 +31,8 @@
 namespace {
 using namespace OHOS::Media::Plugin;
 using namespace VidSurfaceSinkPlugin;
-constexpr uint32_t DEFAULT_WIDTH = 640;
-constexpr uint32_t DEFAULT_HEIGHT = 480;
 constexpr uint32_t DEFAULT_BUFFER_NUM = 10;
-constexpr int32_t DEFAULT_STRIDE_ALIGN = 8;
+constexpr int32_t DEFAULT_STRIDE_ALIGN = 16;
 
 std::shared_ptr<VideoSinkPlugin> VideoSinkPluginCreator(const std::string& name)
 {
@@ -49,7 +47,7 @@ Status SurfaceSinkRegister(const std::shared_ptr<Register>& reg)
     Capability cap(OHOS::Media::MEDIA_MIME_VIDEO_RAW);
     cap.AppendDiscreteKeys<VideoPixelFormat>(
         Capability::Key::VIDEO_PIXEL_FORMAT,
-        {VideoPixelFormat::RGBA, VideoPixelFormat::NV21});
+        {/*VideoPixelFormat::RGBA, */VideoPixelFormat::NV12});
     definition.inCaps.emplace_back(cap);
     definition.creator = VideoSinkPluginCreator;
     return reg->AddPlugin(definition);
@@ -62,7 +60,7 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace VidSurfaceSinkPlugin {
-static PixelFormat TranslatePixelFormat(const VideoPixelFormat pixelFormat)
+static PixelFormat TranslatePixelFormatToSurface(const VideoPixelFormat pixelFormat)
 {
     PixelFormat surfaceFormat = PixelFormat::PIXEL_FMT_BUTT;
     switch (pixelFormat) {
@@ -108,13 +106,41 @@ static PixelFormat TranslatePixelFormat(const VideoPixelFormat pixelFormat)
     return surfaceFormat;
 }
 
+static VideoPixelFormat TranslatePixelFormatfromSurface(PixelFormat pixelFormat)
+{
+    VideoPixelFormat videoPixelFormat = VideoPixelFormat::UNKNOWN;
+    switch (pixelFormat) {
+        case PixelFormat::PIXEL_FMT_YCBCR_420_P:
+            videoPixelFormat = VideoPixelFormat::YUV420P;
+            break;
+        case PixelFormat::PIXEL_FMT_YUYV_422_PKG:
+            videoPixelFormat = VideoPixelFormat::YUYV422;
+            break;
+        case PixelFormat::PIXEL_FMT_RGBA_8888:
+            videoPixelFormat = VideoPixelFormat::RGBA;
+            break;
+        case PixelFormat::PIXEL_FMT_BGRA_8888:
+            videoPixelFormat = VideoPixelFormat::BGRA;
+            break;
+        case PixelFormat::PIXEL_FMT_YUV_422_I:
+            videoPixelFormat = VideoPixelFormat::YUV422P;
+            break;
+        case PixelFormat::PIXEL_FMT_YCBCR_420_SP:
+            videoPixelFormat = VideoPixelFormat::NV12;
+            break;
+        case PixelFormat::PIXEL_FMT_YCRCB_420_SP:
+            videoPixelFormat = VideoPixelFormat::NV21;
+            break;
+        default:
+            break;
+    }
+    return videoPixelFormat;
+}
+
 SurfaceSinkPlugin::SurfaceSinkPlugin(std::string name)
     : VideoSinkPlugin(std::move(name)),
-      width_(DEFAULT_WIDTH),
-      height_(DEFAULT_HEIGHT),
-      pixelFormat_(VideoPixelFormat::NV21),
       maxSurfaceNum_(DEFAULT_BUFFER_NUM),
-      needConvFormat(false)
+      needConvFormat_(false)
 {
 }
 
@@ -151,28 +177,17 @@ Status SurfaceSinkPlugin::Prepare()
                          Status::ERROR_UNKNOWN, "need surface config first");
     FALSE_RETURN_V_MSG_E(surface_->SetQueueSize(maxSurfaceNum_) == OHOS::SurfaceError::SURFACE_ERROR_OK,
                          Status::ERROR_UNKNOWN, "surface SetQueueSize fail");
-    PixelFormat pluginFmt = TranslatePixelFormat(pixelFormat_);
+    PixelFormat pluginFmt = TranslatePixelFormatToSurface(Ffmpeg::ConvertPixelFormatFromFFmpeg(dstPixelFormat_));
     if (pluginFmt == PixelFormat::PIXEL_FMT_BUTT) {
-        MEDIA_LOG_E("surface can not support pixel format: " PUBLIC_LOG_U32, pixelFormat_);
+        MEDIA_LOG_E("surface can not support pixel format: " PUBLIC_LOG_U32, static_cast<uint32_t>(dstPixelFormat_));
         return Status::ERROR_UNKNOWN;
     }
-    const std::string surfaceFmtStr = "SURFACE_FORMAT";
-    std::string formatStr = surface_->GetUserData(surfaceFmtStr);
-    PixelFormat surfaceFmt;
-    if (formatStr == std::to_string(PixelFormat::PIXEL_FMT_RGBA_8888)) {
-        surfaceFmt = PixelFormat::PIXEL_FMT_RGBA_8888;
-    } else {
-        surfaceFmt = PixelFormat::PIXEL_FMT_YCRCB_420_SP;
-    }
-    if (pluginFmt != surfaceFmt) {
+    if (srcPixelFormat_ != dstPixelFormat_) {
         MEDIA_LOG_D("plugin format: " PUBLIC_LOG_U32 " is diff from surface format: " PUBLIC_LOG_U32,
-                    static_cast<uint32_t>(pluginFmt), static_cast<uint32_t>(surfaceFmt));
+                    static_cast<uint32_t>(srcPixelFormat_), static_cast<uint32_t>(dstPixelFormat_));
         // need to convert pixel format when write
-        needConvFormat = true;
+        needConvFormat_ = true;
     }
-    uint64_t usage = BUFFER_USAGE_CPU_READ | BUFFER_USAGE_CPU_WRITE | BUFFER_USAGE_MEM_DMA;
-    mAllocator_->Config(static_cast<int32_t>(width_), static_cast<int32_t>(height_), usage, surfaceFmt,
-                        DEFAULT_STRIDE_ALIGN, 0);
     MEDIA_LOG_D("Prepare success");
     return Status::OK;
 }
@@ -217,6 +232,11 @@ Status SurfaceSinkPlugin::SetParameter(Tag tag, const ValueType& value)
             if (value.SameTypeWith(typeid(uint32_t))) {
                 width_ = Plugin::AnyCast<uint32_t>(value);
                 MEDIA_LOG_D("width_: " PUBLIC_LOG_U32, width_);
+                if (mAllocator_ && width_ && height_ && dstPixelFormat_ != AVPixelFormat::AV_PIX_FMT_NONE) {
+                    uint64_t usage = BUFFER_USAGE_CPU_READ | BUFFER_USAGE_CPU_WRITE | BUFFER_USAGE_MEM_DMA;
+                    mAllocator_->Config(static_cast<int32_t>(width_), static_cast<int32_t>(height_), usage,
+                                        dstPixelFormat_, DEFAULT_STRIDE_ALIGN, 0);
+                }
             }
             break;
         }
@@ -224,13 +244,23 @@ Status SurfaceSinkPlugin::SetParameter(Tag tag, const ValueType& value)
             if (value.SameTypeWith(typeid(uint32_t))) {
                 height_ = Plugin::AnyCast<uint32_t>(value);
                 MEDIA_LOG_D("height_: " PUBLIC_LOG_U32, height_);
+                if (mAllocator_ && width_ && height_ && dstPixelFormat_ != AVPixelFormat::AV_PIX_FMT_NONE) {
+                    uint64_t usage = BUFFER_USAGE_CPU_READ | BUFFER_USAGE_CPU_WRITE | BUFFER_USAGE_MEM_DMA;
+                    mAllocator_->Config(static_cast<int32_t>(width_), static_cast<int32_t>(height_), usage,
+                                        dstPixelFormat_, DEFAULT_STRIDE_ALIGN, 0);
+                }
             }
             break;
         }
         case Tag::VIDEO_PIXEL_FORMAT: {
             if (value.SameTypeWith(typeid(VideoPixelFormat))) {
-                pixelFormat_ = Plugin::AnyCast<VideoPixelFormat>(value);
-                MEDIA_LOG_D("pixelFormat: " PUBLIC_LOG_U32, static_cast<uint32_t>(pixelFormat_));
+                srcPixelFormat_ = Ffmpeg::ConvertPixelFormatToFFmpeg(Plugin::AnyCast<VideoPixelFormat>(value));
+                MEDIA_LOG_D("pixelFormat: " PUBLIC_LOG_U32, static_cast<uint32_t>(srcPixelFormat_));
+                if (mAllocator_ && width_ && height_ && dstPixelFormat_ != AVPixelFormat::AV_PIX_FMT_NONE) {
+                    uint64_t usage = BUFFER_USAGE_CPU_READ | BUFFER_USAGE_CPU_WRITE | BUFFER_USAGE_MEM_DMA;
+                    mAllocator_->Config(static_cast<int32_t>(width_), static_cast<int32_t>(height_), usage,
+                                        dstPixelFormat_, DEFAULT_STRIDE_ALIGN, 0);
+                }
             }
             break;
         }
@@ -241,7 +271,17 @@ Status SurfaceSinkPlugin::SetParameter(Tag tag, const ValueType& value)
                     MEDIA_LOG_E("surface is null");
                     return Status::ERROR_INVALID_PARAMETER;
                 }
+
+                dstPixelFormat_ = Ffmpeg::ConvertPixelFormatToFFmpeg(TranslatePixelFormatfromSurface(
+                    static_cast<PixelFormat>(std::stoi(surface_->GetUserData("SURFACE_FORMAT")))));
+                MEDIA_LOG_E("Height-Width-Usage[" PUBLIC_LOG_U32 "," PUBLIC_LOG_U32 ","  PUBLIC_LOG_U32 "]",
+                            surface_->GetDefaultHeight(),  surface_->GetDefaultWidth(),  static_cast<uint32_t>(dstPixelFormat_));
                 mAllocator_ = std::make_shared<SurfaceAllocator>(surface_);
+                if (mAllocator_ && width_ && height_ && dstPixelFormat_ != AVPixelFormat::AV_PIX_FMT_NONE) {
+                    uint64_t usage = BUFFER_USAGE_CPU_READ | BUFFER_USAGE_CPU_WRITE | BUFFER_USAGE_MEM_DMA;
+                    mAllocator_->Config(static_cast<int32_t>(width_), static_cast<int32_t>(height_), usage,
+                                        dstPixelFormat_, DEFAULT_STRIDE_ALIGN, 0);
+                }
                 surfaceCond_.NotifyAll();
             }
             break;
@@ -283,16 +323,52 @@ Status SurfaceSinkPlugin::Resume()
     return Status::OK;
 }
 
+bool SurfaceSinkPlugin::IsFormatYUV()
+{
+    auto pixelFmt = Ffmpeg::ConvertPixelFormatFromFFmpeg(srcPixelFormat_);
+    return pixelFmt == VideoPixelFormat::YUV420P;
+}
+
+bool SurfaceSinkPlugin::IsFormatNV()
+{
+    auto pixelFmt = Ffmpeg::ConvertPixelFormatFromFFmpeg(srcPixelFormat_);
+    return pixelFmt == VideoPixelFormat::NV12 || pixelFmt == VideoPixelFormat::NV21;
+}
+
+bool SurfaceSinkPlugin::IsFormatRGB()
+{
+    auto pixelFmt = Ffmpeg::ConvertPixelFormatFromFFmpeg(srcPixelFormat_);
+    switch (pixelFmt) {
+        case VideoPixelFormat::RGBA:
+        case VideoPixelFormat::ARGB:
+        case VideoPixelFormat::ABGR:
+        case VideoPixelFormat::BGRA:
+        case VideoPixelFormat::RGB24:
+        case VideoPixelFormat::BGR24:
+            return true;
+        default:
+            return false;
+    }
+}
+void SurfaceSinkPlugin::GetNVData(uint8_t** data) const
+{
+
+    auto ySize = srcLineSize_[0] * static_cast<int32_t>(AlignUp(height_, 16)); // 16
+    MEDIA_LOG_D("lineSize[0]: " PUBLIC_LOG_D32 ", lineSize[1]: " PUBLIC_LOG_D32 ", ySize: " PUBLIC_LOG_D32,
+                srcLineSize_[0], srcLineSize_[1], ySize);
+    data[1] = data[0] + ySize;
+}
+
+void SurfaceSinkPlugin::GetYUVData(uint8_t** data) const
+{
+    auto ySize = srcLineSize_[0] * static_cast<int32_t>(AlignUp(width_, 16)); // 16
+    auto uvSize = srcLineSize_[1] * static_cast<int32_t>(AlignUp(height_, 16)) / 2; // 2, 16
+    data[1] = data[0] + ySize;
+    data[2] = data[1] + uvSize; // 2
+}
+
 Status SurfaceSinkPlugin::UpdateSurfaceBuffer(sptr<SurfaceBuffer> surfaceBuffer, int32_t fence)
 {
-    FALSE_RETURN_V_MSG_E(surfaceBuffer != nullptr, Status::ERROR_NULL_POINTER, "surfaceBuffer is NULL");
-#ifdef DUMP_RAW_DATA
-    if (dumpFd_ && surfaceBuffer->GetVirAddr()) {
-        std::fwrite(reinterpret_cast<const char*>(surfaceBuffer->GetVirAddr()),
-                    surfaceBuffer->GetSize(), 1, dumpFd_);
-    }
-#endif
-    FALSE_RETURN_V_MSG_E(needConvFormat == false, Status::ERROR_UNIMPLEMENTED, "Need to convert format");
     OHOS::BufferFlushConfig flushConfig = {
         {0, 0, surfaceBuffer->GetWidth(), surfaceBuffer->GetHeight()},
     };
@@ -317,7 +393,70 @@ Status SurfaceSinkPlugin::Write(const std::shared_ptr<Buffer>& inputInfo)
     FALSE_RETURN_V_MSG_E(memory->GetMemoryType() == MemoryType::SURFACE_BUFFER, Status::ERROR_INVALID_PARAMETER,
                          "memory type is not SURFACE_BUFFER");
     std::shared_ptr<SurfaceMemory> surfaceMemory = ReinterpretPointerCast<SurfaceMemory>(memory);
-    auto ret = UpdateSurfaceBuffer(surfaceMemory->GetSurfaceBuffer(), surfaceMemory->GetFlushFence());
+    auto surfaceBuffer = surfaceMemory->GetSurfaceBuffer();
+    FALSE_RETURN_V_MSG_E(surfaceBuffer != nullptr, Status::ERROR_NULL_POINTER, "surfaceBuffer is NULL");
+#ifdef DUMP_RAW_DATA
+    if (dumpFd_ && surfaceBuffer->GetVirAddr()) {
+        std::fwrite(reinterpret_cast<const char*>(surfaceBuffer->GetVirAddr()),
+                    surfaceBuffer->GetSize(), 1, dumpFd_);
+    }
+#endif
+    if (needConvFormat_ || ((surfaceBuffer->GetWidth() != width_) || (surfaceBuffer->GetHeight() != height_))) {
+        MEDIA_LOG_E("WH[" PUBLIC_LOG_U32 "," PUBLIC_LOG_U32 "] change to WH[" PUBLIC_LOG_U32 "," PUBLIC_LOG_U32 "]",
+                    width_, height_, surfaceBuffer->GetWidth(), surfaceBuffer->GetHeight());
+        needConvFormat_ = true;
+    }
+    MEDIA_LOG_E("needConvFormat_[" PUBLIC_LOG_D32 "]", static_cast<int32_t>(needConvFormat_));
+    if (needConvFormat_ && !scale_) {
+        scale_ = std::make_shared<Ffmpeg::Scale>();
+        Ffmpeg::ScalePara scalePara {
+                static_cast<int32_t>(width_),
+                static_cast<int32_t>(height_),
+                srcPixelFormat_,
+                static_cast<int32_t>(width_),
+                static_cast<int32_t>(height_),
+                dstPixelFormat_,
+        };
+        FALSE_RETURN_V_MSG(scale_->Init(scalePara, srcData_, srcLineSize_,
+                                        dstData_, dstLineSize_) == Status::OK, Status::ERROR_UNKNOWN, "Scale init error");
+        for (auto i = 0; srcLineSize_[i] > 0; i++) {
+            MEDIA_LOG_E("srcLineSize_[" PUBLIC_LOG_D32 "]:[" PUBLIC_LOG_D32 "]", i, srcLineSize_[i]);
+        }
+        for (auto i = 0; dstLineSize_[i] > 0; i++) {
+            MEDIA_LOG_E("dstLineSize_[" PUBLIC_LOG_D32 "]:[" PUBLIC_LOG_D32 "]", i, dstLineSize_[i]);
+        }
+    }
+    if (scale_) {
+        auto bufferMem = inputInfo->GetMemory();
+        auto ptr = bufferMem->GetReadOnlyData();
+        srcData_[0] = const_cast<uint8_t*>(ptr);
+        auto stride = surfaceMemory->GetSurfaceBufferStride();
+        MEDIA_LOG_E("stride[" PUBLIC_LOG_U32 "]", stride);
+        if (IsFormatYUV()) {
+            GetYUVData(srcData_);
+            scale_->Convert(srcData_, srcLineSize_, dstData_, dstLineSize_);
+            surfaceMemory->Reset();
+            ftruncate(surfaceBuffer->GetBufferHandle()->fd, 0);
+            surfaceMemory->Write(dstData_[0], dstLineSize_[0] * height_, 0);
+            surfaceBuffer->GetBufferHandle()->width = width_;
+            surfaceBuffer->GetBufferHandle()->height = height_;
+            surfaceBuffer->GetBufferHandle()->stride = dstLineSize_[0] * height_;
+            surfaceBuffer->GetBufferHandle()->size = memory->GetSize();
+        } else if (IsFormatNV()) {
+            GetNVData(srcData_);
+            scale_->Convert(srcData_, srcLineSize_, dstData_, dstLineSize_);
+            surfaceMemory->Reset();
+            ftruncate(surfaceBuffer->GetBufferHandle()->fd, 0);
+            surfaceMemory->Write(dstData_[0], dstLineSize_[0] * height_ * 4, 0);
+            surfaceBuffer->GetBufferHandle()->width = width_;
+            surfaceBuffer->GetBufferHandle()->height = height_;
+            surfaceBuffer->GetBufferHandle()->stride = dstLineSize_[0] * height_ * 4;
+            surfaceBuffer->GetBufferHandle()->size = memory->GetSize();
+        } else {
+            MEDIA_LOG_E("Unsupported pixel format");
+        }
+    }
+    auto ret = UpdateSurfaceBuffer(surfaceBuffer, surfaceMemory->GetFlushFence());
     if (ret != Status::OK) {
         MEDIA_LOG_W("UpdateSurfaceBuffer fail: " PUBLIC_LOG_U32, ret);
     }

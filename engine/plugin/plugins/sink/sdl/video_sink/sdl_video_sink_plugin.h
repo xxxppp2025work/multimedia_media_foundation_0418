@@ -23,6 +23,8 @@
 #include "SDL.h"
 #include "plugin/interface/video_sink_plugin.h"
 #include "plugin/common/plugin_video_tags.h"
+#include "libavutil/pixfmt.h"
+#include "plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
 
 #ifdef DUMP_RAW_DATA
 #include <cstdio>
@@ -71,13 +73,20 @@ private:
 
     uint32_t windowWidth_;
     uint32_t windowHeight_;
-    uint32_t pixelWidth_;
-    uint32_t pixelHeight_;
-    uint32_t pixelFormat_;
+    uint32_t pixelWidth_ {0};
+    uint32_t pixelHeight_ {0};
+
+    bool needScale_ {false};
+    AVPixelFormat srcPixelFormat_ {AVPixelFormat::AV_PIX_FMT_NONE};
+    AVPixelFormat dstPixelFormat_ {AVPixelFormat::AV_PIX_FMT_RGBA};
+    uint8_t* srcData_[AV_NUM_DATA_POINTERS];
+    int32_t srcLineSize_[AV_NUM_DATA_POINTERS];
+    uint8_t* dstData_[AV_NUM_DATA_POINTERS];
+    int32_t dstLineSize_[AV_NUM_DATA_POINTERS];
+    std::shared_ptr<Ffmpeg::Scale> scale_ {nullptr};
 
     std::shared_ptr<SDL_Window> window_ {nullptr};
     std::shared_ptr<SDL_Renderer> renderer_ {nullptr};
-    SDL_RendererInfo rendererInfo_ = {0};
     std::shared_ptr<SDL_Texture> texture_ {nullptr};
     SDL_Rect textureRect_ = {0};
     uint64_t curPts_ = {0};
@@ -94,12 +103,12 @@ private:
     bool IsFormatRGB();
     Status VideoImageDisaplay(const std::shared_ptr<Buffer> &inputInfo);
     bool HandleSdlEvent();
+    void GetNVData(uint8_t** data, int32_t* lineSize, const std::shared_ptr<VideoBufferMeta>& videoMeta) const;
+    void GetYUVData(uint8_t** data, int32_t* lineSize, const std::shared_ptr<VideoBufferMeta>& videoMeta) const;
 
-    int32_t UpdateYUVTexture(const uint8_t **data, int32_t *lineSize, const std::shared_ptr<VideoBufferMeta> &videoMeta,
-                     int32_t ySize, int32_t uvSize) const;
+    int32_t UpdateYUVTexture(uint8_t **data, int32_t *lineSize, const std::shared_ptr<VideoBufferMeta> &videoMeta) const;
 
-    int32_t UpdateNVTexture(const uint8_t **data, int32_t *lineSize, const std::shared_ptr<VideoBufferMeta> &videoMeta,
-                    int32_t ySize, const uint8_t *ptr) const;
+    int32_t UpdateNVTexture(uint8_t **data, int32_t *lineSize, const std::shared_ptr<VideoBufferMeta> &videoMeta) const;
 };
 }
 }

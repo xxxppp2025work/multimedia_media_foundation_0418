@@ -30,6 +30,8 @@
 #include "plugin/common/surface_allocator.h"
 #include "plugin/common/plugin_video_tags.h"
 #include "plugin/interface/video_sink_plugin.h"
+#include "libavutil/pixfmt.h"
+#include "plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
 
 #ifdef DUMP_RAW_DATA
 #include <cstdio>
@@ -79,20 +81,34 @@ private:
     void SetDumpFrameFromSysPara();
     void SetDumpFrameInternalFromSysPara();
     void SetKpiLogFromSysPara();
+
+    bool IsFormatYUV();
+    bool IsFormatNV();
+    bool IsFormatRGB();
+    void GetNVData(uint8_t** data) const;
+    void GetYUVData(uint8_t** data) const;
     Status UpdateSurfaceBuffer(sptr<SurfaceBuffer> surfaceBuffer, int32_t fence);
 
     OSAL::Mutex mutex_ {};
     OSAL::ConditionVariable surfaceCond_;
-    uint32_t width_;
-    uint32_t height_;
-    VideoPixelFormat pixelFormat_;
+    uint32_t width_ {0};
+    uint32_t height_ {0};
+
+    AVPixelFormat srcPixelFormat_ {AVPixelFormat::AV_PIX_FMT_NONE};
+    AVPixelFormat dstPixelFormat_ {AVPixelFormat::AV_PIX_FMT_NONE};
+    uint8_t* srcData_[AV_NUM_DATA_POINTERS];
+    int32_t srcLineSize_[AV_NUM_DATA_POINTERS];
+    uint8_t* dstData_[AV_NUM_DATA_POINTERS];
+    int32_t dstLineSize_[AV_NUM_DATA_POINTERS];
+    std::shared_ptr<Ffmpeg::Scale> scale_ {nullptr};
+
     sptr<Surface> surface_ {nullptr};
     std::shared_ptr<SurfaceAllocator> mAllocator_ {nullptr};
     uint32_t maxSurfaceNum_;
-    bool needConvFormat {false};
+    bool needConvFormat_ {false};
 
 #ifdef DUMP_RAW_DATA
-    std::FILE* dumpFd_;
+    std::FILE* dumpFd_ {nullptr};
 #endif
 };
 } // SurfaceSinkPlugin

@@ -19,8 +19,6 @@
 #include <functional>
 
 #include "foundation/log.h"
-#include "libavutil/channel_layout.h"
-#include "libavutil/pixfmt.h"
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/common/plugin_time.h"
 
@@ -504,7 +502,7 @@ Status Resample::Init(const ResamplePara& resamplePara)
         auto tmp = resampleChannelAddr_.data();
         av_samples_fill_arrays(tmp, nullptr, resampleCache_.data(), resamplePara_.channels,
                                resamplePara_.destSamplesPerFrame, resamplePara_.destFmt, 0);
-        SwrContext* swrContext = swr_alloc();
+        auto swrContext = swr_alloc();
         if (swrContext == nullptr) {
             MEDIA_LOG_E("cannot allocate swr context");
             return Status::ERROR_NO_MEMORY;
@@ -573,7 +571,67 @@ Status Resample::Convert(const uint8_t* srcBuffer, const size_t srcLength, uint8
 #endif
     return Status::OK;
 }
-} // namespace Ffmpeg
+
+Status Scale::Init(const ScalePara& scalePara, uint8_t** srcData, int32_t* srcLineSize, uint8_t** dstData, int32_t* dstLineSize)
+{
+    scalePara_ = scalePara;
+    if (swsCtx_ != nullptr) {
+        return Status::OK;
+    }
+    auto swsContext = sws_getContext(scalePara_.srcWidth, scalePara_.srcHeight, scalePara_.srcFfFmt,
+                                     scalePara_.dstWidth, scalePara_.dstHeight, scalePara_.dstFfFmt,
+                                     SWS_FAST_BILINEAR, nullptr, nullptr, nullptr);
+    FALSE_RETURN_V_MSG_E(swsContext != nullptr, Status::ERROR_UNKNOWN, "sws_getContext fail");
+    swsCtx_ = std::shared_ptr<SwsContext>(swsContext, [](struct SwsContext *ptr) {
+        if (ptr != nullptr) {
+            sws_freeContext(ptr);
+        }
+    });
+    FALSE_RETURN_V_MSG_E(swsCtx_ != nullptr, Status::ERROR_NO_MEMORY, "create swsCtx fail");
+    auto ret = av_image_alloc(srcData, srcLineSize,scalePara_.srcWidth,
+                              scalePara_.srcHeight, scalePara_.srcFfFmt, 16);
+    FALSE_RETURN_V_MSG_E(ret >= 0, Status::ERROR_UNKNOWN, "could not allocate source image" PUBLIC_LOG_D32, ret);
+    MEDIA_LOG_D("srcPixelFormat_: " PUBLIC_LOG_U32, scalePara_.srcFfFmt);
+    for (int32_t i = 0; srcLineSize[i] > 0; i++) {
+        MEDIA_LOG_D("srcData[" PUBLIC_LOG_D32 "]: " PUBLIC_LOG_P ", srcLineSize[" PUBLIC_LOG_D32 "]: "
+                            PUBLIC_LOG_D32, i, srcData[i], i, srcLineSize[i]);
+        if (srcData[i] && !srcLineSize[i]) {
+            MEDIA_LOG_E("scaleFrame is broken, i: " PUBLIC_LOG_D32, i);
+            return Status::ERROR_UNKNOWN;
+        }
+    }
+    ret = av_image_alloc(dstData, dstLineSize,scalePara_.dstWidth,
+                              scalePara_.dstHeight, scalePara_.dstFfFmt, 1);
+
+    FALSE_RETURN_V_MSG_E(ret >= 0, Status::ERROR_UNKNOWN, "could not allocate destination image" PUBLIC_LOG_D32, ret);
+    MEDIA_LOG_D("ret: " PUBLIC_LOG_U32, ret);
+    MEDIA_LOG_D("dstPixelFormat_: " PUBLIC_LOG_U32, scalePara_.dstFfFmt);
+    for (int32_t i = 0; dstLineSize[i] > 0; i++) {
+        MEDIA_LOG_D("dstData[" PUBLIC_LOG_D32 "]: " PUBLIC_LOG_P ", dstLineSize[" PUBLIC_LOG_D32 "]: "
+                            PUBLIC_LOG_D32, i, dstData[i], i, dstLineSize[i]);
+        if (dstData[i] && !dstLineSize[i]) {
+            MEDIA_LOG_E("scale frame is broken, i: " PUBLIC_LOG_D32, i);
+            return Status::ERROR_UNKNOWN;
+        }
+    }
+    return Status::OK;
+}
+
+Status Scale::Convert(uint8_t** srcData, const int32_t* srcLineSize, uint8_t** dstData, int32_t* dstLineSize)
+{
+    if (scalePara_.srcFfFmt == scalePara_.dstFfFmt && scalePara_.srcWidth == scalePara_.dstWidth && scalePara_.srcWidth == scalePara_.dstWidth) {
+        for (int32_t i = 0; srcLineSize[i] > 0; i++) {
+            dstData[i] = srcData[i];
+            dstLineSize[i] = srcLineSize[i];
+        }
+        return Status::OK;
+    }
+    auto res = sws_scale(swsCtx_.get(), srcData, srcLineSize,0,scalePara_.srcHeight,
+                          dstData, dstLineSize);
+    FALSE_RETURN_V_MSG_E(res >= 0, Status::ERROR_UNKNOWN, "sws_scale fail: " PUBLIC_LOG_D32, res);
+    return Status::OK;
+}
+}// namespace Ffmpeg
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
