@@ -74,4 +74,4 @@ HiStreamer插件列表如下:
 
 - [media_lite](https://gitee.com/openharmony/multimedia_media_lite)
 
-- **multimedia_histreamer**
+- [multimedia_histreamer](https://gitee.com/histreamer/multimedia_histreamer)
