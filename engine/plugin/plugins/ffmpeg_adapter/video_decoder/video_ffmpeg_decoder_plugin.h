@@ -37,6 +37,7 @@ extern "C" {
 #ifdef DUMP_RAW_DATA
 #include <cstdio>
 #endif
+#include "plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
 
 namespace OHOS {
 namespace Media {
@@ -95,8 +96,6 @@ private:
 
     Status SendBufferLocked(const std::shared_ptr<Buffer>& inputBuffer);
 
-    Status CreateSwsContext();
-
     Status ScaleVideoFrame();
 
     Status WriteYuvData(const std::shared_ptr<Buffer>& frameBuffer);
@@ -132,9 +131,6 @@ private:
     std::shared_ptr<AVFrame> cachedFrame_ {nullptr};
     std::shared_ptr<AVPacket> avPacket_ {};
 
-    uint8_t* scaleData_[AV_NUM_DATA_POINTERS];
-    int32_t scaleLineSize_[AV_NUM_DATA_POINTERS];
-    bool isAllocScaleData_ {false};
     DataCallback* dataCb_ {};
 
     uint32_t width_;

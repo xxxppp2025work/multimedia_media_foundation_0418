@@ -100,7 +100,7 @@ void UpdateOutCaps(const AVCodec* codec, CodecPluginDef& definition)
     outcapBuilder.SetMime(OHOS::Media::MEDIA_MIME_VIDEO_RAW);
     if (codec->pix_fmts != nullptr) {
         DiscreteCapability<VideoPixelFormat> values;
-        size_t index = 0;
+/*        size_t index = 0;
         for (index = 0; codec->pix_fmts[index] != 0; ++index) {
             auto supportFormat = ConvertPixelFormatFromFFmpeg(codec->pix_fmts[index]);
             if (supportFormat != VideoPixelFormat::UNKNOWN) {
@@ -109,7 +109,8 @@ void UpdateOutCaps(const AVCodec* codec, CodecPluginDef& definition)
         }
         if (index) {
             outcapBuilder.SetVideoPixelFormatList(values);
-        }
+        }*/
+        outcapBuilder.SetVideoPixelFormatList({VideoPixelFormat::NV12});
     }
     definition.outCaps.push_back(outcapBuilder.Build());
 }
@@ -129,11 +130,6 @@ namespace Plugin {
 VideoFfmpegDecoderPlugin::VideoFfmpegDecoderPlugin(std::string name)
     : CodecPlugin(std::move(name)), outBufferQ_("vdecPluginQueue", BUFFER_QUEUE_SIZE)
 {
-    for (int32_t i = 0; i < AV_NUM_DATA_POINTERS; i++) {
-        scaleData_[i] = nullptr;
-        scaleLineSize_[i] = 0;
-    }
-    isAllocScaleData_ = false;
 }
 
 Status VideoFfmpegDecoderPlugin::Init()
@@ -340,16 +336,6 @@ Status VideoFfmpegDecoderPlugin::ResetLocked()
     videoDecParams_.clear();
     avCodecContext_.reset();
     outBufferQ_.Clear();
-    if (scaleData_[0] != nullptr) {
-        if (isAllocScaleData_) {
-            av_free(scaleData_[0]);
-            isAllocScaleData_ = false;
-        }
-        for (int32_t i = 0; i < AV_NUM_DATA_POINTERS; i++) {
-            scaleData_[i] = nullptr;
-            scaleLineSize_[i] = 0;
-        }
-    }
 #ifdef DUMP_RAW_DATA
     if (dumpFd_) {
         std::fclose(dumpFd_);
@@ -479,128 +465,66 @@ void VideoFfmpegDecoderPlugin::DumpVideoRawOutData()
     if (dumpFd_ == nullptr) {
         return;
     }
-    if (pixelFormat_ == VideoPixelFormat::YUV420P) {
-        if (scaleData_[0] != nullptr && scaleLineSize_[0] != 0) {
-            std::fwrite(reinterpret_cast<const char*>(scaleData_[0]),
-                        scaleLineSize_[0] * height_, 1, dumpFd_);
+    auto height = cachedFrame_->height;
+    auto pixelFormat = ConvertPixelFormatFromFFmpeg(cachedFrame_->format);
+    if (pixelFormat == VideoPixelFormat::YUV420P) {
+        if (cachedFrame_->data[0] != nullptr && cachedFrame_->linesize[0] != 0) {
+            std::fwrite(reinterpret_cast<const char*>(cachedFrame_->data[0]),
+                        cachedFrame_->linesize[0] * height, 1, dumpFd_);
         }
-        if (scaleData_[1] != nullptr && scaleLineSize_[1] != 0) {
-            std::fwrite(reinterpret_cast<const char*>(scaleData_[1]),
-                        scaleLineSize_[1] * height_ / 2, 1, dumpFd_); // 2
+        if (cachedFrame_->data[1] != nullptr && cachedFrame_->linesize[1] != 0) {
+            std::fwrite(reinterpret_cast<const char*>(cachedFrame_->data[1]),
+                        cachedFrame_->linesize[1] * height / 2, 1, dumpFd_); // 2
         }
-        if (scaleData_[2] != nullptr && scaleLineSize_[2] != 0) { // 2
-            std::fwrite(reinterpret_cast<const char*>(scaleData_[2]),
-                        scaleLineSize_[2] * height_ / 2, 1, dumpFd_); // 2
+        if (cachedFrame_->data[2] != nullptr && cachedFrame_->linesize[2] != 0) { // 2
+            std::fwrite(reinterpret_cast<const char*>(cachedFrame_->data[2]), // 2
+                        cachedFrame_->linesize[2] * height / 2, 1, dumpFd_); // 2
         }
-    } else if (pixelFormat_ == VideoPixelFormat::NV21 || pixelFormat_ == VideoPixelFormat::NV12) {
-        if (scaleData_[0] != nullptr && scaleLineSize_[0] != 0) {
-            std::fwrite(reinterpret_cast<const char*>(scaleData_[0]),
-                        scaleLineSize_[0] * height_, 1, dumpFd_);
+    } else if (pixelFormat == VideoPixelFormat::NV21 || pixelFormat == VideoPixelFormat::NV12) {
+        if (cachedFrame_->data[0] != nullptr && cachedFrame_->linesize[0] != 0) {
+            std::fwrite(reinterpret_cast<const char*>(cachedFrame_->data[0]),
+                        cachedFrame_->linesize[0] * height, 1, dumpFd_);
         }
-        if (scaleData_[1] != nullptr && scaleLineSize_[1] != 0) {
-            std::fwrite(reinterpret_cast<const char*>(scaleData_[1]),
-                        scaleLineSize_[1] * height_ / 2, 1, dumpFd_); // 2
+        if (cachedFrame_->data[1] != nullptr && cachedFrame_->linesize[1] != 0) {
+            std::fwrite(reinterpret_cast<const char*>(cachedFrame_->data[1]),
+                        cachedFrame_->linesize[1] * height / 2, 1, dumpFd_); // 2
         }
-    } else if (pixelFormat_ == VideoPixelFormat::RGBA || pixelFormat_ == VideoPixelFormat::ARGB ||
-               pixelFormat_ == VideoPixelFormat::ABGR || pixelFormat_ == VideoPixelFormat::BGRA) {
-        if (scaleData_[0] != nullptr && scaleLineSize_[0] != 0) {
-            std::fwrite(reinterpret_cast<const char*>(scaleData_[0]),
-                        scaleLineSize_[0] * height_, 1, dumpFd_);
+    } else if (pixelFormat == VideoPixelFormat::RGBA || pixelFormat == VideoPixelFormat::ARGB ||
+               pixelFormat == VideoPixelFormat::ABGR || pixelFormat == VideoPixelFormat::BGRA) {
+        if (cachedFrame_->data[0] != nullptr && cachedFrame_->linesize[0] != 0) {
+            std::fwrite(reinterpret_cast<const char*>(cachedFrame_->data[0]),
+                        cachedFrame_->linesize[0] * height, 1, dumpFd_);
         }
     }
 }
 #endif
 
-Status VideoFfmpegDecoderPlugin::CreateSwsContext()
-{
-    if (swsCtx_ != nullptr) {
-        return Status::OK;
-    }
-    auto swsContext = sws_getContext(cachedFrame_->width, cachedFrame_->height,
-                                     static_cast<enum AVPixelFormat>(cachedFrame_->format),
-                                     static_cast<int32_t>(width_), static_cast<int32_t>(height_),
-                                     ConvertPixelFormatToFFmpeg(pixelFormat_), SWS_BILINEAR, NULL, NULL, NULL);
-    FALSE_RETURN_V_MSG_E(swsContext != nullptr, Status::ERROR_UNKNOWN, "sws_getContext fail");
-    swsCtx_ = std::shared_ptr<struct SwsContext>(swsContext, [](struct SwsContext *ptr) {
-        if (ptr != nullptr) {
-            sws_freeContext(ptr);
-        }
-    });
-    FALSE_RETURN_V_MSG_E(swsCtx_ != nullptr, Status::ERROR_NO_MEMORY, "create swsCtx fail");
-    if (scaleData_[0] == nullptr && !isAllocScaleData_) {
-        auto ret = av_image_alloc(scaleData_, scaleLineSize_, width_, height_,
-                                  ConvertPixelFormatToFFmpeg(pixelFormat_), STRIDE_ALIGN);
-        FALSE_RETURN_V_MSG_E(ret >= 0, Status::ERROR_UNKNOWN, "av_image_fill_linesizes fail: " PUBLIC_LOG_D32, ret);
-        MEDIA_LOG_D("pixelFormat_: " PUBLIC_LOG_U32 ", pix_fmt: " PUBLIC_LOG_D32,
-                    pixelFormat_, ConvertPixelFormatToFFmpeg(pixelFormat_));
-        for (int32_t i = 0; i < AV_NUM_DATA_POINTERS; i++) {
-            MEDIA_LOG_D("scaleData[" PUBLIC_LOG_D32 "]: " PUBLIC_LOG_P ", scaleLineSize[" PUBLIC_LOG_D32 "]: "
-                        PUBLIC_LOG_D32, i, scaleData_[i], i, scaleLineSize_[i]);
-            if (scaleData_[i] && !scaleLineSize_[i]) {
-                MEDIA_LOG_E("scaleFrame is broken, i: " PUBLIC_LOG_D32, i);
-                return Status::ERROR_UNKNOWN;
-            }
-        }
-        isAllocScaleData_ = true;
-    }
-    MEDIA_LOG_D("CreateSwsContext success");
-    return Status::OK;
-}
-
-Status VideoFfmpegDecoderPlugin::ScaleVideoFrame()
-{
-    if (ConvertPixelFormatFromFFmpeg(static_cast<AVPixelFormat>(cachedFrame_->format)) == pixelFormat_ &&
-        static_cast<uint32_t>(cachedFrame_->width) == width_ &&
-        static_cast<uint32_t>(cachedFrame_->height) == height_) {
-        for (int32_t i = 0; cachedFrame_->linesize[i] > 0; i++) {
-            scaleData_[i] = cachedFrame_->data[i];
-            scaleLineSize_[i] = cachedFrame_->linesize[i];
-        }
-        return Status::OK;
-    }
-    auto ret = CreateSwsContext();
-    FALSE_RETURN_V_MSG_E(ret == Status::OK, ret, "CreateSwsContext fail: " PUBLIC_LOG_D32, ret);
-    int32_t res = sws_scale(swsCtx_.get(), cachedFrame_->data, cachedFrame_->linesize, 0, cachedFrame_->height,
-                            scaleData_, scaleLineSize_);
-    FALSE_RETURN_V_MSG_E(res >= 0, Status::ERROR_UNKNOWN, "sws_scale fail: " PUBLIC_LOG_D32, ret);
-    MEDIA_LOG_D("ScaleVideoFrame success");
-    return Status::OK;
-}
-
 #ifndef OHOS_LITE
 Status VideoFfmpegDecoderPlugin::WriteYuvDataStride(const std::shared_ptr<Buffer>& frameBuffer, int32_t stride)
 {
     auto frameBufferMem = frameBuffer->GetMemory();
-    size_t srcPos = 0;
     size_t dstPos = 0;
-    if (pixelFormat_ == VideoPixelFormat::YUV420P) {
-        auto writeSize = scaleLineSize_[0];
-        for (uint32_t colNum = 0; colNum < height_; colNum++) {
-            frameBufferMem->Write(scaleData_[0] + srcPos, writeSize, dstPos);
+    auto pixelFormat = ConvertPixelFormatFromFFmpeg(cachedFrame_->format);
+    if (pixelFormat == VideoPixelFormat::YUV420P) {
+        for (uint32_t rowNum = 0; rowNum < cachedFrame_->height; rowNum++) {
+            frameBufferMem->Write(cachedFrame_->data[0], cachedFrame_->linesize[0], dstPos); // 0
             dstPos += stride;
         }
-        srcPos = 0;
-        writeSize = scaleLineSize_[1];
-        for (uint32_t colNum = 0; colNum < height_; colNum++) {
-            frameBufferMem->Write(scaleData_[1] + srcPos, writeSize, dstPos);
+        for (uint32_t row = 0; row < cachedFrame_->height; row++) {
+            frameBufferMem->Write(cachedFrame_->data[1], cachedFrame_->linesize[1], dstPos); // 1
             dstPos += stride;
         }
-        srcPos = 0;
-        writeSize = scaleLineSize_[2]; // 2
-        for (uint32_t colNum = 0; colNum < height_; colNum++) {
-            frameBufferMem->Write(scaleData_[2] + srcPos, writeSize, dstPos); // 2
+        for (uint32_t rowNum = 0; rowNum < cachedFrame_->height; rowNum++) {
+            frameBufferMem->Write(cachedFrame_->data[2], cachedFrame_->linesize[2], dstPos); // 2
             dstPos += stride;
         }
-    } else if ((pixelFormat_ == VideoPixelFormat::NV12) || (pixelFormat_ == VideoPixelFormat::NV21)) {
-        auto writeSize = scaleLineSize_[0];
-        for (uint32_t colNum = 0; colNum < height_; colNum++) {
-            frameBufferMem->Write(scaleData_[0] + srcPos, writeSize, dstPos);
+    } else if ((pixelFormat == VideoPixelFormat::NV12) || (pixelFormat == VideoPixelFormat::NV21)) {
+        for (uint32_t rowNum = 0; rowNum < cachedFrame_->height; rowNum++) {
+            frameBufferMem->Write(cachedFrame_->data[0], cachedFrame_->linesize[0], dstPos);
             dstPos += stride;
         }
-        srcPos = 0;
-        writeSize = scaleLineSize_[1];
-        for (uint32_t colNum = 0; colNum < height_; colNum++) {
-            frameBufferMem->Write(scaleData_[1] + srcPos, writeSize, dstPos);
+        for (uint32_t rowNum = 0; rowNum < cachedFrame_->height; rowNum++) {
+            frameBufferMem->Write(cachedFrame_->data[1], cachedFrame_->linesize[1], dstPos);
             dstPos += stride;
         }
     } else {
@@ -613,13 +537,13 @@ Status VideoFfmpegDecoderPlugin::WriteYuvDataStride(const std::shared_ptr<Buffer
 Status VideoFfmpegDecoderPlugin::WriteRgbDataStride(const std::shared_ptr<Buffer>& frameBuffer, int32_t stride)
 {
     auto frameBufferMem = frameBuffer->GetMemory();
-    if (pixelFormat_ == VideoPixelFormat::RGBA || pixelFormat_ == VideoPixelFormat::ARGB ||
-        pixelFormat_ == VideoPixelFormat::ABGR || pixelFormat_ == VideoPixelFormat::BGRA) {
-        size_t srcPos = 0;
-        size_t dstPos = 0;
-        auto writeSize = scaleLineSize_[0];
-        for (uint32_t colNum = 0; colNum < height_; colNum++) {
-            frameBufferMem->Write(scaleData_[0] + srcPos, writeSize, dstPos);
+    size_t dstPos = 0;
+    auto pixelFormat = ConvertPixelFormatFromFFmpeg(cachedFrame_->format);
+    if (pixelFormat == VideoPixelFormat::RGBA || pixelFormat == VideoPixelFormat::ARGB ||
+        pixelFormat == VideoPixelFormat::ABGR || pixelFormat == VideoPixelFormat::BGRA) {
+        auto writeSize = cachedFrame_->linesize[0];
+        for (uint32_t rowNum = 0; rowNum < cachedFrame_->height; rowNum++) {
+            frameBufferMem->Write(cachedFrame_->data[0], writeSize, dstPos);
             dstPos += stride;
         }
     } else {
@@ -633,36 +557,38 @@ Status VideoFfmpegDecoderPlugin::WriteRgbDataStride(const std::shared_ptr<Buffer
 Status VideoFfmpegDecoderPlugin::WriteYuvData(const std::shared_ptr<Buffer>& frameBuffer)
 {
     auto frameBufferMem = frameBuffer->GetMemory();
+    auto height = cachedFrame_->height;
+    auto pixelFormat = ConvertPixelFormatFromFFmpeg(cachedFrame_->format);
 #ifndef OHOS_LITE
     if (frameBufferMem->GetMemoryType() == Plugin::MemoryType::SURFACE_BUFFER) {
         std::shared_ptr<Plugin::SurfaceMemory> surfaceMemory =
                 Plugin::ReinterpretPointerCast<Plugin::SurfaceMemory>(frameBufferMem);
         auto stride = surfaceMemory->GetSurfaceBufferStride();
-        if (stride % width_) {
+        if (stride % cachedFrame_->width) {
             return WriteYuvDataStride(frameBuffer, stride);
         }
     }
 #endif
-    size_t ySize = static_cast<size_t>(scaleLineSize_[0] * height_);
-    // AV_PIX_FMT_YUV420P: scaleLineSize_[0] = scaleLineSize_[1] * 2 = scaleLineSize_[2] * 2
-    // AV_PIX_FMT_NV12: scaleLineSize_[0] = scaleLineSize_[1]
-    size_t uvSize = static_cast<size_t>(scaleLineSize_[1] * height_ / 2); // 2
+    size_t ySize = static_cast<size_t>(cachedFrame_->linesize[0] * height);
+    // AV_PIX_FMT_YUV420P: cachedFrame_->linesize[0] = cachedFrame_->linesize[1] * 2 = cachedFrame_->linesize[2] * 2
+    // AV_PIX_FMT_NV12: cachedFrame_->linesize[0] = cachedFrame_->linesize[1]
+    size_t uvSize = static_cast<size_t>(cachedFrame_->linesize[1] * height / 2); // 2
     size_t frameSize = 0;
-    if (pixelFormat_ == VideoPixelFormat::YUV420P) {
+    if (pixelFormat == VideoPixelFormat::YUV420P) {
         frameSize = ySize + (uvSize * 2); // 2
-    } else if (pixelFormat_ == VideoPixelFormat::NV21 || pixelFormat_ == VideoPixelFormat::NV12) {
+    } else if (pixelFormat == VideoPixelFormat::NV21 || pixelFormat == VideoPixelFormat::NV12) {
         frameSize = ySize + uvSize;
     }
     FALSE_RETURN_V_MSG_E(frameBufferMem->GetCapacity() >= frameSize, Status::ERROR_NO_MEMORY,
                          "output buffer size is not enough: real[" PUBLIC_LOG "zu], need[" PUBLIC_LOG "zu]",
                          frameBufferMem->GetCapacity(), frameSize);
-    if (pixelFormat_ == VideoPixelFormat::YUV420P) {
-        frameBufferMem->Write(scaleData_[0], ySize);
-        frameBufferMem->Write(scaleData_[1], uvSize);
-        frameBufferMem->Write(scaleData_[2], uvSize); // 2
-    } else if ((pixelFormat_ == VideoPixelFormat::NV12) || (pixelFormat_ == VideoPixelFormat::NV21)) {
-        frameBufferMem->Write(scaleData_[0], ySize);
-        frameBufferMem->Write(scaleData_[1], uvSize);
+    if (pixelFormat == VideoPixelFormat::YUV420P) {
+        frameBufferMem->Write(cachedFrame_->data[0], ySize);
+        frameBufferMem->Write(cachedFrame_->data[1], uvSize);
+        frameBufferMem->Write(cachedFrame_->data[2], uvSize); // 2
+    } else if ((pixelFormat == VideoPixelFormat::NV12) || (pixelFormat == VideoPixelFormat::NV21)) {
+        frameBufferMem->Write(cachedFrame_->data[0], ySize);
+        frameBufferMem->Write(cachedFrame_->data[1], uvSize);
     } else {
         return Status::ERROR_UNSUPPORTED_FORMAT;
     }
@@ -673,23 +599,25 @@ Status VideoFfmpegDecoderPlugin::WriteYuvData(const std::shared_ptr<Buffer>& fra
 Status VideoFfmpegDecoderPlugin::WriteRgbData(const std::shared_ptr<Buffer>& frameBuffer)
 {
     auto frameBufferMem = frameBuffer->GetMemory();
+    auto height = cachedFrame_->height;
+    auto pixelFormat = ConvertPixelFormatFromFFmpeg(cachedFrame_->format);
 #ifndef OHOS_LITE
     if (frameBufferMem->GetMemoryType() == Plugin::MemoryType::SURFACE_BUFFER) {
         std::shared_ptr<Plugin::SurfaceMemory> surfaceMemory =
                 Plugin::ReinterpretPointerCast<Plugin::SurfaceMemory>(frameBufferMem);
         auto stride = surfaceMemory->GetSurfaceBufferStride();
-        if (stride % width_) {
+        if (stride % cachedFrame_->width) {
             return WriteRgbDataStride(frameBuffer, stride);
         }
     }
 #endif
-    size_t frameSize = static_cast<size_t>(scaleLineSize_[0] * height_);
+    size_t frameSize = static_cast<size_t>(cachedFrame_->linesize[0] * height);
     FALSE_RETURN_V_MSG_E(frameBufferMem->GetCapacity() >= frameSize, Status::ERROR_NO_MEMORY,
                          "output buffer size is not enough: real[" PUBLIC_LOG "zu], need[" PUBLIC_LOG "zu]",
                          frameBufferMem->GetCapacity(), frameSize);
-    if (pixelFormat_ == VideoPixelFormat::RGBA || pixelFormat_ == VideoPixelFormat::ARGB ||
-        pixelFormat_ == VideoPixelFormat::ABGR || pixelFormat_ == VideoPixelFormat::BGRA) {
-        frameBufferMem->Write(scaleData_[0], frameSize);
+    if (pixelFormat == VideoPixelFormat::RGBA || pixelFormat == VideoPixelFormat::ARGB ||
+        pixelFormat == VideoPixelFormat::ABGR || pixelFormat == VideoPixelFormat::BGRA) {
+        frameBufferMem->Write(cachedFrame_->data[0], frameSize);
     } else {
         return Status::ERROR_UNSUPPORTED_FORMAT;
     }
@@ -704,23 +632,21 @@ Status VideoFfmpegDecoderPlugin::FillFrameBuffer(const std::shared_ptr<Buffer>& 
                  static_cast<int32_t>(cachedFrame_->pict_type), cachedFrame_->format, cachedFrame_->pkt_size);
     FALSE_RETURN_V_MSG_E((cachedFrame_->flags & AV_FRAME_FLAG_CORRUPT) == 0, Status::ERROR_INVALID_DATA,
                          "decoded frame is corrupt");
-    auto ret = ScaleVideoFrame();
-    FALSE_RETURN_V_MSG_E(ret == Status::OK, ret, "ScaleVideoFrame fail: " PUBLIC_LOG_D32, ret);
     auto bufferMeta = frameBuffer->GetBufferMeta();
     if (bufferMeta != nullptr && bufferMeta->GetType() == BufferMetaType::VIDEO) {
         std::shared_ptr<VideoBufferMeta> videoMeta = ReinterpretPointerCast<VideoBufferMeta>(bufferMeta);
-        videoMeta->videoPixelFormat = pixelFormat_;
-        videoMeta->height = height_;
-        videoMeta->width = width_;
-        for (int i = 0; scaleLineSize_[i] > 0; ++i) {
-            videoMeta->stride.emplace_back(scaleLineSize_[i]);
+        videoMeta->videoPixelFormat = ConvertPixelFormatFromFFmpeg(cachedFrame_->format);
+        videoMeta->height = cachedFrame_->height;
+        videoMeta->width = cachedFrame_->width;
+        for (int i = 0; cachedFrame_->linesize[i] > 0; ++i) {
+            videoMeta->stride.emplace_back(cachedFrame_->linesize[i]);
         }
         videoMeta->planes = videoMeta->stride.size();
     }
 #ifdef DUMP_RAW_DATA
     DumpVideoRawOutData();
 #endif
-    auto newFormat = ConvertPixelFormatToFFmpeg(pixelFormat_);
+    auto newFormat = static_cast<AVPixelFormat>(cachedFrame_->format);
     if (IsYuvFormat(newFormat)) {
         FALSE_RETURN_V_MSG_E(WriteYuvData(frameBuffer) == Status::OK, Status::ERROR_UNSUPPORTED_FORMAT,
                              "Unsupported pixel format: " PUBLIC_LOG_U32, pixelFormat_);
