@@ -16,7 +16,6 @@
 #define HST_LOG_TAG "CodecFilterBase"
 
 #include "codec_filter_base.h"
-#include "foundation/cpp_ext/memory_ext.h"
 #include "pipeline/core/plugin_attr_desc.h"
 #include "pipeline/filters/common/plugin_settings.h"
 #include "utils/steady_clock.h"

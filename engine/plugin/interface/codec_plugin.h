@@ -148,6 +148,7 @@ enum struct CodecType {
  */
 struct CodecPluginDef : public PluginDefBase {
     CodecType codecType {};
+    CodecMode codecMode {CodecMode::SOFTWARE};
     CapabilitySet inCaps {};                   ///< Plug-in input capability, For details, @see Capability.
     CapabilitySet outCaps {};                  ///< Plug-in output capability, For details, @see Capability.
     PluginCreatorFunc<CodecPlugin> creator {nullptr}; ///< Codec plugin create function.

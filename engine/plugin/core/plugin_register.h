@@ -48,7 +48,9 @@ public:
     PluginRegister operator=(const PluginRegister&) = delete;
     ~PluginRegister();
 
-    std::set<std::string> ListPlugins(PluginType type);
+    void UpdateCodecModePriority(CodecMode codecMode);
+
+    std::vector<std::string> ListPlugins(PluginType type);
 
     int GetAllRegisteredPluginCount();
 
@@ -62,8 +64,6 @@ public:
 
     bool IsPackageExist(PluginType type, const std::string& name);
     void PrintRegisteredPluginInfo();
-
-    int GetPackageCounts(std::string& name);
 
     void RegisterPlugins();
 
@@ -81,7 +81,8 @@ private:
     using REGISTERED_TABLE = std::map<PluginType, std::map<std::string, std::shared_ptr<PluginRegInfo>>>;
 
     struct RegisterData {
-        std::map<PluginType, std::set<std::string>> registerNames;
+        std::vector<std::string> registerCodecPluginNames;
+        std::map<PluginType, std::vector<std::string>> registerNoCodecPluginNames;
         REGISTERED_TABLE registerTable;
         std::vector<std::pair<std::string, std::shared_ptr<PluginRegInfo>>> disabledPackage;
         bool IsPluginExist(PluginType type, const std::string& name);
@@ -137,9 +138,12 @@ private:
         std::shared_ptr<RegisterData> registerData;
         std::shared_ptr<PackageDef> packageDef {nullptr};
     };
-
-    std::shared_ptr<RegisterData> registerData = std::make_shared<RegisterData>();
-    std::vector<std::shared_ptr<PluginLoader>> registeredLoaders;
+    void UpdateCodecPluginOrder();
+    void UpdateNoCodecPluginNames(PluginType type,
+        std::map<std::string, std::shared_ptr<PluginRegInfo>>::iterator& info);
+    std::shared_ptr<RegisterData> registerData_ = std::make_shared<RegisterData>();
+    std::vector<std::shared_ptr<PluginLoader>> registeredLoaders_;
+    CodecMode codecMode_ {CodecMode::HARDWARE};
 };
 } // namespace Plugin
 } // namespace Media
