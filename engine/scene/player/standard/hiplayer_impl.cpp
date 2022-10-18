@@ -717,25 +717,26 @@ int32_t HiPlayerImpl::Reset()
 
 int32_t HiPlayerImpl::GetCurrentTime(int32_t& currentPositionMs)
 {
-    currentPositionMs = Plugin::HstTime2Ms(syncManager_->GetMediaTimeNow());
-    return TransErrorCode(ErrorCode::SUCCESS);
+    if (duration_ < 0) {
+        currentPositionMs = -1;
+        if (pipelineStates_ == PlayerStates::PLAYER_IDLE
+            || pipelineStates_ == PlayerStates::PLAYER_PREPARING
+            || pipelineStates_ == PlayerStates::PLAYER_PREPARED) {
+            currentPositionMs = 0;
+        }
+    } else {
+        currentPositionMs = Plugin::HstTime2Ms(syncManager_->GetMediaTimeNow());
+    }
+    return MSERR_OK;
 }
 
 int32_t HiPlayerImpl::GetDuration(int32_t& durationMs)
 {
-    durationMs = 0;
-    if (pipelineStates_ == PlayerStates::PLAYER_IDLE || pipelineStates_ == PlayerStates::PLAYER_PREPARING ||
-        audioSource_ == nullptr) {
-        MEDIA_LOG_E("GetDuration, invalid state or audioSource_ is null. state: " PUBLIC_LOG_S,
-                    StringnessPlayerState(pipelineStates_).c_str());
-        return MSERR_INVALID_STATE;
-    }
     if (duration_ < 0) {
         durationMs = -1;
-        MEDIA_LOG_W("no valid duration");
-        return MSERR_UNKNOWN;
+    } else {
+        durationMs = Plugin::HstTime2Ms(duration_);
     }
-    durationMs = Plugin::HstTime2Ms(duration_);
     MEDIA_LOG_DD("GetDuration returned " PUBLIC_LOG_D32, durationMs);
     return MSERR_OK;
 }
