@@ -144,6 +144,7 @@ Status RegisterOneCodecPackage(const std::shared_ptr<OHOS::Media::Plugin::Regist
         CodecPluginDef definition;
         if (TranslateCapToPluginDef(capList[i], definition, packageName)) {
             definition.rank = 100; // 100 default rank
+            definition.codecMode = CodecMode::HARDWARE;
             if (reg->AddPlugin(definition) != Status::OK) {
                 MEDIA_LOG_E("Add plugin " PUBLIC_LOG_S " failed", definition.name.c_str());
             }

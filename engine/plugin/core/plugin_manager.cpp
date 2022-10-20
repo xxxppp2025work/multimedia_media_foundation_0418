@@ -32,7 +32,12 @@ PluginManager::PluginManager()
     Init();
 }
 
-std::set<std::string> PluginManager::ListPlugins(PluginType type)
+void PluginManager::UpdateCodecModePriority(CodecMode codecMode)
+{
+    return pluginRegister_->UpdateCodecModePriority(codecMode);
+}
+
+std::vector<std::string> PluginManager::ListPlugins(PluginType type)
 {
     return pluginRegister_->ListPlugins(type);
 }

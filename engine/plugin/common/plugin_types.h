@@ -65,6 +65,11 @@ enum class Seekable : int32_t {
     SEEKABLE = 1
 };
 
+enum struct CodecMode {
+    HARDWARE, ///<  HARDWARE CODEC
+    SOFTWARE, ///<  SOFTWARE CODEC
+};
+
 /**
  * @enum Api Return Status.
  *

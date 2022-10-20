@@ -42,7 +42,9 @@ public:
         return impl;
     }
 
-    std::set<std::string> ListPlugins(PluginType type);
+    void UpdateCodecModePriority(CodecMode codecMode);
+
+    std::vector<std::string> ListPlugins(PluginType type);
 
     std::shared_ptr<PluginInfo> GetPluginInfo(PluginType type, const std::string& name);
 
