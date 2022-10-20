@@ -119,6 +119,9 @@ private:
     void UpdateStateNoLock(PlayerStates newState, bool notifyUpward = true);
     double ChangeModeToSpeed(const PlaybackRateMode& mode) const;
     PlaybackRateMode ChangeSpeedToMode(double rate) const;
+
+    ErrorCode SetDemuxerParameter(const std::string& data, FormatData& formatData);
+    void InitMediaInfo();
     
     OSAL::Mutex stateMutex_ {};
     OSAL::ConditionVariable cond_ {};
@@ -137,6 +140,9 @@ private:
     std::atomic<bool> singleLoop_ {false};
     float volume_;
     MediaStatStub mediaStats_;
+
+    std::shared_ptr<Plugin::MediaInfo> mediaInfo_;
+
     std::atomic<int64_t> lastSeekPosition_ {-1};
     std::atomic<Plugin::SeekMode> lastSeekMode_ {Plugin::SeekMode::SEEK_PREVIOUS_SYNC};
     std::atomic<bool> seekInProgress_ {false};

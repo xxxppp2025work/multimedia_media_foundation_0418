@@ -71,6 +71,7 @@ public:
     int32_t GetDuration(int64_t& durationMs) override;
     int32_t SetVolume(float leftVolume, float rightVolume) override;
     int32_t GetAudioTrackInfo(std::vector<Format> &audioTrack) override;
+    int32_t SetParameter(const Format &param) override;
 private:
     std::unique_ptr<IPlayerEngine> player_;
 };
@@ -183,6 +184,12 @@ int32_t TestPlayerImpl::SetVolume(float leftVolume, float rightVolume)
 int32_t TestPlayerImpl::GetAudioTrackInfo(std::vector<Format> &audioTrack)
 {
     int32_t ret = player_->GetAudioTrackInfo(audioTrack);
+    return ret;
+}
+
+int32_t TestPlayerImpl::SetParameter(const Format &param)
+{
+    int32_t ret = player_->SetParameter(param);
     return ret;
 }
 }

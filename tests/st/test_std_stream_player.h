@@ -19,6 +19,7 @@
 #include "helper/test_player.hpp"
 #include "plugin/common/plugin_types.h"
 #include "testngpp/testngpp.hpp"
+#include "format.h"
 
 using namespace OHOS::Media::Test;
 
@@ -26,14 +27,48 @@ using namespace OHOS::Media::Test;
 FIXTURE(TestStdStreamPlayerFast)
 {
     DATA_PROVIDER(musicUrls, 1,
-    DATA_GROUP(std::string(RESOURCE_DIR "/MP3/mp3_stream")));
+    DATA_GROUP(std::string(RESOURCE_DIR "/WAV/wav_stream_s16")));
 
     // @test(data="musicUrls")
     PTEST((std::string url), Test single player play std stream seekable, and finished automatically)
     {
         std::unique_ptr<TestPlayer> player = TestPlayer::Create();
+        OHOS::Media::Format param;
+/*        param.PutStringValue("DEMUX_MIME", "audio/mpeg"); // 96
+        param.PutStringValue("DEMUX_AUDIO_CHANNEL_LAYOUT", "MONO");
+        param.PutStringValue("DEMUX_AUDIO_SAMPLE_FORMAT", "F32P");
+        param.PutIntValue("DEMUX_AUDIO_SAMPLE_RATE", 48000);
+        param.PutIntValue("DEMUX_AUDIO_SAMPLE_PER_FRAME", 1152);
+        param.PutIntValue("DEMUX_AUDIO_CHANNELS", 1);
+        param.PutLongValue("DEMUX_MEDIA_BITRATE", static_cast<int64_t>(32000));*/
+
+/*        param.PutStringValue("DEMUX_MIME", "audio/flac");
+        param.PutStringValue("DEMUX_AUDIO_CHANNEL_LAYOUT", "STEREO");
+        param.PutStringValue("DEMUX_AUDIO_SAMPLE_FORMAT", "S32");
+        param.PutIntValue("DEMUX_AUDIO_SAMPLE_RATE", 48000);
+        param.PutIntValue("DEMUX_AUDIO_SAMPLE_PER_FRAME", 8192);
+        param.PutIntValue("DEMUX_AUDIO_CHANNELS", 2);
+        param.PutLongValue("DEMUX_MEDIA_BITRATE", static_cast<int64_t>(298818));*/
+
+/*        param.PutStringValue("DEMUX_MIME", "audio/mpeg"); // 288
+        param.PutStringValue("DEMUX_AUDIO_CHANNEL_LAYOUT", "MONO");
+        param.PutStringValue("DEMUX_AUDIO_SAMPLE_FORMAT", "F32P");
+        param.PutIntValue("DEMUX_AUDIO_SAMPLE_RATE", 48000);
+        param.PutIntValue("DEMUX_AUDIO_SAMPLE_PER_FRAME", 1152);
+        param.PutIntValue("DEMUX_AUDIO_CHANNELS", 1);
+        param.PutLongValue("DEMUX_MEDIA_BITRATE", static_cast<int64_t>(96000));*/
+
+        param.PutStringValue("DEMUX_MIME", "audio/raw");
+        param.PutStringValue("DEMUX_AUDIO_CHANNEL_LAYOUT", "STEREO");
+        param.PutStringValue("DEMUX_AUDIO_SAMPLE_FORMAT", "S16");
+        param.PutIntValue("DEMUX_AUDIO_SAMPLE_RATE", 48000);
+        param.PutIntValue("DEMUX_AUDIO_SAMPLE_PER_FRAME", 1024);
+        param.PutIntValue("DEMUX_AUDIO_CHANNELS", 2);
+        param.PutLongValue("DEMUX_MEDIA_BITRATE", static_cast<int64_t>(1536000));
+        player->SetParameter(param);
         auto testsrc = TestSource::CreateTestSource(url, TestSourceType::STREAM,
                                                     OHOS::Media::Plugin::Seekable::SEEKABLE);
+
         ASSERT_EQ(0, player->SetSource(testsrc));
         ASSERT_EQ(0, player->Prepare());
         ASSERT_EQ(0, player->Play());

@@ -16,8 +16,7 @@
 #ifndef HISTREAMER_PIPELINE_PLUGIN_CAP_DESC_H
 #define HISTREAMER_PIPELINE_PLUGIN_CAP_DESC_H
 #include <tuple>
-#include "plugin/common/plugin_source_tags.h"
-#include "plugin/common/plugin_video_tags.h"
+#include "common/media_source.h"
 
 namespace OHOS {
 namespace Media {
@@ -54,7 +53,7 @@ const std::map<Plugin::Tag, std::tuple<const char*, const Plugin::ValueType&, co
     {Plugin::Tag::WATERLINE_HIGH, {"waterline_h",              g_u32Def,           "uint32_t"}},
     {Plugin::Tag::WATERLINE_LOW, {"waterline_l",               g_u32Def,           "uint32_t"}},
     {Plugin::Tag::SRC_INPUT_TYPE, {"src_input_typ",            g_srcInputTypedef,  "SrcInputType"}},
-    {Plugin::Tag::MEDIA_TYPE, {"media_type",                   g_mediaTypeDef,      "MediaType"}},
+    {Plugin::Tag::MEDIA_TYPE, {"media_type",                   g_mediaTypeDef,     "MediaType"}},
     {Plugin::Tag::MEDIA_TITLE, {"title",                       g_emptyString,      "string"}},
     {Plugin::Tag::MEDIA_ARTIST, {"artist",                     g_emptyString,      "string"}},
     {Plugin::Tag::MEDIA_LYRICIST, {"lyricist",                 g_emptyString,      "string"}},
@@ -173,6 +172,18 @@ const std::map<Plugin::AudioChannelLayout, const char*> g_auChannelLayoutStrMap 
     {Plugin::AudioChannelLayout::HEXADECAGONAL, "HEXADECAGONAL"},
     {Plugin::AudioChannelLayout::STEREO_DOWNMIX, "STEREO_DOWNMIX"},
 };
+
+template<typename T>
+bool Value2Key(const std::map<T, const char*>& map, const char* value, T& key)
+{
+    for (const auto& item : map) {
+        if (!strcmp(item.second, value)) {
+            key = item.first;
+            return true;
+        }
+    }
+    return false;
+}
 
 const std::map<Plugin::VideoPixelFormat, const char*> g_videoPixelFormatStrMap = {
     {Plugin::VideoPixelFormat::UNKNOWN, "UNKNOWN"},

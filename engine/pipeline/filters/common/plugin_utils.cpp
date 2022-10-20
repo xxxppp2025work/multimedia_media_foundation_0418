@@ -254,6 +254,7 @@ std::map<Plugin::MetaID, CapStrnessFunc> g_metaStrnessMap = {
     {Plugin::MetaID::AUDIO_CHANNEL_LAYOUT, MetaIDStringiness<Plugin::AudioChannelLayout>},
     {Plugin::MetaID::AUDIO_OUTPUT_CHANNELS, MetaIDStringiness<uint32_t>},
     {Plugin::MetaID::AUDIO_OUTPUT_CHANNEL_LAYOUT, MetaIDStringiness<Plugin::AudioChannelLayout>},
+    {Plugin::MetaID::MEDIA_TYPE, MetaIDStringiness<uint32_t>},
     {Plugin::MetaID::MEDIA_TITLE, MetaIDStringiness<std::string>},
     {Plugin::MetaID::MEDIA_ARTIST, MetaIDStringiness<std::string>},
     {Plugin::MetaID::MEDIA_LYRICIST, MetaIDStringiness<std::string>},

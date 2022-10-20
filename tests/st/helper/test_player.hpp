@@ -59,6 +59,7 @@ public:
     virtual int32_t GetDuration(int64_t& durationMs) = 0;
     virtual int32_t SetVolume(float leftVolume, float rightVolume) = 0;
     virtual int32_t GetAudioTrackInfo(std::vector<Format> &audioTrack) = 0;
+    virtual int32_t SetParameter(const Format &param) = 0;
 };
 }
 #endif
