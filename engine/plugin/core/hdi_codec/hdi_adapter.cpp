@@ -170,6 +170,8 @@ int32_t HdiAdapter::EventHandler(CodecCallbackType* self, OMX_EVENTTYPE event, E
         case OMX_EventCmdComplete:
             hdiAdapter->HandelCmdCompleteEvent(info->data1, info->data2);
             break;
+        case OMX_EventPortSettingsChanged:
+            hdiAdapter->HandlePortSettingsChangedEvent(info->data1, info->data2);
         default:
             break;
     }
@@ -906,6 +908,12 @@ void HdiAdapter::HandelEventStateSet(OMX_U32 data)
     curState_ = static_cast<OMX_STATETYPE>(data);
     eventDone_ = true;
 }
+
+void HdiAdapter::HandlePortSettingsChangedEvent(OMX_U32 data1, OMX_U32 data2)
+{
+    MEDIA_LOG_I("data1: " PUBLIC_LOG_U32 " data2: " PUBLIC_LOG_U32, data1, data2);
+}
+
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS

@@ -423,6 +423,9 @@ int32_t HiPlayerImpl::GetAudioTrackInfo(std::vector<Format>& audioTrack)
 int32_t HiPlayerImpl::GetVideoWidth()
 {
     MEDIA_LOG_I("GetVideoWidth entered.");
+    if (videoWidth_ > 0) {
+        return videoWidth_;
+    }
     if (surface_ != nullptr) {
         return surface_->GetDefaultWidth();
     }
@@ -432,6 +435,9 @@ int32_t HiPlayerImpl::GetVideoWidth()
 int32_t HiPlayerImpl::GetVideoHeight()
 {
     MEDIA_LOG_I("GetVideoHeight entered.");
+    if (videoHeight_ > 0) {
+        return videoHeight_;
+    }
     if (surface_ != nullptr) {
         return surface_->GetDefaultHeight();
     }
@@ -453,6 +459,16 @@ void HiPlayerImpl::HandlePluginErrorEvent(const Event& event)
         }
         callbackLooper_.OnError(errorType, serviceErrCode);
     }
+}
+
+void HiPlayerImpl::HandleVideoSizeParsedEvent(const Event& event){
+    auto videoSize = Plugin::AnyCast<std::pair<int32_t, int32_t>>(event.param);
+    videoWidth_ = videoSize.first;
+    videoHeight_ = videoSize.second;
+    Format format;
+    (void)format.PutIntValue(PlayerKeys::PLAYER_WIDTH, videoSize.first);
+    (void)format.PutIntValue(PlayerKeys::PLAYER_HEIGHT, videoSize.second);
+    callbackLooper_.OnInfo(INFO_TYPE_RESOLUTION_CHANGE, 0, format);
 }
 
 void HiPlayerImpl::OnEvent(const Event& event)
@@ -478,6 +494,10 @@ void HiPlayerImpl::OnEvent(const Event& event)
             HandlePluginErrorEvent(event);
             break;
         }
+        case EventType::EVENT_VIDEO_SIZE_PARSED: {
+            HandleVideoSizeParsedEvent(event);
+            break;
+        }
         case EventType::EVENT_PLUGIN_EVENT: {
             auto pluginEvent = Plugin::AnyCast<Plugin::PluginEvent>(event.param);
             switch (pluginEvent.type) {
@@ -491,6 +511,9 @@ void HiPlayerImpl::OnEvent(const Event& event)
                     MEDIA_LOG_I("Receive Audio INTERRUPT EVENT");
                     break;
                 }
+                case Plugin::PluginEventType::RESOLUTION_CHANGE:
+                    // TODO 重协商，通知上层
+                    break;
                 case Plugin::PluginEventType::BELOW_LOW_WATERLINE:
                 case Plugin::PluginEventType::ABOVE_LOW_WATERLINE:
                 default:

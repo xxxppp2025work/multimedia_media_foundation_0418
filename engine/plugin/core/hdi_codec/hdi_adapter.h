@@ -126,6 +126,7 @@ private:
     Status ChangeState(OMX_STATETYPE state);
     void HandelCmdCompleteEvent(OMX_U32 data1, OMX_U32 data2);
     void HandelEventStateSet(OMX_U32 data);
+    void HandlePortSettingsChangedEvent(OMX_U32 data1, OMX_U32 data2);
 
     OSAL::Mutex mutex_;
     OSAL::ConditionVariable cond_;
