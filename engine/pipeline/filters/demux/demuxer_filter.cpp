@@ -470,6 +470,10 @@ bool DemuxerFilter::PrepareStreams(const Plugin::MediaInfoHelper& mediaInfo)
             }
             ++audioTrackCnt;
         }
+        if (IsVideoMime(mime)) {
+            MEDIA_LOG_D("PrepareStreams, video stream with trackId = " PUBLIC_LOG_U32 ".", trackId);
+            HandleVideoSizeParsed(mediaInfo.trackMeta[i]);
+        }
         auto port = std::make_shared<OutPort>(this, NamePort(mime));
         MEDIA_LOG_I("PrepareStreams, trackId: " PUBLIC_LOG_D32 ", portName: " PUBLIC_LOG_S,
                     i, port->GetName().c_str());
@@ -625,6 +629,19 @@ void DemuxerFilter::DemuxerLoop()
         }
     }
 }
+
+void DemuxerFilter::HandleVideoSizeParsed(const Plugin::Meta &trackMeta)
+{
+    MEDIA_LOG_D("HandleVideoSizeParsed begin");
+    int32_t width, height;
+    trackMeta.GetInt32(Plugin::MetaID::VIDEO_WIDTH,width);
+    trackMeta.GetInt32(Plugin::MetaID::VIDEO_HEIGHT,height);
+    MEDIA_LOG_I("parse width-height: " PUBLIC_LOG_U32 "-" PUBLIC_LOG_U32, width, height);
+    auto videoSize = std::make_pair(width, height);
+    OnEvent({name_, EventType::EVENT_VIDEO_SIZE_PARSED, videoSize});
+    MEDIA_LOG_D("HandleVideoSizeParsed end");
+}
+
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS

@@ -116,11 +116,12 @@ private:
     ErrorCode RemoveFilterChains(Pipeline::Filter* filter, const Plugin::Any& parameter);
     void ActiveFilters(const std::vector<Pipeline::Filter*>& filters);
     void HandlePluginErrorEvent(const Event& event);
+    void HandleVideoSizeParsedEvent(const Event& event);
     void UpdateStateNoLock(PlayerStates newState, bool notifyUpward = true);
     double ChangeModeToSpeed(const PlaybackRateMode& mode) const;
     PlaybackRateMode ChangeSpeedToMode(double rate) const;
     void NotifyBufferingUpdate(const std::string_view& type, int32_t param);
-    
+
     OSAL::Mutex stateMutex_ {};
     OSAL::ConditionVariable cond_ {};
     int32_t appUid_ {0};
@@ -154,6 +155,8 @@ private:
     std::shared_ptr<Pipeline::MediaSyncManager> syncManager_;
     HiPlayerCallbackLooper callbackLooper_ {};
     sptr<Surface> surface_ {nullptr};
+    int32_t videoWidth_ {0};
+    int32_t videoHeight_ {0};
 };
 }  // namespace Media
 }  // namespace OHOS

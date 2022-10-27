@@ -138,6 +138,8 @@ private:
 
     void DemuxerLoop();
 
+    void HandleVideoSizeParsed(const Plugin::Meta& trackMeta);
+
     Plugin::Seekable seekable_;
     std::string uriSuffix_;
     uint64_t mediaDataSize_;
