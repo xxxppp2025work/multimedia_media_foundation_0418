@@ -38,7 +38,7 @@ static std::map<PluginType, int> g_apiVersionMap = {
     {PluginType::AUDIO_DECODER, CODEC_API_VERSION},
     {PluginType::VIDEO_DECODER, CODEC_API_VERSION},
     {PluginType::AUDIO_ENCODER, CODEC_API_VERSION},
-    {PluginType::VIDEO_DECODER, CODEC_API_VERSION},
+    {PluginType::VIDEO_ENCODER, CODEC_API_VERSION},
     {PluginType::AUDIO_SINK,  AUDIO_SINK_API_VERSION},
     {PluginType::VIDEO_SINK,  VIDEO_SINK_API_VERSION},
     {PluginType::MUXER,       MUXER_API_VERSION},
