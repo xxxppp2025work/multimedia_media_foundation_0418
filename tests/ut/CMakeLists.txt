@@ -32,6 +32,7 @@ include_directories(
 )
 link_directories(
         ${ffmpeg_lib_path}
+        ${ffmpeg_lib_path}
         ${sdl_lib_path}
         ${gtest_lib_path}
         ${curl_lib_path}
@@ -70,13 +71,13 @@ elseif (MINGW)
     target_link_libraries(HiStreamerUtTests
             # dl
             ${sdl_path}/lib/x64/SDL2.lib
-            ${ffmpeg_path}/lib/avcodec.lib
-            ${ffmpeg_path}/lib/swresample.lib
-            ${ffmpeg_path}/lib/avformat.lib
-            ${ffmpeg_path}/lib/avutil.lib
-            ${ffmpeg_path}/lib/avdevice.lib
-            ${ffmpeg_path}/lib/avfilter.lib
-            ${ffmpeg_path}/lib/swscale.lib
+            ${ffmpeg_path}/bin/avcodec.lib
+            ${ffmpeg_path}/bin/swresample.lib
+            ${ffmpeg_path}/bin/avformat.lib
+            ${ffmpeg_path}/bin/avutil.lib
+            ${ffmpeg_path}/bin/avdevice.lib
+            ${ffmpeg_path}/bin/avfilter.lib
+            ${ffmpeg_path}/bin/swscale.lib
             gtest
             ${MOCKCPP_DIR}/lib/libmockcpp_mingw8.a
             )
