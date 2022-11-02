@@ -22,6 +22,7 @@
 #include "plugin/interface/audio_sink_plugin.h"
 #include "plugin/common/plugin_audio_tags.h"
 #include "utils/ring_buffer.h"
+#include "sonic.h"
 
 namespace OHOS {
 namespace Media {
@@ -99,6 +100,8 @@ private:
     const AVSampleFormat reFfDestFmt_ {AV_SAMPLE_FMT_S16};
     AVSampleFormat reSrcFfFmt_ {AV_SAMPLE_FMT_NONE};
     std::shared_ptr<Ffmpeg::Resample> resample_ {nullptr};
+    std::shared_ptr<sonicStreamStruct> sncStream_ {nullptr};
+    double playbackRate_ {1.0};
 };
 } // namespace Sdl
 } // namespace Plugin

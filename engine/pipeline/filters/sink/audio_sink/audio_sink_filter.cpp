@@ -96,6 +96,14 @@ ErrorCode AudioSinkFilter::SetParameter(int32_t key, const Plugin::Any& value)
                 (void)plugin_->SetParameter(Tag::AUDIO_INTERRUPT_MODE, audioInterruptMode_);
             }
             break;
+        case Tag::MEDIA_PLAYBACK_SPEED:
+            FALSE_RETURN_V_MSG_E(value.SameTypeWith(typeid(double)), ErrorCode::ERROR_INVALID_PARAMETER_TYPE,
+                                 "playback speed type should be double");
+            playbackRate_ = Plugin::AnyCast<double>(value);
+            if (plugin_) {
+                (void)plugin_->SetParameter(Tag::MEDIA_PLAYBACK_SPEED, playbackRate_);
+            }
+            break;
         default:
             break;
     }
@@ -148,6 +156,7 @@ bool AudioSinkFilter::Negotiate(const std::string& inPort,
         (void)plugin->SetParameter(Tag::APP_UID, appUid_);
         (void)plugin->SetParameter(Tag::AUDIO_RENDER_INFO, audioRenderInfo_);
         (void)plugin->SetParameter(Tag::AUDIO_INTERRUPT_MODE, audioInterruptMode_);
+        (void)plugin->SetParameter(Tag::MEDIA_PLAYBACK_SPEED, playbackRate_);
         (void)plugin->SetCallback(this);
         return plugin;
     });
