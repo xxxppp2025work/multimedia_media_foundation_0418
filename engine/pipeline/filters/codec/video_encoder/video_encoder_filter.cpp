@@ -464,6 +464,7 @@ void VideoEncoderFilter::FlushEnd()
 
 ErrorCode VideoEncoderFilter::Stop()
 {
+    RETURN_AGAIN_IF_NULL(plugin_);
     FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->Flush()), "Flush plugin fail");
     FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->Stop()), "Stop plugin fail");
     isStop_ = true;
