@@ -53,20 +53,24 @@ void SleepFor(unsigned ms)
     usleep(ms * factor);
 }
 
-bool ConvertFullPath(const std::string& partialPath, std::string& fullPath)
+int ConvertFullPath(const std::string& partialPath, std::string& fullPath)
 {
     if (partialPath.empty() || partialPath.length() >= PATH_MAX) {
-        return false;
+        return 1;
     }
     char tmpPath[PATH_MAX] = {0};
     if (realpath(partialPath.c_str(), tmpPath) == nullptr) {
-        return false;
+        return 2;
     }
-    if (access(tmpPath, F_OK) || access(tmpPath, R_OK)) {
-        return false;
+    if (access(tmpPath, F_OK)){
+        return 3;
+    }
+
+    if(access(tmpPath, R_OK)) {
+        return 4;
     }
     fullPath = tmpPath;
-    return true;
+    return 0;
 }
 } // namespace OSAL
 } // namespace Media
