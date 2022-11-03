@@ -345,8 +345,9 @@ bool MediaSourceFilter::GetProtocolByUri()
     } else {
         protocol_.append("file");
         std::string fullPath;
-        ret = OSAL::ConvertFullPath(uri_, fullPath); // convert path to full path
-        if (ret && !fullPath.empty()) {
+        ret = OSAL::ConvertFullPath(uri_, fullPath);
+        MEDIA_LOG_I("ret:" PUBLIC_LOG_D32 , ret);// convert path to full path
+        if (ret == 0 && !fullPath.empty()) {
             uri_ = fullPath;
         }
     }
