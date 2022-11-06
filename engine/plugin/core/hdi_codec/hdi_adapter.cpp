@@ -778,7 +778,7 @@ Status HdiAdapter::InitBufferOnPort(PortIndex portIndex, uint32_t bufferCount, u
             }
         }
         omxBuffer->bufferLen = 0;
-        MEDIA_LOG_D("UseBuffer returned bufferID: " PUBLIC_LOG_D32 "PortIndex: " PUBLIC_LOG_S,
+        MEDIA_LOG_D("UseBuffer returned bufferID: " PUBLIC_LOG_D32 ", PortIndex: " PUBLIC_LOG_S,
                     (int)omxBuffer->bufferId, PortIndex2String(portIndex).c_str());
         std::shared_ptr<BufferInfo> bufferInfo = std::make_shared<BufferInfo>();
         bufferInfo->omxBuffer = omxBuffer;
@@ -944,6 +944,7 @@ void HdiAdapter::HandleCmdCompleteEvent(OMX_U32 data1, OMX_U32 data2)
             break;
     }
     cond_.NotifyAll();
+    MEDIA_LOG_D("HandelCmdCompleteEvent end");
 }
 
 void HdiAdapter::HandleEventStateSet(OMX_U32 data1, OMX_U32 data2)

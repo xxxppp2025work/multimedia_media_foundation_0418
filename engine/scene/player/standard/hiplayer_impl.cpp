@@ -969,8 +969,7 @@ void HiPlayerImpl::HandleResolutionChangeEvent(const Event& event)
     (void)format.PutIntValue(PlayerKeys::PLAYER_HEIGHT, resolution.second);
     callbackLooper_.OnInfo(INFO_TYPE_RESOLUTION_CHANGE, 0, format);
     MEDIA_LOG_I("Receive RESOLUTION_CHANGE, video_width: " PUBLIC_LOG_U32
-                ", video_height: " PUBLIC_LOG_U32, resolution.first, resolution.second);
-
+                        ", video_height: " PUBLIC_LOG_U32, resolution.first, resolution.second);
 }
 
 void HiPlayerImpl::HandlePluginEvent(const Event& event)
@@ -987,7 +986,6 @@ void HiPlayerImpl::HandlePluginEvent(const Event& event)
             MEDIA_LOG_I("Receive Audio INTERRUPT EVENT");
             break;
         }
-
         case Plugin::PluginEventType::BELOW_LOW_WATERLINE:
         case Plugin::PluginEventType::ABOVE_LOW_WATERLINE:
         default:
