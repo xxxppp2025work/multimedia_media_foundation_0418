@@ -66,7 +66,6 @@ private:
     ErrorCode FindPlugin(const std::shared_ptr<MediaSource>& source);
     void OnEvent(const Plugin::PluginEvent& event) override;
     void ClearData();
-
     std::shared_ptr<OSAL::Task> taskPtr_;
     std::string protocol_;
     std::string uri_;

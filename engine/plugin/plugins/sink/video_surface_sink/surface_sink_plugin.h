@@ -80,6 +80,8 @@ private:
     void SetDumpFrameInternalFromSysPara();
     void SetKpiLogFromSysPara();
     Status UpdateSurfaceBuffer(sptr<SurfaceBuffer> surfaceBuffer, int32_t fence);
+    void ConfigureFormatParam(Tag tag, const ValueType& value);
+    void ConfigureAllocator(PixelFormat& format);
 
     OSAL::Mutex mutex_ {};
     OSAL::ConditionVariable surfaceCond_;

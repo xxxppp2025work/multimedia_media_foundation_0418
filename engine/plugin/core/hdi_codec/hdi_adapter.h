@@ -38,6 +38,12 @@ Status RegisterOneCodecPackage(const std::shared_ptr<OHOS::Media::Plugin::Regist
 void UnRegisterOneCodecPackage(const std::string& packageName);
 
 enum class PortIndex { PORT_INDEX_INPUT = 0, PORT_INDEX_OUTPUT = 1 };
+enum class PortState  {
+    ACTIVATED,
+    ACTIVATING,
+    DEACTIVATED,
+    DEACTIVATING,
+};
 
 class HdiAdapter : public CodecPlugin {
 public:
@@ -115,7 +121,8 @@ private:
     bool FillAllTheOutBuffer();
     void TransOutputBufToOmxBuf(const std::shared_ptr<Plugin::Buffer>& outputBuffer,
                                 std::shared_ptr<OmxCodecBuffer>& omxBuffer);
-    Status FreeBuffers();
+    Status FreeBuffersWithStatusChange();
+    Status FreeBuffersDirectly(BlockingQueue<uint32_t>& bufferIds);
     // HDI callback
     static int32_t EventHandler(CodecCallbackType* self, OMX_EVENTTYPE event, EventInfo* info);
     static int32_t EmptyBufferDone(CodecCallbackType* self, int64_t appData, const OmxCodecBuffer* buffer);
@@ -124,12 +131,20 @@ private:
     void WaitForEvent(OMX_U32 cmd);
     Status WaitForState(OMX_STATETYPE state);
     Status ChangeState(OMX_STATETYPE state);
-    void HandelCmdCompleteEvent(OMX_U32 data1, OMX_U32 data2);
-    void HandelEventStateSet(OMX_U32 data1, OMX_U32 data2);
-    void HandelEventFlush(OMX_U32 data1, OMX_U32 data2);
+    void HandleErrorEvent(OMX_U32 data1);
+    void HandleCmdCompleteEvent(OMX_U32 data1, OMX_U32 data2);
+    void HandleEventStateSet(OMX_U32 data1, OMX_U32 data2);
+    void HandleEventFlush(OMX_U32 data1, OMX_U32 data2);
+    Status WaitForPortState(PortIndex portIndex, PortState state);
+    Status ChangePortState(PortIndex portIndex, bool active);
+    Status HandlePortChangeStateComplete(OMX_U32 data1, OMX_U32 data2, PortState state);
+    Status HandlePortSettingsChangedEvent(OMX_U32 data1, OMX_U32 data2);
 
-    OSAL::Mutex stateSetMutex_;
-    OSAL::ConditionVariable stateSetCond_;
+    int lastState_ = -1; // -1 for invalid state
+    OMX_STATETYPE curState_ {OMX_StateInvalid};
+    OMX_STATETYPE targetState_ {OMX_StateInvalid};
+    OSAL::Mutex mutex_;
+    OSAL::ConditionVariable cond_;
     int lastCmd_ = -2; // -1 for error cmd and -2 for invaild
     bool eventDone_ = false;
 
@@ -148,9 +163,6 @@ private:
     std::list<std::shared_ptr<Buffer>> inBufQue_ {};
     OHOS::Media::BlockingQueue<std::shared_ptr<Buffer>> outBufQue_ {nullptr};
 
-    OMX_STATETYPE curState_ {OMX_StateInvalid};
-    OMX_STATETYPE targetState_ {OMX_StateInvalid};
-
     bool bufferConfigured_ {false};
     uint32_t width_;
     uint32_t height_;
@@ -162,10 +174,9 @@ private:
     uint32_t outBufferSize_;
     uint32_t outBufferCnt_;
     std::shared_ptr<ShareAllocator> shaAlloc_ {nullptr};
-
     bool isFlushing_ {false};
-    OSAL::Mutex flushMutex_;
-    OSAL::ConditionVariable flushCond_;
+    PortState inState_ {PortState::DEACTIVATED};
+    PortState outState_ {PortState::DEACTIVATED};
 };
 } // namespace Plugin
 } // namespace Media

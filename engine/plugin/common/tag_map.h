@@ -72,7 +72,7 @@ public:
     DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_TYPE, MediaType);
     DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_BIT_STREAM_FORMAT, std::vector<VideoBitStreamFormat>);
     DEFINE_INSERT_GET_FUNC(
-        tag == Tag::TRACK_ID or
+            tag == Tag::TRACK_ID or
         tag == Tag::REQUIRED_OUT_BUFFER_CNT or
         tag == Tag::BUFFERING_SIZE or
         tag == Tag::WATERLINE_HIGH or
@@ -88,7 +88,8 @@ public:
         tag == Tag::VIDEO_HEIGHT or
         tag == Tag::VIDEO_FRAME_RATE or
         tag == Tag::VIDEO_MAX_SURFACE_NUM or
-        tag == Tag::BITS_PER_CODED_SAMPLE, uint32_t);
+        tag == Tag::BITS_PER_CODED_SAMPLE or
+        tag == Tag::CONFIGURE_CAUSE, uint32_t);
     DEFINE_INSERT_GET_FUNC(
         tag == Tag::MEDIA_DURATION or
         tag == Tag::MEDIA_FILE_SIZE or

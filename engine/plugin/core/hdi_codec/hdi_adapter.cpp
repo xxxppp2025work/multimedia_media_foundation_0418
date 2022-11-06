@@ -168,7 +168,13 @@ int32_t HdiAdapter::EventHandler(CodecCallbackType* self, OMX_EVENTTYPE event, E
                 info->appData, static_cast<int>(event), info->data1, info->data2);
     switch (event) {
         case OMX_EventCmdComplete:
-            hdiAdapter->HandelCmdCompleteEvent(info->data1, info->data2);
+            hdiAdapter->HandleCmdCompleteEvent(info->data1, info->data2); // data2 indicates a state
+            break;
+        case OMX_EventPortSettingsChanged:
+            hdiAdapter->HandlePortSettingsChangedEvent(info->data1, info->data2);
+            break;
+        case OMX_EventError:
+            hdiAdapter->HandleErrorEvent(info->data1);
             break;
         default:
             break;
@@ -321,9 +327,7 @@ Status HdiAdapter::Prepare()
 
 Status HdiAdapter::Reset()
 {
-    auto ret = codecComp_->SendCommand(codecComp_, OMX_CommandStateSet, OMX_StateIdle, nullptr, 0);
-    FALSE_RETURN_V_MSG_E(ret == HDF_SUCCESS, TransHdiRetVal2Status(ret), "Change omx state to Idle failed");
-    auto val = FreeBuffers();
+    auto val = FreeBuffersWithStatusChange();
     FALSE_RETURN_V_MSG_E(val == Status::OK, val, "free buffers failed");
     outBufQue_.SetActive(false);
     outBufQue_.Clear();
@@ -346,12 +350,11 @@ Status HdiAdapter::Start()
                          "Change omx state to executing failed");
     FALSE_RETURN_V_MSG_E(WaitForState(OMX_StateExecuting) == Status::OK, Status::ERROR_WRONG_STATE,
                          "Wait omx state to executing failed");
+    outBufQue_.SetActive(true);
     if (!FillAllTheOutBuffer()) {
         MEDIA_LOG_E("Fill all buffer error");
         return Status::ERROR_UNKNOWN;
     }
-    outBufQue_.SetActive(true);
-    curState_ = OMX_StateExecuting;
     MEDIA_LOG_D("start end");
     return Status::OK;
 }
@@ -428,6 +431,12 @@ Status HdiAdapter::QueueInputBuffer(const std::shared_ptr<Plugin::Buffer>& input
         MEDIA_LOG_E("empty input buffer without eos flag");
         return Status::ERROR_INVALID_DATA;
     }
+
+    if (isFlushing_) {
+        MEDIA_LOG_I("flush executing, discard input buffer");
+        return Status::ERROR_AGAIN;
+    }
+
     {
         OSAL::ScopedLock l(lockInputBuffers_);
         inBufQue_.push_back(inputBuffer);
@@ -564,7 +573,7 @@ Status HdiAdapter::QueueOutputBuffer(const std::shared_ptr<Plugin::Buffer>& outp
 Status HdiAdapter::Flush()
 {
     MEDIA_LOG_D("HdiAdapter Flush begin");
-    OSAL::ScopedLock lock(flushMutex_);
+    OSAL::ScopedLock lock(mutex_);
     isFlushing_ = true;
     {
         OSAL::ScopedLock l(lockInputBuffers_);
@@ -574,7 +583,7 @@ Status HdiAdapter::Flush()
     auto ret = codecComp_->SendCommand(codecComp_, OMX_CommandFlush, -1, nullptr, 0);
     FALSE_RETURN_V_MSG_E(ret == HDF_SUCCESS, TransHdiRetVal2Status(ret), "Flush in/out port failed, ret: " PUBLIC_LOG_S,
                          HdfStatus2String(ret).c_str());
-    flushCond_.Wait(lock, [this]() {
+    cond_.Wait(lock, [this]() {
         return !isFlushing_;
     });
     MEDIA_LOG_D("HdiAdapter Flush end");
@@ -742,9 +751,7 @@ void HdiAdapter::GetBufferInfoOnPort(PortIndex portIndex, uint32_t& bufCount, ui
     portEnable = param.bEnabled;
     MEDIA_LOG_D("portEnable: " PUBLIC_LOG_D8, portEnable);
     if (!portEnable) {
-        ret = codecComp_->SendCommand(codecComp_, OMX_CommandPortEnable, (uint32_t)portIndex, NULL, 0);
-        FALSE_LOG_MSG_W(ret == HDF_SUCCESS, "SendCommand OMX_CommandPortEnable failed, portIndex: " PUBLIC_LOG_D32,
-                        (int)portIndex);
+        ChangePortState(portIndex, true);
     }
 }
 
@@ -821,36 +828,43 @@ std::shared_ptr<OmxCodecBuffer> HdiAdapter::InitOmxBuffer(std::shared_ptr<ShareM
     return omxBuffer;
 }
 
-Status HdiAdapter::FreeBuffers()
+Status HdiAdapter::FreeBuffersWithStatusChange()
 {
     MEDIA_LOG_D("Free omx buffer begin");
+    auto ret = codecComp_->SendCommand(codecComp_, OMX_CommandStateSet, OMX_StateIdle, nullptr, 0);
+    FALSE_RETURN_V_MSG_E(ret == HDF_SUCCESS, TransHdiRetVal2Status(ret), "Change omx state to Idle failed");
+    FALSE_RETURN_V_MSG_E(WaitForState(OMX_StateIdle)==Status::OK, Status::ERROR_WRONG_STATE, " error state");
     FALSE_RETURN_V_MSG_E(ChangeState(OMX_StateLoaded) == Status::OK, Status::ERROR_WRONG_STATE,
                          "Change omx state to loaded failed");
-    auto iter = bufferInfoMap_.begin();
-    while (iter != bufferInfoMap_.end()) {
-        auto bufferInfo = iter->second;
-        bufferInfo->omxBuffer->bufferLen = 0;
-        iter = bufferInfoMap_.erase(iter);
-        auto ret = codecComp_->FreeBuffer(codecComp_, (uint32_t)bufferInfo->portIndex, bufferInfo->omxBuffer.get());
-        FALSE_RETURN_V_MSG_E(ret == HDF_SUCCESS, TransHdiRetVal2Status(ret),
-                             "codec component free buffer failed, omxBufId: " PUBLIC_LOG_U32, iter->first);
-    }
+    FreeBuffersDirectly(freeInBufferId_);
+    FreeBuffersDirectly(freeOutBufferId_);
     FALSE_RETURN_V_MSG_E(WaitForState(OMX_StateLoaded) == Status::OK, Status::ERROR_WRONG_STATE,
                          "Wait omx state to loaded failed");
-    freeOutBufferId_.Clear();
-    freeInBufferId_.Clear();
     MEDIA_LOG_D("Free omx buffer end");
+    return Status::OK;
+}
+
+Status HdiAdapter::FreeBuffersDirectly(BlockingQueue<uint32_t>& bufferIds) {
+    while(!bufferIds.Empty()) {
+        auto bufferId = bufferIds.Pop();
+        auto bufferInfo = bufferInfoMap_[bufferId];
+        bufferInfo->omxBuffer->bufferLen = 0;
+        auto ret = codecComp_->FreeBuffer(codecComp_, (uint32_t)bufferInfo->portIndex, bufferInfo->omxBuffer.get());
+        bufferInfoMap_.erase(bufferId);
+        FALSE_RETURN_V_MSG_E(ret == HDF_SUCCESS, TransHdiRetVal2Status(ret),
+                             "codec component free buffer failed, omxBufId: " PUBLIC_LOG_U32, bufferId);
+    }
     return Status::OK;
 }
 
 void HdiAdapter::WaitForEvent(OMX_U32 cmd)
 {
     MEDIA_LOG_D("WaitForEvent begin");
-    OSAL::ScopedLock lock(stateSetMutex_);
+    OSAL::ScopedLock lock(mutex_);
     auto newCmd = static_cast<uint32_t>(cmd);
     MEDIA_LOG_D("Wait eventdone:" PUBLIC_LOG_D32 ", lastcmd:" PUBLIC_LOG_D32 ", cmd:" PUBLIC_LOG_U32,
                 eventDone_, lastCmd_, cmd);
-    stateSetCond_.Wait(lock, [this, &newCmd]() { return eventDone_ && (lastCmd_ == (int)newCmd || lastCmd_ == -1); });
+    cond_.Wait(lock, [this, &newCmd]() { return eventDone_ && (lastCmd_ == (int)newCmd || lastCmd_ == -1); });
     eventDone_ = false;
     MEDIA_LOG_D("WaitForEvent end");
 }
@@ -882,42 +896,128 @@ Status HdiAdapter::ChangeState(OMX_STATETYPE state)
     return Status::OK;
 }
 
-void HdiAdapter::HandelCmdCompleteEvent(OMX_U32 data1, OMX_U32 data2)
+Status HdiAdapter::ChangePortState(PortIndex portIndex, bool active)
 {
-    MEDIA_LOG_D("HandelCmdCompleteEvent begin");
+    if (portIndex == PortIndex::PORT_INDEX_INPUT) {
+        inState_ = active ? PortState::ACTIVATING : PortState::DEACTIVATING;
+    } else {
+        outState_ = active ? PortState::ACTIVATING : PortState::DEACTIVATING;
+    }
+    OMX_COMMANDTYPE cmdType = active ? OMX_CommandPortEnable : OMX_CommandPortDisable;
+    auto ret = codecComp_->SendCommand(codecComp_, cmdType, (uint32_t)portIndex, nullptr, 0);
+    FALSE_LOG_MSG_W(ret == HDF_SUCCESS, "change portState failed, portState:" PUBLIC_LOG_D32 " portIndex: " PUBLIC_LOG_D32,
+                    (int)cmdType, (int)portIndex);
+    return Status::OK;
+}
+
+Status HdiAdapter::WaitForPortState(PortIndex portIndex, PortState state) {
+    MEDIA_LOG_D("WaitForState begin");
+    OMX_COMMANDTYPE cmdType = state == PortState::ACTIVATED ? OMX_CommandPortEnable : OMX_CommandPortDisable;
+    WaitForEvent(cmdType);
+    if (portIndex == PortIndex::PORT_INDEX_INPUT &&  inState_ != state || portIndex == PortIndex::PORT_INDEX_OUTPUT && outState_ != state) {
+        MEDIA_LOG_E("Wait state failed");
+        return Status::ERROR_WRONG_STATE;
+    }
+    MEDIA_LOG_D("WaitForState end");
+    return Status::OK;
+}
+
+void HdiAdapter::HandleCmdCompleteEvent(OMX_U32 data1, OMX_U32 data2)
+{
+    MEDIA_LOG_D("HandleCmdCompleteEvent begin");
+    OSAL::ScopedLock lock(mutex_);
+    lastCmd_ = static_cast<int>(data1);
     switch (data1) {
         case OMX_CommandStateSet:
-            HandelEventStateSet(data1, data2);
+            HandleEventStateSet(data1, data2);
             break;
         case OMX_CommandFlush:
-            HandelEventFlush(data1, data2);
+            HandleEventFlush(data1, data2);
+            break;
+        case OMX_CommandPortDisable:
+            HandlePortChangeStateComplete(data1, data2, PortState::DEACTIVATED);
+            break;
+        case OMX_CommandPortEnable:
+            HandlePortChangeStateComplete(data1, data2, PortState::ACTIVATED);
             break;
         default:
             break;
     }
+    cond_.NotifyAll();
 }
 
-void HdiAdapter::HandelEventStateSet(OMX_U32 data1, OMX_U32 data2)
+void HdiAdapter::HandleEventStateSet(OMX_U32 data1, OMX_U32 data2)
 {
     MEDIA_LOG_D("HandelEventStateSet-callback begin");
-    OSAL::ScopedLock lock(stateSetMutex_);
     lastCmd_ = static_cast<int>(data1);
     MEDIA_LOG_I("change curState from " PUBLIC_LOG_S " to " PUBLIC_LOG_S,
                 OmxStateToString(curState_).c_str(), OmxStateToString(static_cast<OMX_STATETYPE>(data2)).c_str());
     curState_ = static_cast<OMX_STATETYPE>(data2);
     eventDone_ = true;
-    stateSetCond_.NotifyAll();
+    MEDIA_LOG_D("HandelEventStateSet-callback end");
 }
 
-void HdiAdapter::HandelEventFlush(OMX_U32 data1, OMX_U32 data2)
+void HdiAdapter::HandleEventFlush(OMX_U32 data1, OMX_U32 data2)
 {
-    MEDIA_LOG_D("HandelEventFlush begin, data1: " PUBLIC_LOG_U32 ", data2: " PUBLIC_LOG_U32, data1, data2);
+    MEDIA_LOG_D("HandleEventFlush begin, data1: " PUBLIC_LOG_U32 ", data2: " PUBLIC_LOG_U32, data1, data2);
+    lastCmd_ = static_cast<int>(data1);
     if (data2 == static_cast<uint32_t>(PortIndex::PORT_INDEX_OUTPUT)) {
-        OSAL::ScopedLock l(flushMutex_);
         isFlushing_ = false;
-        flushCond_.NotifyAll();
     }
+    eventDone_ = true;
+    MEDIA_LOG_D("HandelEventFlush end");
 }
+
+void HdiAdapter::HandleErrorEvent(OMX_U32 data1)
+{
+    MEDIA_LOG_E("Hdi execution error, error code: " PUBLIC_LOG_D32, static_cast<int32_t>(data1));
+}
+
+Status HdiAdapter::HandlePortChangeStateComplete(OMX_U32 data1, OMX_U32 data2, PortState state)
+{
+    lastCmd_ = static_cast<int>(data1);
+    if (data2 == static_cast<OMX_U32>(PortIndex::PORT_INDEX_INPUT)) {
+        inState_ = state;
+    } else {
+        outState_ = state;
+    }
+    eventDone_ = true;
+    return Status::OK;
+}
+
+Status HdiAdapter::HandlePortSettingsChangedEvent(OMX_U32 data1, OMX_U32 data2)
+{
+    MEDIA_LOG_D("HandlePortSettingsChangeEvent,data1: " PUBLIC_LOG_U32 " data2: " PUBLIC_LOG_U32, data1, data2);
+    if (data1 == static_cast<OMX_U32>(PortIndex::PORT_INDEX_OUTPUT)) {
+        OMX_PARAM_PORTDEFINITIONTYPE portDef;
+        InitOmxParam(portDef, verInfo_);
+        portDef.nPortIndex = static_cast<uint32_t>(data1);
+        auto ret = codecComp_->GetParameter(codecComp_, OMX_IndexParamPortDefinition, (int8_t*) &portDef, sizeof(portDef));
+        FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, TransHdiRetVal2Status(ret),
+                           "GetParameter failed, retVal = " PUBLIC_LOG_D32, ret);
+        bool resolutionChanged = width_ != portDef.format.video.nFrameWidth || height_ != portDef.format.video.nFrameHeight;
+        width_ = portDef.format.video.nFrameWidth;
+        height_ = portDef.format.video.nFrameHeight;
+        outBufferCnt_ = portDef.nBufferCountActual;
+        outBufferSize_ = portDef.nBufferSize;
+        stride_ = portDef.format.video.nStride;
+        if (resolutionChanged) {
+            ChangePortState(PortIndex::PORT_INDEX_OUTPUT, false);
+            WaitForPortState(PortIndex::PORT_INDEX_OUTPUT, PortState::DEACTIVATED);
+            FreeBuffersDirectly(freeOutBufferId_);
+            Plugin::TagMap params;
+            params.Insert<Tag::VIDEO_WIDTH>(width_);
+            params.Insert<Tag::VIDEO_HEIGHT>(height_);
+            params.Insert<Tag::VIDEO_PIXEL_FORMAT>(pixelFormat_);
+            callback_->OnEvent(PluginEvent{PluginEventType::RESOLUTION_CHANGE, params, "resolution changed"});
+            ChangePortState(PortIndex::PORT_INDEX_OUTPUT,true);
+            WaitForPortState(PortIndex::PORT_INDEX_OUTPUT, PortState::ACTIVATED);
+        }
+    }
+    MEDIA_LOG_D("HandlePortSettingsChangeEvent end");
+    return Status::OK;
+}
+
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS

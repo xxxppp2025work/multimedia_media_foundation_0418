@@ -29,6 +29,7 @@
 #include "plugin/core/plugin_info.h"
 #include "plugin/core/base.h"
 #include "port.h"
+#include "foundation/log.h"
 
 namespace OHOS {
 namespace Media {
@@ -93,6 +94,7 @@ public:
     void OnEvent(const Event& event) override;
 
     void SetSyncCenter(std::weak_ptr<IMediaSyncCenter> syncCenter) final;
+
 protected:
     virtual void InitPorts();
 

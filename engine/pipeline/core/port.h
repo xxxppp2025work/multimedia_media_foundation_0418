@@ -32,6 +32,9 @@ class InfoTransfer;
 
 enum class WorkMode { PUSH, PULL };
 
+enum class ReconfigureReason {
+    RESOLUTION_CHANGE,
+};
 class Port {
 public:
     Port(InfoTransfer *ownerFilter, std::string portName)
@@ -53,6 +56,7 @@ public:
                            Plugin::TagMap& downstreamParams) = 0;
     virtual bool Configure(const std::shared_ptr<const Plugin::Meta> &upstreamMeta, Plugin::TagMap &upstreamParams,
                            Plugin::TagMap &downstreamParams) = 0;
+    virtual bool Reconfigure(ReconfigureReason cause, Plugin::TagMap& params) = 0;
     /**
      * push data
      * @param buffer pushed buffer
@@ -85,6 +89,7 @@ public:
                    Plugin::TagMap& downstreamParams) override;
     bool Configure(const std::shared_ptr<const Plugin::Meta> &upstreamMeta, Plugin::TagMap &upstreamParams,
                    Plugin::TagMap &downstreamParams) override;
+    bool Reconfigure(ReconfigureReason cause, Plugin::TagMap& params) override;
     void PushData(const AVBufferPtr& buffer, int64_t offset) override;
     ErrorCode PullData(uint64_t offset, size_t size, AVBufferPtr& data) override;
 
@@ -107,6 +112,7 @@ public:
                    Plugin::TagMap& downstreamParams) override;
     bool Configure(const std::shared_ptr<const Plugin::Meta> &upstreamMeta, Plugin::TagMap &upstreamParams,
                    Plugin::TagMap &downstreamParams) override;
+    bool Reconfigure(ReconfigureReason cause, Plugin::TagMap& params) override;
     void PushData(const AVBufferPtr& buffer, int64_t offset) override;
     ErrorCode PullData(uint64_t offset, size_t size, AVBufferPtr& data) override;
 
@@ -133,6 +139,7 @@ public:
                    Plugin::TagMap& downstreamParams) override;
     bool Configure(const std::shared_ptr<const Plugin::Meta> &upstreamMeta, Plugin::TagMap &upstreamParams,
                    Plugin::TagMap &downstreamParams) override;
+    bool Reconfigure(ReconfigureReason cause, Plugin::TagMap& params) override;
     void PushData(const AVBufferPtr& buffer, int64_t offset) override;
     ErrorCode PullData(uint64_t offset, size_t size, AVBufferPtr& data) override;
 
@@ -156,6 +163,7 @@ public:
                    Plugin::TagMap& downstreamParams) override;
     bool Configure(const std::shared_ptr<const Plugin::Meta> &upstreamMeta, Plugin::TagMap &upstreamParams,
                    Plugin::TagMap &downstreamParams) override;
+    bool Reconfigure(ReconfigureReason cause, Plugin::TagMap& params) override;
     void PushData(const AVBufferPtr& buffer, int64_t offset) override;
     ErrorCode PullData(uint64_t offset, size_t size, AVBufferPtr& data) override;
 

@@ -81,6 +81,11 @@ public:
         return false;
     }
 
+    virtual bool Reconfigure(const std::string &inPort, ReconfigureReason cause, Plugin::TagMap &params)
+    {
+        return false;
+    }
+
     /**
      * push data to this filter
      *

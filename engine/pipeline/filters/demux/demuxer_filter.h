@@ -79,7 +79,7 @@ public:
 
     std::shared_ptr<Plugin::Meta> GetGlobalMetaInfo() const;
 
-    void StopTask();
+    void StopTask(bool force);
 
 private:
     class DataSourceImpl;
@@ -137,6 +137,8 @@ private:
         Plugin::Capability& negotiatedCap, Plugin::TagMap& downstreamParams);
 
     void DemuxerLoop();
+
+    void ReportVideoSize(const Plugin::MediaInfoHelper& mediaInfo);
 
     Plugin::Seekable seekable_;
     std::string uriSuffix_;
