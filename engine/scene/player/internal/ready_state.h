@@ -64,6 +64,11 @@ public:
         MEDIA_LOG_D("Stop in ready state.");
         return {ErrorCode::SUCCESS, Action::TRANS_TO_STOPPED};
     }
+
+    std::tuple<ErrorCode, Action> Prepare() override
+    {
+        return {ErrorCode::SUCCESS, Action::ACTION_BUTT};
+    }
 };
 } // namespace Media
 } // namespace OHOS

@@ -57,6 +57,11 @@ public:
     {
         return {ErrorCode::SUCCESS, Action::TRANS_TO_READY};
     }
+
+    std::tuple<ErrorCode, Action> Prepare() override
+    {
+        return {ErrorCode::SUCCESS, Action::ACTION_BUTT};
+    }
 };
 } // namespace Media
 } // namespace OHOS

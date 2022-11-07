@@ -28,6 +28,16 @@ public:
     {
         return {executor_.DoStop(), Action::ACTION_BUTT};
     }
+
+    std::tuple<ErrorCode, Action> Stop() override
+    {
+        return {ErrorCode::SUCCESS, Action::ACTION_BUTT};
+    }
+
+    std::tuple<ErrorCode, Action> Prepare() override
+    {
+        return {ErrorCode::SUCCESS, Action::ACTION_BUTT};
+    }
 };
 } // namespace Media
 } // namespace OHOS

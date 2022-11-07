@@ -280,6 +280,7 @@ int32_t HiPlayerImpl::Seek(int32_t mSeconds, PlayerSeekMode mode)
     if (mSeconds >= durationMs) { // if exceeds change to duration
         mSeconds = durationMs;
     }
+    mSeconds = mSeconds < 0 ? 0 : mSeconds;
     if (audioSource_->GetSeekable() != Plugin::Seekable::SEEKABLE) {
         MEDIA_LOG_E("Seek, invalid operation, audio source is unseekable or invalid");
         return MSERR_INVALID_OPERATION;
@@ -314,12 +315,9 @@ int32_t HiPlayerImpl::SetVolume(float leftVolume, float rightVolume)
         volume = (leftVolume + rightVolume) / 2;  // 2
     }
     volume /= MAX_MEDIA_VOLUME;  // normalize to 0~1
-    if (pipelineStates_ == PlayerStates::PLAYER_STOPPED) {
-        return TransErrorCode(ErrorCode::ERROR_INVALID_OPERATION);
-    }
     volume_ = volume;
     if (pipelineStates_ == PlayerStates::PLAYER_IDLE || pipelineStates_ == PlayerStates::PLAYER_INITIALIZED ||
-        pipelineStates_ == PlayerStates::PLAYER_PREPARING || audioSink_ == nullptr) {
+        pipelineStates_ == PlayerStates::PLAYER_PREPARING || audioSink_ == nullptr || PlayerStates::PLAYER_STOPPED) {
         MEDIA_LOG_W("cannot set volume, will do this onReady");
         return TransErrorCode(ErrorCode::SUCCESS);
     }

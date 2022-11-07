@@ -80,6 +80,11 @@ public:
             return {ret, Action::TRANS_TO_EOS};
         }
     }
+
+    std::tuple<ErrorCode, Action> Prepare() override
+    {
+        return {ErrorCode::SUCCESS, Action::ACTION_BUTT};
+    }
 };
 } // namespace Media
 } // namespace OHOS
