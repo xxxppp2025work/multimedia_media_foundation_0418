@@ -73,7 +73,7 @@ private:
         bool eos {false};
     };
 
-    void InitAVFormatContext();
+    bool InitAVFormatContext();
 
     static std::shared_ptr<AVCodecContext> InitCodecContext(const AVStream& avStream);
 
