@@ -760,17 +760,18 @@ int32_t HiPlayerImpl::GetDuration(int32_t& durationMs)
 int32_t HiPlayerImpl::SetPlaybackSpeed(PlaybackRateMode mode)
 {
     MEDIA_LOG_I("SetPlaybackSpeed entered.");
-    double playbackSpeed = ChangeModeToSpeed(mode);
-    demuxer_->SetParameter(static_cast<int32_t>(Plugin::Tag::MEDIA_PLAYBACK_SPEED), playbackSpeed);
+    if (audioSink_) {
+        double playRate = ChangeModeToSpeed(mode);
+        audioSink_->SetParameter(static_cast<int32_t>(Plugin::Tag::MEDIA_PLAYBACK_SPEED), playRate);
+        syncManager_->SetPlaybackRate(static_cast<float>(playRate));
+    }
     return MSERR_OK;
 }
 int32_t HiPlayerImpl::GetPlaybackSpeed(PlaybackRateMode& mode)
 {
     MEDIA_LOG_I("GetPlaybackSpeed entered.");
-    Plugin::Any any;
-    demuxer_->GetParameter(static_cast<int32_t>(Plugin::Tag::MEDIA_PLAYBACK_SPEED), any);
-    auto playbackSpeed = Plugin::AnyCast<double>(any);
-    mode = ChangeSpeedToMode(playbackSpeed);
+    auto playRate = syncManager_->GetPlaybackRate();
+    mode = ChangeSpeedToMode(playRate);
     return MSERR_OK;
 }
 

@@ -84,6 +84,7 @@ private:
     int64_t frameCnt_ {0};
     int32_t appPid_ {};
     int32_t appUid_ {};
+    double playbackRate_ {};
     Plugin::AudioRenderInfo audioRenderInfo_ {};
     Plugin::AudioInterruptMode audioInterruptMode_ {Plugin::AudioInterruptMode::SHARE_MODE};
     Plugin::Seekable seekable_ {Plugin::Seekable::INVALID};

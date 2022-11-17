@@ -136,6 +136,9 @@ Status SdlAudioSinkPlugin::Deinit()
     if (resample_) {
         resample_.reset();
     }
+    if (sncStream_) {
+        sncStream_.reset();
+    }
     return Status::OK;
 }
 
@@ -270,6 +273,10 @@ Status SdlAudioSinkPlugin::SetParameter(Tag tag, const ValueType& value)
             RETURN_ERROR_IF_CHECK_ERROR(uint32_t);
             bitsPerSample_ = Plugin::AnyCast<uint32_t>(value);
             break;
+        case Tag::MEDIA_PLAYBACK_SPEED:
+            RETURN_ERROR_IF_CHECK_ERROR(double);
+            playbackRate_ = Plugin::AnyCast<double>(value);
+            break;
         default: {
             MEDIA_LOG_W("receive one parameter with unconcern key: " PUBLIC_LOG_S, Pipeline::Tag2String(tag));
             break;
@@ -371,6 +378,32 @@ Status SdlAudioSinkPlugin::Write(const std::shared_ptr<Buffer>& buffer)
     auto destLength = srcLength;
     if (needResample_ && resample_) {
         FALSE_LOG(resample_->Convert(srcBuffer, srcLength, destBuffer, destLength) == Status::OK);
+    }
+    //创建对象
+    if (!sncStream_) {
+        sncStream_ = std::shared_ptr<sonicStreamStruct>(sonicCreateStream(sampleRate_, channels_),
+            [](sonicStreamStruct* ptr) { sonicDestroyStream(ptr); }
+        );
+    }
+    if (playbackRate_ != 1.0) {
+        //设置倍速
+        sonicSetSpeed(sncStream_.get(), playbackRate_);
+        sonicSetQuality(sncStream_.get(), 1);
+        auto numInSamples = destLength / channels_ /  av_get_bytes_per_sample(reFfDestFmt_);
+        //写入音频数据
+        int ret = sonicWriteShortToStream(sncStream_.get(), reinterpret_cast<short*>(destBuffer), numInSamples);
+        if (ret) {
+            // 输出采样点数
+            auto numOutSamples = 2 * numInSamples / playbackRate_;
+            if (playbackRate_ < 1.0)  { //倍速小于1时使用自己的缓冲区
+                int size = numOutSamples *  av_get_bytes_per_sample(reFfDestFmt_) * channels_;
+                if (destLength < size) {
+                    destBuffer = (uint8_t*) av_realloc(nullptr, size);
+                }
+            }
+            numOutSamples = sonicReadShortFromStream(sncStream_.get(), reinterpret_cast<short*>(destBuffer), numOutSamples);
+            destLength =  numOutSamples * av_get_bytes_per_sample(reFfDestFmt_) * channels_;
+        }
     }
     MEDIA_LOG_DD("SdlSink Write before ring buffer");
     rb->WriteBuffer(destBuffer, destLength);
