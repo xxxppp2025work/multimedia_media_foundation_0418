@@ -170,18 +170,18 @@ ErrorCode PipelineCore::Stop()
 void PipelineCore::FlushStart()
 {
     SYNC_TRACER();
-    for (auto it = filters_.rbegin(); it != filters_.rend(); ++it) {
-        MEDIA_LOG_I("FlushStart for filter: " PUBLIC_LOG_S, (*it)->GetName().c_str());
-        (*it)->FlushStart();
+    for (auto filter : filters_) {
+        MEDIA_LOG_I("FlushStart for filter: " PUBLIC_LOG_S, filter->GetName().c_str());
+        filter->FlushStart();
     }
 }
 
 void PipelineCore::FlushEnd()
 {
     SYNC_TRACER();
-    for (auto it = filters_.rbegin(); it != filters_.rend(); ++it) {
-        MEDIA_LOG_I("FlushEnd for filter: " PUBLIC_LOG_S, (*it)->GetName().c_str());
-        (*it)->FlushEnd();
+    for (auto filter : filters_) {
+        MEDIA_LOG_I("FlushEnd for filter: " PUBLIC_LOG_S, filter->GetName().c_str());
+        filter->FlushEnd();
     }
 }
 
