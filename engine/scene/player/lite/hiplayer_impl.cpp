@@ -157,6 +157,9 @@ int32_t HiPlayerImpl::Prepare()
         MEDIA_LOG_E("prepare failed with error " PUBLIC_LOG_D32, ret);
         return CppExt::to_underlying(ret);
     }
+    if (curFsmState_ == StateId::IDLE) {
+        return CppExt::to_underlying(ErrorCode::ERROR_UNKNOWN);
+    }
     OSAL::ScopedLock lock(stateMutex_);
     if (curFsmState_ == StateId::PREPARING) { // Wait state change to ready
         cond_.Wait(lock, [this] { return curFsmState_ != StateId::PREPARING; });
@@ -232,6 +235,7 @@ int32_t HiPlayerImpl::Rewind(int64_t mSeconds, int32_t mode)
     if (mSeconds >= durationMs) { // if exceeds change to duration
         mSeconds = durationMs;
     }
+    mSeconds = mSeconds < 0 ? 0 : mSeconds;
     if (audioSource_->GetSeekable() != Plugin::Seekable::SEEKABLE) {
         MEDIA_LOG_E("Seek, invalid operation, audio source is unseekable or invalid");
         return CppExt::to_underlying(ErrorCode::ERROR_INVALID_OPERATION);
@@ -258,12 +262,9 @@ int32_t HiPlayerImpl::SetVolume(float leftVolume, float rightVolume)
         volume = (leftVolume + rightVolume) / 2; // 2
     }
     volume /= MAX_MEDIA_VOLUME; // normalize to 0~1
-    if (pipelineStates_ == PlayerStates::PLAYER_STOPPED) {
-        return CppExt::to_underlying(ErrorCode::ERROR_INVALID_OPERATION);
-    }
     volume_ = volume;
     if (pipelineStates_ == PlayerStates::PLAYER_IDLE || pipelineStates_ == PlayerStates::PLAYER_INITIALIZED ||
-        pipelineStates_ == PlayerStates::PLAYER_PREPARING || audioSink_ == nullptr) {
+        pipelineStates_ == PlayerStates::PLAYER_PREPARING || audioSink_ == nullptr || PlayerStates::PLAYER_STOPPED) {
         MEDIA_LOG_W("cannot set volume, will do this onReady");
         return CppExt::to_underlying(ErrorCode::SUCCESS);
     }

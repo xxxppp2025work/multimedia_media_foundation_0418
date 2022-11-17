@@ -154,6 +154,8 @@ int32_t HiPlayerImpl::SetSource(const std::string& uri)
     }
     if (ret != ErrorCode::SUCCESS) {
         MEDIA_LOG_E("SetSource error: " PUBLIC_LOG_S, GetErrorName(ret));
+    } else {
+        OnStateChanged(StateId::INIT);
     }
     PROFILE_END("SetSource end.");
     return TransErrorCode(ret);
@@ -169,6 +171,8 @@ int32_t HiPlayerImpl::SetSource(const std::shared_ptr<IMediaDataSource>& dataSrc
     }
     if (ret != ErrorCode::SUCCESS) {
         MEDIA_LOG_E("SetSource error: " PUBLIC_LOG_S, GetErrorName(ret));
+    } else {
+        OnStateChanged(StateId::INIT);
     }
     PROFILE_END("SetSource end.");
     return TransErrorCode(ret);
@@ -180,6 +184,9 @@ int32_t HiPlayerImpl::Prepare()
     NotifyBufferingUpdate(PlayerKeys::PLAYER_BUFFERING_START, 0);
     MEDIA_LOG_I("Prepare entered, current pipeline state: " PUBLIC_LOG_S ".", StringnessPlayerState(pipelineStates_).c_str());
     PROFILE_BEGIN();
+    if (pipelineStates_ != PlayerStates::PLAYER_INITIALIZED) {
+        return TransErrorCode(ErrorCode::ERROR_UNKNOWN);
+    }
     auto ret = PrepareFilters();
     if (ret != ErrorCode::SUCCESS) {
         PROFILE_END("Prepare failed,");
@@ -207,6 +214,9 @@ int HiPlayerImpl::PrepareAsync()
     NotifyBufferingUpdate(PlayerKeys::PLAYER_BUFFERING_START, 0);
     MEDIA_LOG_I("Prepare async entered, current pipeline state: " PUBLIC_LOG_S, StringnessPlayerState(pipelineStates_).c_str());
     PROFILE_BEGIN();
+    if (pipelineStates_ != PlayerStates::PLAYER_INITIALIZED) {
+        return TransErrorCode(ErrorCode::ERROR_UNKNOWN);
+    }
     auto ret = PrepareFilters();
     if (ret != ErrorCode::SUCCESS) {
         PROFILE_END("Prepare async failed,");
@@ -231,6 +241,9 @@ int32_t HiPlayerImpl::Play()
         ret = DoResume();
     } else {
         ret = DoPlay();
+    }
+    if (pipelineStates_ == PlayerStates::PLAYER_STARTED) {
+        return TransErrorCode(ErrorCode::SUCCESS);
     }
     OnStateChanged(StateId::PLAYING);
     PROFILE_END("Play ret = " PUBLIC_LOG_D32, TransErrorCode(ret));
@@ -283,6 +296,7 @@ int32_t HiPlayerImpl::Seek(int32_t mSeconds, PlayerSeekMode mode)
     if (mSeconds >= durationMs) { // if exceeds change to duration
         mSeconds = durationMs;
     }
+    mSeconds = mSeconds < 0 ? 0 : mSeconds;
     if (audioSource_->GetSeekable() != Plugin::Seekable::SEEKABLE) {
         MEDIA_LOG_E("Seek, invalid operation, audio source is unseekable or invalid");
         return MSERR_INVALID_OPERATION;
@@ -320,12 +334,9 @@ int32_t HiPlayerImpl::SetVolume(float leftVolume, float rightVolume)
         volume = (leftVolume + rightVolume) / 2;  // 2
     }
     volume /= MAX_MEDIA_VOLUME;  // normalize to 0~1
-    if (pipelineStates_ == PlayerStates::PLAYER_STOPPED) {
-        return TransErrorCode(ErrorCode::ERROR_INVALID_OPERATION);
-    }
     volume_ = volume;
     if (pipelineStates_ == PlayerStates::PLAYER_IDLE || pipelineStates_ == PlayerStates::PLAYER_INITIALIZED ||
-        pipelineStates_ == PlayerStates::PLAYER_PREPARING || audioSink_ == nullptr) {
+        pipelineStates_ == PlayerStates::PLAYER_PREPARING || audioSink_ == nullptr || PlayerStates::PLAYER_STOPPED) {
         MEDIA_LOG_W("cannot set volume, will do this onReady");
         return TransErrorCode(ErrorCode::SUCCESS);
     }
