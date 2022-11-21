@@ -34,7 +34,7 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
     DATA_GROUP(std::string(RESOURCE_DIR "/MP4/11_AVC_640x480_25.000fps.mp4")));
 
     DATA_PROVIDER(myfdurl, 2,
-    DATA_GROUP(std::string(RESOURCE_DIR "/MP4/11_AVC_640x480_25.000fps.mp4"), 34373632),
+    //DATA_GROUP(std::string(RESOURCE_DIR "/MP4/9_AVC_1280x720_59.940fps_AAC_128Kbps_2channels.mp4"), 34373632),
     DATA_GROUP(std::string(RESOURCE_DIR "/MP4/11_AVC_640x480_25.000fps.mp4"), 5632639));
 
     std::string FilePathToFd(std::string url, int32_t fileSize)
@@ -170,7 +170,7 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
     }
 
     // SUB_MULTIMEDIA_MEDIA_VIDEO_PLAYER_PREPARE_CALLBACK_0400
-    // @test(data="myfdurl", tags=video_play_fast)
+    // @test(data="myfdurl", tags=video_play_fast3)
     PTEST((std::string url, int32_t fileSize), Test fdsource prepare, play, stop, prpeare, release)
     {
         std::string uri = FilePathToFd(url, fileSize);
@@ -300,7 +300,7 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
     }
 
     // SUB_MULTIMEDIA_MEDIA_VIDEO_PLAYER_PLAY_CALLBACK_0400
-    // @test(data="myfdurl", tags=video_play_fast)
+    // @test(data="myfdurl", tags=video_play_fast3)
     PTEST((std::string url, int32_t fileSize), Test fdsource prepare, play, stop, play, release)
     {
         std::string uri = FilePathToFd(url, fileSize);
@@ -315,7 +315,7 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
     }
 
     // SUB_MULTIMEDIA_MEDIA_VIDEO_PLAYER_PLAY_CALLBACK_0500
-    // @test(data="myfdurl", tags=video_play_fast)
+    // @test(data="myfdurl", tags=video_play_fast3)
     PTEST((std::string url, int32_t fileSize), Test fdsource prepare, play, reset, play, release)
     {
         std::string uri = FilePathToFd(url, fileSize);
@@ -375,7 +375,7 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
     }
 
     // SUB_MULTIMEDIA_MEDIA_VIDEO_PLAYER_PLAY_CALLBACK_1200
-    // @test(data="myfdurl", tags=video_play_fast)
+    // @test(data="myfdurl", tags=video_play_fast3)
     PTEST((std::string url, int32_t fileSize), Test fdsource prepare, play, play, play, release)
     {
         std::string uri = FilePathToFd(url, fileSize);
@@ -384,9 +384,9 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
         ASSERT_EQ(0, player->Prepare());
         ASSERT_EQ(0, player->Play());
         std::this_thread::sleep_for(std::chrono::milliseconds(5000));
-        ASSERT_EQ(0, player->Play());
+        ASSERT_NE(0, player->Play());
         std::this_thread::sleep_for(std::chrono::milliseconds(1000));
-        ASSERT_EQ(0, player->Play());
+        ASSERT_NE(0, player->Play());
         std::this_thread::sleep_for(std::chrono::milliseconds(3000));
         ASSERT_EQ(0, player->Release());
     }
@@ -402,7 +402,7 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
     }
 
     // SUB_MULTIMEDIA_MEDIA_VIDEO_PLAYER_PAUSE_CALLBACK_0200
-    // @test(data="myfdurl", tags=video_play_fast)
+    // @test(data="myfdurl", tags=video_play_fast3)
     PTEST((std::string url, int32_t fileSize), Test fdsource prepare, pause, release)
     {
         std::string uri = FilePathToFd(url, fileSize);
@@ -522,7 +522,7 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
     }
 
     // SUB_MULTIMEDIA_MEDIA_VIDEO_PLAYER_STOP_CALLBACK_0100
-    // @test(data="myfdurl", tags=video_play_fast)
+    // @test(data="myfdurl", tags=video_play_fast3)
     PTEST((std::string url, int32_t fileSize), Test fdsource create, stop, release)
     {
         std::string uri = FilePathToFd(url, fileSize);
@@ -608,7 +608,7 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
     }
 
     // SUB_MULTIMEDIA_MEDIA_VIDEO_PLAYER_STOP_CALLBACK_0800
-    // @test(data="myfdurl", tags=video_play_fast)
+    // @test(data="myfdurl", tags=video_play_fast3)
     PTEST((std::string url, int32_t fileSize), Test fdsource prepare, play, setvolume, stop, release)
     {
         float leftVolume {1};
@@ -638,7 +638,7 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
     }
 
     // SUB_MULTIMEDIA_MEDIA_VIDEO_PLAYER_STOP_CALLBACK_1000
-    // @test(data="myfdurl", tags=video_play_fast)
+    // @test(data="myfdurl", tags=video_play_fast3)
     PTEST((std::string url, int32_t fileSize), Test fdsource create, setsource, stop, release)
     {
         std::string uri = FilePathToFd(url, fileSize);
@@ -665,7 +665,7 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
     }
 
     //  SUB_MULTIMEDIA_MEDIA_VIDEO_PLAYER_RESET_CALLBACK_0100
-    // @test(data="myfdurl", tags=video_play_fast)
+    // @test(data="myfdurl", tags=video_play_fast3)
     PTEST((std::string url, int32_t fileSize), Test fdsource create, stop, release)
     {
         std::string uri = FilePathToFd(url, fileSize);

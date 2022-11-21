@@ -180,13 +180,16 @@ int32_t HiPlayerImpl::SetSource(const std::shared_ptr<IMediaDataSource>& dataSrc
 
 int32_t HiPlayerImpl::Prepare()
 {
+    if (pipelineStates_ == PlayerStates::PLAYER_STOPPED) {
+        return TransErrorCode(ErrorCode::SUCCESS);
+    }
+    if (pipelineStates_ != PlayerStates::PLAYER_INITIALIZED) {
+        return TransErrorCode(ErrorCode::ERROR_UNKNOWN);
+    }
     SYNC_TRACER();
     NotifyBufferingUpdate(PlayerKeys::PLAYER_BUFFERING_START, 0);
     MEDIA_LOG_I("Prepare entered, current pipeline state: " PUBLIC_LOG_S ".", StringnessPlayerState(pipelineStates_).c_str());
     PROFILE_BEGIN();
-    if (pipelineStates_ != PlayerStates::PLAYER_INITIALIZED) {
-        return TransErrorCode(ErrorCode::ERROR_UNKNOWN);
-    }
     auto ret = PrepareFilters();
     if (ret != ErrorCode::SUCCESS) {
         PROFILE_END("Prepare failed,");
@@ -210,13 +213,16 @@ int32_t HiPlayerImpl::Prepare()
 
 int HiPlayerImpl::PrepareAsync()
 {
+    if (pipelineStates_ == PlayerStates::PLAYER_STOPPED) {
+        return TransErrorCode(ErrorCode::SUCCESS);
+    }
+    if (pipelineStates_ != PlayerStates::PLAYER_INITIALIZED) {
+        return TransErrorCode(ErrorCode::ERROR_UNKNOWN);
+    }
     ASYNC_TRACER();
     NotifyBufferingUpdate(PlayerKeys::PLAYER_BUFFERING_START, 0);
     MEDIA_LOG_I("Prepare async entered, current pipeline state: " PUBLIC_LOG_S, StringnessPlayerState(pipelineStates_).c_str());
     PROFILE_BEGIN();
-    if (pipelineStates_ != PlayerStates::PLAYER_INITIALIZED) {
-        return TransErrorCode(ErrorCode::ERROR_UNKNOWN);
-    }
     auto ret = PrepareFilters();
     if (ret != ErrorCode::SUCCESS) {
         PROFILE_END("Prepare async failed,");
@@ -231,6 +237,9 @@ int HiPlayerImpl::PrepareAsync()
 
 int32_t HiPlayerImpl::Play()
 {
+    if (pipelineStates_ != PlayerStates::PLAYER_PREPARED && pipelineStates_ != PlayerStates::PLAYER_PAUSED) {
+        return TransErrorCode(ErrorCode::ERROR_UNKNOWN);
+    }
     SYNC_TRACER();
     MEDIA_LOG_I("Play entered.");
     callbackLooper_.StartReportMediaProgress();
@@ -242,9 +251,6 @@ int32_t HiPlayerImpl::Play()
     } else {
         ret = DoPlay();
     }
-    if (pipelineStates_ == PlayerStates::PLAYER_STARTED) {
-        return TransErrorCode(ErrorCode::SUCCESS);
-    }
     OnStateChanged(StateId::PLAYING);
     PROFILE_END("Play ret = " PUBLIC_LOG_D32, TransErrorCode(ret));
     return TransErrorCode(ret);
@@ -252,6 +258,9 @@ int32_t HiPlayerImpl::Play()
 
 int32_t HiPlayerImpl::Pause()
 {
+    if (pipelineStates_ != PlayerStates::PLAYER_STARTED) {
+        return TransErrorCode(ErrorCode::ERROR_UNKNOWN);
+    }
     SYNC_TRACER();
     MEDIA_LOG_I("Pause entered.");
     PROFILE_BEGIN();
@@ -265,23 +274,33 @@ int32_t HiPlayerImpl::Pause()
 
 int32_t HiPlayerImpl::Stop()
 {
-    SYNC_TRACER();
     MEDIA_LOG_I("Stop entered.");
-    PROFILE_BEGIN();
-    auto ret = TransErrorCode(DoStop());
-    OnStateChanged(StateId::STOPPED);
-    callbackLooper_.StopReportMediaProgress();
-    callbackLooper_.ManualReportMediaProgressOnce();
-    PROFILE_END("Stop ret = " PUBLIC_LOG_D32, ret);
-    return ret;
+    if (pipelineStates_ == PlayerStates::PLAYER_PREPARED || pipelineStates_ == PlayerStates::PLAYER_STARTED ||
+        pipelineStates_ == PlayerStates::PLAYER_PAUSED) {
+        SYNC_TRACER();
+        PROFILE_BEGIN();
+        auto ret = TransErrorCode(DoStop());
+        OnStateChanged(StateId::STOPPED);
+        callbackLooper_.StopReportMediaProgress();
+        callbackLooper_.ManualReportMediaProgressOnce();
+        PROFILE_END("Stop ret = " PUBLIC_LOG_D32, ret);
+        return ret;
+    } else {
+        return TransErrorCode(ErrorCode::ERROR_UNKNOWN);
+    }
 }
 
 ErrorCode HiPlayerImpl::StopAsync()
 {
     MEDIA_LOG_I("StopAsync entered.");
-    ErrorCode ret = DoStop();
-    OnStateChanged(StateId::STOPPED);
-    return ret;
+    if (pipelineStates_ == PlayerStates::PLAYER_PREPARED || pipelineStates_ == PlayerStates::PLAYER_STARTED ||
+        pipelineStates_ == PlayerStates::PLAYER_PAUSED) {
+        ErrorCode ret = DoStop();
+        OnStateChanged(StateId::STOPPED);
+        return ret;
+    } else {
+        return ErrorCode::ERROR_UNKNOWN;
+    }
 }
 
 int32_t HiPlayerImpl::Seek(int32_t mSeconds, PlayerSeekMode mode)
@@ -336,7 +355,8 @@ int32_t HiPlayerImpl::SetVolume(float leftVolume, float rightVolume)
     volume /= MAX_MEDIA_VOLUME;  // normalize to 0~1
     volume_ = volume;
     if (pipelineStates_ == PlayerStates::PLAYER_IDLE || pipelineStates_ == PlayerStates::PLAYER_INITIALIZED ||
-        pipelineStates_ == PlayerStates::PLAYER_PREPARING || audioSink_ == nullptr || PlayerStates::PLAYER_STOPPED) {
+        pipelineStates_ == PlayerStates::PLAYER_PREPARING || pipelineStates_ == PlayerStates::PLAYER_STOPPED ||
+        audioSink_ == nullptr) {
         MEDIA_LOG_W("cannot set volume, will do this onReady");
         return TransErrorCode(ErrorCode::SUCCESS);
     }
@@ -738,6 +758,9 @@ int32_t HiPlayerImpl::SetObs(const std::weak_ptr<IPlayerEngineObs>& obs)
 int32_t HiPlayerImpl::Reset()
 {
     MEDIA_LOG_I("Reset entered.");
+    if (pipelineStates_ == PlayerStates::PLAYER_IDLE) {
+        return TransErrorCode(ErrorCode::ERROR_UNKNOWN);
+    }
     singleLoop_ = false;
     mediaStats_.Reset();
     return TransErrorCode(DoReset());

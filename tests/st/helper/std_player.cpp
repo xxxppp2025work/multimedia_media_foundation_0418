@@ -191,14 +191,12 @@ int32_t TestPlayerImpl::GetDuration(int64_t& durationMs)
 }
 int32_t TestPlayerImpl::SetPlaybackSpeed(PlaybackRateMode mode)
 {
-    int32_t ret = player_->SetPlaybackSpeed(mode);
-    return ret;
+    return player_->SetPlaybackSpeed(mode);
 }
 
 int32_t TestPlayerImpl::GetPlaybackSpeed(PlaybackRateMode& mode)
 {
-    int32_t ret = player_->GetPlaybackSpeed(mode);
-    return ret;
+    return  player_->GetPlaybackSpeed(mode);
 }
 
 int32_t TestPlayerImpl::SetVolume(float leftVolume, float rightVolume)
