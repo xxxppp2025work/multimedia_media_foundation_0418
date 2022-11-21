@@ -81,7 +81,7 @@ public:
         return false;
     }
 
-    virtual bool Reconfigure(const std::string &inPort, ReconfigureReason cause, Plugin::TagMap &params)
+    virtual bool Reconfigure(const std::string &inPort, ReconfigureReason reason, Plugin::TagMap &params)
     {
         return false;
     }

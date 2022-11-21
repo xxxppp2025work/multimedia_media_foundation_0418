@@ -85,8 +85,8 @@ bool InPort::Configure(const std::shared_ptr<const Plugin::Meta> &upstreamMeta, 
     return filter && filter->Configure(name, upstreamMeta, upstreamParams, downstreamParams);
 }
 
-bool InPort::Reconfigure(ReconfigureReason cause, Plugin::TagMap &params) {
-    return filter && filter->Reconfigure(name, cause, params);
+bool InPort::Reconfigure(ReconfigureReason reason, Plugin::TagMap &params) {
+    return filter && filter->Reconfigure(name, reason, params);
 }
 
 
