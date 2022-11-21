@@ -122,7 +122,7 @@ private:
     void NotifyBufferingUpdate(const std::string_view& type, int32_t param);
     void HandleResolutionChangeEvent(const Event& event);
     void HandlePluginEvent(const Event& event);
-
+    
     OSAL::Mutex stateMutex_ {};
     OSAL::ConditionVariable cond_ {};
     int32_t appUid_ {0};

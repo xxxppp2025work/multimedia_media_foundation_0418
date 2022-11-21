@@ -108,7 +108,7 @@ ErrorCode InPort::PullData(uint64_t offset, size_t size, AVBufferPtr& data)
     return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
 }
 
-    ErrorCode OutPort::Connect(const std::shared_ptr<Port>& port)
+ErrorCode OutPort::Connect(const std::shared_ptr<Port>& port)
 {
     if (InSamePipeline(port)) {
         nextPort = port;
@@ -194,7 +194,7 @@ ErrorCode OutPort::PullData(uint64_t offset, size_t size, AVBufferPtr& data)
     return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
 }
 
-    ErrorCode EmptyInPort::Connect(const std::shared_ptr<Port>& another)
+ErrorCode EmptyInPort::Connect(const std::shared_ptr<Port>& another)
 {
     UNUSED_VARIABLE(another);
     MEDIA_LOG_E("Connect in EmptyInPort");
@@ -254,7 +254,7 @@ ErrorCode EmptyInPort::PullData(uint64_t offset, size_t size, AVBufferPtr& data)
     return ErrorCode::ERROR_UNIMPLEMENTED;
 }
 
-    ErrorCode EmptyOutPort::Connect(const std::shared_ptr<Port>& another)
+ErrorCode EmptyOutPort::Connect(const std::shared_ptr<Port>& another)
 {
     UNUSED_VARIABLE(another);
     MEDIA_LOG_E("Connect in EmptyOutPort");

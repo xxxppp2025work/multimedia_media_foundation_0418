@@ -138,11 +138,6 @@ struct AudioInterruptEvent {
     uint32_t hintType {0};
 };
 
-struct VideoResolutionInfo {
-    uint32_t width {0};
-    uint32_t height {0};
-};
-
 enum class AudioInterruptMode {
     SHARE_MODE,
     INDEPENDENT_MODE

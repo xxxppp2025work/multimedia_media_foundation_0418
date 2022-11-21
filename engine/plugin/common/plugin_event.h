@@ -30,7 +30,7 @@ enum struct PluginEventType : int32_t {
     BELOW_LOW_WATERLINE,
     ABOVE_LOW_WATERLINE,
     INTERRUPT,
-    RESOLUTION_CHANGE
+    RESOLUTION_CHANGE,
 };
 
 enum class NetworkClientErrorCode : int32_t {

@@ -281,7 +281,7 @@ void CodecFilterBase::AllocateOutputBuffer(const std::shared_ptr<const OHOS::Med
     if (GetPluginParameterLocked(Tag::REQUIRED_OUT_BUFFER_CNT, bufferCnt) != ErrorCode::SUCCESS) {
         bufferCnt = GetOutBufferPoolSize();
     }
-    MEDIA_LOG_D("bufferCnt: " PUBLIC_LOG_U32, bufferCnt);
+    MEDIA_LOG_D("bufferCnt is:" PUBLIC_LOG_U32, bufferCnt);
     uint32_t bufferSize = 0;
     if (GetPluginParameterLocked(Tag::REQUIRED_OUT_BUFFER_SIZE, bufferSize) != ErrorCode::SUCCESS) {
         bufferSize = CalculateBufferSize(meta);
@@ -289,7 +289,6 @@ void CodecFilterBase::AllocateOutputBuffer(const std::shared_ptr<const OHOS::Med
             bufferSize = MAX_OUT_DECODED_DATA_SIZE_PER_FRAME;
         }
     }
-    MEDIA_LOG_D();
     std::shared_ptr<Allocator> outAllocator = GetAllocator();
     codecMode_->CreateOutBufferPool(outAllocator, bufferCnt, bufferSize, bufferMetaType_);
     MEDIA_LOG_D("AllocateOutputBuffers success");

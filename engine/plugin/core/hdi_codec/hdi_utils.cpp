@@ -19,6 +19,7 @@
 #include "hdi_utils.h"
 #include "display_type.h"
 #include "hdf_base.h"
+#include "foundation/log.h"
 
 namespace OHOS {
 namespace Media {

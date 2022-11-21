@@ -81,7 +81,7 @@ private:
     void SetKpiLogFromSysPara();
     Status UpdateSurfaceBuffer(sptr<SurfaceBuffer> surfaceBuffer, int32_t fence);
     void ConfigureFormatParam(Tag tag, const ValueType& value);
-    void ConfigureAllocator(PixelFormat& format);
+    void ConfigureAllocator(PixelFormat& surfacePixelFmt);
 
     OSAL::Mutex mutex_ {};
     OSAL::ConditionVariable surfaceCond_;
@@ -92,6 +92,7 @@ private:
     std::shared_ptr<SurfaceAllocator> mAllocator_ {nullptr};
     uint32_t maxSurfaceNum_;
     bool needConvFormat {false};
+    bool hasPrepared_ {false};
 
 #ifdef DUMP_RAW_DATA
     std::FILE* dumpFd_;
