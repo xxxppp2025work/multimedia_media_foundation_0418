@@ -181,7 +181,7 @@ int32_t HiPlayerImpl::SetSource(const std::shared_ptr<IMediaDataSource>& dataSrc
 int32_t HiPlayerImpl::Prepare()
 {
     if (pipelineStates_ != PlayerStates::PLAYER_INITIALIZED) {
-        return TransErrorCode(ErrorCode::ERROR_UNKNOWN);
+        return MSERR_INVALID_OPERATION;
     }
     SYNC_TRACER();
     NotifyBufferingUpdate(PlayerKeys::PLAYER_BUFFERING_START, 0);
@@ -211,7 +211,7 @@ int32_t HiPlayerImpl::Prepare()
 int HiPlayerImpl::PrepareAsync()
 {
     if (pipelineStates_ != PlayerStates::PLAYER_INITIALIZED) {
-        return TransErrorCode(ErrorCode::ERROR_UNKNOWN);
+        return MSERR_INVALID_OPERATION;
     }
     ASYNC_TRACER();
     NotifyBufferingUpdate(PlayerKeys::PLAYER_BUFFERING_START, 0);
@@ -261,7 +261,7 @@ int32_t HiPlayerImpl::Pause()
 }
 
 int32_t HiPlayerImpl::Stop()
-{
+{    
     SYNC_TRACER();
     MEDIA_LOG_I("Stop entered.");
     PROFILE_BEGIN();
@@ -1021,6 +1021,11 @@ void HiPlayerImpl::HandlePluginEvent(const Event& event)
                         CppExt::to_underlying(pluginEvent.type));
             break;
     }
+}
+
+std::atomic<PlayerStates> HiPlayerImpl::GetPlayerStates()
+{
+    return pipelineStates_.load();
 }
 }  // namespace Media
 }  // namespace OHOS

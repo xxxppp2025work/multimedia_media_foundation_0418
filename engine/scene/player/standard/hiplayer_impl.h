@@ -104,7 +104,7 @@ public:
     ErrorCode DoOnReady() override;
     ErrorCode DoOnComplete() override;
     ErrorCode DoOnError(ErrorCode) override;
-
+    std::atomic<PlayerStates> GetPlayerStates() override;
 private:
     ErrorCode StopAsync();
     ErrorCode SetVolumeToSink(float volume, bool reportUpward = true);

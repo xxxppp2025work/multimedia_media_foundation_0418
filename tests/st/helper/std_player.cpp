@@ -132,27 +132,46 @@ bool TestPlayerImpl::IsPlaying()
 
 int32_t TestPlayerImpl::Prepare()
 {
+    if (player_->GetPlayerStates() == PlayerStates::PLAYER_STOPPED) {
+        return MSERR_OK;
+    }
     return player_->Prepare();
 }
 
 int32_t TestPlayerImpl::Play()
 {
-    g_playFinished = false;
-    return player_->Play();
+    std::atomic<PlayerStates> pipelineStates {player_->GetPlayerStates()};
+    if (pipelineStates == PlayerStates::PLAYER_PREPARED || pipelineStates == PlayerStates::PLAYER_PLAYBACK_COMPLETE ||
+        pipelineStates== PlayerStates::PLAYER_PAUSED) {
+        g_playFinished = false;
+        return player_->Play();
+    }
+    return MSERR_INVALID_OPERATION;
 }
 
 int32_t TestPlayerImpl::Pause()
 {
+    if (player_->GetPlayerStates() != PlayerStates::PLAYER_STARTED) {
+        return MSERR_INVALID_OPERATION;
+    }
     return player_->Pause();
 }
 
 int32_t TestPlayerImpl::Stop()
 {
-    return player_->Stop();
+    std::atomic<PlayerStates> pipelineStates {player_->GetPlayerStates()};
+    if (pipelineStates == PlayerStates::PLAYER_PREPARED || pipelineStates == PlayerStates::PLAYER_STARTED ||
+        pipelineStates == PlayerStates::PLAYER_PLAYBACK_COMPLETE || pipelineStates == PlayerStates::PLAYER_PAUSED) {
+        return player_->Stop();
+    }
+    return MSERR_INVALID_OPERATION;
 }
 
 int32_t TestPlayerImpl::Reset()
 {
+    if (player_->GetPlayerStates() == PlayerStates::PLAYER_IDLE) {
+        return MSERR_INVALID_OPERATION;
+    }
     return player_->Reset();
 }
 
