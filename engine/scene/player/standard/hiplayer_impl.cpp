@@ -180,8 +180,11 @@ int32_t HiPlayerImpl::SetSource(const std::shared_ptr<IMediaDataSource>& dataSrc
 
 int32_t HiPlayerImpl::Prepare()
 {
+    if (pipelineStates_ == PlayerStates::PLAYER_STOPPED) {
+        return TransErrorCode(ErrorCode::SUCCESS);
+    }
     if (pipelineStates_ != PlayerStates::PLAYER_INITIALIZED) {
-        return TransErrorCode(ErrorCode::ERROR_UNKNOWN);
+        return MSERR_INVALID_OPERATION;
     }
     SYNC_TRACER();
     NotifyBufferingUpdate(PlayerKeys::PLAYER_BUFFERING_START, 0);
@@ -210,8 +213,11 @@ int32_t HiPlayerImpl::Prepare()
 
 int HiPlayerImpl::PrepareAsync()
 {
+    if (pipelineStates_ == PlayerStates::PLAYER_STOPPED) {
+        return TransErrorCode(ErrorCode::SUCCESS);
+    }
     if (pipelineStates_ != PlayerStates::PLAYER_INITIALIZED) {
-        return TransErrorCode(ErrorCode::ERROR_UNKNOWN);
+        return MSERR_INVALID_OPERATION;
     }
     ASYNC_TRACER();
     NotifyBufferingUpdate(PlayerKeys::PLAYER_BUFFERING_START, 0);
@@ -231,24 +237,32 @@ int HiPlayerImpl::PrepareAsync()
 
 int32_t HiPlayerImpl::Play()
 {
-    SYNC_TRACER();
-    MEDIA_LOG_I("Play entered.");
-    callbackLooper_.StartReportMediaProgress();
-    PROFILE_BEGIN();
-    seekInProgress_.store(false);
-    ErrorCode ret;
-    if (pipelineStates_ == PlayerStates::PLAYER_PAUSED) {
-        ret = DoResume();
+    if (pipelineStates_ == PlayerStates::PLAYER_PREPARED || pipelineStates_ == PlayerStates::PLAYER_PLAYBACK_COMPLETE ||
+        pipelineStates_ == PlayerStates::PLAYER_PAUSED) {
+        SYNC_TRACER();
+        MEDIA_LOG_I("Play entered.");
+        callbackLooper_.StartReportMediaProgress();
+        PROFILE_BEGIN();
+        seekInProgress_.store(false);
+        ErrorCode ret;
+        if (pipelineStates_ == PlayerStates::PLAYER_PAUSED) {
+            ret = DoResume();
+        } else {
+            ret = DoPlay();
+        }
+        OnStateChanged(StateId::PLAYING);
+        PROFILE_END("Play ret = " PUBLIC_LOG_D32, TransErrorCode(ret));
+        return TransErrorCode(ret);
     } else {
-        ret = DoPlay();
+        return MSERR_INVALID_OPERATION;
     }
-    OnStateChanged(StateId::PLAYING);
-    PROFILE_END("Play ret = " PUBLIC_LOG_D32, TransErrorCode(ret));
-    return TransErrorCode(ret);
 }
 
 int32_t HiPlayerImpl::Pause()
 {
+    if (pipelineStates_ != PlayerStates::PLAYER_STARTED) {
+        return MSERR_INVALID_OPERATION;
+    }
     SYNC_TRACER();
     MEDIA_LOG_I("Pause entered.");
     PROFILE_BEGIN();
@@ -262,23 +276,33 @@ int32_t HiPlayerImpl::Pause()
 
 int32_t HiPlayerImpl::Stop()
 {
-    SYNC_TRACER();
-    MEDIA_LOG_I("Stop entered.");
-    PROFILE_BEGIN();
-    auto ret = TransErrorCode(DoStop());
-    OnStateChanged(StateId::STOPPED);
-    callbackLooper_.StopReportMediaProgress();
-    callbackLooper_.ManualReportMediaProgressOnce();
-    PROFILE_END("Stop ret = " PUBLIC_LOG_D32, ret);
-    return ret;
+    MEDIA_LOG_I("StopAsync entered.");
+    if (pipelineStates_ == PlayerStates::PLAYER_PREPARED || pipelineStates_ == PlayerStates::PLAYER_STARTED ||
+        pipelineStates_ == PlayerStates::PLAYER_PLAYBACK_COMPLETE || pipelineStates_ == PlayerStates::PLAYER_PAUSED) {
+        SYNC_TRACER();
+        PROFILE_BEGIN();
+        auto ret = TransErrorCode(DoStop());
+        OnStateChanged(StateId::STOPPED);
+        callbackLooper_.StopReportMediaProgress();
+        callbackLooper_.ManualReportMediaProgressOnce();
+        PROFILE_END("Stop ret = " PUBLIC_LOG_D32, ret);
+        return ret;
+    } else {
+        return MSERR_INVALID_OPERATION;
+    }
 }
 
 ErrorCode HiPlayerImpl::StopAsync()
 {
     MEDIA_LOG_I("StopAsync entered.");
-    ErrorCode ret = DoStop();
-    OnStateChanged(StateId::STOPPED);
-    return ret;
+    if (pipelineStates_ == PlayerStates::PLAYER_PREPARED || pipelineStates_ == PlayerStates::PLAYER_STARTED ||
+        pipelineStates_ == PlayerStates::PLAYER_PAUSED) {
+        ErrorCode ret = DoStop();
+        OnStateChanged(StateId::STOPPED);
+        return ret;
+    } else {
+        return ErrorCode::ERROR_UNKNOWN;
+    }
 }
 
 int32_t HiPlayerImpl::Seek(int32_t mSeconds, PlayerSeekMode mode)
@@ -736,8 +760,12 @@ int32_t HiPlayerImpl::SetObs(const std::weak_ptr<IPlayerEngineObs>& obs)
 int32_t HiPlayerImpl::Reset()
 {
     MEDIA_LOG_I("Reset entered.");
+    if (pipelineStates_ == PlayerStates::PLAYER_IDLE) {
+        return MSERR_INVALID_OPERATION;
+    }
     singleLoop_ = false;
     mediaStats_.Reset();
+    OnStateChanged(StateId::IDLE);
     return TransErrorCode(DoReset());
 }
 
