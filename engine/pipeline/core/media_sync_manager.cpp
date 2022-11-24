@@ -288,8 +288,8 @@ ErrorCode MediaSyncManager::UpdateTimeAnchor(int64_t clockTime, int64_t mediaTim
         MEDIA_LOG_DD("update time anchor to priority " PUBLIC_LOG_D32 ", mediaTime " PUBLIC_LOG_D64 ", clockTime "
         PUBLIC_LOG_D64, currentSyncerPriority_, currentAnchorMediaTime_, currentAnchorClockTime_);
     }
-    if (isSeeking_ && seekingMediaTime_ <= currentAnchorMediaTime_)  {
-        MEDIA_LOG_I("leaving seeking");
+    if (isSeeking_) {
+        MEDIA_LOG_I("leaving seeking_");
         isSeeking_ = false;
     }
     return ErrorCode::SUCCESS;
