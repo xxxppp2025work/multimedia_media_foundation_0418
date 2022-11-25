@@ -38,9 +38,8 @@ SurfaceAllocator::SurfaceAllocator(sptr<Surface> surface)
         PixelFormat ::PIXEL_FMT_RGBA_8888, BUFFER_USAGE_CPU_READ | BUFFER_USAGE_CPU_WRITE | BUFFER_USAGE_MEM_DMA, 0};
 }
 
-sptr<SurfaceBuffer> SurfaceAllocator::AllocSurfaceBuffer(size_t size)
+sptr<SurfaceBuffer> SurfaceAllocator::AllocSurfaceBuffer()
 {
-    (void)size;
     if (surface_ == nullptr) {
         MEDIA_LOG_E("surface is nullptr");
         return nullptr;
@@ -66,6 +65,14 @@ sptr<SurfaceBuffer> SurfaceAllocator::AllocSurfaceBuffer(size_t size)
     }
     MEDIA_LOG_D("request surface buffer success, releaseFence: " PUBLIC_LOG_D32, releaseFence);
     return surfaceBuffer;
+}
+
+void SurfaceAllocator::FreeSurfaceBuffer(sptr<SurfaceBuffer>& surfaceBuffer)
+{
+    OHOS::SurfaceError ret = surface_->CancelBuffer(surfaceBuffer);
+    if (ret != OHOS::SurfaceError::SURFACE_ERROR_OK) {
+        MEDIA_LOG_E("surface CancelBuffer fail, ret: " PUBLIC_LOG_U64, static_cast<uint64_t>(ret));
+    }
 }
 
 void* SurfaceAllocator::Alloc(size_t size)

@@ -30,7 +30,8 @@ public:
     explicit SurfaceAllocator(sptr<Surface> surface = nullptr);
     ~SurfaceAllocator() override = default;
 
-    sptr<SurfaceBuffer> AllocSurfaceBuffer(size_t size);
+    sptr<SurfaceBuffer> AllocSurfaceBuffer();
+    void FreeSurfaceBuffer(sptr<SurfaceBuffer>& surfaceBuffer);
 
     void* Alloc(size_t size) override;
     void Free(void* ptr) override; // NOLINT: void*

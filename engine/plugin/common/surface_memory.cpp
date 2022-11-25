@@ -44,7 +44,7 @@ void SurfaceMemory::AllocSurfaceBuffer()
     if (surfaceAllocator_ == nullptr || bufferSize_ == 0 || surfaceBuffer_ != nullptr) {
         return;
     }
-    surfaceBuffer_ = surfaceAllocator_->AllocSurfaceBuffer(bufferSize_);
+    surfaceBuffer_ = surfaceAllocator_->AllocSurfaceBuffer();
     if (surfaceBuffer_ != nullptr) {
         auto bufferHandle = surfaceBuffer_->GetBufferHandle();
         if (bufferHandle != nullptr) {
@@ -68,6 +68,9 @@ sptr<SurfaceBuffer> SurfaceMemory::GetSurfaceBuffer()
 void SurfaceMemory::ReleaseSurfaceBuffer()
 {
     OSAL::ScopedLock l(memMutex_);
+    if (surfaceBuffer_ != nullptr) {
+        surfaceAllocator_->FreeSurfaceBuffer(surfaceBuffer_);
+    }
     surfaceBuffer_ = nullptr;
 }
 
