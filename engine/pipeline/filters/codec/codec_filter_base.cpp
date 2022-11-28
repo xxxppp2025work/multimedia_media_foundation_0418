@@ -263,16 +263,7 @@ bool CodecFilterBase::Configure(const std::string &inPort, const std::shared_ptr
         return false;
     }
     sinkParams_ = downstreamParams;
-    uint32_t bufferSize = 0;
-    if (GetPluginParameterLocked(Tag::REQUIRED_OUT_BUFFER_SIZE, bufferSize) != ErrorCode::SUCCESS) {
-        bufferSize = CalculateBufferSize(thisMeta);
-        if (bufferSize == 0) {
-            bufferSize = MAX_OUT_DECODED_DATA_SIZE_PER_FRAME;
-        }
-    }
-    std::shared_ptr<Allocator> outAllocator = GetAllocator();
-    codecMode_->CreateOutBufferPool(outAllocator, bufferCnt, bufferSize, bufferMetaType_);
-    MEDIA_LOG_D("AllocateOutputBuffers success");
+    AllocateOutputBuffer(thisMeta);
     auto err = ConfigureToStartPluginLocked(thisMeta);
     if (err != ErrorCode::SUCCESS) {
         MEDIA_LOG_E("CodecFilterBase configure error");
@@ -283,6 +274,24 @@ bool CodecFilterBase::Configure(const std::string &inPort, const std::shared_ptr
     OnEvent({name_, EventType::EVENT_READY});
     MEDIA_LOG_I("CodecFilterBase send EVENT_READY");
     return true;
+}
+
+void CodecFilterBase::AllocateOutputBuffer(const std::shared_ptr<const OHOS::Media::Plugin::Meta>& meta){
+    uint32_t bufferCnt = 0;
+    if (GetPluginParameterLocked(Tag::REQUIRED_OUT_BUFFER_CNT, bufferCnt) != ErrorCode::SUCCESS) {
+        bufferCnt = GetOutBufferPoolSize();
+    }
+    MEDIA_LOG_D("bufferCnt is:" PUBLIC_LOG_U32, bufferCnt);
+    uint32_t bufferSize = 0;
+    if (GetPluginParameterLocked(Tag::REQUIRED_OUT_BUFFER_SIZE, bufferSize) != ErrorCode::SUCCESS) {
+        bufferSize = CalculateBufferSize(meta);
+        if (bufferSize == 0) {
+            bufferSize = MAX_OUT_DECODED_DATA_SIZE_PER_FRAME;
+        }
+    }
+    std::shared_ptr<Allocator> outAllocator = GetAllocator();
+    codecMode_->CreateOutBufferPool(outAllocator, bufferCnt, bufferSize, bufferMetaType_);
+    MEDIA_LOG_D("AllocateOutputBuffers success");
 }
 
 ErrorCode CodecFilterBase::ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta>& meta)

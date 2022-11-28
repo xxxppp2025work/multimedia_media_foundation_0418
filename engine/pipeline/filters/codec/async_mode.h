@@ -49,10 +49,6 @@ protected:
 
     ErrorCode FinishFrame();
 
-    ErrorCode QueueAllBufferInPoolToPluginLocked();
-
-    ErrorCode CheckBufferValidity(std::shared_ptr<AVBuffer>& buffer);
-
 private:
     // dequeue from es bufferQ then enqueue to plugin
     std::shared_ptr<OHOS::Media::OSAL::Task> handleFrameTask_ {};

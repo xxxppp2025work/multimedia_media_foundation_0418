@@ -85,6 +85,14 @@ void SurfaceAllocator::Config(int32_t width, int32_t height, uint64_t usage, int
         width, height, strideAlign, format, usage, timeout
     };
 }
+
+void SurfaceAllocator::CancelSurfaceBuffer(sptr<SurfaceBuffer>& surfaceBuffer) {
+    MEDIA_LOG_D("cancel surface buffer begin");
+    auto ret = surface_->CancelBuffer(surfaceBuffer);
+    if (ret != OHOS::SurfaceError::SURFACE_ERROR_OK){
+        MEDIA_LOG_E("cancel surface buffer error,ret:" PUBLIC_LOG_D32, ret);
+    }
+}
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS

@@ -18,8 +18,9 @@
 #define HISTREAMER_PLUGIN_CORE_HDI_UTILS_H
 
 #include <iostream>
-#include "hdi_adapter.h"
-
+#include "hdi_common.h"
+#include "codec_component_manager.h"
+#include "interface/codec_plugin.h"
 namespace OHOS {
 namespace Media {
 namespace Plugin {

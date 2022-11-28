@@ -997,14 +997,14 @@ void HiPlayerImpl::NotifyBufferingUpdate(const std::string_view& type, int32_t p
 void HiPlayerImpl::HandleResolutionChangeEvent(const Event& event)
 {
     auto resolution = Plugin::AnyCast<std::pair<int32_t, int32_t>>(event.param);
+    videoWidth_ = resolution.first;
+    videoHeight_ = resolution.second;
     Format format;
     (void)format.PutIntValue(PlayerKeys::PLAYER_WIDTH, resolution.first);
     (void)format.PutIntValue(PlayerKeys::PLAYER_HEIGHT, resolution.second);
     callbackLooper_.OnInfo(INFO_TYPE_RESOLUTION_CHANGE, 0, format);
-    MEDIA_LOG_I("Receive plugin RESOLUTION_CHANGE, video_width: " PUBLIC_LOG_U32
-                ", video_height: " PUBLIC_LOG_U32, resolution.first, resolution.second);
-    videoWidth_ = resolution.first;
-    videoHeight_ = resolution.second;
+    MEDIA_LOG_I("Receive RESOLUTION_CHANGE, video_width: " PUBLIC_LOG_U32
+                        ", video_height: " PUBLIC_LOG_U32, resolution.first, resolution.second);
 }
 
 void HiPlayerImpl::HandlePluginEvent(const Event& event)

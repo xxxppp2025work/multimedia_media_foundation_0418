@@ -32,6 +32,8 @@ public:
 
     sptr<SurfaceBuffer> AllocSurfaceBuffer(size_t size);
 
+    void CancelSurfaceBuffer(sptr<SurfaceBuffer>& surfaceBuffer);
+
     void* Alloc(size_t size) override;
     void Free(void* ptr) override; // NOLINT: void*
 

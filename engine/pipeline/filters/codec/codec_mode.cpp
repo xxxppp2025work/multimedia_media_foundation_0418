@@ -20,6 +20,7 @@
 #include "foundation/log.h"
 #include "foundation/cpp_ext/memory_ext.h"
 #include "utils/steady_clock.h"
+#include "plugin/common/surface_memory.h"
 
 namespace OHOS {
 namespace Media {
@@ -93,6 +94,47 @@ void CodecMode::CreateOutBufferPool(std::shared_ptr<Allocator>& outAllocator,
         }
     }
 }
+
+ErrorCode CodecMode::CheckBufferValidity(std::shared_ptr<AVBuffer>& buffer)
+{
+    if (buffer == nullptr) {
+        return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
+    }
+    auto memory = buffer->GetMemory();
+    if (memory == nullptr) {
+        return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
+    }
+#if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
+    if (memory->GetMemoryType() == Plugin::MemoryType::SURFACE_BUFFER) {
+        std::shared_ptr<Plugin::SurfaceMemory> surfaceMemory =
+                Plugin::ReinterpretPointerCast<Plugin::SurfaceMemory>(memory);
+
+        // trigger surface memory to request surface buffer again when it is surface buffer
+        FALSE_RETURN_V_MSG_E(surfaceMemory->GetSurfaceBuffer() != nullptr, ErrorCode::ERROR_NO_MEMORY,
+                             "get surface buffer fail");
+    }
+#endif
+    return ErrorCode::SUCCESS;
+}
+
+ErrorCode CodecMode::QueueAllBufferInPoolToPluginLocked()
+{
+    ErrorCode err = ErrorCode::SUCCESS;
+    while (!outBufPool_->Empty()) {
+        auto buf = outBufPool_->AllocateBuffer();
+        if (CheckBufferValidity(buf) != ErrorCode::SUCCESS) {
+            MEDIA_LOG_W("cannot allocate buffer in buffer pool");
+            continue;
+        }
+        err = TranslatePluginStatus(plugin_->QueueOutputBuffer(buf, -1));
+        if (err != ErrorCode::SUCCESS) {
+            MEDIA_LOG_W("Queue output buffer error, plugin doesn't support queue all out buffers.");
+            break;
+        }
+    }
+    return err;
+}
+
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS

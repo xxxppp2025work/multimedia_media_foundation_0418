@@ -36,6 +36,10 @@ SurfaceMemory::SurfaceMemory(size_t capacity, std::shared_ptr<Allocator> allocat
 
 SurfaceMemory::~SurfaceMemory()
 {
+    MEDIA_LOG_D("surfaceMemory Deinit");
+    if(surfaceAllocator_){
+        surfaceAllocator_->CancelSurfaceBuffer(surfaceBuffer_);
+    }
     ReleaseSurfaceBuffer();
 }
 

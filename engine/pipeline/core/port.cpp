@@ -85,6 +85,10 @@ bool InPort::Configure(const std::shared_ptr<const Plugin::Meta> &upstreamMeta, 
     return filter && filter->Configure(name, upstreamMeta, upstreamParams, downstreamParams);
 }
 
+bool InPort::Reconfigure(ReconfigureReason reason, Plugin::TagMap &params) {
+    return filter && filter->Reconfigure(name, reason, params);
+}
+
 
 void InPort::PushData(const AVBufferPtr& buffer, int64_t offset)
 {
@@ -171,6 +175,11 @@ bool OutPort::Configure(const std::shared_ptr<const Plugin::Meta> &upstreamMeta,
     return nextPort->Configure(upstreamMeta, upstreamParams, downstreamParams);
 }
 
+bool OutPort::Reconfigure(ReconfigureReason cause, Plugin::TagMap &params)
+{
+    return nextPort->Reconfigure(cause, params);
+}
+
 void OutPort::PushData(const AVBufferPtr& buffer, int64_t offset)
 {
     nextPort->PushData(buffer, offset);
@@ -223,6 +232,13 @@ bool EmptyInPort::Configure(const std::shared_ptr<const Plugin::Meta> &upstreamM
     return false;
 }
 
+bool EmptyInPort::Reconfigure(ReconfigureReason cause, Plugin::TagMap &params) {
+    UNUSED_VARIABLE(cause);
+    UNUSED_VARIABLE(params);
+    MEDIA_LOG_E("Configure in EmptyInPort");
+    return false;
+}
+
 void EmptyInPort::PushData(const AVBufferPtr& buffer, int64_t offset)
 {
     UNUSED_VARIABLE(buffer);
@@ -271,6 +287,13 @@ bool EmptyOutPort::Configure(const std::shared_ptr<const Plugin::Meta> &upstream
     UNUSED_VARIABLE(upstreamParams);
     UNUSED_VARIABLE(downstreamParams);
     MEDIA_LOG_E("Configure in EmptyOutPort");
+    return false;
+}
+
+bool EmptyOutPort::Reconfigure(ReconfigureReason cause, Plugin::TagMap &params) {
+    UNUSED_VARIABLE(cause);
+    UNUSED_VARIABLE(params);
+    MEDIA_LOG_E("Reconfigure in EmptyOutPort");
     return false;
 }
 
