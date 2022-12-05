@@ -106,6 +106,7 @@ enum struct Tag : uint32_t {
     AUDIO_RENDER_INFO,                ///< AudioRenderInfo, audio render info
     AUDIO_INTERRUPT_MODE,             ///< AudioInterruptMode, audio interrupt mode
     VIDEO_SCALE_TYPE,                 ///< VideoScaleType, video scale type
+    THREAD_MODE,                      ///< @see ThreadMode, Threads run in sync or async mode
 
     /* -------------------- media tag -------------------- */
     MEDIA_TITLE = SECTION_MEDIA_START + 1, ///< string

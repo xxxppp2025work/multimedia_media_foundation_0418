@@ -34,6 +34,7 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace Ffmpeg {
+const size_t BUFFER_QUEUE_SIZE = 6;
 class AudioFfmpegDecoderPlugin : public CodecPlugin {
 public:
     explicit AudioFfmpegDecoderPlugin(std::string name);
@@ -123,6 +124,11 @@ private:
     int32_t bufferNum_ {1};
     int32_t bufferIndex_ {1};
     int64_t bufferGroupPtsDistance {0};
+
+    // outBufferQ有自己的锁保护 不要和lock_同时混用 否则可能导致死锁
+    OHOS::Media::BlockingQueue<std::shared_ptr<Buffer>> outBufferQ_ {"adecPluginQueue", BUFFER_QUEUE_SIZE}; // For async
+    std::shared_ptr<OHOS::Media::OSAL::Task> decodeTask_ {nullptr};
+    Plugin::ThreadMode threadMode_ {};
 };
 } // namespace Ffmpeg
 } // namespace Plugin

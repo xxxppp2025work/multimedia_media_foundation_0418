@@ -147,6 +147,17 @@ enum class VideoScaleType {
     VIDEO_SCALE_TYPE_FIT,
     VIDEO_SCALE_TYPE_FIT_CROP,
 };
+
+/**
+ * @enum Thread Running Mode.
+ *
+ * @since 1.0
+ * @version 1.0
+ */
+enum struct ThreadMode : uint8_t {
+    SYNC,         ///< Synchronous mode
+    ASYNC,        ///< Asynchronous mode
+};
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
