@@ -39,6 +39,7 @@ int32_t HstEngineFactory::Score(Scene scene, const std::string& uri)
     return MIN_SCORE;
 }
 
+#ifdef SUPPORT_PLAYER
 std::unique_ptr<IPlayerEngine> HstEngineFactory::CreatePlayerEngine(int32_t appUid, int32_t appPid)
 {
     MEDIA_LOG_I("CreatePlayerEngine enter.");
@@ -50,7 +51,9 @@ std::unique_ptr<IPlayerEngine> HstEngineFactory::CreatePlayerEngine(int32_t appU
     }
     return nullptr;
 }
+#endif
 
+#ifdef SUPPORT_RECORDER
 std::unique_ptr<IRecorderEngine> HstEngineFactory::CreateRecorderEngine(
     int32_t appUid, int32_t appPid, uint32_t appTokenId)
 {
@@ -71,13 +74,17 @@ std::unique_ptr<IRecorderEngine> HstEngineFactory::CreateRecorderEngine(
 #endif
     return nullptr;
 }
+#endif
 
+#ifdef SUPPORT_METADATA
 std::unique_ptr<IAVMetadataHelperEngine> HstEngineFactory::CreateAVMetadataHelperEngine()
 {
     MEDIA_LOG_W("CreateAVMetadataHelperEngine not supported now, return nullptr.");
     return nullptr;
 }
+#endif
 
+#ifdef SUPPORT_CODEC
 std::unique_ptr<IAVCodecEngine> HstEngineFactory::CreateAVCodecEngine()
 {
     MEDIA_LOG_W("CreateAVCodecEngine not supported now, return nullptr.");
@@ -89,6 +96,15 @@ std::unique_ptr<IAVCodecListEngine> HstEngineFactory::CreateAVCodecListEngine()
     MEDIA_LOG_W("CreateAVCodecListEngine not supported now, return nullptr.");
     return nullptr;
 }
+#endif
+
+#ifdef SUPPORT_MUXER
+std::unique_ptr<IAVMuxerEngine> HstEngineFactory::CreateAVMuxerEngine()
+{
+    MEDIA_LOG_W("CreateAVMuxerEngine not supported now, return nullptr.");
+    return nullptr;
+}
+#endif
 }  // namespace Media
 }  // namespace OHOS
 
