@@ -18,7 +18,6 @@
 #ifndef HISTREAMER_PLUGIN_CORE_CODEC_ADAPTER_H
 #define HISTREAMER_PLUGIN_CORE_CODEC_ADAPTER_H
 
-#include "codec_component_manager.h"
 #include <list>
 #include "common/share_allocator.h"
 #include "common/share_memory.h"
@@ -26,9 +25,15 @@
 #include "foundation/osal/thread/mutex.h"
 #include "foundation/osal/thread/scoped_lock.h"
 #include "interface/codec_plugin.h"
-#include "OMX_Component.h"
+#include "OMX_Core.h"
 #include "osal/thread/task.h"
 #include "utils/blocking_queue.h"
+//#include "v1_0/codec_types.h"
+//#include "v1_0/icodec_callback.h"
+//#include "v1_0/icodec_component.h"
+#include "v1_0/icodec_component_manager.h"
+
+using namespace OHOS::HDI::Codec::V1_0;
 
 namespace OHOS {
 namespace Media {
@@ -39,7 +44,7 @@ void UnRegisterOneCodecPackage(const std::string& packageName);
 
 enum class PortIndex { PORT_INDEX_INPUT = 0, PORT_INDEX_OUTPUT = 1 };
 
-class HdiAdapter : public CodecPlugin {
+class HdiAdapter : public CodecPlugin, public std::enable_shared_from_this<HdiAdapter> {
 public:
     explicit HdiAdapter(std::string name);
     ~HdiAdapter() override;
@@ -60,6 +65,14 @@ public:
     Status Flush() override;
     Status SetCallback(Callback* cb) override;
     Status SetDataCallback(DataCallback* dataCallback) override;
+
+    // HDI callback
+//    static int32_t EventHandler(CodecCallbackType* self, OMX_EVENTTYPE event, EventInfo* info);
+//    static int32_t EmptyBufferDone(CodecCallbackType* self, int64_t appData, const OmxCodecBuffer* buffer);
+//    static int32_t FillBufferDone(CodecCallbackType* self, int64_t appData, const OmxCodecBuffer* buffer);
+    int32_t EventHandler(uint32_t omxEventType, const EventInfo& info);
+    int32_t EmptyBufferDone(const OmxCodecBuffer& buffer);
+    int32_t FillBufferDone(const OmxCodecBuffer& buffer);
 
 private:
     struct BufferInfo {
@@ -105,8 +118,8 @@ private:
 
     void InitOmxBuffers();
     void GetBufferInfoOnPort(PortIndex portIndex, uint32_t& bufCount, uint32_t& bufSize);
-    std::shared_ptr<OmxCodecBuffer> InitOmxBuffer(std::shared_ptr<ShareMemory> sharedMem,
-                                                  std::shared_ptr<Buffer> outputBuffer,
+    std::shared_ptr<OmxCodecBuffer> InitOmxBuffer(const std::shared_ptr<ShareMemory>& sharedMem,
+                                                  const std::shared_ptr<Buffer>& outputBuffer,
                                                   PortIndex portIndex,
                                                   uint32_t bufferSize);
     Status InitBufferOnPort(PortIndex portIndex, uint32_t bufferCount, uint32_t bufferSize);
@@ -116,19 +129,15 @@ private:
     void TransOutputBufToOmxBuf(const std::shared_ptr<Plugin::Buffer>& outputBuffer,
                                 std::shared_ptr<OmxCodecBuffer>& omxBuffer);
     Status FreeBuffers();
-    // HDI callback
-    static int32_t EventHandler(CodecCallbackType* self, OMX_EVENTTYPE event, EventInfo* info);
-    static int32_t EmptyBufferDone(CodecCallbackType* self, int64_t appData, const OmxCodecBuffer* buffer);
-    static int32_t FillBufferDone(CodecCallbackType* self, int64_t appData, const OmxCodecBuffer* buffer);
 
-    void WaitForEvent(OMX_U32 cmd);
+    void WaitForEvent(uint32_t cmd);
     Status WaitForState(OMX_STATETYPE state);
     Status ChangeState(OMX_STATETYPE state);
-    void HandelCmdCompleteEvent(OMX_U32 data1, OMX_U32 data2);
-    void HandelEventStateSet(OMX_U32 data1, OMX_U32 data2);
-    void HandelEventFlush(OMX_U32 data1, OMX_U32 data2);
-    void HandlePortSettingsChangedEvent(OMX_U32 data1, OMX_U32 data2);
-    void HandleErrorEvent(OMX_U32 data1);
+    void HandelCmdCompleteEvent(uint32_t data1, uint32_t data2);
+    void HandelEventStateSet(uint32_t data1, uint32_t data2);
+    void HandelEventFlush(uint32_t data1, uint32_t data2);
+    void HandlePortSettingsChangedEvent(uint32_t data1, uint32_t data2);
+    void HandleErrorEvent(uint32_t data1);
 
     OSAL::Mutex stateSetMutex_;
     OSAL::ConditionVariable stateSetCond_;
@@ -140,12 +149,12 @@ private:
     OSAL::Mutex lockInputBuffers_;
 
 private:
-    struct CodecComponentType* codecComp_ {nullptr};
-    struct CodecCallbackType* codecCallback_ {nullptr};
-    CodecComponentManager* compManager_ {nullptr};
+    OHOS::sptr<OHOS::HDI::Codec::V1_0::ICodecComponent> codecComp_;
+    OHOS::sptr<OHOS::HDI::Codec::V1_0::ICodecCallback> codecCallback_;
+    OHOS::sptr<OHOS::HDI::Codec::V1_0::ICodecComponentManager> compManager_;
     uint32_t componentId_;
     std::string componentName_ {};
-    CompVerInfo verInfo_ {};
+    struct OHOS::HDI::Codec::V1_0::CompVerInfo verInfo_ {};
 
     Callback* callback_ {nullptr};
     DataCallback* dataCallback_ {nullptr};

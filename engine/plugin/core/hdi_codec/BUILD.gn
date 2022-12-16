@@ -39,6 +39,7 @@ config("hdi_codec_adapter_config") {
 
 source_set("std_hdi_codec_adapter") {
   sources = [
+    "codec_hdi_callback.cpp",
     "hdi_adapter.cpp",
     "hdi_utils.cpp",
   ]
@@ -56,6 +57,20 @@ if (hst_is_lite_sys) {
     deps = [
       ":std_hdi_codec_adapter",
       "//drivers/peripheral/codec/hal:libcodec_hdi_omx_client",
+    ]
+    external_deps = [
+      "drivers_interface_codec:codec_idl_headers",
+      "drivers_interface_codec:libcodec_proxy_1.0",
+      "drivers_peripheral_display:hdi_gralloc_client",
+      "graphic_chipsetsdk:buffer_handle",
+      "hdf_core:libhdf_host",
+      "hdf_core:libhdf_ipc_adapter",
+      "hdf_core:libhdf_utils",
+      "hdf_core:libhdi",
+      "hiviewdfx_hilog_native:libhilog",
+      "ipc:ipc_core",
+      "ipc:ipc_single",
+      "utils_base:utils",
     ]
   }
 }

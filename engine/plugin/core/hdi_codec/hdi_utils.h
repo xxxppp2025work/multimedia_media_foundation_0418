@@ -18,7 +18,10 @@
 #define HISTREAMER_PLUGIN_CORE_HDI_UTILS_H
 
 #include <iostream>
+#include "v1_0/codec_types.h"
 #include "hdi_adapter.h"
+
+using namespace OHOS::HDI::Codec::V1_0;
 
 namespace OHOS {
 namespace Media {
@@ -66,6 +69,21 @@ inline void InitHdiParam(T& param, CompVerInfo& verInfo)
     memset_s(&param, sizeof(param), 0x0, sizeof(param));
     param.size = sizeof(param);
     param.version.s.nVersionMajor = verInfo.compVersion.s.nVersionMajor;
+}
+
+template <typename T>
+inline void ObjectToVector(T& param, std::vector<int8_t>& vec)
+{
+    vec.clear();
+    int8_t *paramPointer = (int8_t *)&param;
+    vec.insert(vec.end(), paramPointer, paramPointer + sizeof(param));
+}
+
+template <typename T>
+inline void VectorToObject(std::vector<int8_t> &vec, T &param)
+{
+    (void)::memcpy_s(&param, sizeof(param), vec.data(), vec.size());
+    vec.clear();
 }
 } // namespace Plugin
 } // namespace Media
