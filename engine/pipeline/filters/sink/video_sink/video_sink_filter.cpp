@@ -436,6 +436,19 @@ ErrorCode VideoSinkFilter::SetVideoSurface(sptr<Surface> surface)
 }
 #endif
 
+
+bool VideoSinkFilter::Reconfigure(const std::string& inPort, ReconfigureReason reason, Plugin::TagMap& params)
+{
+    if (reason == ReconfigureReason::RESOLUTION_CHANGE) {
+        uint32_t width, height;
+        params.Get<Tag::VIDEO_WIDTH>(width);
+        params.Get<Tag::VIDEO_HEIGHT>(height);
+        plugin_->SetParameter(Tag::VIDEO_WIDTH, width);
+        plugin_->SetParameter(Tag::VIDEO_HEIGHT, height);
+    }
+    return true;
+}
+
 bool VideoSinkFilter::CheckBufferLatenessMayWait(AVBufferPtr buffer)
 {
     bool tooLate = false;

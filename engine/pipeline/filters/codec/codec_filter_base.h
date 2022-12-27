@@ -82,6 +82,8 @@ protected:
     virtual void UpdateParams(const std::shared_ptr<const Plugin::Meta>& upMeta,
                               std::shared_ptr<Plugin::Meta>& meta);
 
+    void AllocateOutputBuffer(const std::shared_ptr<const OHOS::Media::Plugin::Meta>& meta);
+
     template<typename T>
     ErrorCode GetPluginParameterLocked(Tag tag, T& value)
     {

@@ -137,6 +137,11 @@ enum class AudioInterruptMode {
     INDEPENDENT_MODE
 };
 
+struct VideoResolutionInfo {
+    uint32_t width {0};
+    uint32_t height {0};
+};
+
 enum class VideoScaleType {
     VIDEO_SCALE_TYPE_FIT,
     VIDEO_SCALE_TYPE_FIT_CROP,
