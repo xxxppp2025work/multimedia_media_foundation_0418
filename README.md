@@ -48,7 +48,7 @@ The structure of the repository directory is as follows:
 │  │  ├─core                           # pipeline core implementation
 │  │  ├─factory                        # filter factory
 │  │  └─filters                        # Several filter node implementations
-│  │      ├─codec                      # Codec node implementation
+│  │      ├─codec                      # CodecAdapter node implementation
 │  │      ├─demux                      # Decapsulation node implementation
 │  │      ├─sink                       # Output node implementation
 │  │      └─source                     # Data source node implementation
