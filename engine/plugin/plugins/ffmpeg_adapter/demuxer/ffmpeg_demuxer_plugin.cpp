@@ -121,7 +121,9 @@ Status FFmpegDemuxerPlugin::Deinit()
 
 Status FFmpegDemuxerPlugin::Prepare()
 {
-    InitAVFormatContext();
+    if (!InitAVFormatContext()) {
+        return Status::ERROR_UNKNOWN;
+    }
     if (formatContext_ == nullptr) {
         MEDIA_LOG_E("prepare failed due to formatContext init error");
         return Status::ERROR_UNKNOWN;
@@ -398,11 +400,11 @@ Status FFmpegDemuxerPlugin::SeekTo(int32_t trackId, int64_t seekTime, SeekMode m
     return (rtv >= 0) ? Status::OK : Status::ERROR_UNKNOWN;
 }
 
-void FFmpegDemuxerPlugin::InitAVFormatContext()
+bool FFmpegDemuxerPlugin::InitAVFormatContext()
 {
     AVFormatContext* formatContext = avformat_alloc_context();
     if (formatContext == nullptr) {
-        return;
+        return false;
     }
     formatContext->pb = AllocAVIOContext(AVIO_FLAG_READ);
     formatContext->flags = static_cast<uint32_t>(formatContext->flags) | static_cast<uint32_t>(AVFMT_FLAG_CUSTOM_IO);
@@ -418,9 +420,11 @@ void FFmpegDemuxerPlugin::InitAVFormatContext()
                 avformat_close_input(&ptr);
             }
         });
+        return true;
     } else {
         MEDIA_LOG_E("avformat_open_input using plugin " PUBLIC_LOG_S " failed with return = " PUBLIC_LOG_S,
                     pluginImpl_->name, AVStrError(ret).c_str());
+        return false;
     }
 }
 
