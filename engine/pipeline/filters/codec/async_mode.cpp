@@ -85,6 +85,8 @@ ErrorCode AsyncMode::Release()
 ErrorCode AsyncMode::Configure()
 {
     stopped_ = false;
+    FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->SetParameter(Tag::THREAD_MODE, Plugin::ThreadMode::ASYNC)),
+                    "Set plugin threadMode fail");
     FALSE_LOG_MSG_W(QueueAllBufferInPoolToPluginLocked() == ErrorCode::SUCCESS,
                     "Can not configure all output buffers to plugin before start.");
     FAIL_RETURN(CodecMode::Configure());

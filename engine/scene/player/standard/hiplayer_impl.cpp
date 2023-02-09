@@ -981,6 +981,7 @@ PlaybackRateMode HiPlayerImpl::ChangeSpeedToMode(double rate) const
     return SPEED_FORWARD_1_00_X;
 }
 
+
 int32_t HiPlayerImpl::SetVideoScaleType(VideoScaleType videoScaleType)
 {
     MEDIA_LOG_I("SetVideoScaleType entered.");

@@ -105,6 +105,8 @@ public:
 
     DECL_SET_FL_CAP_FUNCS(Capability::Key::VIDEO_BIT_STREAM_FORMAT, VideoBitStreamFormat, VideoBitStreamFormat);
 
+    DECL_SET_FL_CAP_FUNCS(Capability::Key::THREAD_MODE, ThreadMode, ThreadMode);
+
     /**
      *  @brief Build one Capability.
      *

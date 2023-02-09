@@ -103,6 +103,7 @@ const std::map<Plugin::Tag, std::tuple<const char*, const Plugin::ValueType&, co
     {Plugin::Tag::APP_PID, {"app_pid",                         g_d32Def,           "int32_t"}},
     {Plugin::Tag::AUDIO_RENDER_INFO, {"audio_render_info",     g_audioRenderInfoDef, "AudioRenderInfo"}},
     {Plugin::Tag::AUDIO_INTERRUPT_MODE, {"audio_interrupt_mode", g_audioInterruptModeDef, "AudioInterruptMode"}},
+    {Plugin::Tag::THREAD_MODE, {"thread_mode",                 g_u8Def,            "ThreadMode"}},
 };
 
 const std::map<Plugin::AudioSampleFormat, const char*> g_auSampleFmtStrMap = {
@@ -232,6 +233,11 @@ const std::map<Plugin::AudioAacStreamFormat, const char*> g_auAacStreamFormatNam
     {Plugin::AudioAacStreamFormat::RAW, "RAW"},
 };
 
+const std::map<Plugin::ThreadMode, const char*> g_ThreadModeNameStrMap = {
+    {Plugin::ThreadMode::ASYNC, "Async"},
+    {Plugin::ThreadMode::SYNC, "Sync"},
+};
+
 inline bool HasTagInfo(Plugin::Tag tag)
 {
     return g_tagInfoMap.count(tag) != 0;
@@ -324,6 +330,19 @@ inline const char* GetAuAacStreamFormatNameStr(Plugin::AudioAacStreamFormat aacS
         return "null";
     }
     return g_auAacStreamFormatNameStrMap.at(aacStreamFormat);
+}
+
+inline bool HasThreadModeNameStr(Plugin::ThreadMode threadMode)
+{
+    return g_ThreadModeNameStrMap.count(threadMode) != 0;
+}
+
+inline const char* GetThreadModeNameStr(Plugin::ThreadMode threadMode)
+{
+    if (!HasThreadModeNameStr(threadMode)) {
+        return "null";
+    }
+    return g_ThreadModeNameStrMap.at(threadMode);
 }
 
 inline const char* Tag2String(const Plugin::Tag tag)

@@ -36,6 +36,8 @@ SyncMode::~SyncMode()
 
 ErrorCode SyncMode::Configure()
 {
+    FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->SetParameter(Tag::THREAD_MODE, Plugin::ThreadMode::SYNC)),
+                    "Set plugin threadMode fail");
     return CodecMode::Configure();
 }
 

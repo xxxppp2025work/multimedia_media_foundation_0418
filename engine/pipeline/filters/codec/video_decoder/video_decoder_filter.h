@@ -64,6 +64,8 @@ private:
 
     void UpdateParams(const std::shared_ptr<const Plugin::Meta>& upMeta,
                       std::shared_ptr<Plugin::Meta>& meta) override;
+
+    bool MatchedPluginsThreadMode(const MapCandidate& candidatePlugins) override;
 };
 }
 }
