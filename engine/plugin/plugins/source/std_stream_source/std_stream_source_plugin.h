@@ -16,14 +16,22 @@
 #define HISTREAMER_STD_STREAM_SOURCE_PLUGIN_H
 
 #ifndef OHOS_LITE
-
-#include "avsharedmemorypool.h"
+#include "avdatasrcmemory.h"
+#include "foundation/osal/thread/mutex.h"
 #include "plugin/common/plugin_types.h"
 #include "plugin/interface/source_plugin.h"
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
+struct AppSrcMemory {
+    std::shared_ptr<AVSharedMemory> mem {};
+    // The position of mem in file
+    int64_t filePos {};
+    // The start position that can be filled
+    uint32_t begin {};
+};
+
 namespace StdStreamSource {
 class StdStreamSourcePlugin : public SourcePlugin {
 public:
@@ -45,15 +53,13 @@ public:
     Seekable GetSeekable() override;
     Status SeekTo(uint64_t offset) override;
 private:
-    std::shared_ptr<Buffer> WrapAVSharedMemory(const std::shared_ptr<AVSharedMemory>& avSharedMemory, int32_t realLen);
-    void InitPool();
-    std::shared_ptr<AVSharedMemory> GetMemory();
-    void ResetPool();
+    void SetReadAtMode();
+    bool copyMode_ {true};
     Seekable seekable_ {Seekable::INVALID};
     std::shared_ptr<IMediaDataSource> dataSrc_;
-    std::shared_ptr<AVSharedMemoryPool> pool_;
     int64_t size_ {0};
-    uint64_t offset_ {0};
+    OSAL::Mutex mutex_;
+    std::shared_ptr<AppSrcMemory> appSrcMemory_{};
 };
 } // namespace StdStreamSource
 } // namespace Plugin

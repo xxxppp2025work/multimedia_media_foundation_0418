@@ -123,12 +123,12 @@ enum struct PluginType : int32_t {
 };
 
 /*
- * @brief Audio RenderInfo, default ContentType::CONTENT_TYPE_UNKNOWN(0) and StreamUsage::STREAM_USAGE_UNKNOWN(0)
+ * @brief Audio RenderInfo, default ContentType::CONTENT_TYPE_MUSIC(2) and StreamUsage::STREAM_USAGE_MEDIA(1)
  *        combined into AudioStreamType::STREAM_MUSIC.
  */
 struct AudioRenderInfo {
-    int32_t contentType {0};
-    int32_t streamUsage {0};
+    int32_t contentType {2}; // 2 CONTENT_TYPE_MUSIC
+    int32_t streamUsage {1}; // 1 STREAM_USAGE_MEDIA
     int32_t rendererFlags {0};
 };
 
