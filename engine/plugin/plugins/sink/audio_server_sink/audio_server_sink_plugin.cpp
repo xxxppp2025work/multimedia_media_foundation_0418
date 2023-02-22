@@ -333,6 +333,10 @@ Status AudioServerSinkPlugin::Prepare()
 
 bool AudioServerSinkPlugin::StopRender()
 {
+    if (audioRenderer_ && audioRenderer_->GetStatus() == OHOS::AudioStandard::RENDERER_STOPPED) {
+        MEDIA_LOG_I("stop render success");
+        return true;
+    }
     OSAL::ScopedLock lock(renderMutex_);
     if (audioRenderer_) {
         return audioRenderer_->Stop();

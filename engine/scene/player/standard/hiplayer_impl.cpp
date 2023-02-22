@@ -751,6 +751,7 @@ int32_t HiPlayerImpl::Reset()
     mediaStats_.Reset();
     auto ret = DoReset();
     OnStateChanged(StateId::STOPPED);
+    //OnStateChanged(StateId::IDLE);
     return TransErrorCode(ret);
 }
 
