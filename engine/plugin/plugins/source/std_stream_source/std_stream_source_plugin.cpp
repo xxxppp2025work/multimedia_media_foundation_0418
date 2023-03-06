@@ -167,10 +167,10 @@ Status StdStreamSourcePlugin::Read(std::shared_ptr<Buffer>& buffer, size_t expec
         FALSE_RETURN_V(static_cast<int64_t>(offset_) < size_, Status::END_OF_STREAM);
         expectedLen = std::min(static_cast<size_t>(size_ - offset_), expectedLen);
         expectedLen = std::min(static_cast<size_t>(memory->GetSize()), expectedLen);
-        realLen = dataSrc_->ReadAt(static_cast<int64_t>(offset_), expectedLen, memory);
+        realLen = dataSrc_->ReadAt(memory, expectedLen, static_cast<int64_t>(offset_));
     } else {
         expectedLen = std::min(static_cast<size_t>(memory->GetSize()), expectedLen);
-        realLen = dataSrc_->ReadAt(expectedLen, memory);
+        realLen = dataSrc_->ReadAt(memory, expectedLen);
     }
     if (realLen == MediaDataSourceError::SOURCE_ERROR_IO) {
         MEDIA_LOG_E("read data source error");
