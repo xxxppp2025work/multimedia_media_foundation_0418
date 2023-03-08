@@ -14,10 +14,10 @@
  */
 
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
-#include "surface_memory.h"
+#include "plugin/common/surface_memory.h"
 #include <utility>
-#include "foundation/log.h"
-#include "surface_allocator.h"
+#include "foundation/include/log.h"
+#include "plugin/common/surface_allocator.h"
 
 namespace OHOS {
 namespace Media {
@@ -29,7 +29,7 @@ SurfaceMemory::SurfaceMemory(size_t capacity, std::shared_ptr<Allocator> allocat
 {
     bufferSize_ = align ? (capacity + align - 1) : capacity;
     if (this->allocator != nullptr && this->allocator->GetMemoryType() == MemoryType::SURFACE_BUFFER) {
-        surfaceAllocator_ = ReinterpretPointerCast<SurfaceAllocator>(this->allocator);
+        surfaceAllocator_ = std::dynamic_pointer_cast<SurfaceAllocator>(this->allocator);
         AllocSurfaceBuffer();
     }
 }

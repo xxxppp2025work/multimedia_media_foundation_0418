@@ -18,9 +18,9 @@
 #include <algorithm>
 #include <regex>
 #include <vector>
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 #include "securec.h"
-#include "hitrace_utils.h"
+#include "include/foundation/utils/hitrace_utils.h"
 
 #ifndef CA_DIR
 #define CA_DIR "/etc/ssl/certs/"

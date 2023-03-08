@@ -20,7 +20,7 @@
 #include <functional>
 #include <set>
 
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 #include "foundation/osal/thread/scoped_lock.h"
 #include "plugin/interface/plugin_definition.h"
 #include "plugin/plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"

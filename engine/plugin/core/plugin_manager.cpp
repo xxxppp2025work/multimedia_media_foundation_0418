@@ -12,17 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-#include "plugin_manager.h"
-#include "interface/audio_sink_plugin.h"
-#include "interface/codec_plugin.h"
-#include "interface/demuxer_plugin.h"
-#include "interface/source_plugin.h"
-#include "interface/video_sink_plugin.h"
-#include "plugin_register.h"
-#include "plugin_wrapper.h"
-
-#include <utility>
+#include "plugin/core/plugin_manager.h"
 
 namespace OHOS {
 namespace Media {
@@ -39,8 +29,8 @@ std::vector<std::string> PluginManager::ListPlugins(PluginType pluginType, Codec
 
 std::shared_ptr<PluginInfo> PluginManager::GetPluginInfo(PluginType type, const std::string& name)
 {
-    std::shared_ptr<PluginRegInfo> regInfo = pluginRegister_->GetPluginRegInfo(type, name);
-    if (regInfo && regInfo->info && regInfo->info->pluginType == type) {
+    auto regInfo = pluginRegister_->GetPluginRegInfo(type, name);
+    if (regInfo && regInfo->info) {
         return regInfo->info;
     }
     return {};
@@ -48,17 +38,14 @@ std::shared_ptr<PluginInfo> PluginManager::GetPluginInfo(PluginType type, const 
 
 int32_t PluginManager::Sniffer(const std::string& name, std::shared_ptr<DataSourceHelper> source)
 {
-    if (source == nullptr) {
+    if (!source) {
         return 0;
     }
-    std::shared_ptr<PluginRegInfo> regInfo = pluginRegister_->GetPluginRegInfo(PluginType::DEMUXER, name);
+    auto regInfo = pluginRegister_->GetPluginRegInfo(PluginType::DEMUXER, name);
     if (!regInfo) {
         return 0;
     }
-    if (regInfo->info->pluginType == PluginType::DEMUXER) {
-        return regInfo->sniffer(name, std::make_shared<DataSourceWrapper>(regInfo->packageDef->pkgVersion, source));
-    }
-    return 0;
+    return regInfo->sniffer(name, std::make_shared<DataSourceWrapper>(regInfo->packageDef->pkgVersion, source));
 }
 
 void PluginManager::EnablePackage(PluginType type, const std::string& name)

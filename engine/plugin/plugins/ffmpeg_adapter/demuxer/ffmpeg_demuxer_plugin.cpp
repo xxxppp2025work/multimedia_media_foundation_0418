@@ -26,12 +26,12 @@
 #include <new>
 #include "ffmpeg_track_meta.h"
 #include "foundation/cpp_ext/memory_ext.h"
-#include "foundation/log.h"
-#include "osal/thread/scoped_lock.h"
+#include "foundation/include/log.h"
+#include "foundation/osal/thread/scoped_lock.h"
 #include "plugin/common/plugin_buffer.h"
 #include "plugin/common/plugin_time.h"
 #include "plugin/core/plugin_manager.h"
-#include "plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
+#include "plugin/plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
 
 #if LIBAVFORMAT_VERSION_INT < AV_VERSION_INT(58, 78, 0) and LIBAVFORMAT_VERSION_INT >= AV_VERSION_INT(58, 64, 100)
 #if LIBAVFORMAT_VERSION_INT != AV_VERSION_INT(58, 76, 100)

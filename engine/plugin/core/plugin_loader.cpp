@@ -15,17 +15,13 @@
 
 #define HST_LOG_TAG "PluginLoader"
 
-#include "plugin_loader.h"
-
+#include "plugin/core/plugin_loader.h"
 #if defined(WIN32) || defined(_WIN32) || defined(__WIN32__)
 #include <Windows.h>
-#include <iostream>
-#include <utility>
 #else
 #include <dlfcn.h>
 #endif
-
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 
 using namespace OHOS::Media::Plugin;
 

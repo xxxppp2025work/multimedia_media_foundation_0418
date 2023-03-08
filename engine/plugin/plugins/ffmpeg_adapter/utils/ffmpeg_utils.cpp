@@ -18,7 +18,7 @@
 #include <algorithm>
 #include <functional>
 
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/common/plugin_time.h"
 

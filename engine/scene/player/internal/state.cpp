@@ -16,8 +16,8 @@
 #define HST_LOG_TAG "State"
 
 #include "state.h"
+#include "foundation/include/log.h"
 #include "pipeline/core/event.h"
-#include "foundation/log.h"
 
 namespace OHOS {
 namespace Media {

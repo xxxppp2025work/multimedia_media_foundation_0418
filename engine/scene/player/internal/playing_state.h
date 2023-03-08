@@ -17,7 +17,7 @@
 #define HISTREAMER_HIPLAYER_PLAYING_STATE_H
 
 #include <memory>
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 #include "pipeline/core/error_code.h"
 #include "play_executor.h"
 #include "state.h"

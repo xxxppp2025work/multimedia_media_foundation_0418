@@ -16,8 +16,7 @@ import("//foundation/multimedia/histreamer/config.gni")
 
 config("histreamer_foundation_config") {
   include_dirs = [
-    "//foundation/multimedia/histreamer/engine/foundation",
-    "//foundation/multimedia/histreamer/engine/foundation/utils",
+    "//foundation/multimedia/histreamer/engine/foundation/include",
     "//foundation/graphic/graphic_2d/frameworks/surface/include",
   ]
   if (hst_is_lite_sys) {
@@ -34,17 +33,17 @@ config("histreamer_foundation_config") {
 source_set("histreamer_foundation") {
   include_dirs = [ "//base/hiviewdfx/hitrace/interfaces/native/innerkits/include/hitrace_meter" ]
   sources = [
-    "osal/filesystem/file_system.cpp",
-    "osal/thread/condition_variable.cpp",
-    "osal/thread/mutex.cpp",
-    "osal/thread/scoped_lock.cpp",
-    "osal/thread/task.cpp",
-    "osal/thread/thread.cpp",
-    "osal/utils/util.cpp",
-    "utils/constants.cpp",
-    "utils/dump_buffer.cpp",
-    "utils/hitrace_utils.cpp",
-    "utils/steady_clock.cpp",
+    "src/osal/filesystem/file_system.cpp",
+    "src/osal/thread/condition_variable.cpp",
+    "src/osal/thread/mutex.cpp",
+    "src/osal/thread/scoped_lock.cpp",
+    "src/osal/thread/task.cpp",
+    "src/osal/thread/thread.cpp",
+    "src/osal/utils/util.cpp",
+    "src/utils/constants.cpp",
+    "src/utils/dump_buffer.cpp",
+    "src/utils/hitrace_utils.cpp",
+    "src/utils/steady_clock.cpp",
   ]
   public_configs = [
     ":histreamer_foundation_config",

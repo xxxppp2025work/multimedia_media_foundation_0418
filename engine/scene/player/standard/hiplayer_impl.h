@@ -16,15 +16,14 @@
 #ifndef HISTREAMER_SCENE_STD_HIPLAYER_IMPL_H
 #define HISTREAMER_SCENE_STD_HIPLAYER_IMPL_H
 
+#include <i_player_engine.h>
 #include <memory>
 #include <unordered_map>
 
-#include "hiplayer_callback_looper.h"
-#include "i_player_engine.h"
-#include "filters/demux/demuxer_filter.h"
-#include "filters/source/media_source/media_source_filter.h"
 #include "foundation/osal/thread/condition_variable.h"
 #include "foundation/osal/thread/mutex.h"
+#include "pipeline/filters/demux/demuxer_filter.h"
+#include "pipeline/filters/source/media_source/media_source_filter.h"
 #include "hiplayer_callback_looper.h"
 #include "internal/state_machine.h"
 #include "pipeline/core/error_code.h"

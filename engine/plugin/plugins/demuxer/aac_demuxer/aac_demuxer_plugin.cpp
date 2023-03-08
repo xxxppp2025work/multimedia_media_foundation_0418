@@ -21,11 +21,11 @@
 #include <cstring>
 #include <new>
 #include <securec.h>
-#include "foundation/log.h"
-#include "osal/thread/scoped_lock.h"
+#include "../../../../foundation/include/log.h"
+#include "foundation/osal/thread/scoped_lock.h"
+#include "foundation/osal/utils/util.h"
+#include "foundation/utils/constants.h"
 #include "plugin/common/plugin_buffer.h"
-#include "constants.h"
-#include "osal/utils/util.h"
 
 namespace OHOS {
 namespace Media {

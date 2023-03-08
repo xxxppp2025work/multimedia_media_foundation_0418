@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 #define HST_LOG_TAG "HlsPlayListDownloader"
-#include <mutex>
 #include "hls_playlist_downloader.h"
 
 namespace OHOS {

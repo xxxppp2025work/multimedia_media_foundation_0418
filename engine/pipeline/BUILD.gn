@@ -14,59 +14,48 @@
 
 # build plugin interface
 import("//foundation/multimedia/histreamer/config.gni")
-config("histreamer_pipeline_config") {
+config("histreamer_pipeline_base_config") {
   include_dirs = [
-    "//foundation/multimedia/histreamer/engine/pipeline",
-    "//foundation/multimedia/histreamer/engine/pipeline/filters",
-    "//foundation/multimedia/histreamer/engine/pipeline/core",
+    "//foundation/multimedia/histreamer/engine/pipeline/include/core",
+    "//foundation/multimedia/histreamer/engine/pipeline/include/factory",
+    "//foundation/multimedia/histreamer/engine/pipeline/include/filters/codec/common",
+    "//foundation/multimedia/histreamer/engine/pipeline/include/filters/common",
   ]
 }
 
-source_set("histreamer_pipeline") {
-  sources = [
-    "core/compatible_check.cpp",
-    "core/error_code.cpp",
-    "core/event.cpp",
-    "core/filter_base.cpp",
-    "core/media_sync_manager.cpp",
-    "core/pipeline_core.cpp",
-    "core/port.cpp",
-    "factory/filter_factory.cpp",
-    "filters/codec/async_mode.cpp",
-    "filters/codec/audio_decoder/audio_decoder_filter.cpp",
-    "filters/codec/audio_encoder/audio_encoder_filter.cpp",
-    "filters/codec/codec_filter_base.cpp",
-    "filters/codec/codec_filter_factory.cpp",
-    "filters/codec/codec_mode.cpp",
-    "filters/codec/sync_mode.cpp",
-    "filters/common/buffer_calibration/audio_buffer_calibration.cpp",
-    "filters/common/buffer_calibration/buffer_calibration.cpp",
-    "filters/common/plugin_settings.cpp",
-    "filters/common/plugin_utils.cpp",
-    "filters/demux/data_packer.cpp",
-    "filters/demux/demuxer_filter.cpp",
-    "filters/demux/type_finder.cpp",
-    "filters/muxer/muxer_filter.cpp",
-    "filters/sink/audio_sink/audio_sink_filter.cpp",
-    "filters/sink/media_synchronous_sink.cpp",
-    "filters/sink/output_sink/output_sink_filter.cpp",
-    "filters/source/audio_capture/audio_capture_filter.cpp",
-    "filters/source/media_source/media_source_filter.cpp",
+config("histreamer_pipeline_config") {
+  include_dirs = [
+    "//foundation/multimedia/histreamer/engine/pipeline/include/filters/codec/audio_decoder",
+    "//foundation/multimedia/histreamer/engine/pipeline/include/filters/codec/audio_encoder",
+    "//foundation/multimedia/histreamer/engine/pipeline/include/filters/codec/video_encoder",
+    "//foundation/multimedia/histreamer/engine/pipeline/include/filters/codec/video_encoder",
+    "//foundation/multimedia/histreamer/engine/pipeline/include/filters/demux",
+    "//foundation/multimedia/histreamer/engine/pipeline/include/filters/muxer",
+    "//foundation/multimedia/histreamer/engine/pipeline/include/filters/sink",
+    "//foundation/multimedia/histreamer/engine/pipeline/include/filters/source",
+    "//foundation/multimedia/histreamer/engine/pipeline/include/filters/common/buffer_calibration",
   ]
-  if (multimedia_histreamer_enable_video) {
-    sources += [
-      "filters/codec/video_decoder/video_decoder_filter.cpp",
-      "filters/sink/video_sink/video_sink_filter.cpp",
-    ]
-    if (multimedia_histreamer_enable_recorder) {
-      sources += [
-        "filters/codec/video_encoder/video_encoder_filter.cpp",
-        "filters/source/video_capture/video_capture_filter.cpp",
-      ]
-    }
-  }
+}
+source_set("histreamer_pipeline_base") {
+  sources = [
+    "src/core/compatible_check.cpp",
+    "src/core/error_code.cpp",
+    "src/core/event.cpp",
+    "src/core/filter_base.cpp",
+    "src/core/media_sync_manager.cpp",
+    "src/core/pipeline_core.cpp",
+    "src/core/port.cpp",
+    "src/factory/filter_factory.cpp",
+    "src/filters/codec/common/async_mode.cpp",
+    "src/filters/codec/common/codec_filter_base.cpp",
+    "src/filters/codec/common/codec_filter_factory.cpp",
+    "src/filters/codec/common/codec_mode.cpp",
+    "src/filters/codec/common/sync_mode.cpp",
+    "src/filters/common/plugin_settings.cpp",
+    "src/filters/common/plugin_utils.cpp",
+  ]
   public_configs = [
-    ":histreamer_pipeline_config",
+    ":histreamer_pipeline_base_config",
     "//foundation/multimedia/histreamer:histreamer_presets",
   ]
   public_deps = [
@@ -74,4 +63,40 @@ source_set("histreamer_pipeline") {
     "//foundation/multimedia/histreamer/engine/plugin:histreamer_plugin_core",
     "//foundation/multimedia/histreamer/engine/plugin:histreamer_plugin_intf",
   ]
+}
+
+source_set("histreamer_pipeline") {
+  sources = [
+    "src/filters/codec/audio_decoder/audio_decoder_filter.cpp",
+    "src/filters/codec/audio_encoder/audio_encoder_filter.cpp",
+    "src/filters/common/buffer_calibration/audio_buffer_calibration.cpp",
+    "src/filters/common/buffer_calibration/buffer_calibration.cpp",
+    "src/filters/demux/data_packer.cpp",
+    "src/filters/demux/demuxer_filter.cpp",
+    "src/filters/demux/type_finder.cpp",
+    "src/filters/muxer/muxer_filter.cpp",
+    "src/filters/sink/audio_sink/audio_sink_filter.cpp",
+    "src/filters/sink/media_synchronous_sink.cpp",
+    "src/filters/sink/output_sink/output_sink_filter.cpp",
+    "src/filters/source/audio_capture/audio_capture_filter.cpp",
+    "src/filters/source/media_source/media_source_filter.cpp",
+  ]
+  if (multimedia_histreamer_enable_video) {
+    sources += [
+      "src/filters/codec/video_decoder/video_decoder_filter.cpp",
+      "src/filters/sink/video_sink/video_sink_filter.cpp",
+    ]
+    if (multimedia_histreamer_enable_recorder) {
+      sources += [
+        "src/filters/codec/video_encoder/video_encoder_filter.cpp",
+        "src/filters/source/video_capture/video_capture_filter.cpp",
+      ]
+    }
+  }
+  public_configs = [
+    ":histreamer_pipeline_base_config",
+    ":histreamer_pipeline_config",
+    "//foundation/multimedia/histreamer:histreamer_presets",
+  ]
+  public_deps = [ "//foundation/multimedia/histreamer/engine/pipeline:histreamer_pipeline_base" ]
 }

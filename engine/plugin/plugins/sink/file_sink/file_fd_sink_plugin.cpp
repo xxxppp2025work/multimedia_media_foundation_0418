@@ -21,7 +21,7 @@
 #include <sys/types.h>
 #endif
 #include <unistd.h>
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 
 namespace OHOS {
 namespace Media {

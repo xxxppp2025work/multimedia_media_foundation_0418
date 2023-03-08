@@ -19,7 +19,7 @@ config("plugin_minimp4_demuxer_adapter_config") {
   include_dirs = [
     "minimp4_demuxer",
     "//third_party/minimp4",
-    "//foundation/multimedia/histreamer/engine/foundation",
+    "//foundation/multimedia/histreamer/engine/incldue/foundation",
   ]
 }
 

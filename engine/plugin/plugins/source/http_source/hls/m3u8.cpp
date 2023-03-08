@@ -16,7 +16,7 @@
 
 #include <algorithm>
 #include <utility>
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 #include "m3u8.h"
 
 namespace OHOS {

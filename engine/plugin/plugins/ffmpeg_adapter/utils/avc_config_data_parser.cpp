@@ -20,8 +20,7 @@
 #include "avc_config_data_parser.h"
 #include <memory>
 #include <cstring>
-#include "bit_reader.h"
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 #include "securec.h"
 
 namespace OHOS {
