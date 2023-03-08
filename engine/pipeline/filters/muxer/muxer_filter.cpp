@@ -13,17 +13,15 @@
  * limitations under the License.
  */
 #ifdef RECORDER_SUPPORT
-
 #define HST_LOG_TAG "MuxerFilter"
 
-#include "muxer_filter.h"
-
+#include "pipeline/filters/muxer/muxer_filter.h"
+#include "foundation/include/log.h"
 #include "data_spliter.h"
-#include "factory/filter_factory.h"
-#include "foundation/log.h"
-#include "common/plugin_settings.h"
-#include "common/plugin_utils.h"
 #include "pipeline/core/plugin_attr_desc.h"
+#include "pipeline/factory/filter_factory.h"
+#include "pipeline/filters/common/plugin_settings.h"
+#include "pipeline/filters/common/plugin_utils.h"
 
 namespace OHOS {
 namespace Media {

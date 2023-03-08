@@ -21,7 +21,7 @@
 #include <sys/stat.h>
 
 #include "i_engine_factory.h"
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 
 extern "C" {
 __attribute__((visibility("default"))) OHOS::Media::IEngineFactory* CreateEngineFactory();

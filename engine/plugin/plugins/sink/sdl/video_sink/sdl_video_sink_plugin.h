@@ -21,8 +21,8 @@
 #include <atomic>
 #include <memory>
 #include "SDL.h"
-#include "plugin/interface/video_sink_plugin.h"
 #include "plugin/common/plugin_video_tags.h"
+#include "plugin/interface/video_sink_plugin.h"
 
 #ifdef DUMP_RAW_DATA
 #include <cstdio>

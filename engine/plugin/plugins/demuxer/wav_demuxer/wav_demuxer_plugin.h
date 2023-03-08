@@ -19,10 +19,9 @@
 #include <memory>
 #include <string>
 #include <vector>
-
-#include "core/plugin_register.h"
-#include "plugin/interface/demuxer_plugin.h"
 #include "foundation/osal/thread/mutex.h"
+#include "plugin/core/plugin_register.h"
+#include "plugin/interface/demuxer_plugin.h"
 
 namespace OHOS {
 namespace Media {

@@ -15,8 +15,8 @@
 
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
 
-#include "share_memory.h"
-#include "foundation/log.h"
+#include "plugin/common/share_memory.h"
+#include "foundation/include/log.h"
 
 namespace OHOS {
 namespace Media {
@@ -26,7 +26,7 @@ ShareMemory::ShareMemory(size_t capacity, std::shared_ptr<Allocator> allocator, 
 {
     size_t allocSize = align ? (capacity + align - 1) : capacity;
     if (this->allocator != nullptr && this->allocator->GetMemoryType() == MemoryType::SHARE_MEMORY) {
-        shareAllocator_ = ReinterpretPointerCast<ShareAllocator>(this->allocator);
+        shareAllocator_ = std::dynamic_pointer_cast<ShareAllocator>(this->allocator);
         fd_ = (uintptr_t)shareAllocator_->Alloc(allocSize);
         sharedMem_ = std::make_shared<Ashmem>(fd_, allocSize);
         InitShareMemory(shareAllocator_->GetShareMemType());

@@ -18,11 +18,10 @@
 
 #include <functional>
 #include <map>
-
+#include "foundation/utils/blocking_queue.h"
 #include "minimp3_wrapper.h"
 #include "plugin/interface/codec_plugin.h"
 #include "plugin/common/plugin_types.h"
-#include "utils/blocking_queue.h"
 
 using Mp3DecoderHandle = Minimp3WrapperMp3dec;
 using Mp3DecoderSample = Minimp3WrapperMp3dSample;

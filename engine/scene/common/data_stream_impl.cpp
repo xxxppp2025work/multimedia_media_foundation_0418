@@ -16,7 +16,7 @@
 #define HST_LOG_TAG "DataStreamImpl"
 
 #include "data_stream_impl.h"
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 
 namespace OHOS {
 namespace Media {

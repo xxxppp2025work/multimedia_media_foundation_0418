@@ -49,22 +49,16 @@ IF (CMAKE_CL_64)
     ADD_DEFINITIONS(-DWIN64)
 ENDIF (CMAKE_CL_64)
 
-######################################################
-# include directories
 include_directories(
         ${TOP_DIR}/engine
+        ${TOP_DIR}/engine/include
+        ${TOP_DIR}/engine/pipeline/filters/common/buffer_calibration
+        ${TOP_DIR}/engine/pipeline/filters/demux
+        ${TOP_DIR}/engine/plugin/
+        ${TOP_DIR}/engine/scene
         ${TOP_DIR}/engine/scene/player
         ${TOP_DIR}/engine/scene/recorder
-        ${TOP_DIR}/engine/pipeline
-        ${TOP_DIR}/engine/pipeline/core
-        ${TOP_DIR}/engine/foundation
-        ${TOP_DIR}/engine/foundation/osal
-        ${TOP_DIR}/engine/foundation/utils
-        ${TOP_DIR}/engine/pipeline/filters
-        ${TOP_DIR}/engine/pipeline/filters/player
-        ${TOP_DIR}/engine/plugin
 )
-
 if (AVS3DA_ENABLE)
     include_directories(
         ${HISTREAMER_PLUGINS_DIR}/codec/avs3_audio_decoder/avs3_codec/libavs3_common

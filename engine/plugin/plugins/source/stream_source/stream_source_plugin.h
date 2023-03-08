@@ -16,10 +16,10 @@
 #ifndef HISTREAMER_STREAM_SOURCE_PLUGIN_H
 #define HISTREAMER_STREAM_SOURCE_PLUGIN_H
 
+#include "data_stream.h"
 #include "foundation/osal/thread/task.h"
 #include "plugin/common/plugin_types.h"
 #include "plugin/interface/source_plugin.h"
-#include "data_stream.h"
 
 namespace OHOS {
 namespace Media {

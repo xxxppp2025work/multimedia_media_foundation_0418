@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 #define HDI_REFACTOR_ENABLE 0
-#include "plugin_register.h"
+#include "plugin/core/plugin_register.h"
 
 #include <algorithm>
 #include <dirent.h>
@@ -22,14 +22,14 @@
 #if !HDI_REFACTOR_ENABLE && defined(MEDIA_OHOS) && !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
 #include "core/hdi_codec/hdi_adapter_register.h"
 #endif
-#include "foundation/log.h"
-#include "interface/audio_sink_plugin.h"
-#include "interface/codec_plugin.h"
-#include "interface/demuxer_plugin.h"
-#include "interface/muxer_plugin.h"
-#include "interface/source_plugin.h"
-#include "interface/video_sink_plugin.h"
-#include "interface/output_sink_plugin.h"
+#include "foundation/include/log.h"
+#include "plugin/interface/audio_sink_plugin.h"
+#include "plugin/interface/codec_plugin.h"
+#include "plugin/interface/demuxer_plugin.h"
+#include "plugin/interface/muxer_plugin.h"
+#include "plugin/interface/source_plugin.h"
+#include "plugin/interface/video_sink_plugin.h"
+#include "plugin/interface/output_sink_plugin.h"
 
 using namespace OHOS::Media::Plugin;
 
@@ -190,7 +190,7 @@ Status PluginRegister::RegisterImpl::InitDemuxerInfo(std::shared_ptr<PluginRegIn
     auto& base = (DemuxerPluginDef&)def;
     reg->creator = reinterpret_cast<PluginCreatorFunc<PluginBase>>(base.creator);
     reg->sniffer = base.sniffer;
-    std::shared_ptr<PluginInfo> info = std::make_shared<PluginInfo>();
+    auto info = std::make_shared<PluginInfo>();
     SetPluginInfo(info, def);
     info->extra.insert({PLUGIN_INFO_EXTRA_EXTENSIONS, base.extensions});
     DemuxerCapabilityConvert(info, def);
@@ -202,7 +202,7 @@ Status PluginRegister::RegisterImpl::InitMuxerInfo(std::shared_ptr<PluginRegInfo
 {
     auto& base = (MuxerPluginDef&)def;
     reg->creator = reinterpret_cast<PluginCreatorFunc<PluginBase>>(base.creator);
-    std::shared_ptr<PluginInfo> info = std::make_shared<PluginInfo>();
+    auto info = std::make_shared<PluginInfo>();
     SetPluginInfo(info, def);
     info->inCaps = base.inCaps;
     info->outCaps = base.outCaps;
@@ -214,7 +214,7 @@ Status PluginRegister::RegisterImpl::InitCodecInfo(std::shared_ptr<PluginRegInfo
 {
     auto& base = (CodecPluginDef&)def;
     reg->creator = reinterpret_cast<PluginCreatorFunc<PluginBase>>(base.creator);
-    std::shared_ptr<PluginInfo> info = std::make_shared<PluginInfo>();
+    auto info = std::make_shared<PluginInfo>();
     SetPluginInfo(info, def);
     info->extra.insert({PLUGIN_INFO_EXTRA_CODEC_MODE, base.codecMode});
     CodecCapabilityConvert(info, def);
@@ -225,7 +225,7 @@ Status PluginRegister::RegisterImpl::InitCodecInfo(std::shared_ptr<PluginRegInfo
 Status PluginRegister::RegisterImpl::InitAudioSinkInfo(std::shared_ptr<PluginRegInfo>& reg, const PluginDefBase& def)
 {
     reg->creator = reinterpret_cast<PluginCreatorFunc<PluginBase>>(((AudioSinkPluginDef&)def).creator);
-    std::shared_ptr<PluginInfo> info = std::make_shared<PluginInfo>();
+    auto info = std::make_shared<PluginInfo>();
     SetPluginInfo(info, def);
     AudioSinkCapabilityConvert(info, def);
     reg->info = info;

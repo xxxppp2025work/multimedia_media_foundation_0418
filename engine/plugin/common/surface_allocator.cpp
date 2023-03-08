@@ -17,10 +17,10 @@
 
 #define HST_LOG_TAG "SurfaceAllocator"
 
-#include "surface_allocator.h"
-#include "foundation/log.h"
-#include "display_type.h"
-#include "sync_fence.h"
+#include "plugin/common/surface_allocator.h"
+#include <display_type.h>
+#include <sync_fence.h>
+#include "foundation/include/log.h"
 
 namespace OHOS {
 namespace Media {

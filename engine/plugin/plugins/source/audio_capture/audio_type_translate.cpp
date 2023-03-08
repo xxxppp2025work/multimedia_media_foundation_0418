@@ -17,7 +17,6 @@
 
 #include <map>
 #include <utility>
-
 #include "audio_errors.h"
 #include "errors.h"
 

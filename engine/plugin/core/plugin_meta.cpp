@@ -13,13 +13,11 @@
  * limitations under the License.
  */
 
-#include "plugin_meta.h"
-
+#include "plugin/core/plugin_meta.h"
 #include <cinttypes>
 #include <cstring>
 #include <memory>
 #include <vector>
-
 #include "plugin/common/plugin_audio_tags.h"
 
 namespace OHOS {
@@ -116,11 +114,10 @@ void Meta::Clear()
 
 bool Meta::Remove(Plugin::MetaID id)
 {
-    auto ite = items_.find(id);
-    if (ite == items_.end()) {
+    if (!items_.count(id)) {
         return false;
     }
-    items_.erase(ite);
+    items_.erase(id);
     return true;
 }
 

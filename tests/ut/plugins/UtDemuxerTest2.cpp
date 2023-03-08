@@ -72,7 +72,7 @@ Status UtDemuxerTest2::ReadFrame(Buffer &buffer, int32_t timeOutMs)
     return Status::OK;
 }
 
-Status UtDemuxerTest2::SeekTo(int32_t trackId, int64_t timeStampUs, SeekMode mode)
+Status UtDemuxerTest2::SeekTo(int32_t trackId, int64_t seekTime, SeekMode mode, int64_t& realSeekTime)
 {
     return Status::OK;
 }

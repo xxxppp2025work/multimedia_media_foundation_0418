@@ -18,7 +18,7 @@
 #include "media_stat_stub.h"
 
 #include <algorithm>
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 
 namespace OHOS {
 namespace Media {

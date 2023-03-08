@@ -19,16 +19,16 @@
 #include <memory>
 #include <unordered_map>
 
-#include "common/any.h"
+#include "plugin/common/any.h"
 #ifdef VIDEO_SUPPORT
-#include "filters/codec/video_decoder/video_decoder_filter.h"
-#include "filters/sink/video_sink/video_sink_filter.h"
+#include "include/pipeline/filters/codec/video_decoder/video_decoder_filter.h"
+#include "include/pipeline/filters/sink/video_sink/video_sink_filter.h"
 #endif
-#include "filters/demux/demuxer_filter.h"
-#include "filters/source/media_source/media_source_filter.h"
+#include "include/pipeline/filters/demux/demuxer_filter.h"
+#include "include/pipeline/filters/source/media_source/media_source_filter.h"
 #include "internal/state_machine.h"
-#include "osal/thread/condition_variable.h"
-#include "osal/thread/mutex.h"
+#include "foundation/osal/thread/condition_variable.h"
+#include "foundation/osal/thread/mutex.h"
 #include "pipeline/core/error_code.h"
 #include "pipeline/core/filter_callback.h"
 #include "pipeline/core/media_sync_manager.h"

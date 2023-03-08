@@ -22,8 +22,8 @@
 #include <map>
 #include <set>
 #include "plugin/common/plugin_caps_builder.h"
-#include "plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
 #include "plugin/common/surface_memory.h"
+#include "plugin/plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
 
 namespace {
 // register plugins
@@ -618,8 +618,7 @@ Status VideoFfmpegDecoderPlugin::WriteYuvData(const std::shared_ptr<Buffer>& fra
     auto frameBufferMem = frameBuffer->GetMemory();
 #ifndef OHOS_LITE
     if (frameBufferMem->GetMemoryType() == Plugin::MemoryType::SURFACE_BUFFER) {
-        std::shared_ptr<Plugin::SurfaceMemory> surfaceMemory =
-                Plugin::ReinterpretPointerCast<Plugin::SurfaceMemory>(frameBufferMem);
+        auto surfaceMemory = std::dynamic_pointer_cast<Plugin::SurfaceMemory>(frameBufferMem);
         auto stride = surfaceMemory->GetSurfaceBufferStride();
         if (stride % width_) {
             return WriteYuvDataStride(frameBuffer, stride);
@@ -658,15 +657,14 @@ Status VideoFfmpegDecoderPlugin::WriteRgbData(const std::shared_ptr<Buffer>& fra
     auto frameBufferMem = frameBuffer->GetMemory();
 #ifndef OHOS_LITE
     if (frameBufferMem->GetMemoryType() == Plugin::MemoryType::SURFACE_BUFFER) {
-        std::shared_ptr<Plugin::SurfaceMemory> surfaceMemory =
-                Plugin::ReinterpretPointerCast<Plugin::SurfaceMemory>(frameBufferMem);
+       auto surfaceMemory = std::dynamic_pointer_cast<Plugin::SurfaceMemory>(frameBufferMem);
         auto stride = surfaceMemory->GetSurfaceBufferStride();
         if (stride % width_) {
             return WriteRgbDataStride(frameBuffer, stride);
         }
     }
 #endif
-    size_t frameSize = static_cast<size_t>(scaleLineSize_[0] * height_);
+    auto frameSize = static_cast<size_t>(scaleLineSize_[0] * height_);
     FALSE_RETURN_V_MSG_E(frameBufferMem->GetCapacity() >= frameSize, Status::ERROR_NO_MEMORY,
                          "output buffer size is not enough: real[" PUBLIC_LOG "zu], need[" PUBLIC_LOG "zu]",
                          frameBufferMem->GetCapacity(), frameSize);
@@ -691,7 +689,7 @@ Status VideoFfmpegDecoderPlugin::FillFrameBuffer(const std::shared_ptr<Buffer>& 
     FALSE_RETURN_V_MSG_E(ret == Status::OK, ret, "ScaleVideoFrame fail: " PUBLIC_LOG_D32, ret);
     auto bufferMeta = frameBuffer->GetBufferMeta();
     if (bufferMeta != nullptr && bufferMeta->GetType() == BufferMetaType::VIDEO) {
-        std::shared_ptr<VideoBufferMeta> videoMeta = ReinterpretPointerCast<VideoBufferMeta>(bufferMeta);
+        auto videoMeta = std::dynamic_pointer_cast<VideoBufferMeta>(bufferMeta);
         videoMeta->videoPixelFormat = pixelFormat_;
         videoMeta->height = height_;
         videoMeta->width = width_;

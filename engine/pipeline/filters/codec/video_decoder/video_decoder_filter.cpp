@@ -17,18 +17,18 @@
 
 #define HST_LOG_TAG "VideoDecoderFilter"
 
-#include "video_decoder_filter.h"
-#include "factory/filter_factory.h"
-#include "utils/dump_buffer.h"
+#include "pipeline/filters/codec/video_decoder/video_decoder_filter.h"
 #include "foundation/cpp_ext/memory_ext.h"
-#include "foundation/log.h"
-#include "osal/utils/util.h"
-#include "pipeline/filters/codec/codec_filter_factory.h"
+#include "foundation/include/log.h"
+#include "foundation/osal/utils/util.h"
+#include "foundation/utils/constants.h"
+#include "foundation/utils/dump_buffer.h"
+#include "foundation/utils/steady_clock.h"
+#include "pipeline/factory/filter_factory.h"
+#include "pipeline/filters/codec/common/codec_filter_factory.h"
 #include "plugin/common/plugin_buffer.h"
 #include "plugin/common/plugin_video_tags.h"
 #include "plugin/common/surface_allocator.h"
-#include "utils/constants.h"
-#include "utils/steady_clock.h"
 
 namespace {
 const uint32_t DEFAULT_IN_BUFFER_POOL_SIZE = 8;
@@ -40,14 +40,25 @@ const uint32_t VIDEO_ALIGN_SIZE = 16;
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
-VideoDecoderFilter::VideoDecoderFilter(const std::string& name, std::shared_ptr<CodecMode>& codecMode)
+#ifdef OHOS_LITE
+#ifdef VIDEO_SUPPORT
+    static AutoRegisterFilter<VideoDecoderFilter> g_registerVideoDecoderFilter("builtin.player.videodecoder",
+        [](const std::string& name) { return CreateCodecFilter(name, FilterCodecMode::VIDEO_ASYNC_DECODER); });
+#endif
+#else
+#ifdef VIDEO_SUPPORT
+    static AutoRegisterFilter<VideoDecoderFilter> g_registerVideoDecoderFilter("builtin.player.videodecoder",
+        [](const std::string& name) { return CreateCodecFilter(name, FilterCodecMode::VIDEO_ASYNC_DECODER); });
+#endif
+#endif
+VideoDecoderFilter::VideoDecoderFilter(const std::string& name, std::shared_ptr<CodecMode> codecMode)
     : CodecFilterBase(name)
 {
     MEDIA_LOG_I("video decoder ctor called");
     filterType_ = FilterType::VIDEO_DECODER;
     bufferMetaType_ = Plugin::BufferMetaType::VIDEO;
     pluginType_ = Plugin::PluginType::VIDEO_DECODER;
-    codecMode_ = codecMode;
+    codecMode_ = std::move(codecMode);
 }
 
 VideoDecoderFilter::~VideoDecoderFilter()

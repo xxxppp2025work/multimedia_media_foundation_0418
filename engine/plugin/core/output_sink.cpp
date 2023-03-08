@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#include "output_sink.h"
-#include <type_traits>
+#include "plugin/core/output_sink.h"
+#include "plugin/common/media_sink.h"
 
 namespace OHOS {
 namespace Media {
