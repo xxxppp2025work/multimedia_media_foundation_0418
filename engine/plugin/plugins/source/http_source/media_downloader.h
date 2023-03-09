@@ -17,8 +17,8 @@
 #define HISTREAMER_MEDIA_DOWNLOADER_H
 
 #include <string>
-#include "plugin/interface/plugin_base.h"
 #include "download/downloader.h"
+#include "plugin/interface/plugin_base.h"
 
 namespace OHOS {
 namespace Media {

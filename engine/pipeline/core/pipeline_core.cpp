@@ -15,13 +15,13 @@
 
 #define HST_LOG_TAG "PipelineCore"
 
-#include "pipeline_core.h"
+#include "pipeline/core/pipeline_core.h"
 #include <queue>
 #include <stack>
-#include "foundation/log.h"
-#include "osal/thread/scoped_lock.h"
-#include "utils/steady_clock.h"
-#include "utils/hitrace_utils.h"
+#include "foundation/include/log.h"
+#include "foundation/osal/thread/scoped_lock.h"
+#include "foundation/utils/steady_clock.h"
+#include "foundation/utils/hitrace_utils.h"
 
 namespace OHOS {
 namespace Media {

@@ -17,14 +17,14 @@
 
 #define HST_LOG_TAG "VideoSinkFilter"
 
-#include "video_sink_filter.h"
+#include "pipeline/filters/sink/video_sink/video_sink_filter.h"
 
-#include "common/plugin_utils.h"
-#include "factory/filter_factory.h"
-#include "foundation/log.h"
-#include "osal/utils/util.h"
+#include "foundation/include/log.h"
+#include "foundation/osal/utils/util.h"
+#include "foundation/utils/steady_clock.h"
+#include "pipeline/filters/common/plugin_utils.h"
+#include "pipeline/factory/filter_factory.h"
 #include "plugin/common/plugin_time.h"
-#include "utils/steady_clock.h"
 #ifndef OHOS_LITE
 #include "plugin/common/surface_allocator.h"
 #endif
@@ -127,7 +127,7 @@ void VideoSinkFilter::HandleNegotiateParams(const Plugin::TagMap& upstreamParams
     auto pluginAllocator = plugin_->GetAllocator();
     if (pluginAllocator != nullptr && pluginAllocator->GetMemoryType() == Plugin::MemoryType::SURFACE_BUFFER) {
         MEDIA_LOG_D("plugin provide surface allocator");
-        auto allocator = Plugin::ReinterpretPointerCast<Plugin::SurfaceAllocator>(pluginAllocator);
+        auto allocator = std::dynamic_pointer_cast<Plugin::SurfaceAllocator>(pluginAllocator);
         downstreamParams.Insert<Tag::BUFFER_ALLOCATOR>(allocator);
     }
 #endif

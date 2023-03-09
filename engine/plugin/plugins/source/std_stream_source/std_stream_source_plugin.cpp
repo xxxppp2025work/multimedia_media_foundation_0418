@@ -14,7 +14,7 @@
  */
 #ifndef OHOS_LITE
 #include "std_stream_source_plugin.h"
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 #include "media_errors.h"
 
 namespace OHOS {

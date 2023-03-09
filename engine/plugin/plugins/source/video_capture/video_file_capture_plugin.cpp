@@ -22,11 +22,10 @@
 #include "video_capture_plugin.h"
 #include <algorithm>
 #include <cmath>
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 #include "foundation/osal/utils/util.h"
-#include "foundation/pre_defines.h"
+#include "foundation/utils/constants.h"
 #include "plugin/common/plugin_time.h"
-#include "utils/constants.h"
 
 namespace {
 // register plugins
@@ -210,13 +209,13 @@ std::shared_ptr<Allocator> VideoFileCapturePlugin::GetAllocator()
 Status VideoFileCapturePlugin::SetCallback(Callback* cb)
 {
     MEDIA_LOG_D("IN");
-    UNUSED_VARIABLE(cb);
+    (void)cb;
     return Status::ERROR_UNIMPLEMENTED;
 }
 
 Status VideoFileCapturePlugin::SetSource(std::shared_ptr<MediaSource> source)
 {
-    UNUSED_VARIABLE(source);
+    (void)source;
     return Status::ERROR_UNIMPLEMENTED;
 }
 
@@ -286,7 +285,7 @@ Seekable VideoFileCapturePlugin::GetSeekable()
 
 Status VideoFileCapturePlugin::SeekTo(uint64_t offset)
 {
-    UNUSED_VARIABLE(offset);
+    (void)offset;
     return Status::ERROR_UNIMPLEMENTED;
 }
 } // namespace VideoCapture

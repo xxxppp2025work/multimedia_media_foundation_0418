@@ -16,8 +16,7 @@
 #define HST_LOG_TAG "AACAudioConfigParser"
 
 #include "aac_audio_config_parser.h"
-#include "bit_reader.h"
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 
 namespace OHOS {
 namespace Media {

@@ -16,12 +16,12 @@
 #ifndef HISTREAMER_HIPLAYER_CALLBACKER_LOOPER_H
 #define HISTREAMER_HIPLAYER_CALLBACKER_LOOPER_H
 
+#include <i_player_engine.h>
 #include <list>
 #include <utility>
-
-#include "i_player_engine.h"
 #include "foundation/osal/thread/task.h"
 #include "plugin/common/any.h"
+
 namespace OHOS {
 namespace Media {
 class HiPlayerCallbackLooper : public IPlayerEngineObs {

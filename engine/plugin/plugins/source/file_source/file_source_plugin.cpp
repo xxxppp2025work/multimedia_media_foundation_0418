@@ -17,7 +17,7 @@
 
 #include "file_source_plugin.h"
 #include <sys/stat.h>
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 
 namespace OHOS {
 namespace Media {

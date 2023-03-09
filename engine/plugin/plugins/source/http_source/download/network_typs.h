@@ -16,7 +16,6 @@
 #ifndef HISTREAMER_NETWORK_TYPES_H
 #define HISTREAMER_NETWORK_TYPES_H
 
-
 namespace OHOS {
 namespace Media {
 namespace Plugin {

@@ -15,11 +15,10 @@
 
 #define HST_LOG_TAG "FilterPort"
 
-#include "port.h"
+#include "pipeline/core/port.h"
 #include <algorithm>
-#include "filter.h"
-#include "foundation/log.h"
-#include "foundation/pre_defines.h"
+#include "foundation/include/log.h"
+#include "pipeline/core/filter.h"
 
 namespace OHOS {
 namespace Media {
@@ -187,15 +186,15 @@ ErrorCode OutPort::PullData(uint64_t offset, size_t size, AVBufferPtr& data)
 
 ErrorCode EmptyInPort::Connect(const std::shared_ptr<Port>& another)
 {
-    UNUSED_VARIABLE(another);
+    (void)another;
     MEDIA_LOG_E("Connect in EmptyInPort");
     return ErrorCode::SUCCESS;
 }
 
 ErrorCode EmptyInPort::Activate(const std::vector<WorkMode>& modes, WorkMode& outMode)
 {
-    UNUSED_VARIABLE(modes);
-    UNUSED_VARIABLE(outMode);
+    (void)modes;
+    (void)outMode;
     MEDIA_LOG_E("Activate in EmptyInPort");
     return ErrorCode::SUCCESS;
 }
@@ -205,10 +204,10 @@ bool EmptyInPort::Negotiate(const std::shared_ptr<const Plugin::Capability>& ups
                             const Plugin::TagMap& upstreamParams,
                             Plugin::TagMap& downstreamParams)
 {
-    UNUSED_VARIABLE(upstreamCap);
-    UNUSED_VARIABLE(negotiatedCap);
-    UNUSED_VARIABLE(upstreamParams);
-    UNUSED_VARIABLE(downstreamParams);
+    (void)upstreamCap;
+    (void)negotiatedCap;
+    (void)upstreamParams;
+    (void)downstreamParams;
     MEDIA_LOG_E("Negotiate in EmptyInPort");
     return false;
 }
@@ -216,38 +215,38 @@ bool EmptyInPort::Negotiate(const std::shared_ptr<const Plugin::Capability>& ups
 bool EmptyInPort::Configure(const std::shared_ptr<const Plugin::Meta> &upstreamMeta, Plugin::TagMap &upstreamParams,
                             Plugin::TagMap &downstreamParams)
 {
-    UNUSED_VARIABLE(upstreamMeta);
-    UNUSED_VARIABLE(upstreamParams);
-    UNUSED_VARIABLE(downstreamParams);
+    (void)upstreamMeta;
+    (void)upstreamParams;
+    (void)downstreamParams;
     MEDIA_LOG_E("Configure in EmptyInPort");
     return false;
 }
 
 void EmptyInPort::PushData(const AVBufferPtr& buffer, int64_t offset)
 {
-    UNUSED_VARIABLE(buffer);
-    UNUSED_VARIABLE(offset);
+    (void)buffer;
+    (void)offset;
     MEDIA_LOG_E("PushData in EmptyInPort");
 }
 ErrorCode EmptyInPort::PullData(uint64_t offset, size_t size, AVBufferPtr& data)
 {
-    UNUSED_VARIABLE(offset);
-    UNUSED_VARIABLE(size);
-    UNUSED_VARIABLE(data);
+    (void)offset;
+    (void)size;
+    (void)data;
     MEDIA_LOG_E("PullData in EmptyInPort");
     return ErrorCode::ERROR_UNIMPLEMENTED;
 }
 
 ErrorCode EmptyOutPort::Connect(const std::shared_ptr<Port>& another)
 {
-    UNUSED_VARIABLE(another);
+    (void)another;
     MEDIA_LOG_E("Connect in EmptyOutPort");
     return ErrorCode::SUCCESS;
 }
 ErrorCode EmptyOutPort::Activate(const std::vector<WorkMode>& modes, WorkMode& outMode)
 {
-    UNUSED_VARIABLE(modes);
-    UNUSED_VARIABLE(outMode);
+    (void)modes;
+    (void)outMode;
     MEDIA_LOG_E("Activate in EmptyOutPort");
     return ErrorCode::SUCCESS;
 }
@@ -256,10 +255,10 @@ bool EmptyOutPort::Negotiate(const std::shared_ptr<const Plugin::Capability>& up
                              const Plugin::TagMap& upstreamParams,
                              Plugin::TagMap& downstreamParams)
 {
-    UNUSED_VARIABLE(upstreamCap);
-    UNUSED_VARIABLE(negotiatedCap);
-    UNUSED_VARIABLE(upstreamParams);
-    UNUSED_VARIABLE(downstreamParams);
+    (void)upstreamCap;
+    (void)negotiatedCap;
+    (void)upstreamParams;
+    (void)downstreamParams;
     MEDIA_LOG_E("Negotiate in EmptyOutPort");
     return false;
 }
@@ -267,24 +266,24 @@ bool EmptyOutPort::Negotiate(const std::shared_ptr<const Plugin::Capability>& up
 bool EmptyOutPort::Configure(const std::shared_ptr<const Plugin::Meta> &upstreamMeta, Plugin::TagMap &upstreamParams,
                              Plugin::TagMap &downstreamParams)
 {
-    UNUSED_VARIABLE(upstreamMeta);
-    UNUSED_VARIABLE(upstreamParams);
-    UNUSED_VARIABLE(downstreamParams);
+    (void)upstreamMeta;
+    (void)upstreamParams;
+    (void)downstreamParams;
     MEDIA_LOG_E("Configure in EmptyOutPort");
     return false;
 }
 
 void EmptyOutPort::PushData(const AVBufferPtr& buffer, int64_t offset)
 {
-    UNUSED_VARIABLE(buffer);
-    UNUSED_VARIABLE(offset);
+    (void)buffer;
+    (void)offset;
     MEDIA_LOG_E("PushData in EmptyOutPort");
 }
 ErrorCode EmptyOutPort::PullData(uint64_t offset, size_t size, AVBufferPtr& data)
 {
-    UNUSED_VARIABLE(offset);
-    UNUSED_VARIABLE(size);
-    UNUSED_VARIABLE(data);
+    (void)offset;
+    (void)size;
+    (void)data;
     MEDIA_LOG_E("PullData in EmptyOutPort");
     return ErrorCode::ERROR_UNIMPLEMENTED;
 }

@@ -15,12 +15,11 @@
 
 #define HST_LOG_TAG "Pip_Plugin_Utils"
 
-#include "plugin_utils.h"
+#include "pipeline/filters/common/plugin_utils.h"
 
 #include <cstdarg>
 #include <sstream>
-
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 #include "pipeline/core/plugin_attr_desc.h"
 
 namespace {
@@ -133,7 +132,7 @@ int32_t CapKeyStringiness(char* buf, size_t maxLen, const char* name, const char
     return -1;
 }
 template <>
-MEDIA_UNUSED int32_t Stringiness(char* buf, size_t maxLen, const char* name, const int32_t& val)
+int32_t Stringiness(char* buf, size_t maxLen, const char* name, const int32_t& val)
 {
     return snprintf_truncated_s(buf, maxLen, "%" PRIi32, val);
 }

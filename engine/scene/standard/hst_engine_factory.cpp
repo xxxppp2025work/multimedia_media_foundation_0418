@@ -17,7 +17,7 @@
 
 #include "hst_engine_factory.h"
 #include <memory>
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 #include "parameter.h"
 #include "scene/player/standard/hiplayer_impl.h"
 #include "scene/recorder/standard/hirecorder_impl.h"

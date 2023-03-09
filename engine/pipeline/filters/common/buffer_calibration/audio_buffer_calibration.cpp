@@ -17,7 +17,7 @@
 
 #include "audio_buffer_calibration.h"
 #include <cmath>
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 #include "pipeline/filters/common/plugin_utils.h"
 #include "plugin/common/plugin_time.h"
 

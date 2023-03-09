@@ -70,8 +70,9 @@ INCLUDE_DIRECTORIES(BEFORE
         ${TOP_DIR}/3rdparty/testngpp2/include
         ${TOP_DIR}/demo/system_tests
         ${TOP_DIR}/histreamer/engine
-        ${TOP_DIR}/histreamer/engine/scene/standard
+        ${TOP_DIR}/histreamer/engine/include
         ${TOP_DIR}/histreamer/engine/plugin
+        ${TOP_DIR}/histreamer/engine/scene/standard
         ${TOP_DIR}/3rdparty/ohos
         ${TOP_DIR}/3rdparty/debug)
 IF(MSVC)
@@ -121,7 +122,6 @@ SET(TEST_PLUGIN_SRCS
         ${TOP_DIR}/histreamer/engine/plugin/core/codec.cpp
         ${TOP_DIR}/histreamer/engine/plugin/core/video_sink.cpp
         ${TOP_DIR}/histreamer/engine/plugin/core/plugin_core_utils.cpp
-        ${TOP_DIR}/histreamer/engine/plugin/core/plugin_wrapper.cpp
         ${TOP_DIR}/histreamer/engine/plugin/core/output_sink.cpp
         ${TOP_DIR}/histreamer/engine/plugin/core/plugin_meta.cpp
         ${TOP_DIR}/histreamer/engine/foundation/osal/filesystem/file_system.cpp

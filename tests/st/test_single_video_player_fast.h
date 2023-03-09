@@ -21,7 +21,7 @@
 #endif
 #include <math.h>
 #include <thread>
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 #include "helper/test_player.hpp"
 #include "testngpp/testngpp.hpp"
 

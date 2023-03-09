@@ -23,7 +23,7 @@
 #include "codec_component_if.h"
 #include "codec_omx_ext.h"
 #include "codec_utils.h"
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 #include "hdf_base.h"
 #include "hdi_codec_manager.h"
 #include "pipeline/core/plugin_attr_desc.h"

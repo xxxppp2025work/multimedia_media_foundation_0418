@@ -19,7 +19,7 @@
 #include <thread>
 #include <chrono>
 
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 #include "i_engine_factory.h"
 #include "i_player_engine.h"
 #include "media_errors.h"

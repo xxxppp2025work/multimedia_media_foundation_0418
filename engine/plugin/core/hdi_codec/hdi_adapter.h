@@ -20,15 +20,15 @@
 
 #include "codec_component_manager.h"
 #include <list>
-#include "common/share_allocator.h"
-#include "common/share_memory.h"
-#include "common/surface_allocator.h"
+#include "foundation/utils/blocking_queue.h"
 #include "foundation/osal/thread/mutex.h"
+#include "foundation/osal/thread/task.h"
 #include "foundation/osal/thread/scoped_lock.h"
-#include "interface/codec_plugin.h"
+#include "plugin/common/share_allocator.h"
+#include "plugin/common/share_memory.h"
+#include "plugin/common/surface_allocator.h"
+#include "plugin/interface/codec_plugin.h"
 #include "OMX_Component.h"
-#include "osal/thread/task.h"
-#include "utils/blocking_queue.h"
 
 namespace OHOS {
 namespace Media {

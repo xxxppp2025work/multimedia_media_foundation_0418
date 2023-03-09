@@ -26,7 +26,7 @@
 #include <unistd.h>
 #endif
 #include <sys/stat.h>
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 #include "foundation/osal/filesystem/file_system.h"
 
 namespace OHOS {

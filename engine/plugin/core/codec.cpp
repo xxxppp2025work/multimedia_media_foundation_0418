@@ -12,13 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-#include "codec.h"
-
+#include "plugin/core/codec.h"
 #include <memory>
-#include <type_traits>
-#include "foundation/pre_defines.h"
-#include "interface/codec_plugin.h"
 
 namespace OHOS {
 namespace Media {
@@ -62,7 +57,7 @@ void OnOutputBufferDone(const std::shared_ptr<Buffer>& output) override
 }
 
 private:
-    MEDIA_UNUSED uint32_t version;
+    uint32_t version;
     DataCallbackHelper* dataCallbackHelper;
 };
 

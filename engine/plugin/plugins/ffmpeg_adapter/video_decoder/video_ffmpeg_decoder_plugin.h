@@ -20,8 +20,8 @@
 
 #include <functional>
 #include <map>
-#include "osal/thread/task.h"
-#include "utils/blocking_queue.h"
+#include "foundation/osal/thread/task.h"
+#include "foundation/utils/blocking_queue.h"
 #include "plugin/interface/codec_plugin.h"
 
 #ifdef __cplusplus
@@ -33,7 +33,7 @@ extern "C" {
 #ifdef __cplusplus
 };
 #endif
-#include "plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
+#include "plugin/plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
 #ifdef DUMP_RAW_DATA
 #include <cstdio>
 #endif

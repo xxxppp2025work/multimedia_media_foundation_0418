@@ -15,11 +15,11 @@
 
 #define HST_LOG_TAG "Compatible_Check"
 
-#include "compatible_check.h"
+#include "pipeline/core/compatible_check.h"
 #include <algorithm>
 #include <functional>
 #include <map>
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 #include "pipeline/core/plugin_attr_desc.h"
 
 namespace OHOS {

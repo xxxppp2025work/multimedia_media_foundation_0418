@@ -13,13 +13,19 @@
  * limitations under the License.
  */
 
-#include "muxer.h"
-#include "plugin/interface/muxer_plugin.h"
-#include "plugin_wrapper.h"
+#include "plugin/core/muxer.h"
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
+DataSinkWrapper::DataSinkWrapper(uint32_t pkgVersion, std::shared_ptr<DataSinkHelper> dataSink)
+    : version(pkgVersion), helper(std::move(dataSink)) {}
+
+Status DataSinkWrapper::WriteAt(int64_t offset, const std::shared_ptr<Buffer>& buffer)
+{
+    return helper->WriteAt(offset, buffer);
+}
+
 Muxer::Muxer (uint32_t pkgVer, uint32_t apiVer, std::shared_ptr<MuxerPlugin> plugin)
     : Base(pkgVer, apiVer, plugin), muxer_(std::move(plugin)) {}
 

@@ -18,9 +18,9 @@
 
 #include "hdi_codec_manager.h"
 #include <hdf_base.h>
-#include "common/plugin_caps_builder.h"
-#include "constants.h"
-#include "foundation/log.h"
+#include "foundation/include/log.h"
+#include "foundation/utils/constants.h"
+#include "plugin/common/plugin_caps_builder.h"
 #include "hdi_codec_adapter.h"
 
 namespace OHOS {

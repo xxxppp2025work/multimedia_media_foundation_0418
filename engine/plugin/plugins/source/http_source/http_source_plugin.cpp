@@ -16,7 +16,7 @@
 
 #include "http_source_plugin.h"
 #include "download/http_curl_client.h"
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 #include "hls/hls_media_downloader.h"
 #include "http/http_media_downloader.h"
 #include "monitor/download_monitor.h"

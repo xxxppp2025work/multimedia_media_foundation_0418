@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "common/any.h"
+#include "plugin/common/any.h"
 
 #include <gtest/gtest.h>
 
@@ -21,8 +21,8 @@
 #define protected public
 #define UNIT_TEST 1
 
-#include "core/compatible_check.h"
-#include "utils/constants.h"
+#include "pipeline/core/compatible_check.h"
+#include "foundation/utils/constants.h"
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/core/plugin_meta.h"
 

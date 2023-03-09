@@ -20,7 +20,7 @@
 
 #include <utility>
 #include "codec_utils.h"
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 #include "hdf_base.h"
 
 namespace OHOS {

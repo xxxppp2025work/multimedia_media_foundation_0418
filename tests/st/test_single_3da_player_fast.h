@@ -17,7 +17,7 @@
 #include <thread>
 #include "helper/test_player.hpp"
 #include "testngpp/testngpp.hpp"
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 
 using namespace OHOS::Media::Test;
 

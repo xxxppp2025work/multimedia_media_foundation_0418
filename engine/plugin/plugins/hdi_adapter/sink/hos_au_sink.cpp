@@ -19,16 +19,16 @@
 #include <memory>
 #include "audio_adapter.h"
 #include "audio_manager.h"
-#include "foundation/log.h"
+#include "../../../../foundation/include/log.h"
 #include "foundation/osal/thread/scoped_lock.h"
 #include "foundation/osal/utils/util.h"
 #include "foundation/pre_defines.h"
+#include "foundation/utils/constants.h"
 #include "pipeline/core/plugin_attr_desc.h"
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/common/plugin_time.h"
 #include "plugins/hdi_adapter/utils/hdi_au_utils.h"
 #include "securec.h"
-#include "utils/constants.h"
 
 namespace {
 using namespace OHOS::Media::Plugin;
@@ -608,13 +608,13 @@ Status HdiSink::GetLatency(uint64_t& hstTime)
 
 Status HdiSink::GetFrameSize(size_t& size)
 {
-    UNUSED_VARIABLE(size);
+    (void)size;
     return Status::ERROR_UNIMPLEMENTED;
 }
 
 Status HdiSink::GetFrameCount(uint32_t& count)
 {
-    UNUSED_VARIABLE(count);
+    (void)count;
     return Status::ERROR_UNIMPLEMENTED;
 }
 

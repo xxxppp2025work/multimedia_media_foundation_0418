@@ -16,12 +16,11 @@
 
 #include "downloader.h"
 #include <algorithm>
-
-#include "foundation/log.h"
+#include "foundation/include/log.h"
+#include "foundation/osal/utils/util.h"
+#include "foundation/utils/steady_clock.h"
 #include "http_curl_client.h"
-#include "osal/utils/util.h"
 #include "securec.h"
-#include "steady_clock.h"
 
 namespace OHOS {
 namespace Media {

@@ -12,14 +12,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 #define HST_LOG_TAG "PluginCoreBase"
 
-#include "base.h"
-#include "foundation/log.h"
+#include "plugin/core/base.h"
+#include "foundation/include/log.h"
 #include "foundation/osal/thread/scoped_lock.h"
-#include "plugin/interface/plugin_base.h"
-#include "plugin_core_utils.h"
+#include "plugin/core/plugin_core_utils.h"
 
 using namespace OHOS::Media::Plugin;
 

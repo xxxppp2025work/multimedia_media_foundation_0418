@@ -20,12 +20,12 @@
 #include "sdl_video_sink_plugin.h"
 #include <functional>
 #include "SDL_events.h"
-#include "foundation/log.h"
-#include "utils/constants.h"
+#include "foundation/include/log.h"
+#include "foundation/utils/constants.h"
 #include "plugin/common/plugin_buffer.h"
 #include "plugin/common/plugin_time.h"
 #include "plugin/common/plugin_video_tags.h"
-#include "plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
+#include "plugin/plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
 
 namespace {
 using namespace OHOS::Media::Plugin;

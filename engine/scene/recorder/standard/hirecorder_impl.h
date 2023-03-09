@@ -16,13 +16,13 @@
 #ifndef HISTREAMER_HIRECORDER_IMPL_H
 #define HISTREAMER_HIRECORDER_IMPL_H
 #ifdef RECORDER_SUPPORT
+#include <i_recorder_engine.h>
 #include <memory>
 #include <unordered_map>
-
 #include "foundation/osal/thread/condition_variable.h"
 #include "foundation/osal/thread/mutex.h"
 #include "hst_recorder_param.h"
-#include "i_recorder_engine.h"
+
 #include "pipeline/core/error_code.h"
 #include "pipeline/core/pipeline.h"
 #include "pipeline/core/pipeline_core.h"

@@ -20,7 +20,7 @@
 #include <memory>
 #include <string>
 #include <tuple>
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 #include "pipeline/core/error_code.h"
 #include "plugin/common/any.h"
 #include "recorder_executor.h"

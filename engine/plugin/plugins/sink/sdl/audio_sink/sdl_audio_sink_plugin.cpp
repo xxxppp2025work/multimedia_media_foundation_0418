@@ -18,15 +18,14 @@
 #include "sdl_audio_sink_plugin.h"
 #include <functional>
 #include "foundation/cpp_ext/memory_ext.h"
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 #include "foundation/osal/utils/util.h"
-#include "foundation/pre_defines.h"
+#include "foundation/utils/constants.h"
+#include "pipeline/core/plugin_attr_desc.h"
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/common/plugin_buffer.h"
 #include "plugin/common/plugin_time.h"
-#include "plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
-#include "utils/constants.h"
-#include "pipeline/core/plugin_attr_desc.h"
+#include "plugin/plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
 
 namespace {
 using namespace OHOS::Media::Plugin;
@@ -285,45 +284,43 @@ std::shared_ptr<Allocator> SdlAudioSinkPlugin::GetAllocator()
 
 Status SdlAudioSinkPlugin::SetCallback(Callback* cb)
 {
-    UNUSED_VARIABLE(cb);
+    (void)cb;
     return Status::ERROR_UNIMPLEMENTED;
 }
 
 Status SdlAudioSinkPlugin::GetMute(bool& mute)
 {
-    UNUSED_VARIABLE(mute);
+    (void)mute;
     return Status::ERROR_UNIMPLEMENTED;
 }
 
 Status SdlAudioSinkPlugin::SetMute(bool mute)
 {
-    UNUSED_VARIABLE(mute);
+    (void)mute;
     return Status::ERROR_UNIMPLEMENTED;
 }
 
 Status SdlAudioSinkPlugin::GetVolume(float& volume)
 {
-    UNUSED_VARIABLE(volume);
     volume = volume_ * 1.0 / SDL_MIX_MAXVOLUME;
     return Status::OK;
 }
 
 Status SdlAudioSinkPlugin::SetVolume(float volume)
 {
-    UNUSED_VARIABLE(volume);
     volume_ = static_cast<int>(volume * SDL_MIX_MAXVOLUME);
     return Status::OK;
 }
 
 Status SdlAudioSinkPlugin::GetSpeed(float& speed)
 {
-    UNUSED_VARIABLE(speed);
+    (void)speed;
     return Status::ERROR_UNIMPLEMENTED;
 }
 
 Status SdlAudioSinkPlugin::SetSpeed(float speed)
 {
-    UNUSED_VARIABLE(speed);
+    (void)speed;
     return Status::ERROR_UNIMPLEMENTED;
 }
 
@@ -350,13 +347,13 @@ Status SdlAudioSinkPlugin::GetLatency(uint64_t& nanoSec)
 
 Status SdlAudioSinkPlugin::GetFrameSize(size_t& size)
 {
-    UNUSED_VARIABLE(size);
+    (void)size;
     return Status::ERROR_UNIMPLEMENTED;
 }
 
 Status SdlAudioSinkPlugin::GetFrameCount(uint32_t& count)
 {
-    UNUSED_VARIABLE(count);
+    (void)count;
     return Status::ERROR_UNIMPLEMENTED;
 }
 
@@ -397,7 +394,7 @@ Status SdlAudioSinkPlugin::Drain()
 
 void SdlAudioSinkPlugin::AudioCallback(void* userdata, uint8_t* stream, int len) // NOLINT: void*
 {
-    UNUSED_VARIABLE(userdata);
+    (void)userdata;
     MEDIA_LOG_DD("sdl audio callback begin");
     if (mixCache_.capacity() < len) {
         mixCache_.reserve(len);

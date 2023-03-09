@@ -34,7 +34,10 @@ group("histreamer_plugin") {
 
 # build plugin interface
 config("hst_plugin_intf_config") {
-  include_dirs = [ "//foundation/multimedia/histreamer/engine/plugin" ]
+  include_dirs = [
+    "//foundation/multimedia/histreamer/engine/include/plugin/common",
+    "//foundation/multimedia/histreamer/engine/include/plugin/interface",
+  ]
   if (hst_is_lite_sys) {
     include_dirs +=
         [ "//foundation/multimedia/media_utils_lite/interfaces/kits" ]
@@ -91,10 +94,8 @@ source_set("histreamer_plugin_intf") {
 }
 
 config("hst_plugin_core_config") {
-  include_dirs = [
-    "//foundation/multimedia/histreamer/engine/",
-    "//foundation/multimedia/histreamer/engine/plugin",
-  ]
+  include_dirs =
+      [ "//foundation/multimedia/histreamer/engine/include/plugin/core" ]
   if (hst_is_lite_sys) {
     include_dirs +=
         [ "//foundation/multimedia/media_utils_lite/interfaces/kits" ]
@@ -121,7 +122,6 @@ source_set("histreamer_plugin_core") {
     "core/plugin_manager.cpp",
     "core/plugin_meta.cpp",
     "core/plugin_register.cpp",
-    "core/plugin_wrapper.cpp",
     "core/source.cpp",
     "core/video_sink.cpp",
   ]

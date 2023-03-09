@@ -15,12 +15,12 @@
 
 #define HST_LOG_TAG "FilterBase"
 
-#include "filter_base.h"
+#include "pipeline/core/filter_base.h"
 #include <algorithm>
-#include "common/plugin_settings.h"
-#include "common/plugin_utils.h"
-#include "foundation/log.h"
-#include "plugin_attr_desc.h"
+#include "foundation/include/log.h"
+#include "pipeline/core/plugin_attr_desc.h"
+#include "pipeline/filters/common/plugin_settings.h"
+#include "pipeline/filters/common/plugin_utils.h"
 
 namespace OHOS {
 namespace Media {
@@ -138,18 +138,18 @@ std::vector<Filter*> FilterBase::GetPreFilters()
 
 ErrorCode FilterBase::PushData(const std::string& inPort, const AVBufferPtr& buffer, int64_t offset)
 {
-    UNUSED_VARIABLE(inPort);
-    UNUSED_VARIABLE(buffer);
-    UNUSED_VARIABLE(offset);
+    (void)inPort;
+    (void)buffer;
+    (void)offset;
     return ErrorCode::SUCCESS;
 }
 
 ErrorCode FilterBase::PullData(const std::string& outPort, uint64_t offset, size_t size, AVBufferPtr& data)
 {
-    UNUSED_VARIABLE(outPort);
-    UNUSED_VARIABLE(offset);
-    UNUSED_VARIABLE(size);
-    UNUSED_VARIABLE(data);
+    (void)outPort;
+    (void)offset;
+    (void)size;
+    (void)data;
     return ErrorCode::SUCCESS;
 }
 

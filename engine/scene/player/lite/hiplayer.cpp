@@ -18,7 +18,7 @@
 #include "scene/lite/hiplayer.h"
 
 #include "hiplayer_impl.h"
-#include "foundation/log.h"
+#include "foundation/include/log.h"
 
 namespace OHOS {
 namespace Media {

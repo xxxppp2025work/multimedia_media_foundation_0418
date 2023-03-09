@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "filter_factory.h"
+#include "pipeline/factory/filter_factory.h"
 
 namespace OHOS {
 namespace Media {
@@ -29,20 +29,15 @@ void FilterFactory::Init()
 
 void FilterFactory::RegisterGenerator(const std::string& name, const InstanceGenerator& generator)
 {
-    auto result = generators.emplace(name, generator);
-    if (!result.second) {
-        result.first->second = generator;
+    if (!generators_.emplace(name, generator).second) {
+        generators_[name] = generator;
     }
 }
 
 std::shared_ptr<Pipeline::Filter> FilterFactory::CreateFilter(const std::string& filterName,
     const std::string& aliasName)
 {
-    auto it = generators.find(filterName);
-    if (it != generators.end()) {
-        return it->second(aliasName);
-    }
-    return nullptr;
+    return generators_.count(filterName) ? generators_[filterName](aliasName) : nullptr;
 }
 } // namespace Media
 } // namespace OHOS
