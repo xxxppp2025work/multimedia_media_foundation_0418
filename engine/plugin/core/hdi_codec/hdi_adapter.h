@@ -17,17 +17,14 @@
 
 #ifndef HISTREAMER_PLUGIN_CORE_CODEC_ADAPTER_H
 #define HISTREAMER_PLUGIN_CORE_CODEC_ADAPTER_H
-
 #include "codec_component_manager.h"
 #include <list>
-#include "common/share_allocator.h"
-#include "common/share_memory.h"
-#include "common/surface_allocator.h"
 #include "foundation/osal/thread/mutex.h"
 #include "foundation/osal/thread/scoped_lock.h"
 #include "interface/codec_plugin.h"
 #include "OMX_Component.h"
 #include "osal/thread/task.h"
+#include "hdi_buffer_transfer.h"
 #include "utils/blocking_queue.h"
 
 namespace OHOS {
@@ -36,8 +33,6 @@ namespace Plugin {
 Status RegisterOneCodecPackage(const std::shared_ptr<OHOS::Media::Plugin::Register>& reg,
                                const std::string& packageName);
 void UnRegisterOneCodecPackage(const std::string& packageName);
-
-enum class PortIndex { PORT_INDEX_INPUT = 0, PORT_INDEX_OUTPUT = 1 };
 
 class HdiAdapter : public CodecPlugin {
 public:
@@ -55,91 +50,63 @@ public:
 
     std::shared_ptr<Plugin::Allocator> GetAllocator() override;
     Status QueueInputBuffer(const std::shared_ptr<Buffer>& inputBuffer, int32_t timeoutMs) override;
-    Status QueueOutputBuffer(const std::shared_ptr<Buffer>& outputBuffers, int32_t timeoutMs) override;
+    Status QueueOutputBuffer(const std::shared_ptr<Buffer>& outputBuffer, int32_t timeoutMs) override;
 
     Status Flush() override;
     Status SetCallback(Callback* cb) override;
     Status SetDataCallback(DataCallback* dataCallback) override;
-
 private:
-    struct BufferInfo {
-        std::shared_ptr<OmxCodecBuffer> omxBuffer;
-        std::shared_ptr<ShareMemory> avSharedPtr;
-        PortIndex portIndex;
-        std::shared_ptr<Buffer> outputBuffer;
-        BufferInfo()
-        {
-            omxBuffer = nullptr;
-            avSharedPtr = nullptr;
-            portIndex = PortIndex::PORT_INDEX_INPUT;
-            outputBuffer = nullptr;
-        }
-        ~BufferInfo()
-        {
-            omxBuffer = nullptr;
-            avSharedPtr = nullptr;
-            outputBuffer = nullptr;
-            portIndex = PortIndex::PORT_INDEX_INPUT;
-        }
+    enum class EventTaskType {
+        INVALID,
+        RESOLUTION_CHANGE,
     };
-    using BufferInfo = struct BufferInfo;
 
-    // HDI
-    std::map<uint32_t, std::shared_ptr<BufferInfo>> bufferInfoMap_;  // key is buffer id
-    OHOS::Media::BlockingQueue<uint32_t> freeInBufferId_;
-    OHOS::Media::BlockingQueue<uint32_t> freeOutBufferId_;
+    struct EventTask {
+        EventTaskType type;
+        Plugin::Any param;
+    };
 
-private:
-    void HandleFrame();
-    Status TransInputBuffer2OmxBuffer(const std::shared_ptr<Plugin::Buffer>& inputBuffer,
-                                      std::shared_ptr<BufferInfo>& bufferInfo);
+    class EventLoop : public OSAL::Task {
+    public:
+        explicit EventLoop(HdiAdapter* hdiAdapterPtr);
+        ~EventLoop() override = default;
+        void DoTask() override;
+        void Stop() override;
+        void AddTask(const EventTask& eventTask);
+    private:
+        OHOS::Media::BlockingQueue<EventTask> taskQueue_;
+        HdiAdapter* hdiAdapter_;
+    };
 
     void NotifyInputBufferDone(const std::shared_ptr<Buffer>& input);
     void NotifyOutputBufferDone(const std::shared_ptr<Buffer>& output);
-
     // HDI
     Status ConfigOmx();
     Status ConfigOmxPortDefine(PortIndex portIndex);
     Status ConfigOutPortBufType();
     Status ConfigInPortVideoFormat();
-
-    void InitOmxBuffers();
-    void GetBufferInfoOnPort(PortIndex portIndex, uint32_t& bufCount, uint32_t& bufSize);
-    std::shared_ptr<OmxCodecBuffer> InitOmxBuffer(std::shared_ptr<ShareMemory> sharedMem,
-                                                  std::shared_ptr<Buffer> outputBuffer,
-                                                  PortIndex portIndex,
-                                                  uint32_t bufferSize);
-    Status InitBufferOnPort(PortIndex portIndex, uint32_t bufferCount, uint32_t bufferSize);
-
-    bool isFirstCall_ = true;
-    bool FillAllTheOutBuffer();
-    void TransOutputBufToOmxBuf(const std::shared_ptr<Plugin::Buffer>& outputBuffer,
-                                std::shared_ptr<OmxCodecBuffer>& omxBuffer);
-    Status FreeBuffers();
     // HDI callback
     static int32_t EventHandler(CodecCallbackType* self, OMX_EVENTTYPE event, EventInfo* info);
-    static int32_t EmptyBufferDone(CodecCallbackType* self, int64_t appData, const OmxCodecBuffer* buffer);
-    static int32_t FillBufferDone(CodecCallbackType* self, int64_t appData, const OmxCodecBuffer* buffer);
+    static int32_t EmptyBufferDone(CodecCallbackType* self, int64_t appData, const OmxCodecBuffer* omxBuffer);
+    static int32_t FillBufferDone(CodecCallbackType* self, int64_t appData, const OmxCodecBuffer* omxBuffer);
 
     void WaitForEvent(OMX_U32 cmd);
     Status WaitForState(OMX_STATETYPE state);
     Status ChangeState(OMX_STATETYPE state);
-    void HandelCmdCompleteEvent(OMX_U32 data1, OMX_U32 data2);
-    void HandelEventStateSet(OMX_U32 data1, OMX_U32 data2);
-    void HandelEventFlush(OMX_U32 data1, OMX_U32 data2);
-    void HandlePortSettingsChangedEvent(OMX_U32 data1, OMX_U32 data2);
     void HandleErrorEvent(OMX_U32 data1);
+    void HandleCmdCompleteEvent(OMX_U32 data1, OMX_U32 data2);
+    void HandleEventStateSet(OMX_U32 data2);
+    void HandleEventFlush(OMX_U32 data2);
+    Status HandlePortSettingsChangedEvent(OMX_U32 data1);
+    Status HandleChangePortStateComplete(OMX_U32 data2, bool isActive);
+    Status HandleResolutionChange(PortIndex portIndex);
 
-    OSAL::Mutex stateSetMutex_;
-    OSAL::ConditionVariable stateSetCond_;
-    int lastState_ = -1; // -1 for invalid state
-    bool stateChangeDone_ = false;
     OMX_STATETYPE curState_ {OMX_StateInvalid};
     OMX_STATETYPE targetState_ {OMX_StateInvalid};
-
-    OSAL::Mutex lockInputBuffers_;
-
-private:
+    OSAL::Mutex mutex_;
+    OSAL::ConditionVariable cond_;
+    int lastCmd_ = -2; // -1 for error cmd and -2 for invaild
+    bool eventDone_ = false;
     struct CodecComponentType* codecComp_ {nullptr};
     struct CodecCallbackType* codecCallback_ {nullptr};
     CodecComponentManager* compManager_ {nullptr};
@@ -149,24 +116,15 @@ private:
 
     Callback* callback_ {nullptr};
     DataCallback* dataCallback_ {nullptr};
-    std::list<std::shared_ptr<Buffer>> inBufQue_ {};
-    OHOS::Media::BlockingQueue<std::shared_ptr<Buffer>> outBufQue_ {nullptr};
-
-    bool bufferConfigured_ {false};
     uint32_t width_;
     uint32_t height_;
     int32_t stride_;
     VideoPixelFormat pixelFormat_ {0};
     uint32_t frameRate_;
-    uint32_t inBufferSize_;
-    uint32_t inBufferCnt_;
-    uint32_t outBufferSize_;
-    uint32_t outBufferCnt_;
-    std::shared_ptr<ShareAllocator> shaAlloc_ {nullptr};
-
-    bool isFlushing_ {false};
-    OSAL::Mutex flushMutex_;
-    OSAL::ConditionVariable flushCond_;
+    std::shared_ptr<EventLoop> eventLoop_ {};
+    std::shared_ptr<HdiBufferTransfer> inBufTransfer_ {};
+    std::shared_ptr<HdiBufferTransfer> outBufTransfer_ {};
+    bool bufferConfigured_ {false};
 };
 } // namespace Plugin
 } // namespace Media

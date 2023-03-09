@@ -163,13 +163,18 @@ Status SurfaceSinkPlugin::Prepare()
             needConvFormat = true;
         }
     }
-    uint64_t usage = BUFFER_USAGE_CPU_READ | BUFFER_USAGE_CPU_WRITE | BUFFER_USAGE_MEM_DMA;
+    ConfigureAllocator(surfacePixelFmt);
     MEDIA_LOG_D("decode output pixel fmt: " PUBLIC_LOG_U32 ", surface pixel fmt: " PUBLIC_LOG_U32,
-        static_cast<uint32_t>(decodeOutputPixelFmt_), static_cast<uint32_t>(surfacePixelFmt));
+            static_cast<uint32_t>(decodeOutputPixelFmt_), static_cast<uint32_t>(surfacePixelFmt));
+    hasPrepared_ = true;
+    return Status::OK;
+}
+
+void SurfaceSinkPlugin::ConfigureAllocator(PixelFormat& surfacePixelFmt)
+{
+    uint64_t usage = BUFFER_USAGE_CPU_READ | BUFFER_USAGE_CPU_WRITE | BUFFER_USAGE_MEM_DMA;
     mAllocator_->Config(static_cast<int32_t>(width_), static_cast<int32_t>(height_), usage, surfacePixelFmt,
                         DEFAULT_STRIDE_ALIGN, 0);
-    MEDIA_LOG_D("Prepare success");
-    return Status::OK;
 }
 
 Status SurfaceSinkPlugin::Reset()
@@ -210,14 +215,14 @@ Status SurfaceSinkPlugin::SetParameter(Tag tag, const ValueType& value)
     switch (tag) {
         case Tag::VIDEO_WIDTH: {
             if (value.SameTypeWith(typeid(uint32_t))) {
-                width_ = Plugin::AnyCast<uint32_t>(value);
+                ConfigureFormatParam(tag, value);
                 MEDIA_LOG_D("width_: " PUBLIC_LOG_U32, width_);
             }
             break;
         }
         case Tag::VIDEO_HEIGHT: {
             if (value.SameTypeWith(typeid(uint32_t))) {
-                height_ = Plugin::AnyCast<uint32_t>(value);
+                ConfigureFormatParam(tag, value);
                 MEDIA_LOG_D("height_: " PUBLIC_LOG_U32, height_);
             }
             break;
@@ -267,6 +272,33 @@ Status SurfaceSinkPlugin::SetParameter(Tag tag, const ValueType& value)
             break;
     }
     return Status::OK;
+}
+
+void SurfaceSinkPlugin::ConfigureFormatParam(Tag tag, const ValueType &value)
+{
+    bool formatChange = false;
+    switch (tag) {
+        case Tag::VIDEO_WIDTH: {
+            auto width = Plugin::AnyCast<uint32_t>(value);
+            formatChange = width_ != width;
+            MEDIA_LOG_I("width changed from " PUBLIC_LOG_U32 " to " PUBLIC_LOG_U32, width_, width);
+            width_ = width;
+            break;
+        }
+        case Tag::VIDEO_HEIGHT: {
+            auto height = Plugin::AnyCast<uint32_t>(value);
+            formatChange = height_ != height;
+            MEDIA_LOG_I("height changed from " PUBLIC_LOG_U32 " to " PUBLIC_LOG_U32, height_, height);
+            height_ = height;
+            break;
+        }
+        default:
+            break;
+    }
+    if (hasPrepared_ && formatChange && mAllocator_) {
+        auto surfacePixelFmt = static_cast<PixelFormat>(std::stoi(surface_->GetUserData("SURFACE_FORMAT")));
+        ConfigureAllocator(surfacePixelFmt);
+    }
 }
 
 std::shared_ptr<Allocator> SurfaceSinkPlugin::GetAllocator()

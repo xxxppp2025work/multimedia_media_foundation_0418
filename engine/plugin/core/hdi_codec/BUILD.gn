@@ -40,6 +40,9 @@ config("hdi_codec_adapter_config") {
 source_set("std_hdi_codec_adapter") {
   sources = [
     "hdi_adapter.cpp",
+    "hdi_buffer_transfer.cpp",
+    "hdi_in_buffer_transfer.cpp",
+    "hdi_out_buffer_transfer.cpp",
     "hdi_utils.cpp",
   ]
   public_deps = [ "//foundation/multimedia/histreamer/engine/foundation:histreamer_foundation" ]
