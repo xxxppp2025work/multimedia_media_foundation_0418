@@ -39,6 +39,9 @@ void UnRegisterOneCodecPackage(const std::string& packageName);
 
 enum class PortIndex { PORT_INDEX_INPUT = 0, PORT_INDEX_OUTPUT = 1 };
 
+#ifdef DUMP_OMX_BUFFER
+static FILE* fOmxOut;
+#endif
 class HdiAdapter : public CodecPlugin {
 public:
     explicit HdiAdapter(std::string name);

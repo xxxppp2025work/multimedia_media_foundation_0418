@@ -208,6 +208,10 @@ int32_t HdiAdapter::FillBufferDone(CodecCallbackType* self, int64_t appData, con
     }
     auto bufferInfo = iter->second;
     auto outputBuffer = bufferInfo->outputBuffer;
+#ifdef DUMP_OMX_BUFFER
+    (void)fwrite(reinterpret_cast<const char*>(outputBuffer->GetMemory()->GetReadOnlyData()), 1,
+                 omxBuffer->filledLen, fOmxOut);
+#endif
     bufferInfo->outputBuffer = nullptr; // Need: to release output buffer, Decrease the reference count
     hdiAdapter->freeOutBufferId_.Push(omxBuffer->bufferId);
     if (hdiAdapter->isFlushing_) {
@@ -258,12 +262,21 @@ HdiAdapter::~HdiAdapter()
         CodecCallbackTypeStubRelease(codecCallback_);
         codecCallback_ = nullptr;
     }
+#ifdef DUMP_OMX_BUFFER
+    if (fOmxOut != nullptr) {
+        fclose(fOmxOut);
+        fOmxOut = nullptr;
+    }
+#endif
 }
 
 Status HdiAdapter::Init()
 {
     MEDIA_LOG_D("codec adapter init begin");
     auto firstDotPos = pluginName_.find_first_of('.');
+#ifdef DUMP_OMX_BUFFER
+    fOmxOut = fopen("/data/local/tmp/histreamer_dump_files/vdce_out.yuv", "wb+");
+#endif
     MEDIA_LOG_D("pluginName_: " PUBLIC_LOG_S, pluginName_.c_str());
     if (firstDotPos == std::string::npos) {
         MEDIA_LOG_E("create codec handle error with plugin name " PUBLIC_LOG_S ", which is wrong format",
@@ -658,6 +671,7 @@ Status HdiAdapter::ConfigOmxPortDefine(PortIndex portIndex)
         switch (pixelFormat_) {
             case VideoPixelFormat::NV12:
                 portDef.format.video.eColorFormat = OMX_COLOR_FormatYUV420SemiPlanar;
+                MEDIA_LOG_D("Current color pixelFormat: " PUBLIC_LOG_U32, pixelFormat_);
                 break;
             default:
                 MEDIA_LOG_E("Current color format not support, pixelFormat: " PUBLIC_LOG_U32, pixelFormat_);
