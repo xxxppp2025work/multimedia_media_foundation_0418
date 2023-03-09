@@ -18,15 +18,16 @@
 #define HST_LOG_TAG "HdiAdapter"
 
 #include "hdi_adapter.h"
-#include "codec_callback_type_stub.h"
+
+#include <utility>
+#include "codec_hdi_callback.h"
 #include "codec_omx_ext.h"
 #include "common/surface_memory.h"
 #include "display_type.h"
 #include "foundation/log.h"
 #include "hdf_base.h"
 #include "hdi_utils.h"
-#include "OMX_Audio.h"
-#include "OMX_Video.h"
+#include "OMX_Component.h"
 #include "osal/utils/util.h"
 #include "pipeline/core/plugin_attr_desc.h"
 #include "plugin/common/plugin_caps_builder.h"
@@ -34,11 +35,52 @@
 namespace OHOS {
 namespace Media {
 namespace Plugin {
-CodecComponentManager* g_compManager = nullptr;
+OHOS::sptr<OHOS::HDI::Codec::V1_0::ICodecComponentManager> g_compManager = nullptr;
+//OHOS::sptr<OHOS::HDI::Codec::V1_0::ICodecComponentManager> omxMgr_;
 constexpr size_t DEFAULT_IN_BUFFER_ID_QUEUE_SIZE = 4;
 constexpr size_t DEFAULT_OUT_BUFFER_ID_QUEUE_SIZE = 21;
 constexpr size_t DEFAULT_OUT_BUFFER_QUEUE_SIZE = 21;
 constexpr uint32_t DEFAULT_FRAME_RATE = 30 << 16; // 30fps,Q16 format
+
+class CodecHdiCallback : public OHOS::HDI::Codec::V1_0::ICodecCallback {
+public:
+    CodecHdiCallback(std::shared_ptr<HdiAdapter> hdiCodec);
+    virtual ~CodecHdiCallback() = default;
+
+    int32_t EventHandler(uint32_t omxEventType, const OHOS::HDI::Codec::V1_0::EventInfo &info) override;
+
+    int32_t EmptyBufferDone(int64_t appData, const OHOS::HDI::Codec::V1_0::OmxCodecBuffer &buffer) override;
+
+    int32_t FillBufferDone(int64_t appData, const OHOS::HDI::Codec::V1_0::OmxCodecBuffer &buffer) override;
+
+private:
+    std::shared_ptr<HdiAdapter> hdiAdapter_;
+};
+
+CodecHdiCallback::CodecHdiCallback(std::shared_ptr<HdiAdapter> hdiAdapter)
+{
+    hdiAdapter_ = std::move(hdiAdapter);
+}
+
+int32_t CodecHdiCallback::EventHandler(uint32_t omxEventType, const OHOS::HDI::Codec::V1_0::EventInfo& info)
+{
+    FALSE_LOG_MSG(hdiAdapter_ != nullptr, "hdiAdapter is nullptr");
+    return hdiAdapter_->EventHandler(omxEventType, info);
+}
+
+int32_t CodecHdiCallback::EmptyBufferDone(int64_t appData, const OHOS::HDI::Codec::V1_0::OmxCodecBuffer& buffer)
+{
+    (void)appData;
+    FALSE_LOG_MSG(hdiAdapter_ != nullptr, "hdiAdapter is nullptr");
+    return hdiAdapter_->EmptyBufferDone(buffer);
+}
+
+int32_t CodecHdiCallback::FillBufferDone(int64_t appData, const OHOS::HDI::Codec::V1_0::OmxCodecBuffer& buffer)
+{
+    (void)appData;
+    FALSE_LOG_MSG(hdiAdapter_ != nullptr, "hdiAdapter is nullptr");
+    return hdiAdapter_->FillBufferDone(buffer);
+}
 
 void UpdateInCaps(const CodecCompCapability& cap, CodecPluginDef& definition)
 {
@@ -105,12 +147,12 @@ bool TranslateCapToPluginDef(const CodecCompCapability& capability,
 {
     if (!Translates(capability.type, def.pluginType)) {
         MEDIA_LOG_E("Codec type of plugin " PUBLIC_LOG_S "." PUBLIC_LOG_S " mismatched",
-                    packageName.c_str(), capability.compName);
+                    packageName.c_str(), capability.compName.c_str());
         return false;
     }
     if (!TranslateCapability(capability, def)) {
         MEDIA_LOG_W("Codec capability of plugin " PUBLIC_LOG_S "." PUBLIC_LOG_S " translate failed",
-                    packageName.c_str(), capability.compName);
+                    packageName.c_str(), capability.compName.c_str());
         return false;
     }
     def.name = packageName + "." + capability.compName;
@@ -124,7 +166,7 @@ bool TranslateCapToPluginDef(const CodecCompCapability& capability,
 Status RegisterOneCodecPackage(const std::shared_ptr<OHOS::Media::Plugin::Register>& reg,
                                const std::string& packageName)
 {
-    g_compManager = GetCodecComponentManager();
+    g_compManager = OHOS::HDI::Codec::V1_0::ICodecComponentManager::Get();
     if (g_compManager == nullptr) {
         MEDIA_LOG_E("Codec package " PUBLIC_LOG_S " has no valid component manager", packageName.c_str());
         return Status::ERROR_INVALID_DATA;
@@ -132,16 +174,24 @@ Status RegisterOneCodecPackage(const std::shared_ptr<OHOS::Media::Plugin::Regist
     std::dynamic_pointer_cast<OHOS::Media::Plugin::PackageRegister>(reg)->
         AddPackage({PLUGIN_INTERFACE_VERSION, packageName, OHOS::Media::Plugin::LicenseType::APACHE_V2});
 
-    int32_t count = g_compManager->GetComponentNum();
-    MEDIA_LOG_D("Component number is: " PUBLIC_LOG_D32, count);
-    CodecCompCapability capList[count];
-    g_compManager->GetComponentCapabilityList(capList, count);
+    int32_t count = 0;
+    auto err = g_compManager->GetComponentNum(count);
+    if (err != HDF_SUCCESS || count <= 0) {
+        MEDIA_LOG_D("GetComponentNum return: " PUBLIC_LOG_D32 ", Component number is: " PUBLIC_LOG_D32, err, count);
+        return Status::ERROR_INVALID_DATA;
+    }
+    std::vector<CodecCompCapability> caps;
+    err = g_compManager->GetComponentCapabilityList(caps, count);
+    if (err != HDF_SUCCESS) {
+        MEDIA_LOG_E("GetComponentCapabilityList return " PUBLIC_LOG_D32, err);
+        return Status::ERROR_INVALID_DATA;
+    }
     for (int32_t i = 0; i < count; i++) {
-        if (capList[i].type != ::CodecType::VIDEO_DECODER) {
+        if (caps[i].type != ::CodecType::VIDEO_DECODER) {
             continue;
         }
         CodecPluginDef definition;
-        if (TranslateCapToPluginDef(capList[i], definition, packageName)) {
+        if (TranslateCapToPluginDef(caps[i], definition, packageName)) {
             definition.rank = 100; // 100 default rank
             definition.codecMode = CodecMode::HARDWARE;
             if (reg->AddPlugin(definition) != Status::OK) {
@@ -155,26 +205,21 @@ Status RegisterOneCodecPackage(const std::shared_ptr<OHOS::Media::Plugin::Regist
 
 void UnRegisterOneCodecPackage(const std::string& packageName)
 {
-    CodecComponentManagerRelease();
     g_compManager = nullptr;
 }
 
 // hdi adapter callback
-int32_t HdiAdapter::EventHandler(CodecCallbackType* self, OMX_EVENTTYPE event, EventInfo* info)
+int32_t HdiAdapter::EventHandler(uint32_t omxEventType, const EventInfo& info)
 {
-    auto hdiAdapter = reinterpret_cast<HdiAdapter*>(info->appData);
-    MEDIA_LOG_I("appData: " PUBLIC_LOG_D64 ", eEvent: " PUBLIC_LOG_D32
-                ", nData1: " PUBLIC_LOG_U32 ", nData2: " PUBLIC_LOG_U32,
-                info->appData, static_cast<int>(event), info->data1, info->data2);
-    switch (event) {
+    switch (omxEventType) {
         case OMX_EventCmdComplete:
-            hdiAdapter->HandelCmdCompleteEvent(info->data1, info->data2); // data2 indicates a state
+            HandelCmdCompleteEvent(info.data1, info.data2); // data2 indicates a state
             break;
         case OMX_EventPortSettingsChanged:
-            hdiAdapter->HandlePortSettingsChangedEvent(info->data1, info->data2);
+            HandlePortSettingsChangedEvent(info.data1, info.data2);
             break;
         case OMX_EventError:
-            hdiAdapter->HandleErrorEvent(info->data1);
+            HandleErrorEvent(info.data1);
             break;
         default:
             break;
@@ -183,45 +228,41 @@ int32_t HdiAdapter::EventHandler(CodecCallbackType* self, OMX_EVENTTYPE event, E
     return HDF_SUCCESS;
 }
 
-int32_t HdiAdapter::EmptyBufferDone(CodecCallbackType* self, int64_t appData, const OmxCodecBuffer* buffer)
+int32_t HdiAdapter::EmptyBufferDone(const OmxCodecBuffer& buffer)
 {
     MEDIA_LOG_DD("EmptyBufferDone-callback begin, bufferId: " PUBLIC_LOG_U32, buffer->bufferId);
-    auto hdiAdapter = reinterpret_cast<HdiAdapter*>(appData);
-    hdiAdapter->freeInBufferId_.Push(buffer->bufferId);
-    if (!hdiAdapter->isFlushing_) {
-        hdiAdapter->HandleFrame();
+    freeInBufferId_.Push(buffer.bufferId);
+    if (!isFlushing_) {
+        HandleFrame();
     }
-    MEDIA_LOG_D("EmptyBufferDone-callback end, free in bufferId count: " PUBLIC_LOG_ZU,
-                hdiAdapter->freeInBufferId_.Size());
+    MEDIA_LOG_D("EmptyBufferDone-callback end, free in bufferId count: " PUBLIC_LOG_ZU, freeInBufferId_.Size());
     return HDF_SUCCESS;
 }
 
-int32_t HdiAdapter::FillBufferDone(CodecCallbackType* self, int64_t appData, const OmxCodecBuffer* omxBuffer)
+int32_t HdiAdapter::FillBufferDone(const OmxCodecBuffer& buffer)
 {
     MEDIA_LOG_DD("FillBufferDone-callback begin, bufferId: " PUBLIC_LOG_U32 ", flag: " PUBLIC_LOG_U32
         ", pts: " PUBLIC_LOG_D64, omxBuffer->bufferId, omxBuffer->flag, omxBuffer->pts);
-    auto hdiAdapter = reinterpret_cast<HdiAdapter*>(appData);
-    auto iter = hdiAdapter->bufferInfoMap_.find(omxBuffer->bufferId);
-    if ((iter == hdiAdapter->bufferInfoMap_.end()) || (iter->second == nullptr)) {
+    auto iter = bufferInfoMap_.find(buffer.bufferId);
+    if ((iter == bufferInfoMap_.end()) || (iter->second == nullptr)) {
         MEDIA_LOG_DD("iter == hdiAdapter->omxBuffers_.end() || iter->second == nullptr");
         return HDF_ERR_INVALID_PARAM;
     }
     auto bufferInfo = iter->second;
     auto outputBuffer = bufferInfo->outputBuffer;
     bufferInfo->outputBuffer = nullptr; // Need: to release output buffer, Decrease the reference count
-    hdiAdapter->freeOutBufferId_.Push(omxBuffer->bufferId);
-    if (hdiAdapter->isFlushing_) {
+    freeOutBufferId_.Push(buffer.bufferId);
+    if (isFlushing_) {
         MEDIA_LOG_DD("hdi adapter is flushing, ignore this data");
         outputBuffer = nullptr;
         return HDF_SUCCESS;
     }
-    outputBuffer->flag = Translate2PluginFlagSet(omxBuffer->flag);
-    outputBuffer->pts = omxBuffer->pts;
-    hdiAdapter->NotifyOutputBufferDone(outputBuffer);
+    outputBuffer->flag = Translate2PluginFlagSet(buffer.flag);
+    outputBuffer->pts = buffer.pts;
+    NotifyOutputBufferDone(outputBuffer);
 
-    (void)hdiAdapter->FillAllTheOutBuffer(); // call FillThisBuffer() again
-    MEDIA_LOG_D("FillBufferDone-callback end, free out bufferId count: " PUBLIC_LOG_ZU,
-                hdiAdapter->freeOutBufferId_.Size());
+    (void)FillAllTheOutBuffer(); // call FillThisBuffer() again
+    MEDIA_LOG_D("FillBufferDone-callback end, free out bufferId count: " PUBLIC_LOG_ZU, freeOutBufferId_.Size());
     return HDF_SUCCESS;
 }
 
@@ -236,9 +277,7 @@ void HdiAdapter::TransOutputBufToOmxBuf(const std::shared_ptr<Plugin::Buffer>& o
     FALSE_RETURN(surfaceBuf != nullptr);
 
     BufferHandle* bufferHandle = surfaceBuf->GetBufferHandle();
-    omxBuffer->bufferLen = sizeof(BufferHandle) +
-                           sizeof(int32_t) * (bufferHandle->reserveFds + bufferHandle->reserveInts);
-    omxBuffer->buffer = (uint8_t*)bufferHandle;
+    omxBuffer->bufferhandle = new NativeBuffer(bufferHandle);
     MEDIA_LOG_D("TransOutputBufToOmx end, omxBufferId: " PUBLIC_LOG_U32, omxBuffer->bufferId);
 }
 
@@ -255,7 +294,6 @@ HdiAdapter::HdiAdapter(std::string name)
 HdiAdapter::~HdiAdapter()
 {
     if (codecCallback_) {
-        CodecCallbackTypeStubRelease(codecCallback_);
         codecCallback_ = nullptr;
     }
 }
@@ -271,22 +309,18 @@ Status HdiAdapter::Init()
         return Status::ERROR_UNSUPPORTED_FORMAT;
     }
     componentName_ = pluginName_.substr(firstDotPos + 1); // ComponentCapability.compName
-    compManager_ = GetCodecComponentManager();
-    codecCallback_ = CodecCallbackTypeStubGetInstance();
+    compManager_ = OHOS::HDI::Codec::V1_0::ICodecComponentManager::Get();
+    codecCallback_ = new CodecHdiCallback(shared_from_this());
     FALSE_RETURN_V_MSG(codecCallback_ != nullptr, Status::ERROR_NULL_POINTER, "create callback_ failed");
     FALSE_RETURN_V_MSG(compManager_ != nullptr, Status::ERROR_NULL_POINTER, "create component manager failed");
-    codecCallback_->EventHandler = &HdiAdapter::EventHandler;
-    codecCallback_->EmptyBufferDone = &HdiAdapter::EmptyBufferDone;
-    codecCallback_->FillBufferDone = &HdiAdapter::FillBufferDone;
-
-    int32_t ret = compManager_->CreateComponent(&codecComp_, &componentId_, const_cast<char*>(componentName_.c_str()),
+    int32_t ret = compManager_->CreateComponent(codecComp_, componentId_, const_cast<char*>(componentName_.c_str()),
                                                 (int64_t)this, codecCallback_);
     FALSE_RETURN_V_MSG(codecComp_ != nullptr, Status::ERROR_NULL_POINTER,
                        "create component failed, retVal = " PUBLIC_LOG_D32, (int)ret);
 
     // 获取组件版本号
     (void)memset_s(&verInfo_, sizeof(verInfo_), 0, sizeof(verInfo_));
-    ret = codecComp_->GetComponentVersion(codecComp_, &verInfo_);
+    ret = codecComp_->GetComponentVersion(verInfo_);
     FALSE_RETURN_V_MSG_E(ret == HDF_SUCCESS, Status::ERROR_INVALID_DATA,
                          "get component version failed, ret: " PUBLIC_LOG_D32, ret);
     bufferConfigured_ = false;
@@ -303,19 +337,9 @@ Status HdiAdapter::Deinit()
         FALSE_RETURN_V_MSG_E(ret == HDF_SUCCESS, Status::ERROR_INVALID_OPERATION,
                              "HDI destroy component failed, ret = " PUBLIC_LOG_S, HdfStatus2String(ret).c_str());
     }
-
-    if (codecComp_) {
-        CodecComponentTypeRelease(codecComp_);
-        codecComp_ = nullptr;
-    }
-    if (codecCallback_) {
-        CodecCallbackTypeStubRelease(codecCallback_);
-        codecCallback_ = nullptr;
-    }
-    if (compManager_) {
-        CodecComponentManagerRelease();
-        compManager_ = nullptr;
-    }
+    codecComp_ = nullptr;
+    codecCallback_ = nullptr;
+    compManager_ = nullptr;
     MEDIA_LOG_D("HdiAdapter DeInit End;");
     return  Status::OK;
 }
@@ -470,10 +494,12 @@ void HdiAdapter::HandleFrame()
         auto bufferInfo = iter->second;
         auto err = TransInputBuffer2OmxBuffer(inputBuffer, bufferInfo);
         FALSE_RETURN_MSG(err == Status::OK, "TransInputBuffer2OmxBuffer() fail");
-        if (codecComp_ && codecComp_->EmptyThisBuffer) {
-            auto ret = codecComp_->EmptyThisBuffer(codecComp_, bufferInfo->omxBuffer.get());
-            FALSE_LOG_MSG(ret == HDF_SUCCESS, "call EmptyThisBuffer() error, bufferId: " PUBLIC_LOG_D32, inBufferId);
-        }
+//        if (codecComp_ && codecComp_->EmptyThisBuffer) {
+//            auto ret = codecComp_->EmptyThisBuffer(codecComp_, bufferInfo->omxBuffer.get());
+//            FALSE_LOG_MSG(ret == HDF_SUCCESS, "call EmptyThisBuffer() error, bufferId: " PUBLIC_LOG_D32, inBufferId);
+//        }
+        auto ret = codecComp_->EmptyThisBuffer(*bufferInfo->omxBuffer.get());
+        FALSE_LOG_MSG(ret == HDF_SUCCESS, "call EmptyThisBuffer() error, bufferId: " PUBLIC_LOG_D32, inBufferId);
         NotifyInputBufferDone(inputBuffer);
     }
     MEDIA_LOG_DD("handle frame end");
@@ -518,14 +544,11 @@ bool HdiAdapter::FillAllTheOutBuffer()
             int outBufferID = static_cast<int>(freeOutBufferId_.Pop());
             auto iter = bufferInfoMap_.find(outBufferID);
             auto bufferInfo = iter->second;
-            auto omxBuffer = bufferInfo->omxBuffer;
             int32_t ret = HDF_SUCCESS;
-            if (codecComp_ && codecComp_->FillThisBuffer) {
-                ret = codecComp_->FillThisBuffer(codecComp_, omxBuffer.get());
-                FALSE_RETURN_V_MSG_E(ret == HDF_SUCCESS, false, "call FillThisBuffer() error, bufferId: "
-                    PUBLIC_LOG_U32 ", ret: " PUBLIC_LOG_S ", isFirstCall: " PUBLIC_LOG_D32, omxBuffer->bufferId,
-                    HdfStatus2String(ret).c_str(), isFirstCall_);
-            }
+            ret = codecComp_->FillThisBuffer(*bufferInfo->omxBuffer);
+            FALSE_RETURN_V_MSG_E(ret == HDF_SUCCESS, false, "call FillThisBuffer() error, bufferId: "
+                PUBLIC_LOG_U32 ", ret: " PUBLIC_LOG_S ", isFirstCall: " PUBLIC_LOG_D32, bufferInfo->omxBuffer->bufferId,
+                HdfStatus2String(ret).c_str(), isFirstCall_);
         }
     } else {
         while (!outBufQue_.Empty()) {
@@ -548,12 +571,10 @@ bool HdiAdapter::FillAllTheOutBuffer()
             TransOutputBufToOmxBuf(outputBuffer, omxBuffer);
             bufferInfo->outputBuffer = outputBuffer;
             int32_t ret = HDF_SUCCESS;
-            if (codecComp_ && codecComp_->FillThisBuffer) {
-                ret = codecComp_->FillThisBuffer(codecComp_, omxBuffer.get());
-                FALSE_RETURN_V_MSG_E(ret == HDF_SUCCESS, false, "call FillThisBuffer() error, bufferId: "
-                    PUBLIC_LOG_U32 ", ret: " PUBLIC_LOG_S ", isFirstCall: " PUBLIC_LOG_D32, omxBuffer->bufferId,
-                    HdfStatus2String(ret).c_str(), isFirstCall_);
-            }
+            ret = codecComp_->FillThisBuffer(*omxBuffer);
+            FALSE_RETURN_V_MSG_E(ret == HDF_SUCCESS, false, "call FillThisBuffer() error, bufferId: "
+                PUBLIC_LOG_U32 ", ret: " PUBLIC_LOG_S ", isFirstCall: " PUBLIC_LOG_D32, omxBuffer->bufferId,
+                HdfStatus2String(ret).c_str(), isFirstCall_);
         }
     }
     MEDIA_LOG_D("FillAllTheBuffer end, free out bufferId count: " PUBLIC_LOG_ZU ", outBufQue_.Size: " PUBLIC_LOG_ZU,
@@ -581,7 +602,7 @@ Status HdiAdapter::Flush()
         inBufQue_.clear();
     }
     // -1: Refresh input and output ports
-    auto ret = codecComp_->SendCommand(codecComp_, OMX_CommandFlush, -1, nullptr, 0);
+    auto ret = codecComp_->SendCommand(OMX_CommandFlush, -1, {});
     FALSE_RETURN_V_MSG_E(ret == HDF_SUCCESS, TransHdiRetVal2Status(ret), "Flush in/out port failed, ret: " PUBLIC_LOG_S,
                          HdfStatus2String(ret).c_str());
     flushCond_.Wait(lock, [this]() {
@@ -646,9 +667,12 @@ Status HdiAdapter::ConfigOmxPortDefine(PortIndex portIndex)
     portDef.nPortIndex = (uint32_t)portIndex;
 
     // Get other default value, cause InitOmxParam set value = 0
-    ret = codecComp_->GetParameter(codecComp_, OMX_IndexParamPortDefinition, (int8_t*) &portDef, sizeof(portDef));
+    std::vector<int8_t> inVec, outVec;
+    ObjectToVector(portDef, inVec);
+    ret = codecComp_->GetParameter(OMX_IndexParamPortDefinition, inVec, outVec);
     FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, TransHdiRetVal2Status(ret),
                        "GetParameter failed, retVal = " PUBLIC_LOG_D32, ret);
+    VectorToObject(outVec, portDef);
     MEDIA_LOG_I("eCompressionFormat = " PUBLIC_LOG_D32 ", eColorFormat = " PUBLIC_LOG_D32,
                 portDef.format.video.eCompressionFormat, portDef.format.video.eColorFormat);
     if (portIndex == PortIndex::PORT_INDEX_INPUT) {
@@ -668,7 +692,8 @@ Status HdiAdapter::ConfigOmxPortDefine(PortIndex portIndex)
     portDef.format.video.nFrameHeight = height_;
     portDef.format.video.nStride = stride_;
     portDef.format.video.nSliceHeight = height_;
-    ret = codecComp_->SetParameter(codecComp_, OMX_IndexParamPortDefinition, (int8_t*) &portDef, sizeof(portDef));
+    ObjectToVector(portDef, inVec);
+    ret = codecComp_->SetParameter(OMX_IndexParamPortDefinition, inVec);
     FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, TransHdiRetVal2Status(ret),
                        "SetParameter failed, ret = " PUBLIC_LOG_D32, ret);
     MEDIA_LOG_D("ConfigOmxPortDefine end");
@@ -682,10 +707,12 @@ Status HdiAdapter::ConfigInPortVideoFormat()
     OMX_VIDEO_PARAM_PORTFORMATTYPE videoFormat;
     InitOmxParam(videoFormat, verInfo_);
     videoFormat.nPortIndex = (uint32_t)PortIndex::PORT_INDEX_INPUT;
-    ret = codecComp_->GetParameter(codecComp_, OMX_IndexParamVideoPortFormat,
-                                   (int8_t *)&videoFormat, sizeof(videoFormat));
+    std::vector<int8_t> inVec, outVec;
+    ObjectToVector(videoFormat, inVec);
+    ret = codecComp_->GetParameter(OMX_IndexParamVideoPortFormat, inVec, outVec);
     FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, TransHdiRetVal2Status(ret),
                        "GetParameter OMX_IndexParamVideoPortFormat failed, ret = " PUBLIC_LOG_D32, ret);
+    VectorToObject(outVec, videoFormat);
     MEDIA_LOG_D("set Format PORT_INDEX_INPUT eCompressionFormat = " PUBLIC_LOG_D32 ", eColorFormat = " PUBLIC_LOG_D32,
                 videoFormat.eCompressionFormat, videoFormat.eColorFormat);
     if (frameRate_ == 0) {
@@ -698,8 +725,8 @@ Status HdiAdapter::ConfigInPortVideoFormat()
         MEDIA_LOG_E("Can not enable this compression format");
         return Status::ERROR_INVALID_DATA;
     }
-    ret = codecComp_->SetParameter(codecComp_, OMX_IndexParamVideoPortFormat,
-                                   (int8_t *)&videoFormat, sizeof(videoFormat));
+    ObjectToVector(videoFormat, inVec);
+    ret = codecComp_->SetParameter(OMX_IndexParamVideoPortFormat, inVec);
     FALSE_LOG_MSG(ret == HDF_SUCCESS, "SetParameter OMX_IndexParamVideoPortFormat failed, ret = " PUBLIC_LOG_D32, ret);
     return TransHdiRetVal2Status(ret);
 }
@@ -711,7 +738,9 @@ Status HdiAdapter::ConfigOutPortBufType()
     InitHdiParam(type, verInfo_);
     type.portIndex = (uint32_t)PortIndex::PORT_INDEX_OUTPUT;
     type.bufferType = CODEC_BUFFER_TYPE_HANDLE;
-    ret = codecComp_->SetParameter(codecComp_, OMX_IndexParamUseBufferType, (int8_t *)&type, sizeof(type));
+    std::vector<int8_t> inVec, outVec;
+    ObjectToVector(type, inVec);
+    ret = codecComp_->SetParameter(OMX_IndexParamUseBufferType, inVec);
     FALSE_LOG_MSG(ret == HDF_SUCCESS, "PORT_INDEX_OUTPUT, bufferTypes: " PUBLIC_LOG_D32 ", ret: " PUBLIC_LOG_S,
                   type.bufferType, HdfStatus2String(ret).c_str());
     MEDIA_LOG_D("ConfigOutPortBufType end");
@@ -741,9 +770,12 @@ void HdiAdapter::GetBufferInfoOnPort(PortIndex portIndex, uint32_t& bufCount, ui
 
     OMX_PARAM_PORTDEFINITIONTYPE param;
     InitOmxParam(param, verInfo_);
-    param.nPortIndex = (OMX_U32)portIndex;
-    auto ret = codecComp_->GetParameter(codecComp_, OMX_IndexParamPortDefinition, (int8_t *)&param, sizeof(param));
+    param.nPortIndex = (uint32_t)portIndex;
+    std::vector<int8_t> inVec, outVec;
+    ObjectToVector(param, inVec);
+    auto ret = codecComp_->GetParameter(OMX_IndexParamPortDefinition, inVec, outVec);
     FALSE_LOG_MSG(ret == HDF_SUCCESS, "failed to GetParameter with portIndex: " PUBLIC_LOG_D8, portIndex);
+    VectorToObject(outVec, param);
 
     bufSize = param.nBufferSize;
     bufCount = param.nBufferCountActual;
@@ -753,7 +785,7 @@ void HdiAdapter::GetBufferInfoOnPort(PortIndex portIndex, uint32_t& bufCount, ui
     portEnable = param.bEnabled;
     MEDIA_LOG_D("portEnable: " PUBLIC_LOG_D8, portEnable);
     if (!portEnable) {
-        ret = codecComp_->SendCommand(codecComp_, OMX_CommandPortEnable, (uint32_t)portIndex, NULL, 0);
+        ret = codecComp_->SendCommand(OMX_CommandPortEnable, (uint32_t)portIndex, {});
         FALSE_LOG_MSG_W(ret == HDF_SUCCESS, "SendCommand OMX_CommandPortEnable failed, portIndex: " PUBLIC_LOG_D32,
                         (int)portIndex);
     }
@@ -773,15 +805,15 @@ Status HdiAdapter::InitBufferOnPort(PortIndex portIndex, uint32_t bufferCount, u
             outputBuffer = outBufQue_.Pop();
             omxBuffer = InitOmxBuffer(nullptr, outputBuffer, portIndex, bufferSize);
         }
-        if (codecComp_ && codecComp_->UseBuffer) {
-            auto err = codecComp_->UseBuffer(codecComp_, (uint32_t)portIndex, omxBuffer.get());
-            if (err != HDF_SUCCESS) {
-                MEDIA_LOG_E("failed to UseBuffer");
-                sharedMem = nullptr;
-                return Status::ERROR_INVALID_DATA;
-            }
+        OmxCodecBuffer outBuffer;
+        auto err = codecComp_->UseBuffer((uint32_t)portIndex, *omxBuffer, outBuffer);
+        if (err != HDF_SUCCESS) {
+            MEDIA_LOG_E("failed to UseBuffer");
+            sharedMem = nullptr;
+            return Status::ERROR_INVALID_DATA;
         }
-        omxBuffer->bufferLen = 0;
+        omxBuffer->bufferId = outBuffer.bufferId;
+        omxBuffer->fd = -1;
         MEDIA_LOG_D("UseBuffer returned bufferID: " PUBLIC_LOG_D32 ", PortIndex: " PUBLIC_LOG_S,
                     (int)omxBuffer->bufferId, PortIndex2String(portIndex).c_str());
         std::shared_ptr<BufferInfo> bufferInfo = std::make_shared<BufferInfo>();
@@ -800,8 +832,8 @@ Status HdiAdapter::InitBufferOnPort(PortIndex portIndex, uint32_t bufferCount, u
     return Status::OK;
 }
 
-std::shared_ptr<OmxCodecBuffer> HdiAdapter::InitOmxBuffer(std::shared_ptr<ShareMemory> sharedMem,
-                                                          std::shared_ptr<Buffer> outputBuffer,
+std::shared_ptr<OmxCodecBuffer> HdiAdapter::InitOmxBuffer(const std::shared_ptr<ShareMemory>& sharedMem,
+                                                          const std::shared_ptr<Buffer>& outputBuffer,
                                                           PortIndex portIndex,
                                                           uint32_t bufferSize)
 {
@@ -814,10 +846,10 @@ std::shared_ptr<OmxCodecBuffer> HdiAdapter::InitOmxBuffer(std::shared_ptr<ShareM
     omxBuffer->flag = 0;
     if (portIndex == PortIndex::PORT_INDEX_INPUT) {
         omxBuffer->bufferType = CODEC_BUFFER_TYPE_AVSHARE_MEM_FD;
-        omxBuffer->bufferLen = sizeof(int);
+        omxBuffer->fd = sharedMem->GetShareMemoryFd();
+        omxBuffer->bufferhandle = nullptr;
         omxBuffer->type = READ_ONLY_TYPE;
-        omxBuffer->buffer = (uint8_t *)(long long)sharedMem->GetShareMemoryFd();
-        MEDIA_LOG_D("share memory fd: " PUBLIC_LOG_D32, sharedMem->GetShareMemoryFd());
+        MEDIA_LOG_D("share memory fd: " PUBLIC_LOG_D32, omxBuffer->fd);
     } else {
         omxBuffer->bufferType = CODEC_BUFFER_TYPE_HANDLE;
         BufferHandle* bufferHandle = std::static_pointer_cast<Plugin::SurfaceMemory>(outputBuffer->GetMemory())->
@@ -825,9 +857,8 @@ std::shared_ptr<OmxCodecBuffer> HdiAdapter::InitOmxBuffer(std::shared_ptr<ShareM
         if (!bufferHandle) {
             MEDIA_LOG_W("bufferHandle is null: " PUBLIC_LOG_P, bufferHandle);
         }
-        omxBuffer->bufferLen =
-            sizeof(BufferHandle) + (sizeof(int32_t) * (bufferHandle->reserveFds + bufferHandle->reserveInts));
-        omxBuffer->buffer = (uint8_t*)bufferHandle;
+        omxBuffer->fd = -1;
+        omxBuffer->bufferhandle = new NativeBuffer(bufferHandle);
     }
     return omxBuffer;
 }
@@ -840,9 +871,8 @@ Status HdiAdapter::FreeBuffers()
     auto iter = bufferInfoMap_.begin();
     while (iter != bufferInfoMap_.end()) {
         auto bufferInfo = iter->second;
-        bufferInfo->omxBuffer->bufferLen = 0;
         iter = bufferInfoMap_.erase(iter);
-        auto ret = codecComp_->FreeBuffer(codecComp_, (uint32_t)bufferInfo->portIndex, bufferInfo->omxBuffer.get());
+        auto ret = codecComp_->FreeBuffer((uint32_t)bufferInfo->portIndex, *bufferInfo->omxBuffer);
         FALSE_RETURN_V_MSG_E(ret == HDF_SUCCESS, TransHdiRetVal2Status(ret),
                              "codec component free buffer failed, omxBufId: " PUBLIC_LOG_U32, iter->first);
     }
@@ -854,7 +884,7 @@ Status HdiAdapter::FreeBuffers()
     return Status::OK;
 }
 
-void HdiAdapter::WaitForEvent(OMX_U32 cmd)
+void HdiAdapter::WaitForEvent(uint32_t cmd)
 {
     MEDIA_LOG_D("WaitForEvent begin");
     OSAL::ScopedLock lock(stateSetMutex_);
@@ -883,17 +913,15 @@ Status HdiAdapter::ChangeState(OMX_STATETYPE state)
     MEDIA_LOG_I("change state from " PUBLIC_LOG_S " to " PUBLIC_LOG_S,
                 OmxStateToString(targetState_).c_str(), OmxStateToString(state).c_str());
     if (targetState_ != state && curState_ != state) {
-        if (codecComp_ && codecComp_->SendCommand) {
-            auto ret = codecComp_->SendCommand(codecComp_, OMX_CommandStateSet, state, nullptr, 0);
-            FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, Status::ERROR_UNKNOWN, "ChangeState failed");
-            targetState_ = state;
-        }
+        auto ret = codecComp_->SendCommand(OMX_CommandStateSet, state, {});
+        FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, Status::ERROR_UNKNOWN, "ChangeState failed");
+        targetState_ = state;
     }
     MEDIA_LOG_D("change state end");
     return Status::OK;
 }
 
-void HdiAdapter::HandelCmdCompleteEvent(OMX_U32 data1, OMX_U32 data2)
+void HdiAdapter::HandelCmdCompleteEvent(uint32_t data1, uint32_t data2)
 {
     MEDIA_LOG_D("HandelCmdCompleteEvent begin");
     switch (data1) {
@@ -909,7 +937,7 @@ void HdiAdapter::HandelCmdCompleteEvent(OMX_U32 data1, OMX_U32 data2)
     MEDIA_LOG_D("HandelCmdCompleteEvent end");
 }
 
-void HdiAdapter::HandlePortSettingsChangedEvent(OMX_U32 data1, OMX_U32 data2)
+void HdiAdapter::HandlePortSettingsChangedEvent(uint32_t data1, uint32_t data2)
 {
     MEDIA_LOG_D("HandlePortSettingsChangedEvent begin");
     if (data1 == static_cast<uint32_t>(PortIndex::PORT_INDEX_INPUT)) {
@@ -923,7 +951,7 @@ void HdiAdapter::HandlePortSettingsChangedEvent(OMX_U32 data1, OMX_U32 data2)
     MEDIA_LOG_D("HandlePortSettingsChangedEvent end");
 }
 
-void HdiAdapter::HandelEventStateSet(OMX_U32 data1, OMX_U32 data2)
+void HdiAdapter::HandelEventStateSet(uint32_t data1, uint32_t data2)
 {
     MEDIA_LOG_D("HandelEventStateSet-callback begin");
     OSAL::ScopedLock lock(stateSetMutex_);
@@ -936,7 +964,7 @@ void HdiAdapter::HandelEventStateSet(OMX_U32 data1, OMX_U32 data2)
     MEDIA_LOG_D("HandelEventStateSet-callback end");
 }
 
-void HdiAdapter::HandelEventFlush(OMX_U32 data1, OMX_U32 data2)
+void HdiAdapter::HandelEventFlush(uint32_t data1, uint32_t data2)
 {
     MEDIA_LOG_D("HandelEventFlush begin, data1: " PUBLIC_LOG_U32 ", data2: " PUBLIC_LOG_U32, data1, data2);
     if (data2 == static_cast<uint32_t>(PortIndex::PORT_INDEX_OUTPUT)) {
@@ -947,7 +975,7 @@ void HdiAdapter::HandelEventFlush(OMX_U32 data1, OMX_U32 data2)
     MEDIA_LOG_D("HandelEventFlush end");
 }
 
-void HdiAdapter::HandleErrorEvent(OMX_U32 data1)
+void HdiAdapter::HandleErrorEvent(uint32_t data1)
 {
     MEDIA_LOG_E("Hdi execution error, error code: " PUBLIC_LOG_D32, static_cast<int32_t>(data1));
 }
