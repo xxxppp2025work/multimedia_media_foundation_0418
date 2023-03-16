@@ -58,7 +58,7 @@ if (ohos_kernel_type != "liteos_m") {
 
   # media_engine_histreamer lib for L1 & std
   if (hst_is_lite_sys) {
-    import("//build/lite/config/component/lite_component.gni")
+    import("//build/hb/config/component/lite_component.gni")
     lite_library("media_engine_histreamer") {
       target_type = "shared_library"
       sources = []
@@ -87,7 +87,7 @@ if (ohos_kernel_type != "liteos_m") {
   }
 } else {
   # L0 compile as a whole static lib
-  import("//build/lite/config/component/lite_component.gni")
+  import("//build/hb/config/component/lite_component.gni")
   lite_library("histreamer") {
     target_type = "static_library"
     complete_static_lib = true

@@ -173,7 +173,7 @@ source_set("ffmpeg_muxers") {
 
 if (hst_is_lite_sys) {
   # lite
-  import("//build/lite/config/component/lite_component.gni")
+  import("//build/hb/config/component/lite_component.gni")
   if (ohos_kernel_type == "liteos_m") {
     # plugin is not need on this platform
   } else {
