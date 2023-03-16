@@ -33,11 +33,15 @@ source_set("std_stream_source") {
     print("std stream source plugin is not available on lite systems")
   } else {
     include_dirs = [
+      "//base/startup/init/interfaces/innerkits/include/syspara",
+      "//commonlibrary/c_utils/base/include",
       "//foundation/multimedia/player_framework/interfaces/inner_api/native",
       "//foundation/multimedia/player_framework/services/utils/include",
-      "//commonlibrary/c_utils/base/include",
     ]
-    public_deps += [ "//foundation/multimedia/player_framework/services/utils:media_service_utils" ]
+    public_deps += [
+      "//base/startup/init/interfaces/innerkits:libbegetutil",
+      "//foundation/multimedia/player_framework/services/utils:media_service_utils",
+    ]
     public_configs += [ "//foundation/multimedia/player_framework/services/utils:media_service_utils_public_config" ]
   }
 }
