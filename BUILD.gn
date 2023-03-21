@@ -82,7 +82,7 @@ if (ohos_kernel_type != "liteos_m") {
       external_deps = [ "hitrace_native:hitrace_meter" ]
       relative_install_dir = "media"
       subsystem_name = "multimedia"
-      part_name = "multimedia_histreamer"
+      part_name = "histreamer"
     }
   }
 } else {
