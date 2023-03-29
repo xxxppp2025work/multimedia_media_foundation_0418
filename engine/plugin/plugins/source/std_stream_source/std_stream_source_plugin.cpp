@@ -14,18 +14,19 @@
  */
 #ifndef OHOS_LITE
 #include "std_stream_source_plugin.h"
+#include "foundation/osal/thread/scoped_lock.h"
 #include "foundation/log.h"
 #include "media_errors.h"
+#include "param_wrapper.h"
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace StdStreamSource {
 namespace {
-    constexpr uint32_t INIT_MEM_CNT = 10;
-    constexpr int32_t MEM_SIZE = 10240;
-    constexpr uint32_t MAX_MEM_CNT = 100;
+    constexpr uint32_t DEFAULT_BUFFER_SIZE = 409600;
 }
+
 std::shared_ptr<SourcePlugin> StdStreamSourcePluginCreator(const std::string& name)
 {
     return std::make_shared<StdStreamSourcePlugin>(name);
@@ -48,14 +49,11 @@ StdStreamSourcePlugin::StdStreamSourcePlugin(std::string name)
     : SourcePlugin(std::move(name))
 {
     MEDIA_LOG_D("ctor called");
-    pool_ = std::make_shared<AVSharedMemoryPool>("pool");
-    InitPool();
 }
 
 StdStreamSourcePlugin::~StdStreamSourcePlugin()
 {
     MEDIA_LOG_D("dtor called");
-    ResetPool();
 }
 
 Status StdStreamSourcePlugin::Init()
@@ -117,71 +115,68 @@ Status StdStreamSourcePlugin::SetSource(std::shared_ptr<MediaSource> source)
     dataSrc_ = source->GetDataSrc();
     FALSE_RETURN_V(dataSrc_ != nullptr, Status::ERROR_INVALID_PARAMETER);
     int64_t size = 0;
-    if (dataSrc_->GetSize(size) != MSERR_OK) {
-        MEDIA_LOG_E("Get size failed");
-    }
+    auto ret = dataSrc_->GetSize(size);
+    FALSE_RETURN_V_MSG(ret == MSERR_OK, Status::ERROR_INVALID_DATA, "Media data source get size failed!");
+    FALSE_RETURN_V_MSG(size >= -1, Status::ERROR_INVALID_DATA,
+        "invalid file size, if unknow file size please set size = -1");
     size_ = size;
-    seekable_ = size == -1 ? Seekable::UNSEEKABLE : Seekable::SEEKABLE;
+    seekable_ = size_ == -1 ? Seekable::UNSEEKABLE : Seekable::SEEKABLE;
+    appSrcMemory_ = std::make_shared<AppSrcMemory>();
+    FALSE_RETURN_V_MSG(appSrcMemory_ != nullptr, Status::ERROR_NO_MEMORY, "init AppSrcMemory failed");
+    appSrcMemory_->mem = AVDataSrcMemory::CreateFromLocal(
+        DEFAULT_BUFFER_SIZE, AVSharedMemory::Flags::FLAGS_READ_WRITE, "AppSrc");
+    FALSE_RETURN_V_MSG(appSrcMemory_->mem != nullptr, Status::ERROR_NO_MEMORY, "init AVSharedMemory failed");
+    appSrcMemory_->filePos = 0;
+    appSrcMemory_->begin = 0;
+    SetReadAtMode();
     return Status::OK;
-}
-
-std::shared_ptr<Buffer> StdStreamSourcePlugin::WrapAVSharedMemory(const std::shared_ptr<AVSharedMemory>& avSharedMemory,
-                                                                  int32_t realLen)
-{
-    std::shared_ptr<Buffer> buffer = std::make_shared<Buffer>();
-    std::shared_ptr<uint8_t> address = std::shared_ptr<uint8_t>(avSharedMemory->GetBase(),
-                                                                [avSharedMemory](uint8_t* ptr) { ptr = nullptr; });
-    buffer->WrapMemoryPtr(address, avSharedMemory->GetSize(), realLen);
-    return buffer;
-}
-
-void StdStreamSourcePlugin::InitPool()
-{
-    AVSharedMemoryPool::InitializeOption InitOption {
-        INIT_MEM_CNT,
-        MEM_SIZE,
-        MAX_MEM_CNT,
-        AVSharedMemory::Flags::FLAGS_READ_WRITE,
-        true,
-        nullptr,
-    };
-    pool_->Init(InitOption);
-}
-
-std::shared_ptr<AVSharedMemory> StdStreamSourcePlugin::GetMemory()
-{
-    return pool_->AcquireMemory(MEM_SIZE); // 10240
-}
-
-void StdStreamSourcePlugin::ResetPool()
-{
-    pool_->Reset();
 }
 
 Status StdStreamSourcePlugin::Read(std::shared_ptr<Buffer>& buffer, size_t expectedLen)
 {
-    std::shared_ptr<AVSharedMemory> memory = GetMemory();
-    FALSE_RETURN_V_MSG(memory != nullptr, Status::ERROR_NO_MEMORY, "allocate memory failed!");
+    OSAL::ScopedLock lock(mutex_);
+    FALSE_RETURN_V_MSG(appSrcMemory_ != nullptr && appSrcMemory_->mem != nullptr, Status::ERROR_NO_MEMORY, "no mem");
+    auto pullSize = DEFAULT_BUFFER_SIZE - appSrcMemory_->begin;
+    expectedLen = std::min(pullSize, static_cast<uint32_t>(expectedLen));
+    std::static_pointer_cast<AVDataSrcMemory>(appSrcMemory_->mem)->SetOffset(appSrcMemory_->begin);
     int32_t realLen;
-    if (seekable_ == Seekable::SEEKABLE) {
-        FALSE_RETURN_V(static_cast<int64_t>(offset_) < size_, Status::END_OF_STREAM);
-        expectedLen = std::min(static_cast<size_t>(size_ - offset_), expectedLen);
-        expectedLen = std::min(static_cast<size_t>(memory->GetSize()), expectedLen);
-        realLen = dataSrc_->ReadAt(static_cast<int64_t>(offset_), expectedLen, memory);
+    if (size_ == -1) {
+        MEDIA_LOG_DD("ReadAt  offset is " PUBLIC_LOG_U32 ", length is " PUBLIC_LOG_U32,
+            appSrcMemory_->begin, static_cast<uint32_t>(expectedLen));
+        realLen = dataSrc_->ReadAt(appSrcMemory_->mem, static_cast<uint32_t>(expectedLen));
     } else {
-        expectedLen = std::min(static_cast<size_t>(memory->GetSize()), expectedLen);
-        realLen = dataSrc_->ReadAt(expectedLen, memory);
+        MEDIA_LOG_DD("ReadAt  offset is " PUBLIC_LOG_U32 ", length is " PUBLIC_LOG_U32 ", filePos is " PUBLIC_LOG_D64,
+            appSrcMemory_->begin, static_cast<uint32_t>(expectedLen), appSrcMemory_->filePos);
+        realLen = dataSrc_->ReadAt(appSrcMemory_->mem, static_cast<uint32_t>(expectedLen), appSrcMemory_->filePos);
     }
+    MEDIA_LOG_DD("realLen is " PUBLIC_LOG_D32, realLen);
     if (realLen == MediaDataSourceError::SOURCE_ERROR_IO) {
         MEDIA_LOG_E("read data source error");
         return Status::ERROR_UNKNOWN;
-    }
-    if (realLen == MediaDataSourceError::SOURCE_ERROR_EOF) {
+    } else if (realLen == MediaDataSourceError::SOURCE_ERROR_EOF) {
         MEDIA_LOG_I("eos reached");
         return Status::END_OF_STREAM;
+    } else if (realLen > 0) {
+        appSrcMemory_->begin += realLen;
+        appSrcMemory_->begin %= DEFAULT_BUFFER_SIZE;
+        appSrcMemory_->filePos += realLen;
+        MEDIA_LOG_DD("mem begin update to " PUBLIC_LOG_U32 ", filePos update to " PUBLIC_LOG_D64,
+            appSrcMemory_->begin, appSrcMemory_->filePos);
+    } else {
+        MEDIA_LOG_E("realLen is " PUBLIC_LOG_D32, realLen);
     }
-    offset_ += realLen;
-    buffer = WrapAVSharedMemory(memory, realLen);
+    if (!buffer) {
+        buffer = std::make_shared<Buffer>();
+    }
+    if (copyMode_) {
+        if (buffer->IsEmpty()) {
+            buffer->AllocMemory(GetAllocator(), realLen);
+        }
+        buffer->GetMemory()->Write(appSrcMemory_->mem->GetBase(), realLen);
+    } else {
+        buffer->WrapMemoryPtr(std::shared_ptr<uint8_t>(appSrcMemory_->mem->GetBase(),
+            [](uint8_t* ptr) {}), expectedLen, realLen);
+    }
     return Status::OK;
 }
 
@@ -206,9 +201,25 @@ Status StdStreamSourcePlugin::SeekTo(uint64_t offset)
         MEDIA_LOG_E("Invalid parameter");
         return Status::ERROR_INVALID_PARAMETER;
     }
-    offset_ = offset;
-    MEDIA_LOG_D("seek to offset_ " PUBLIC_LOG_U64 " success", offset_);
+    OSAL::ScopedLock lock(mutex_);
+    appSrcMemory_->filePos = offset;
+    MEDIA_LOG_D("seek to filePos " PUBLIC_LOG_D64 " success", appSrcMemory_->filePos);
     return Status::OK;
+}
+
+void StdStreamSourcePlugin::SetReadAtMode()
+{
+    std::string copyMode;
+    int32_t res = OHOS::system::GetStringParameter("sys.media.datasrc.set.copymode", copyMode, "");
+    if (res == 0 && !copyMode.empty()) {
+        if (copyMode == "TRUE") {
+            copyMode_ = true;
+            MEDIA_LOG_D("set copymode to true");
+        } else if (copyMode == "FALSE") {
+            copyMode_ = false;
+            MEDIA_LOG_D("set copymode to false");
+        }
+    }
 }
 } // namespace StdStreamSource
 } // namespace Plugin
