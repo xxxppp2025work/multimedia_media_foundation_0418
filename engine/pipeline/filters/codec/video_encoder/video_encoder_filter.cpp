@@ -270,6 +270,7 @@ ErrorCode VideoEncoderFilter::AllocateOutputBuffers()
         outBufPool_->Init(bufferSize, Plugin::BufferMetaType::VIDEO);
     } else {
         MEDIA_LOG_I("using plugin output allocator");
+        plugin_->SetParameter(Tag::OUTPUT_MEMORY_TYPE, outAllocator->GetMemoryType());
         for (size_t cnt = 0; cnt < bufferCnt; cnt++) {
             auto buf = CppExt::make_unique<AVBuffer>(Plugin::BufferMetaType::VIDEO);
             buf->AllocMemory(outAllocator, bufferSize);
