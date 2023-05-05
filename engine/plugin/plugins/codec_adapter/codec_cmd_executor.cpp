@@ -181,6 +181,25 @@ void CodecCmdExecutor::HandleEventPortSettingsChanged(OMX_U32 data1, OMX_U32 dat
 {
     MEDIA_LOG_I("HandleEventPortSettingsChanged begin");
     OSAL::ScopedLock lock(mutex_);
+    MEDIA_LOG_I("data2: " PUBLIC_LOG_S, OmxIndexTypeToString(data2).c_str());
+    auto portIndex = data1;
+    switch (data2) {
+        case OMX_IndexParamPortDefinition: {
+            auto ret = SendCmd(OMX_CommandPortDisable, portIndex);
+            FALSE_LOG_MSG(ret == Status::OK, "Disable port(" PUBLIC_LOG_U32 ") failed.", portIndex);
+            auto err = WaitCmdResult(OMX_CommandPortDisable, portIndex);
+            FALSE_LOG_MSG(err == true, "Wait disable port(" PUBLIC_LOG_U32 ") failed.", portIndex);
+            // FreeBuffers()
+            ret = SendCmd(OMX_CommandPortEnable, portIndex);
+            FALSE_LOG_MSG(ret == Status::OK, "Enable port(" PUBLIC_LOG_U32 ") failed.", portIndex);
+            err = WaitCmdResult(OMX_CommandPortEnable, portIndex);
+            FALSE_LOG_MSG(err == true, "Wait enable port(" PUBLIC_LOG_U32 ") failed.", portIndex);
+            break;
+        }
+        default:
+            MEDIA_LOG_E("Unknown omx index type: " PUBLIC_LOG_U32, data2);
+            break;
+    }
 }
 
 void CodecCmdExecutor::HandleEventBufferFlag(OMX_U32 data1, OMX_U32 data2)

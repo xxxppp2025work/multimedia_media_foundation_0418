@@ -63,6 +63,16 @@ public:
     void CreateOutBufferPool(std::shared_ptr<Allocator>& outAllocator,
                              uint32_t bufferCnt, uint32_t bufferSize, Plugin::BufferMetaType bufferMetaType);
 
+    ErrorCode QueueAllBufferInPoolToPluginLocked()
+    {
+        return ErrorCode::SUCCESS;
+    }
+
+    ErrorCode CheckBufferValidity(std::shared_ptr<AVBuffer>& buffer)
+    {
+        return ErrorCode::SUCCESS;
+    }
+
 protected:
     uint32_t GetInBufferPoolSize() const;
     uint32_t GetOutBufferPoolSize() const;

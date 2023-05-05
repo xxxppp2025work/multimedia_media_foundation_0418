@@ -18,10 +18,12 @@
 
 #include "codec_utils.h"
 #include <map>
+#include "codec_omx_ext.h"
 #include "display_type.h"
 #include "foundation/log.h"
 #include "hdf_base.h"
 #include "OMX_Core.h"
+#include "OMX_IndexExt.h"
 
 namespace OHOS {
 namespace Media {
@@ -195,7 +197,7 @@ OMX_COLOR_FORMATTYPE FormatHstToOmx(const VideoPixelFormat format)
     return OMX_COLOR_FormatUnused;
 }
 
-static const  std::map<OMX_STATETYPE, std::string> omxStateMap = {
+static const std::map<OMX_STATETYPE, std::string> omxStateMap = {
     {OMX_StateInvalid, "OMX_StateInvalid"},
     {OMX_StateLoaded, "OMX_StateLoaded"},
     {OMX_StateLoaded, "OMX_StateLoaded"},
@@ -236,6 +238,231 @@ uint32_t GetOmxBufferType(const MemoryType& bufMemType, bool isInput)
             MEDIA_LOG_E("MemoryType Error");
     }
     return bufferType;
+}
+
+static const std::map<OMX_INDEXTYPE, std::string> omxIndexTypeMap = {
+    {OMX_IndexComponentStartUnused, "OMX_IndexComponentStartUnused"},
+    {OMX_IndexParamPriorityMgmt, "OMX_IndexParamPriorityMgmt"},
+    {OMX_IndexParamAudioInit, "OMX_IndexParamAudioInit"},
+    {OMX_IndexParamImageInit, "OMX_IndexParamImageInit"},
+    {OMX_IndexParamVideoInit, "OMX_IndexParamVideoInit"},
+    {OMX_IndexParamOtherInit, "OMX_IndexParamOtherInit"},
+    {OMX_IndexParamNumAvailableStreams, "OMX_IndexParamNumAvailableStreams"},
+    {OMX_IndexParamActiveStream, "OMX_IndexParamActiveStream"},
+    {OMX_IndexParamSuspensionPolicy, "OMX_IndexParamSuspensionPolicy"},
+    {OMX_IndexParamComponentSuspended, "OMX_IndexParamComponentSuspended"},
+    {OMX_IndexConfigCapturing, "OMX_IndexConfigCapturing"},
+    {OMX_IndexConfigCaptureMode, "OMX_IndexConfigCaptureMode"},
+    {OMX_IndexAutoPauseAfterCapture, "OMX_IndexAutoPauseAfterCapture"},
+    {OMX_IndexParamContentURI, "OMX_IndexParamContentURI"},
+    {OMX_IndexParamCustomContentPipe, "OMX_IndexParamCustomContentPipe"},
+    {OMX_IndexParamDisableResourceConcealment, "OMX_IndexParamDisableResourceConcealment"},
+    {OMX_IndexConfigMetadataItemCount, "OMX_IndexConfigMetadataItemCount"},
+    {OMX_IndexConfigContainerNodeCount, "OMX_IndexConfigContainerNodeCount"},
+    {OMX_IndexConfigMetadataItem, "OMX_IndexConfigMetadataItem"},
+    {OMX_IndexConfigCounterNodeID, "OMX_IndexConfigCounterNodeID"},
+    {OMX_IndexParamMetadataFilterType, "OMX_IndexParamMetadataFilterType"},
+    {OMX_IndexParamMetadataKeyFilter, "OMX_IndexParamMetadataKeyFilter"},
+    {OMX_IndexConfigPriorityMgmt, "OMX_IndexConfigPriorityMgmt"},
+    {OMX_IndexParamStandardComponentRole, "OMX_IndexParamStandardComponentRole"},
+    {OMX_IndexPortStartUnused, "OMX_IndexPortStartUnused"},
+    {OMX_IndexParamPortDefinition, "OMX_IndexParamPortDefinition"},
+    {OMX_IndexParamCompBufferSupplier, "OMX_IndexParamCompBufferSupplier"},
+    {OMX_IndexReservedStartUnused, "OMX_IndexReservedStartUnused"},
+    {OMX_IndexAudioStartUnused, "OMX_IndexAudioStartUnused"},
+    {OMX_IndexParamAudioPortFormat, "OMX_IndexParamAudioPortFormat"},
+    {OMX_IndexParamAudioPcm, "OMX_IndexParamAudioPcm"},
+    {OMX_IndexParamAudioAac, "OMX_IndexParamAudioAac"},
+    {OMX_IndexParamAudioRa, "OMX_IndexParamAudioRa"},
+    {OMX_IndexParamAudioMp3, "OMX_IndexParamAudioMp3"},
+    {OMX_IndexParamAudioAdpcm, "OMX_IndexParamAudioAdpcm"},
+    {OMX_IndexParamAudioG723, "OMX_IndexParamAudioG723"},
+    {OMX_IndexParamAudioG729, "OMX_IndexParamAudioG729"},
+    {OMX_IndexParamAudioAmr, "OMX_IndexParamAudioAmr"},
+    {OMX_IndexParamAudioWma, "OMX_IndexParamAudioWma"},
+    {OMX_IndexParamAudioSbc, "OMX_IndexParamAudioSbc"},
+    {OMX_IndexParamAudioMidi, "OMX_IndexParamAudioMidi"},
+    {OMX_IndexParamAudioGsm_FR, "OMX_IndexParamAudioGsm_FR"},
+    {OMX_IndexParamAudioMidiLoadUserSound, "OMX_IndexParamAudioMidiLoadUserSound"},
+    {OMX_IndexParamAudioG726, "OMX_IndexParamAudioG726"},
+    {OMX_IndexParamAudioGsm_EFR, "OMX_IndexParamAudioGsm_EFR"},
+    {OMX_IndexParamAudioGsm_HR, "OMX_IndexParamAudioGsm_HR"},
+    {OMX_IndexParamAudioPdc_FR, "OMX_IndexParamAudioPdc_FR"},
+    {OMX_IndexParamAudioPdc_EFR, "OMX_IndexParamAudioPdc_EFR"},
+    {OMX_IndexParamAudioPdc_HR, "OMX_IndexParamAudioPdc_HR"},
+    {OMX_IndexParamAudioTdma_FR, "OMX_IndexParamAudioTdma_FR"},
+    {OMX_IndexParamAudioTdma_EFR, "OMX_IndexParamAudioTdma_EFR"},
+    {OMX_IndexParamAudioQcelp8, "OMX_IndexParamAudioQcelp8"},
+    {OMX_IndexParamAudioQcelp13, "OMX_IndexParamAudioQcelp13"},
+    {OMX_IndexParamAudioEvrc, "OMX_IndexParamAudioEvrc"},
+    {OMX_IndexParamAudioSmv, "OMX_IndexParamAudioSmv"},
+    {OMX_IndexParamAudioVorbis, "OMX_IndexParamAudioVorbis"},
+    {OMX_IndexConfigAudioMidiImmediateEvent, "OMX_IndexConfigAudioMidiImmediateEvent"},
+    {OMX_IndexConfigAudioMidiControl, "OMX_IndexConfigAudioMidiControl"},
+    {OMX_IndexConfigAudioMidiSoundBankProgram, "OMX_IndexConfigAudioMidiSoundBankProgram"},
+    {OMX_IndexConfigAudioMidiStatus, "OMX_IndexConfigAudioMidiStatus"},
+    {OMX_IndexConfigAudioMidiMetaEvent, "OMX_IndexConfigAudioMidiMetaEvent"},
+    {OMX_IndexConfigAudioMidiMetaEventData, "OMX_IndexConfigAudioMidiMetaEventData"},
+    {OMX_IndexConfigAudioVolume, "OMX_IndexConfigAudioVolume"},
+    {OMX_IndexConfigAudioBalance, "OMX_IndexConfigAudioBalance"},
+    {OMX_IndexConfigAudioChannelMute, "OMX_IndexConfigAudioChannelMute"},
+    {OMX_IndexConfigAudioMute, "OMX_IndexConfigAudioMute"},
+    {OMX_IndexConfigAudioLoudness, "OMX_IndexConfigAudioLoudness"},
+    {OMX_IndexConfigAudioEchoCancelation, "OMX_IndexConfigAudioEchoCancelation"},
+    {OMX_IndexConfigAudioNoiseReduction, "OMX_IndexConfigAudioNoiseReduction"},
+    {OMX_IndexConfigAudioBass, "OMX_IndexConfigAudioBass"},
+    {OMX_IndexConfigAudioTreble, "OMX_IndexConfigAudioTreble"},
+    {OMX_IndexConfigAudioStereoWidening, "OMX_IndexConfigAudioStereoWidening"},
+    {OMX_IndexConfigAudioChorus, "OMX_IndexConfigAudioChorus"},
+    {OMX_IndexConfigAudioEqualizer, "OMX_IndexConfigAudioEqualizer"},
+    {OMX_IndexConfigAudioReverberation, "OMX_IndexConfigAudioReverberation"},
+    {OMX_IndexConfigAudioChannelVolume, "OMX_IndexConfigAudioChannelVolume"},
+    {OMX_IndexImageStartUnused, "OMX_IndexImageStartUnused"},
+    {OMX_IndexParamImagePortFormat, "OMX_IndexParamImagePortFormat"},
+    {OMX_IndexParamFlashControl, "OMX_IndexParamFlashControl"},
+    {OMX_IndexConfigFocusControl, "OMX_IndexConfigFocusControl"},
+    {OMX_IndexParamQFactor, "OMX_IndexParamQFactor"},
+    {OMX_IndexParamQuantizationTable, "OMX_IndexParamQuantizationTable"},
+    {OMX_IndexParamHuffmanTable, "OMX_IndexParamHuffmanTable"},
+    {OMX_IndexConfigFlashControl, "OMX_IndexConfigFlashControl"},
+    {OMX_IndexVideoStartUnused, "OMX_IndexVideoStartUnused"},
+    {OMX_IndexParamVideoPortFormat, "OMX_IndexParamVideoPortFormat"},
+    {OMX_IndexParamVideoQuantization, "OMX_IndexParamVideoQuantization"},
+    {OMX_IndexParamVideoFastUpdate, "OMX_IndexParamVideoFastUpdate"},
+    {OMX_IndexParamVideoBitrate, "OMX_IndexParamVideoBitrate"},
+    {OMX_IndexParamVideoMotionVector, "OMX_IndexParamVideoMotionVector"},
+    {OMX_IndexParamVideoIntraRefresh, "OMX_IndexParamVideoIntraRefresh"},
+    {OMX_IndexParamVideoErrorCorrection, "OMX_IndexParamVideoErrorCorrection"},
+    {OMX_IndexParamVideoVBSMC, "OMX_IndexParamVideoVBSMC"},
+    {OMX_IndexParamVideoMpeg2, "OMX_IndexParamVideoMpeg2"},
+    {OMX_IndexParamVideoMpeg4, "OMX_IndexParamVideoMpeg4"},
+    {OMX_IndexParamVideoWmv, "OMX_IndexParamVideoWmv"},
+    {OMX_IndexParamVideoRv, "OMX_IndexParamVideoRv"},
+    {OMX_IndexParamVideoAvc, "OMX_IndexParamVideoAvc"},
+    {OMX_IndexParamVideoH263, "OMX_IndexParamVideoH263"},
+    {OMX_IndexParamVideoProfileLevelQuerySupported, "OMX_IndexParamVideoProfileLevelQuerySupported"},
+    {OMX_IndexParamVideoProfileLevelCurrent, "OMX_IndexParamVideoProfileLevelCurrent"},
+    {OMX_IndexConfigVideoBitrate, "OMX_IndexConfigVideoBitrate"},
+    {OMX_IndexConfigVideoFramerate, "OMX_IndexConfigVideoFramerate"},
+    {OMX_IndexConfigVideoIntraVOPRefresh, "OMX_IndexConfigVideoIntraVOPRefresh"},
+    {OMX_IndexConfigVideoIntraMBRefresh, "OMX_IndexConfigVideoIntraMBRefresh"},
+    {OMX_IndexConfigVideoMBErrorReporting, "OMX_IndexConfigVideoMBErrorReporting"},
+    {OMX_IndexParamVideoMacroblocksPerFrame, "OMX_IndexParamVideoMacroblocksPerFrame"},
+    {OMX_IndexConfigVideoMacroBlockErrorMap, "OMX_IndexConfigVideoMacroBlockErrorMap"},
+    {OMX_IndexParamVideoSliceFMO, "OMX_IndexParamVideoSliceFMO"},
+    {OMX_IndexConfigVideoAVCIntraPeriod, "OMX_IndexConfigVideoAVCIntraPeriod"},
+    {OMX_IndexConfigVideoNalSize, "OMX_IndexConfigVideoNalSize"},
+    {OMX_IndexCommonStartUnused, "OMX_IndexCommonStartUnused"},
+    {OMX_IndexParamCommonDeblocking, "OMX_IndexParamCommonDeblocking"},
+    {OMX_IndexParamCommonSensorMode, "OMX_IndexParamCommonSensorMode"},
+    {OMX_IndexParamCommonInterleave, "OMX_IndexParamCommonInterleave"},
+    {OMX_IndexConfigCommonColorFormatConversion, "OMX_IndexConfigCommonColorFormatConversion"},
+    {OMX_IndexConfigCommonScale, "OMX_IndexConfigCommonScale"},
+    {OMX_IndexConfigCommonImageFilter, "OMX_IndexConfigCommonImageFilter"},
+    {OMX_IndexConfigCommonColorEnhancement, "OMX_IndexConfigCommonColorEnhancement"},
+    {OMX_IndexConfigCommonColorKey, "OMX_IndexConfigCommonColorKey"},
+    {OMX_IndexConfigCommonColorBlend, "OMX_IndexConfigCommonColorBlend"},
+    {OMX_IndexConfigCommonFrameStabilisation, "OMX_IndexConfigCommonFrameStabilisation"},
+    {OMX_IndexConfigCommonRotate, "OMX_IndexConfigCommonRotate"},
+    {OMX_IndexConfigCommonMirror, "OMX_IndexConfigCommonMirror"},
+    {OMX_IndexConfigCommonOutputPosition, "OMX_IndexConfigCommonOutputPosition"},
+    {OMX_IndexConfigCommonInputCrop, "OMX_IndexConfigCommonInputCrop"},
+    {OMX_IndexConfigCommonOutputCrop, "OMX_IndexConfigCommonOutputCrop"},
+    {OMX_IndexConfigCommonDigitalZoom, "OMX_IndexConfigCommonDigitalZoom"},
+    {OMX_IndexConfigCommonOpticalZoom, "OMX_IndexConfigCommonOpticalZoom"},
+    {OMX_IndexConfigCommonWhiteBalance, "OMX_IndexConfigCommonWhiteBalance"},
+    {OMX_IndexConfigCommonExposure, "OMX_IndexConfigCommonExposure"},
+    {OMX_IndexConfigCommonContrast, "OMX_IndexConfigCommonContrast"},
+    {OMX_IndexConfigCommonBrightness, "OMX_IndexConfigCommonBrightness"},
+    {OMX_IndexConfigCommonBacklight, "OMX_IndexConfigCommonBacklight"},
+    {OMX_IndexConfigCommonGamma, "OMX_IndexConfigCommonGamma"},
+    {OMX_IndexConfigCommonSaturation, "OMX_IndexConfigCommonSaturation"},
+    {OMX_IndexConfigCommonLightness, "OMX_IndexConfigCommonLightness"},
+    {OMX_IndexConfigCommonExclusionRect, "OMX_IndexConfigCommonExclusionRect"},
+    {OMX_IndexConfigCommonDithering, "OMX_IndexConfigCommonDithering"},
+    {OMX_IndexConfigCommonPlaneBlend, "OMX_IndexConfigCommonPlaneBlend"},
+    {OMX_IndexConfigCommonExposureValue, "OMX_IndexConfigCommonExposureValue"},
+    {OMX_IndexConfigCommonOutputSize, "OMX_IndexConfigCommonOutputSize"},
+    {OMX_IndexParamCommonExtraQuantData, "OMX_IndexParamCommonExtraQuantData"},
+    {OMX_IndexConfigCommonFocusRegion, "OMX_IndexConfigCommonFocusRegion"},
+    {OMX_IndexConfigCommonFocusStatus, "OMX_IndexConfigCommonFocusStatus"},
+    {OMX_IndexConfigCommonTransitionEffect, "OMX_IndexConfigCommonTransitionEffect"},
+    {OMX_IndexOtherStartUnused, "OMX_IndexOtherStartUnused"},
+    {OMX_IndexParamOtherPortFormat, "OMX_IndexParamOtherPortFormat"},
+    {OMX_IndexConfigOtherPower, "OMX_IndexConfigOtherPower"},
+    {OMX_IndexConfigOtherStats, "OMX_IndexConfigOtherStats"},
+    {OMX_IndexTimeStartUnused, "OMX_IndexTimeStartUnused"},
+    {OMX_IndexConfigTimeScale, "OMX_IndexConfigTimeScale"},
+    {OMX_IndexConfigTimeClockState, "OMX_IndexConfigTimeClockState"},
+    {OMX_IndexConfigTimeActiveRefClock, "OMX_IndexConfigTimeActiveRefClock"},
+    {OMX_IndexConfigTimeCurrentMediaTime, "OMX_IndexConfigTimeCurrentMediaTime"},
+    {OMX_IndexConfigTimeCurrentWallTime, "OMX_IndexConfigTimeCurrentWallTime"},
+    {OMX_IndexConfigTimeCurrentAudioReference, "OMX_IndexConfigTimeCurrentAudioReference"},
+    {OMX_IndexConfigTimeCurrentVideoReference, "OMX_IndexConfigTimeCurrentVideoReference"},
+    {OMX_IndexConfigTimeMediaTimeRequest, "OMX_IndexConfigTimeMediaTimeRequest"},
+    {OMX_IndexConfigTimeClientStartTime, "OMX_IndexConfigTimeClientStartTime"},
+    {OMX_IndexConfigTimePosition, "OMX_IndexConfigTimePosition"},
+    {OMX_IndexConfigTimeSeekMode, "OMX_IndexConfigTimeSeekMode"},
+    {OMX_IndexKhronosExtensions, "OMX_IndexKhronosExtensions"},
+    {OMX_IndexVendorStartUnused, "OMX_IndexVendorStartUnused"},
+    {OMX_IndexMax, "OMX_IndexMax"},
+};
+
+static const std::map<OMX_INDEXEXTTYPE, std::string> omxIndexExtMap = {
+    {OMX_IndexExtComponentStartUnused, "OMX_IndexExtComponentStartUnused"},
+    {OMX_IndexConfigCallbackRequest, "OMX_IndexConfigCallbackRequest"},
+    {OMX_IndexConfigCommitMode, "OMX_IndexConfigCommitMode"},
+    {OMX_IndexConfigCommit, "OMX_IndexConfigCommit"},
+    {OMX_IndexExtPortStartUnused, "OMX_IndexExtPortStartUnused"},
+    {OMX_IndexExtAudioStartUnused, "OMX_IndexExtAudioStartUnused"},
+    {OMX_IndexExtImageStartUnused, "OMX_IndexExtImageStartUnused"},
+    {OMX_IndexExtVideoStartUnused, "OMX_IndexExtVideoStartUnused"},
+    {OMX_IndexParamNalStreamFormatSupported, "OMX_IndexParamNalStreamFormatSupported"},
+    {OMX_IndexParamNalStreamFormat, "OMX_IndexParamNalStreamFormat"},
+    {OMX_IndexParamNalStreamFormatSelect, "OMX_IndexParamNalStreamFormatSelect"},
+    {OMX_IndexParamVideoVp8, "OMX_IndexParamVideoVp8"},
+    {OMX_IndexConfigVideoVp8ReferenceFrame, "OMX_IndexConfigVideoVp8ReferenceFrame"},
+    {OMX_IndexConfigVideoVp8ReferenceFrameType, "OMX_IndexConfigVideoVp8ReferenceFrameType"},
+    {OMX_IndexExtCommonStartUnused, "OMX_IndexExtCommonStartUnused"},
+    {OMX_IndexExtOtherStartUnused, "OMX_IndexExtOtherStartUnused"},
+    {OMX_IndexExtTimeStartUnused, "OMX_IndexExtTimeStartUnused"},
+    {OMX_IndexExtMax, "OMX_IndexExtMax"},
+};
+
+static const std::map<OmxIndexCodecExType, std::string> omxCodecExtMap = {
+    {OMX_IndexExtBufferTypeStartUnused, "OMX_IndexExtBufferTypeStartUnused"},
+    {OMX_IndexParamSupportBufferType, "OMX_IndexParamSupportBufferType"},
+    {OMX_IndexParamUseBufferType, "OMX_IndexParamUseBufferType"},
+    {OMX_IndexParamGetBufferHandleUsage, "OMX_IndexParamGetBufferHandleUsage"},
+    {OMX_IndexCodecVideoPortFormat, "OMX_IndexCodecVideoPortFormat"},
+    {OMX_IndexParamControlRateConstantQuality, "OMX_IndexParamControlRateConstantQuality"},
+    {OMX_IndexParamPassthrough, "OMX_IndexParamPassthrough"},
+    {OMX_IndexParamVideoHevc, "OMX_IndexParamVideoHevc"},
+};
+
+//static const std::map<OmxIndexCodecVendorExtType, std::string> omxCodecVendorMap = {
+//    {OMX_IndexCodecExtChannelAttributes, "OMX_IndexCodecExtChannelAttributes"},
+//    {OMX_IndexCodecExtEnableNativeBuffer, "OMX_IndexCodecExtEnableNativeBuffer"},
+//};
+
+std::string OmxIndexTypeToString(uint32_t indexType)
+{
+    auto itIndex = omxIndexTypeMap.find(static_cast<OMX_INDEXTYPE>(indexType));
+    auto itIndexExt = omxIndexExtMap.find(static_cast<OMX_INDEXEXTTYPE>(indexType));
+    auto itCodecExt = omxCodecExtMap.find(static_cast<OmxIndexCodecExType>(indexType));
+//    auto itCodecVendor = omxCodecVendorMap.find(static_cast<OmxIndexCodecVendorExtType>(indexType));
+    if (itIndex != omxIndexTypeMap.end()) {
+        return itIndex->second;
+    } else if (itIndexExt != omxIndexExtMap.end()) {
+        return itIndexExt->second;
+    } else if (itCodecExt != omxCodecExtMap.end()) {
+        return itCodecExt->second;
+    }
+//    else if (itCodecVendor != omxCodecVendorMap.end()) {
+//        return itCodecVendor->second;
+//    }
+    MEDIA_LOG_W("Not find value, maybe update the map");
+    return "null";
 }
 } // namespace CodecAdapter
 } // namespace Plugin

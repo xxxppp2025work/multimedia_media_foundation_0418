@@ -187,16 +187,21 @@ Plugin::Meta VideoDecoderFilter::GetNegotiateParams(const Plugin::Meta& upstream
 std::shared_ptr<Allocator> VideoDecoderFilter::GetAllocator()
 {
 #ifndef OHOS_LITE
+    MEDIA_LOG_I("VideoDecoderFilter::GetAllocator start");
     // Use sink allocator first, zero copy while passing data
     Plugin::Tag tag = Plugin::Tag::BUFFER_ALLOCATOR;
     auto ite = sinkParams_.Find(tag);
     if (ite != std::end(sinkParams_)) {
         if (ite->second.SameTypeWith(typeid(std::shared_ptr<Plugin::SurfaceAllocator>))) {
             MEDIA_LOG_D("Get SurfaceAllocator from sink");
+            MEDIA_LOG_I("if (ite->second.SameTypeWith(");
             return Plugin::AnyCast<std::shared_ptr<Plugin::SurfaceAllocator>>(ite->second);
+        } else {
+            MEDIA_LOG_I("if - else");
         }
     }
 #endif
+    MEDIA_LOG_I("return plugin_->GetAllocator()");
     return plugin_->GetAllocator();
 }
 
@@ -214,6 +219,40 @@ void VideoDecoderFilter::OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>
 void VideoDecoderFilter::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output)
 {
     codecMode_->OnOutputBufferDone(output);
+}
+
+void VideoDecoderFilter::OnEvent(const Plugin::PluginEvent& event)
+{
+    MEDIA_LOG_D("Handle event start, eventType:" PUBLIC_LOG_D32, CppExt::to_underlying(event.type));
+    switch (event.type) {
+        case Plugin::PluginEventType::RESOLUTION_CHANGE: {
+            HandleResolutionChange(event);
+            break;
+        }
+        default:
+            FilterBase::OnEvent(event);
+            break;
+    }
+    MEDIA_LOG_D("handle event finish");
+}
+
+void VideoDecoderFilter::HandleResolutionChange(const Plugin::PluginEvent& event)
+{
+    MEDIA_LOG_D("handle resolutionChange");
+    auto params = Plugin::AnyCast<Plugin::Meta>(event.param);
+    GetOutPort(PORT_NAME_DEFAULT)->Reconfigure(ReconfigureReason::RESOLUTION_CHANGE, params);
+    uint32_t width, height;
+    Plugin::VideoPixelFormat pixelFormat;
+    params.Get<Tag::VIDEO_WIDTH>(width);
+    params.Get<Tag::VIDEO_HEIGHT>(height);
+    params.Get<Tag::VIDEO_PIXEL_FORMAT>(pixelFormat);
+    std::shared_ptr<Plugin::Meta> meta = std::make_shared<Plugin::Meta>();
+    meta->SetData(Tag::VIDEO_WIDTH, width);
+    meta->SetData(Tag::VIDEO_HEIGHT, height);
+    meta->SetData(Tag::VIDEO_PIXEL_FORMAT, pixelFormat);
+    CodecFilterBase::AllocateOutputBuffer(meta);
+    codecMode_->QueueAllBufferInPoolToPluginLocked();
+    FilterBase::OnEvent({name_, EventType::EVENT_RESOLUTION_CHANGE, std::make_pair((int32_t)width, (int32_t)height)});
 }
 } // namespace Pipeline
 } // namespace Media

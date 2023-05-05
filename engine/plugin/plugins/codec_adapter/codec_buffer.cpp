@@ -162,6 +162,9 @@ Status CodecBuffer::Unbind(std::shared_ptr<Plugin::Buffer>& buffer, const OmxCod
     if (memory_->GetMemoryType() == MemoryType::SHARE_MEMORY) {
         memory_->UpdateDataSize(static_cast<size_t>(omxBuffer->filledLen - omxBuffer->offset), 0);
     }
+    MEDIA_LOG_I("omxBuffer->filledLen: " PUBLIC_LOG_U32 ", omxBuffer->offset: " PUBLIC_LOG_U32,
+                omxBuffer->filledLen, omxBuffer->offset);
+    MEDIA_LOG_I("omxBuffer->allocLen: " PUBLIC_LOG_U32, omxBuffer->allocLen);
     buffer = buffer_;
     buffer->flag = Translate2PluginFlagSet(omxBuffer->flag);
     buffer->pts = omxBuffer->pts;

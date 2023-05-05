@@ -56,13 +56,22 @@ Status CodecPort::Config(Meta& meta)
     FALSE_LOG(meta.Get<Tag::MEDIA_BITRATE>(bitRate));
     portDef_.format.video.eCompressionFormat = CodingTypeHstToHdi(mime);
     portDef_.format.video.eColorFormat = FormatHstToOmx(vdecFormat);
-    portDef_.format.video.nFrameHeight = height;
-    portDef_.format.video.nSliceHeight = height;
-    portDef_.format.video.nFrameWidth = width;
+    portDef_.format.video.nFrameHeight = AlignUp(height, 16);
+    portDef_.format.video.nSliceHeight = AlignUp(height, 16);
+    portDef_.format.video.nFrameWidth = AlignUp(width, 16);
     portDef_.format.video.nStride = AlignUp(width, 16); // 16
     portDef_.format.video.xFramerate = frameRate << HDI_FRAME_RATE_MOVE;
     MEDIA_LOG_D("frame_rate: " PUBLIC_LOG_U32, portDef_.format.video.xFramerate);
     portDef_.format.video.nBitrate = bitRate;
+    MEDIA_LOG_I("PortConfig-portDef.nPortIndex: " PUBLIC_LOG_U32, portDef_.nPortIndex);
+    MEDIA_LOG_I("PortConfig-portDef.format.video.eCompressionFormat: " PUBLIC_LOG_U32, portDef_.format.video.eCompressionFormat);
+    MEDIA_LOG_I("PortConfig-portDef.format.video.eColorFormat: " PUBLIC_LOG_U32, portDef_.format.video.eColorFormat);
+    MEDIA_LOG_I("PortConfig-portDef.format.video.nFrameHeight: " PUBLIC_LOG_U32, portDef_.format.video.nFrameHeight);
+    MEDIA_LOG_I("PortConfig-portDef.format.video.nSliceHeight: " PUBLIC_LOG_U32, portDef_.format.video.nSliceHeight);
+    MEDIA_LOG_I("PortConfig-portDef.format.video.nFrameWidth: " PUBLIC_LOG_U32, portDef_.format.video.nFrameWidth);
+    MEDIA_LOG_I("PortConfig-portDef.format.video.nStride: " PUBLIC_LOG_D32, portDef_.format.video.nStride);
+    MEDIA_LOG_I("PortConfig-portDef.format.video.xFramerate: " PUBLIC_LOG_U32, portDef_.format.video.xFramerate);
+    MEDIA_LOG_I("PortConfig-portDef.format.video.nBitrate: " PUBLIC_LOG_U32, portDef_.format.video.nBitrate);
     ret = HdiSetParameter(codecComp_, OMX_IndexParamPortDefinition, portDef_);
     FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, Status::ERROR_INVALID_PARAMETER, "HdiSetParameter failed");
     return Status::OK;

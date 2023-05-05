@@ -81,6 +81,8 @@ private:
     void SetDumpFrameInternalFromSysPara();
     void SetKpiLogFromSysPara();
     Status UpdateSurfaceMemory(std::shared_ptr<SurfaceMemory>& surfaceMemory, int64_t pts);
+    void ConfigureFormatParam(Tag tag, const ValueType& value);
+    void ConfigureAllocator(PixelFormat& format);
 
     OSAL::Mutex mutex_ {};
     OSAL::ConditionVariable surfaceCond_;
@@ -92,6 +94,7 @@ private:
     uint32_t maxSurfaceNum_;
     bool needConvFormat {false};
     VideoScaleType scalingType_ {VideoScaleType::VIDEO_SCALE_TYPE_FIT};
+    bool hasPrepared_ {false};
 
 #ifdef DUMP_RAW_DATA
     std::FILE* dumpFd_;
