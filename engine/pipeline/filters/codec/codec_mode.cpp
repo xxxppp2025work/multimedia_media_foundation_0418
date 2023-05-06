@@ -82,6 +82,7 @@ void CodecMode::CreateOutBufferPool(std::shared_ptr<Allocator>& outAllocator,
         MEDIA_LOG_I("Plugin doest not support out allocator, using framework allocator.");
         outBufPool_->Init(bufferSize, bufferMetaType);
     } else {
+        plugin_->SetParameter(Tag::OUTPUT_MEMORY_TYPE, outAllocator->GetMemoryType());
         MEDIA_LOG_I("Using plugin output allocator.");
         for (size_t cnt = 0; cnt < bufferCnt; cnt++) {
             auto buf = CppExt::make_unique<AVBuffer>(bufferMetaType);

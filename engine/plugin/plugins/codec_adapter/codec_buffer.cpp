@@ -24,13 +24,14 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace CodecAdapter {
-CodecBuffer::CodecBuffer(std::shared_ptr<Buffer>& buffer, CompVerInfo& verInfo, bool isInput, uint32_t bufferSize)
+CodecBuffer::CodecBuffer(std::shared_ptr<Buffer>& buffer, CompVerInfo& verInfo,
+    bool isInput, uint32_t bufferSize, MemoryType bufMemType)
     : buffer_(buffer), verInfo_(verInfo)
 {
-    Init(isInput, bufferSize);
+    Init(isInput, bufferSize, bufMemType);
 }
 
-void CodecBuffer::Init(bool isInput, uint32_t bufferSize)
+void CodecBuffer::Init(bool isInput, uint32_t bufferSize, MemoryType bufMemType)
 {
     MEDIA_LOG_DD("CodecBuffer Init Start");
     omxBuffer_ = std::make_shared<OmxCodecBuffer>();
@@ -39,17 +40,16 @@ void CodecBuffer::Init(bool isInput, uint32_t bufferSize)
     omxBuffer_->fenceFd = -1; // check use -1 first with no window
     omxBuffer_->pts = 0;
     omxBuffer_->flag = 0;
+    omxBuffer_->bufferType = GetOmxBufferType(bufMemType, isInput);
+    omxBuffer_->allocLen = bufferSize;
+    omxBuffer_->bufferLen = 0;
     if (buffer_->IsEmpty() && isInput) {
-        omxBuffer_->allocLen = bufferSize;
-        omxBuffer_->bufferType = CODEC_BUFFER_TYPE_DYNAMIC_HANDLE;
-        omxBuffer_->bufferLen = 0;
         omxBuffer_->buffer = nullptr;
         return;
     }
     memory_ = buffer_->GetMemory();
     omxBuffer_->allocLen = memory_->GetCapacity();
-    omxBuffer_->bufferType = GetOmxBufferType(memory_->GetMemoryType(), isInput);
-    switch (memory_->GetMemoryType()) {
+    switch (bufMemType) {
         case MemoryType::SURFACE_BUFFER: {
             BufferHandle* bufferHandle =
                 std::static_pointer_cast<Plugin::SurfaceMemory>(memory_)->GetSurfaceBuffer()->GetBufferHandle();
@@ -116,9 +116,10 @@ Status CodecBuffer::Rebind(const std::shared_ptr<Plugin::Buffer>& pluginBuffer)
     omxBuffer_->flag = Translate2omxFlagSet(pluginBuffer->flag);
     omxBuffer_->pts = pluginBuffer->pts;
     MEDIA_LOG_DD("plugin flag: " PUBLIC_LOG_U32 ", pts: " PUBLIC_LOG_D64, omxBuffer_->flag, omxBuffer_->pts);
-    switch (pluginBuffer->GetMemory()->GetMemoryType()) {
+    memory_ = pluginBuffer->GetMemory();
+    switch (memory_->GetMemoryType()) {
         case MemoryType::SURFACE_BUFFER: {
-            auto outMem = std::static_pointer_cast<Plugin::SurfaceMemory>(pluginBuffer->GetMemory());
+            auto outMem = std::static_pointer_cast<Plugin::SurfaceMemory>(memory_);
             FALSE_RETURN_V_MSG_E(outMem != nullptr, Status::ERROR_INVALID_DATA, "GetMemory failed");
             auto surfaceBuf = outMem->GetSurfaceBuffer();
             FALSE_RETURN_V_MSG_E(surfaceBuf != nullptr, Status::ERROR_INVALID_DATA, "GetSurfaceBuffer failed");
@@ -132,7 +133,9 @@ Status CodecBuffer::Rebind(const std::shared_ptr<Plugin::Buffer>& pluginBuffer)
         case MemoryType::SHARE_MEMORY:
             omxBuffer_->bufferLen = sizeof(int);
             omxBuffer_->buffer = (uint8_t *)(long long)
-                std::static_pointer_cast<Plugin::ShareMemory>(pluginBuffer->GetMemory())->GetShareMemoryFd();
+                std::static_pointer_cast<Plugin::ShareMemory>(memory_)->GetShareMemoryFd();
+            omxBuffer_->offset = 0;
+            omxBuffer_->filledLen = 0;
             break;
         case MemoryType::VIRTUAL_ADDR:
             MEDIA_LOG_E("Rebind pluginBuffer failed, MemoryType is VIRTUAL_ADDR");
@@ -151,6 +154,9 @@ Status CodecBuffer::Unbind(std::shared_ptr<Plugin::Buffer>& buffer, const OmxCod
 {
     // 因为Rebind()里面用buffer_保存了PluginBuf，所以这里的buffer_需要主动释放，减少智能指针的引用计数
     // decoder 时，PluginBuf 的真正释放时机应该是在sink节点，该数据送显后才能释放
+    if (memory_ && memory_->GetMemoryType() == MemoryType::SHARE_MEMORY) {
+        memory_->UpdateDataSize(static_cast<size_t>(omxBuffer->filledLen - omxBuffer->offset), 0);
+    }
     buffer = buffer_;
     buffer->flag = Translate2PluginFlagSet(omxBuffer->flag);
     buffer->pts = omxBuffer->pts;
