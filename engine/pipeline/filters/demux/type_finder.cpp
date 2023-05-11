@@ -120,6 +120,7 @@ std::string TypeFinder::FindMediaType()
     if (sniffNeeded_) {
         pluginName_ = SniffMediaType();
         if (pluginName_.empty()) {
+            MEDIA_LOG_W("FindMediaType SniffMediaType failed.");
             pluginName_ = GuessMediaType();
         }
         sniffNeeded_ = false;
@@ -193,6 +194,7 @@ std::string TypeFinder::SniffMediaType()
     int cnt = 0;
     for (const auto& plugin : plugins_) {
         auto prob = Plugin::PluginManager::Instance().Sniffer(plugin->name, dataSource);
+        MEDIA_LOG_I("Plugin Object ID: " PUBLIC_LOG_U32, reinterpret_cast<uint32_t *>(plugin.get()));
         ++cnt;
         if (prob > probThresh) {
             pluginName = plugin->name;
@@ -212,6 +214,7 @@ std::string TypeFinder::GuessMediaType() const
     std::string pluginName;
     std::string uriSuffix = GetUriSuffix(uri_);
     if (uriSuffix.empty()) {
+        MEDIA_LOG_W("TypeFinder::GuessMediaType uriSuffix is empty.");
         return "";
     }
     for (const auto& pluginInfo : plugins_) {
@@ -244,6 +247,8 @@ bool TypeFinder::GetPlugins()
             plugins_.emplace_back(std::move(pluginInfo));
         }
     }
+    MEDIA_LOG_I("TypeFinder::GetPlugins : " PUBLIC_LOG_D32 ", size: " PUBLIC_LOG_D32,
+                (pluginRegistryChanged_ == true), plugins_.size());
     return !plugins_.empty();
 }
 

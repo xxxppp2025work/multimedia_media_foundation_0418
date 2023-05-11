@@ -103,7 +103,7 @@ inline std::string HstGetFileName(const std::string& file)
 // Control the debug detail logs MEDIA_LOG_DD.
 // If MEDIA_LOG_DD is needed, #define MEDIA_LOG_DEBUG_DETAIL 1 at the beginning of the cpp file.
 #ifndef MEDIA_LOG_DEBUG_DETAIL
-#define MEDIA_LOG_DEBUG_DETAIL 0
+#define MEDIA_LOG_DEBUG_DETAIL 1
 #endif
 
 #if !MEDIA_LOG_DEBUG_DETAIL

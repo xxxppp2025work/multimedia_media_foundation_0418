@@ -91,6 +91,7 @@ ErrorCode MediaSourceFilter::SetSource(const std::shared_ptr<MediaSource>& sourc
         return err;
     }
     err = InitPlugin(source);
+    MEDIA_LOG_I("Object ID: " PUBLIC_LOG_U32, reinterpret_cast<uint32_t *>(this));
     if (err != ErrorCode::SUCCESS) {
         return err;
     }
@@ -165,6 +166,7 @@ ErrorCode MediaSourceFilter::PullData(const std::string& outPort, uint64_t offse
         return ErrorCode::ERROR_INVALID_OPERATION;
     }
     ErrorCode err;
+    MEDIA_LOG_I("Object ID: " PUBLIC_LOG_U32, reinterpret_cast<uint32_t *>(this));
     auto readSize = size;
     if (seekable_ == Seekable::SEEKABLE) {
         uint64_t totalSize = 0;

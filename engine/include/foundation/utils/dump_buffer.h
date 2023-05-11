@@ -31,6 +31,7 @@ namespace Pipeline {
 #endif
 
 // Modify DUMP_BUFFER2LOG_ENABLE to 1 to dump buffer first 10 bytes to log.
+
 #ifndef DUMP_BUFFER2LOG_ENABLE
 #define DUMP_BUFFER2LOG_ENABLE 0
 #endif
@@ -43,7 +44,7 @@ namespace Pipeline {
 #define DUMP_BUFFER2FILE_PREPARE()
 #endif
 
-#define DUMP_BUFFER2LOG_SIZE 10 // Dump first 10 bytes of buffer.
+#define DUMP_BUFFER2LOG_SIZE 32 // Dump first 10 bytes of buffer.
 #if DUMP_BUFFER2LOG_ENABLE
 #define DUMP_BUFFER2LOG(desc, buffer, offset) \
     OHOS::Media::Pipeline::DumpBufferToLog(desc, buffer, offset, DUMP_BUFFER2LOG_SIZE)

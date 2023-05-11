@@ -404,6 +404,7 @@ void DemuxerFilter::ActivatePushMode()
         // In push mode, ignore offset, always get data from the start of the data packer.
         return dataPacker_->GetRange(size, bufferPtr);
     };
+    MEDIA_LOG_I("DemuxerFilter Object ID: " PUBLIC_LOG_U32, reinterpret_cast<uint32_t *>(this));
     typeFinder_->Init(uri_, mediaDataSize_, checkRange_, peekRange_);
     typeFinder_->FindMediaTypeAsync([this](std::string pluginName) { MediaTypeFound(std::move(pluginName)); });
 }
