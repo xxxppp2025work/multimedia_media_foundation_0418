@@ -73,6 +73,7 @@ public:
 
     void FlushStart() override;
     void FlushEnd() override;
+    bool Reconfigure(const std::string& inPort, ReconfigureReason reason, Plugin::TagMap& params) override;
 
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
     ErrorCode SetVideoSurface(sptr<Surface> surface);

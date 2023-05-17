@@ -41,6 +41,10 @@ struct PortInfo {
 };
 enum class WorkMode { PUSH, PULL };
 
+enum class ReconfigureReason {
+    RESOLUTION_CHANGE,
+};
+
 class Port {
 public:
     Port(InfoTransfer *ownerFilter, std::string portName)
@@ -62,6 +66,8 @@ public:
                            Plugin::Meta& downstreamParams) = 0;
     virtual bool Configure(const std::shared_ptr<const Plugin::Meta>& upstreamMeta, Plugin::Meta& upstreamParams,
                            Plugin::Meta& downstreamParams) = 0;
+    virtual bool Reconfigure(ReconfigureReason reason, Plugin::Meta& params) = 0;
+
     /**
      * push data
      * @param buffer pushed buffer
@@ -94,6 +100,7 @@ public:
                    Plugin::Meta& downstreamParams) override;
     bool Configure(const std::shared_ptr<const Plugin::Meta>& upstreamMeta, Plugin::Meta& upstreamParams,
                    Plugin::Meta& downstreamParams) override;
+    bool Reconfigure(ReconfigureReason reason, Plugin::Meta& params) override;
     void PushData(const AVBufferPtr& buffer, int64_t offset) override;
     ErrorCode PullData(uint64_t offset, size_t size, AVBufferPtr& data) override;
 
@@ -116,6 +123,7 @@ public:
                    Plugin::Meta& downstreamParams) override;
     bool Configure(const std::shared_ptr<const Plugin::Meta>& upstreamMeta, Plugin::Meta& upstreamParams,
                    Plugin::Meta& downstreamParams) override;
+    bool Reconfigure(ReconfigureReason reason, Plugin::Meta& params) override;
     void PushData(const AVBufferPtr& buffer, int64_t offset) override;
     ErrorCode PullData(uint64_t offset, size_t size, AVBufferPtr& data) override;
 
@@ -142,6 +150,7 @@ public:
                    Plugin::Meta& downstreamParams) override;
     bool Configure(const std::shared_ptr<const Plugin::Meta>& upstreamMeta, Plugin::Meta& upstreamParams,
                    Plugin::Meta& downstreamParams) override;
+    bool Reconfigure(ReconfigureReason reason, Plugin::Meta& params) override;
     void PushData(const AVBufferPtr& buffer, int64_t offset) override;
     ErrorCode PullData(uint64_t offset, size_t size, AVBufferPtr& data) override;
 
@@ -165,6 +174,7 @@ public:
                    Plugin::Meta& downstreamParams) override;
     bool Configure(const std::shared_ptr<const Plugin::Meta>& upstreamMeta, Plugin::Meta& upstreamParams,
                    Plugin::Meta& downstreamParams) override;
+    bool Reconfigure(ReconfigureReason reason, Plugin::Meta& params) override;
     void PushData(const AVBufferPtr& buffer, int64_t offset) override;
     ErrorCode PullData(uint64_t offset, size_t size, AVBufferPtr& data) override;
 

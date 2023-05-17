@@ -39,6 +39,7 @@ Status CodecBufferPool::UseBuffers(OHOS::Media::BlockingQueue<std::shared_ptr<Bu
     FALSE_RETURN_V_MSG_E(ConfigBufType(bufMemType, isInput) == Status::OK, Status::ERROR_INVALID_DATA,
                          "ConfigBufType failed");
     auto count = bufQue.Size();
+    MEDIA_LOG_I("bufQue.Size(): " PUBLIC_LOG_ZU, count);
     for (uint32_t i = 0; i < count; i++) {
         auto pluginBuffer = bufQue.Pop();
         auto codecBuffer = std::make_shared<CodecBuffer>(pluginBuffer, verInfo_, isInput, bufferSize, bufMemType);

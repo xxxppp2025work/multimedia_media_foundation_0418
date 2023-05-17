@@ -56,7 +56,45 @@ int32_t HdiCodecAdapter::EventHandler(CodecCallbackType* self, OMX_EVENTTYPE eve
                 ", nData1: " PUBLIC_LOG_U32 ", nData2: " PUBLIC_LOG_U32,
                 info->appData, static_cast<int>(event), info->data1, info->data2);
     auto hdiAdapter = reinterpret_cast<HdiCodecAdapter*>(info->appData);
-    hdiAdapter->codecCmdExecutor_->OnEvent(event, info);
+    if (event == OMX_EVENTTYPE::OMX_EventPortSettingsChanged) {
+        MEDIA_LOG_I("info->data2: " PUBLIC_LOG_S, OmxIndexTypeToString(info->data2).c_str());
+        auto portIndex = info->data1;
+        if (info->data2 == OMX_IndexParamPortDefinition) {
+            // 1. 查找端口信息，比较哪些数据有差异
+            OMX_PARAM_PORTDEFINITIONTYPE portDef;
+            InitOmxParam(portDef, hdiAdapter->verInfo_);
+            portDef.nPortIndex = portIndex;
+            auto ret = HdiGetParameter(hdiAdapter->codecComp_, OMX_IndexParamPortDefinition, portDef);
+            FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, ret,
+                               "HdiGetParameter failed, ret: " PUBLIC_LOG_S, HdfStatus2String(ret).c_str());
+            MEDIA_LOG_I("EveGet-portDef.nPortIndex: " PUBLIC_LOG_U32, portDef.nPortIndex);
+            MEDIA_LOG_I("EveGet-portDef.format.video.eCompressionFormat: " PUBLIC_LOG_U32, portDef.format.video.eCompressionFormat);
+            MEDIA_LOG_I("EveGet-portDef.format.video.eColorFormat: " PUBLIC_LOG_U32, portDef.format.video.eColorFormat);
+            MEDIA_LOG_I("EveGet-portDef.format.video.nFrameHeight: " PUBLIC_LOG_U32, portDef.format.video.nFrameHeight);
+            MEDIA_LOG_I("EveGet-portDef.format.video.nSliceHeight: " PUBLIC_LOG_U32, portDef.format.video.nSliceHeight);
+            MEDIA_LOG_I("EveGet-portDef.format.video.nFrameWidth: " PUBLIC_LOG_U32, portDef.format.video.nFrameWidth);
+            MEDIA_LOG_I("EveGet-portDef.format.video.nStride: " PUBLIC_LOG_D32, portDef.format.video.nStride);
+            MEDIA_LOG_I("EveGet-portDef.format.video.xFramerate: " PUBLIC_LOG_U32, portDef.format.video.xFramerate);
+            MEDIA_LOG_I("EveGet-portDef.format.video.nBitrate: " PUBLIC_LOG_U32, portDef.format.video.nBitrate);
+
+            // 2. 关闭端口，并释放buffer
+            auto ret2 = hdiAdapter->codecComp_->SendCommand(hdiAdapter->codecComp_, OMX_CommandPortDisable, portIndex, 0, 0);
+            FALSE_LOG_MSG(ret2 == HDF_SUCCESS, "Disable port(" PUBLIC_LOG_U32 ") failed.", portIndex);
+            hdiAdapter->outBufPool_->FreeBuffers();
+
+            // 3. 重新开启端口
+            ret2 = hdiAdapter->codecComp_->SendCommand(hdiAdapter->codecComp_, OMX_CommandPortEnable, portIndex, 0, 0);
+            FALSE_LOG_MSG(ret2 == HDF_SUCCESS, "Enable port(" PUBLIC_LOG_U32 ") failed.", portIndex);
+
+            // 4. 重新 UseBuffers 并 FillAllTheOutBuffer()
+            hdiAdapter->outBufPool_->UseBuffers(*hdiAdapter->outBufQue_, MemoryType::SHARE_MEMORY, false, hdiAdapter->outBufferSize_);
+            hdiAdapter->FillAllTheOutBuffer();
+        } else {
+            MEDIA_LOG_E("info->data2 is: " PUBLIC_LOG_S, OmxIndexTypeToString(info->data2).c_str());
+        }
+    } else {
+        hdiAdapter->codecCmdExecutor_->OnEvent(event, info);
+    }
     MEDIA_LOG_D("EventHandler-callback end");
     return HDF_SUCCESS;
 }
@@ -76,7 +114,7 @@ int32_t HdiCodecAdapter::EmptyBufferDone(CodecCallbackType* self, int64_t appDat
 
 int32_t HdiCodecAdapter::FillBufferDone(CodecCallbackType* self, int64_t appData, const OmxCodecBuffer* omxBuffer)
 {
-    MEDIA_LOG_DD("FillBufferDone-callback begin, bufferId: " PUBLIC_LOG_U32 ", flag: " PUBLIC_LOG_U32
+    MEDIA_LOG_D("FillBufferDone-callback begin, bufferId: " PUBLIC_LOG_U32 ", flag: " PUBLIC_LOG_U32
                          ", pts: " PUBLIC_LOG_D64, omxBuffer->bufferId, omxBuffer->flag, omxBuffer->pts);
     auto hdiAdapter = reinterpret_cast<HdiCodecAdapter*>(appData);
     auto codecBuffer = hdiAdapter->outBufPool_->GetBuffer(omxBuffer->bufferId);
@@ -98,7 +136,7 @@ int32_t HdiCodecAdapter::FillBufferDone(CodecCallbackType* self, int64_t appData
     }
     hdiAdapter->NotifyOutputBufferDone(outputBuffer);
     (void)hdiAdapter->FillAllTheOutBuffer(); // call FillThisBuffer() again
-    MEDIA_LOG_DD("FillBufferDone-callback end, free out buffer count: " PUBLIC_LOG_U32,
+    MEDIA_LOG_D("FillBufferDone-callback end, free out buffer count: " PUBLIC_LOG_U32,
                  hdiAdapter->outBufPool_->EmptyBufferCount());
     return HDF_SUCCESS;
 }
@@ -149,6 +187,10 @@ Status HdiCodecAdapter::Init()
     codecCmdExecutor_ = std::make_shared<CodecCmdExecutor>(codecComp_, inPortIndex_);
     portConfigured_ = false;
     MEDIA_LOG_D("Init end, component Id = " PUBLIC_LOG_D32, componentId_);
+    // TEST 2130706450 33554433
+    MEDIA_LOG_I("OMX_IndexCodecExtEnableNativeBuffer: " PUBLIC_LOG_U32, OMX_IndexCodecExtEnableNativeBuffer);
+    MEDIA_LOG_I("2130706450: " PUBLIC_LOG_S, OmxIndexTypeToString(2130706450).c_str());
+    MEDIA_LOG_I("33554433: " PUBLIC_LOG_S, OmxIndexTypeToString(33554433).c_str());
     return Status::OK;
 }
 
@@ -343,6 +385,7 @@ Status HdiCodecAdapter::SetParameter(Plugin::Tag tag, const ValueType &value)
             break;
         case Tag::OUTPUT_MEMORY_TYPE:
             outputMemoryType_ = Plugin::AnyCast<MemoryType>(value);
+            MEDIA_LOG_I("outputMemoryType_: " PUBLIC_LOG_U8, outputMemoryType_);
             break;
         default:
             MEDIA_LOG_W("Ignore this tag: " PUBLIC_LOG_S, Tag2String(tag));
@@ -433,6 +476,10 @@ void HdiCodecAdapter::HandleFrame()
             FALSE_RETURN(codecBuffer != nullptr);
             inBufQue_.pop_front();
         }
+        auto memType = inputBuffer->GetMemory()->GetMemoryType();
+        MEDIA_LOG_I("memType(" PUBLIC_LOG_U8 "), inputMemoryType_(" PUBLIC_LOG_U8 ")", memType, inputMemoryType_);
+        FALSE_LOG_MSG(memType == inputMemoryType_, "memType(" PUBLIC_LOG_U8 ") != inputMemoryType_(" PUBLIC_LOG_U8 ")",
+                      memType, inputMemoryType_);
         if (inputMemoryType_ == MemoryType::VIRTUAL_ADDR) {
             FALSE_RETURN_MSG(codecBuffer->Copy(inputBuffer) == Status::OK, "Copy inBuffer into codecBuffer fail");
         } else {

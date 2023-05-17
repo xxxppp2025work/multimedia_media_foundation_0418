@@ -84,6 +84,11 @@ public:
         return false;
     }
 
+    virtual bool Reconfigure(const std::string& inPort, ReconfigureReason reason, Plugin::Meta& params)
+    {
+        return false;
+    }
+
     /**
      * push data to this filter
      *

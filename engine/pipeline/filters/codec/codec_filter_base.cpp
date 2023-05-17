@@ -268,6 +268,7 @@ bool CodecFilterBase::Configure(const std::string& inPort, const std::shared_ptr
         if (bufferSize == 0) {
             bufferSize = MAX_OUT_DECODED_DATA_SIZE_PER_FRAME;
         }
+        MEDIA_LOG_I("Get buffer size form plugin failed, filter calc value: " PUBLIC_LOG_U32, bufferSize);
     }
     std::shared_ptr<Allocator> outAllocator = GetAllocator();
     codecMode_->CreateOutBufferPool(outAllocator, bufferCnt, bufferSize, bufferMetaType_);
