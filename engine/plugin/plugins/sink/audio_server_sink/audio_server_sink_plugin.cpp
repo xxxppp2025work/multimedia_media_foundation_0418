@@ -271,12 +271,19 @@ Status AudioServerSinkPlugin::Init()
 
 void AudioServerSinkPlugin::ReleaseRender()
 {
+    MEDIA_LOG_D("ReleaseRender entered.");
     OSAL::ScopedLock lock(renderMutex_);
     if (audioRenderer_ != nullptr && audioRenderer_->GetStatus() != AudioStandard::RendererState::RENDERER_RELEASED) {
         if (!audioRenderer_->Release()) {
             MEDIA_LOG_W("release audio render failed");
             return;
+        } else {
+            MEDIA_LOG_D("audioRenderer_->Release() success.");
         }
+//        audioRenderer_.release();
+    } else {
+        MEDIA_LOG_D("audioRenderer_ != nullptr ? " PUBLIC_LOG_D32 ", audioRenderer_->GetStatus(): " PUBLIC_LOG_D32,
+                    audioRenderer_ != nullptr, audioRenderer_->GetStatus());
     }
     audioRenderer_.reset();
 }
@@ -335,6 +342,10 @@ bool AudioServerSinkPlugin::StopRender()
 {
     OSAL::ScopedLock lock(renderMutex_);
     if (audioRenderer_) {
+        if (audioRenderer_->GetStatus() == AudioStandard::RendererState::RENDERER_STOPPED) {
+            MEDIA_LOG_I("AudioRenderer is already in stopped state.");
+            return true;
+        }
         return audioRenderer_->Stop();
     }
     return true;
