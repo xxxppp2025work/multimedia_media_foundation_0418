@@ -181,6 +181,12 @@ int32_t HiPlayerImpl::SetSource(const std::shared_ptr<IMediaDataSource>& dataSrc
     return TransErrorCode(ret);
 }
 
+int32_t HiPlayerImpl::AddSubSource(const std::string &url)
+{
+    (void)url;
+    return MSERR_OK;
+}
+
 int32_t HiPlayerImpl::Prepare()
 {
     if (!(pipelineStates_ == PlayerStates::PLAYER_INITIALIZED || pipelineStates_ == PlayerStates::PLAYER_STOPPED)) {

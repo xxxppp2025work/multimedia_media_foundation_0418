@@ -57,6 +57,7 @@ public:
     // interface from PlayerInterface
     int32_t SetSource(const std::string& uri) override;
     int32_t SetSource(const std::shared_ptr<IMediaDataSource>& dataSrc) override;
+    int32_t AddSubSource(const std::string &url) override;
     int32_t Prepare() override;
     int32_t PrepareAsync() override;
     int32_t Play() override;
