@@ -37,34 +37,45 @@ The HiStreamer plug-in list is as follows:
 The structure of the repository directory is as follows:
 
 ```
-/foundation/multimedia/histreamer
-├── LICENSE                             # License file
-└── ohos.build                          # Build file
-/foundation/multimedia/histreamer      # HiStreamer media engine component business code
-├─LICENSE                              # The license file
-├─engine                               # The engine code
-│  ├─foundation                        # Basic tool classes, including OS adaptation
-│  ├─pipeline framework                # pipeline frame
-│  │  ├─core                           # pipeline core implementation
-│  │  ├─factory                        # filter factory
-│  │  └─filters                        # Several filter node implementations
-│  │      ├─codec                      # Codec node implementation
-│  │      ├─demux                      # Decapsulation node implementation
-│  │      ├─sink                       # Output node implementation
-│  │      └─source                     # Data source node implementation
-│  ├─player                            # Player package
-│  └─plugin                            # plug-in
-│     ├─common                         # The underlying type definitions on which the plug-in interface depends
-│     ├─core                           # Plug-in framework
-│     ├─interface                      # Plug-in interface
-│     └─plugins                        # Several plug-in implementations
-│         ├─minimp3_adapter            # minimp3 adapter
-│         ├─ffmpeg_adapter             # FFMPEG adaption (adaption into encapsulation and decapsulation, codec plug-in)
-│         ├─hdi_adapter                # HDI adapter (adapter to output plug-in)
-│         ├─demuxer                    # Unpack plugin
-│         ├─sink                       # Output plug-in
-│         └─source                     # Data source plug-in
-└─interface                            # Engine external interface
+/foundation/multimedia/histreamer     # HiStreamer Media Engine Component Business Code
+├─LICENSE                             # License file
+├─engine                              # Engine code
+│ ├─foundation                        # Foundation utility classes, including OS adaptation
+│ ├─include                           # Header files for engine classes, corresponding to subfolders and sibling folders
+│ │ ├─foundation                      # Header files for the "foundation" subfolder of the engine
+│ │ ├─pipeline                        # Header files for the "pipeline" subfolder of the engine
+│ │ └─plugin                          # Header files for the "plugin" subfolder of the engine
+│ │ ├─common                          # Basic type header files required for plugin interfaces
+│ │ └─interface                       # Plugin interfaces
+│ ├─pipeline                          # Pipeline framework
+│ │ ├─core                            # Core implementation of the pipeline
+│ │ ├─factory                         # Filter factory
+│ │ └─filters                         # Implementation of several filter nodes
+│ │ ├─codec                           # Codec node implementation
+│ │ ├─common                          # Basic type definitions required by filters
+│ │ ├─demux                           # Demux node implementation
+│ │ ├─muxer                           # Muxer node implementation
+│ │ ├─sink                            # Output node implementation
+│ │ └─source                          # Data source node implementation
+│ ├─plugin                            # Plugins
+│ │ ├─common                          # Basic type definitions required for plugin interfaces
+│ │ ├─core                            # Plugin framework, proxy classes for each plugin
+│ │ └─plugins                         # Implementation of several plugins
+│ │ ├─codec_adapter                   # Codec adapter
+│ │ ├─minimp3_adapter                 # Minimp3 adapter
+│ │ ├─ffmpeg_adapter                  # FFMPEG adapter (adapted as wrapper plugins for muxing, demuxing, and codec)
+│ │ ├─hdi_adapter                     # HDI adapter (adapted as output plugins)
+│ │ ├─lite_aac_decoder                # Lightweight AAC decoder plugin
+│ │ ├─demuxer                         # Demuxer plugin
+│ │ ├─sink                            # Output plugin
+│ │ └─source                          # Data source plugin
+│ └─scene                             # Playback and recording scenes
+│ │ ├─common                          # Basic type definitions for playback scenes
+│ │ ├─lite                            # Playback scene for lite devices
+│ │ ├─player                          # Playback scene
+│ │ ├─recorder                        # Recording scen
+│ │ └─standard                        # Playback scene for standard devices
+└─interface                           # Engine's external interfaces
 ```
 
 ## Repositories Involved<a name="section1158716411641"></a>
