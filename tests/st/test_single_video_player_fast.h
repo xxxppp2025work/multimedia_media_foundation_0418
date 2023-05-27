@@ -38,8 +38,8 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
                   DATA_GROUP(std::string(RESOURCE_DIR "/MP4/H264_AAC.mp4"), 1894335),
                   DATA_GROUP(std::string(RESOURCE_DIR "/../demo_resource/video/1h264_320x240_60.3gp"), 494522));
 
-    const int64_t NEXT_FRAME_TIME {8300};
-    const int64_t PREV_FRAME_TIME {4166};
+    const int64_t nextFrameTime {8300};
+    const int64_t prevFrameTime {4166};
 
     std::string FilePathToFd(std::string url, int32_t fileSize)
     {
@@ -221,7 +221,7 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
         std::this_thread::sleep_for(std::chrono::milliseconds(1000));
         ASSERT_EQ(0, player->Seek(seekPos, OHOS::Media::PlayerSeekMode::SEEK_NEXT_SYNC));
         ASSERT_EQ(0, player->GetCurrentTime(currentMS));
-        EXPECT_TRUE(CheckTimeEquality(NEXT_FRAME_TIME, currentMS));
+        EXPECT_TRUE(CheckTimeEquality(nextFrameTime, currentMS));
         ASSERT_NE(0, player->Prepare());
         ASSERT_EQ(0, player->Release());
     }
@@ -350,7 +350,7 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
         std::this_thread::sleep_for(std::chrono::milliseconds(5000));
         ASSERT_EQ(0, player->Seek(seekPos, OHOS::Media::PlayerSeekMode::SEEK_NEXT_SYNC));
         ASSERT_EQ(0, player->GetCurrentTime(currentMS));
-        EXPECT_TRUE(CheckTimeEquality(NEXT_FRAME_TIME, currentMS));
+        EXPECT_TRUE(CheckTimeEquality(nextFrameTime, currentMS));
         ASSERT_EQ(0, player->Release());
     }
 
@@ -478,7 +478,7 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
         std::this_thread::sleep_for(std::chrono::milliseconds(5000));
         ASSERT_EQ(0, player->Seek(seekPos, OHOS::Media::PlayerSeekMode::SEEK_NEXT_SYNC));
         ASSERT_EQ(0, player->GetCurrentTime(currentMS));
-        EXPECT_TRUE(CheckTimeEquality(NEXT_FRAME_TIME, currentMS));
+        EXPECT_TRUE(CheckTimeEquality(nextFrameTime, currentMS));
         ASSERT_EQ(0, player->Pause());
         ASSERT_EQ(0, player->Release());
     }
@@ -608,7 +608,7 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
         std::this_thread::sleep_for(std::chrono::milliseconds(5000));
         ASSERT_EQ(0, player->Seek(seekPos, OHOS::Media::PlayerSeekMode::SEEK_NEXT_SYNC));
         ASSERT_EQ(0, player->GetCurrentTime(currentMS));
-        EXPECT_TRUE(CheckTimeEquality(NEXT_FRAME_TIME, currentMS));
+        EXPECT_TRUE(CheckTimeEquality(nextFrameTime, currentMS));
         ASSERT_EQ(0, player->Stop());
         ASSERT_EQ(0, player->Release());
     }
@@ -750,7 +750,7 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
         std::this_thread::sleep_for(std::chrono::milliseconds(5000));
         ASSERT_EQ(0, player->Seek(seekPos, OHOS::Media::PlayerSeekMode::SEEK_NEXT_SYNC));
         ASSERT_EQ(0, player->GetCurrentTime(currentMS));
-        EXPECT_TRUE(CheckTimeEquality(NEXT_FRAME_TIME, currentMS));
+        EXPECT_TRUE(CheckTimeEquality(nextFrameTime, currentMS));
         ASSERT_EQ(0, player->Reset());
         ASSERT_EQ(0, player->Release());
     }
@@ -871,7 +871,7 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
         std::this_thread::sleep_for(std::chrono::milliseconds(3000));
         ASSERT_EQ(0, player->Seek(seekPos, OHOS::Media::PlayerSeekMode::SEEK_NEXT_SYNC));
         ASSERT_EQ(0, player->GetCurrentTime(currentMS));
-        EXPECT_TRUE(CheckTimeEquality(NEXT_FRAME_TIME, currentMS));
+        EXPECT_TRUE(CheckTimeEquality(nextFrameTime, currentMS));
         ASSERT_EQ(0, player->Release());
     }
 
@@ -937,7 +937,7 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
         ASSERT_EQ(0, player->Prepare());
         ASSERT_EQ(0, player->Seek(seekPos));
         ASSERT_EQ(0, player->GetCurrentTime(currentMS));
-        EXPECT_TRUE(CheckTimeEquality(NEXT_FRAME_TIME, currentMS));
+        EXPECT_TRUE(CheckTimeEquality(nextFrameTime, currentMS));
         ASSERT_EQ(0, player->Release());
     }
 
@@ -956,7 +956,7 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
         std::this_thread::sleep_for(std::chrono::milliseconds(3000));
         ASSERT_EQ(0, player->Seek(seekPos, OHOS::Media::PlayerSeekMode::SEEK_NEXT_SYNC));
         ASSERT_EQ(0, player->GetCurrentTime(currentMS));
-        EXPECT_TRUE(CheckTimeEquality(NEXT_FRAME_TIME, currentMS));
+        EXPECT_TRUE(CheckTimeEquality(nextFrameTime, currentMS));
         ASSERT_EQ(0, player->Release());
     }
 
@@ -976,7 +976,7 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
         ASSERT_EQ(0, player->Pause());
         ASSERT_EQ(0, player->Seek(seekPos));
         ASSERT_EQ(0, player->GetCurrentTime(currentMS));
-        EXPECT_TRUE(CheckTimeEquality(NEXT_FRAME_TIME, currentMS));
+        EXPECT_TRUE(CheckTimeEquality(nextFrameTime, currentMS));
         ASSERT_EQ(0, player->Release());
     }
 
@@ -1063,15 +1063,15 @@ FIXTURE(DataDrivenSingleVideoPlayerTestFast)
         std::this_thread::sleep_for(std::chrono::milliseconds(3000));
         ASSERT_EQ(0, player->Seek(seekPos, OHOS::Media::PlayerSeekMode::SEEK_NEXT_SYNC));
         ASSERT_EQ(0, player->GetCurrentTime(currentMS));
-        EXPECT_TRUE(CheckTimeEquality(NEXT_FRAME_TIME, currentMS));
+        EXPECT_TRUE(CheckTimeEquality(nextFrameTime, currentMS));
         seekPos = 5000;
         ASSERT_EQ(0, player->Seek(seekPos, OHOS::Media::PlayerSeekMode::SEEK_PREVIOUS_SYNC));
         ASSERT_EQ(0, player->GetCurrentTime(currentMS));
-        EXPECT_TRUE(CheckTimeEquality(PREV_FRAME_TIME, currentMS));
+        EXPECT_TRUE(CheckTimeEquality(prevFrameTime, currentMS));
         seekPos = 5000;
         ASSERT_EQ(0, player->Seek(seekPos, OHOS::Media::PlayerSeekMode::SEEK_NEXT_SYNC));
         ASSERT_EQ(0, player->GetCurrentTime(currentMS));
-        EXPECT_TRUE(CheckTimeEquality(NEXT_FRAME_TIME, currentMS));
+        EXPECT_TRUE(CheckTimeEquality(nextFrameTime, currentMS));
         ASSERT_EQ(0, player->Release());
     }
 
