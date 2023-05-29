@@ -56,7 +56,11 @@ class Meta {
 public:
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
     DEFINE_INSERT_GET_FUNC(tag == Tag::BUFFER_ALLOCATOR or tag == Tag::VIDEO_SURFACE,
-                           std::shared_ptr<SurfaceAllocator>);
+                           std::shared_ptr<SurfaceAllocator>)
+
+    Meta() {
+
+    };
 #endif
     DEFINE_INSERT_GET_FUNC(tag == Tag::SRC_INPUT_TYPE, SrcInputType);
     DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_CODEC_CONFIG, std::vector<uint8_t>);
@@ -119,6 +123,11 @@ public:
     {
         map_ = other.map_;
         return *this;
+    }
+
+    Meta(const Meta& other)
+    {
+        map_ = other.map_;
     }
 
     ValueType& operator[](const Tag &tag)
