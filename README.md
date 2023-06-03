@@ -44,26 +44,40 @@ The structure of the repository directory is as follows:
 ├─LICENSE                              # The license file
 ├─engine                               # The engine code
 │  ├─foundation                        # Basic tool classes, including OS adaptation
-│  ├─pipeline framework                # pipeline frame
+│  ├─include                           # Header files for engine classes, corresponding to subfolders and sibling folders
+│  │  ├─foundation                     # Header files for the "foundation" subfolder of the engine
+│  │  ├─pipeline                       # Header files for the "pipeline" subfolder of the engine
+│  │  └─plugin                         # Header files for the "plugin" subfolder of the engine
+│  │  	├─common                       # Basic type header files required for plugin interfaces
+│  │  	└─interface                    # Plugin interfaces
+│  ├─pipeline                          # pipeline frame
 │  │  ├─core                           # pipeline core implementation
 │  │  ├─factory                        # filter factory
 │  │  └─filters                        # Several filter node implementations
 │  │      ├─codec                      # Codec node implementation
+│  │      ├─common                     # Basic type definitions required by filters
 │  │      ├─demux                      # Decapsulation node implementation
+│  │      ├─muxer                      # Capsulation node implementation
 │  │      ├─sink                       # Output node implementation
 │  │      └─source                     # Data source node implementation
-│  ├─player                            # Player package
 │  └─plugin                            # plug-in
 │     ├─common                         # The underlying type definitions on which the plug-in interface depends
 │     ├─core                           # Plug-in framework
-│     ├─interface                      # Plug-in interface
 │     └─plugins                        # Several plug-in implementations
+│  │      ├─codec_adapter              # Codec adapter
 │         ├─minimp3_adapter            # minimp3 adapter
 │         ├─ffmpeg_adapter             # FFMPEG adaption (adaption into encapsulation and decapsulation, codec plug-in)
 │         ├─hdi_adapter                # HDI adapter (adapter to output plug-in)
+│  │      ├─lite_aac_decoder           # Lite AAC decoder plugin
 │         ├─demuxer                    # Unpack plugin
 │         ├─sink                       # Output plug-in
 │         └─source                     # Data source plug-in
+│  └─scene                             # Playback and recording scenes
+│  │  ├─common                         # Basic type definitions for playback scenes
+│  │  ├─lite                           # Playback scene for lite devices
+│  │  ├─player                         # Playback scene
+│  │  ├─recorder                       # Recording scene
+│  │  └─standard                       # Playback scene for standard devices
 └─interface                            # Engine external interface
 ```
 
