@@ -18,6 +18,8 @@
 #include "pipeline/filters/codec/audio_decoder/audio_decoder_filter.h"
 #include "foundation/log.h"
 #include "foundation/osal/utils/util.h"
+#include "foundation/utils/dump_buffer.h"
+#include "foundation/utils/media_utils.h"
 #include "foundation/utils/steady_clock.h"
 #include "pipeline/factory/filter_factory.h"
 #include "pipeline/filters/codec/codec_filter_factory.h"
@@ -136,7 +138,7 @@ uint32_t AudioDecoderFilter::CalculateBufferSize(const std::shared_ptr<const Plu
     Plugin::AudioSampleFormat format;
     FALSE_RETURN_V(meta->Get<Plugin::Tag::AUDIO_SAMPLE_FORMAT>(format), 0);
 
-    return Pipeline::GetBytesPerSample(format) * samplesPerFrame * channels;
+    return CalculateAudioBufferSize(samplesPerFrame, channels, format);
 }
 
 std::vector<Capability::Key> AudioDecoderFilter::GetRequiredOutCapKeys()

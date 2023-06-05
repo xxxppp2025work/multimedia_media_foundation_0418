@@ -17,6 +17,7 @@
 
 #include "pipeline/filters/codec/codec_filter_base.h"
 #include "foundation/cpp_ext/memory_ext.h"
+#include "foundation/utils/media_utils.h"
 #include "foundation/utils/steady_clock.h"
 #include "pipeline/filters/common/plugin_settings.h"
 #include "plugin/common/plugin_attr_desc.h"
@@ -147,16 +148,6 @@ std::shared_ptr<Allocator> CodecFilterBase::GetAllocator()
 uint32_t CodecFilterBase::GetOutBufferPoolSize()
 {
     return DEFAULT_OUT_BUFFER_POOL_SIZE;
-}
-
-uint32_t CodecFilterBase::CalculateBufferSize(const std::shared_ptr<const Plugin::Meta>& meta)
-{
-    return 0;
-}
-
-Plugin::Meta CodecFilterBase::GetNegotiateParams(const Plugin::Meta& upstreamParams)
-{
-    return upstreamParams;
 }
 
 bool CodecFilterBase::CheckRequiredOutCapKeys(const Capability& capability)

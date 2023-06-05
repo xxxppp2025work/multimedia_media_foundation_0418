@@ -22,6 +22,8 @@
 #include "foundation/log.h"
 #include "foundation/osal/utils/util.h"
 #include "foundation/utils/constants.h"
+#include "foundation/utils/dump_buffer.h"
+#include "foundation/utils/media_utils.h"
 #include "foundation/utils/steady_clock.h"
 #include "pipeline/factory/filter_factory.h"
 #include "pipeline/filters/codec/codec_filter_factory.h"
@@ -32,8 +34,6 @@
 namespace {
 const uint32_t DEFAULT_IN_BUFFER_POOL_SIZE = 8;
 const uint32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 8;
-const float VIDEO_PIX_DEPTH = 1.5;
-const uint32_t VIDEO_ALIGN_SIZE = 16;
 }
 
 namespace OHOS {
@@ -130,35 +130,16 @@ uint32_t VideoDecoderFilter::GetOutBufferPoolSize()
 
 uint32_t VideoDecoderFilter::CalculateBufferSize(const std::shared_ptr<const Plugin::Meta>& meta)
 {
-    uint32_t bufferSize = 0;
     uint32_t vdecWidth;
-    uint32_t vdecHeight;
-    Plugin::VideoPixelFormat vdecFormat;
-
     FALSE_RETURN_V(meta->Get<Plugin::Tag::VIDEO_WIDTH>(vdecWidth), 0);
+
+    uint32_t vdecHeight;
     FALSE_RETURN_V(meta->Get<Plugin::Tag::VIDEO_HEIGHT>(vdecHeight), 0);
+
+    Plugin::VideoPixelFormat vdecFormat;
     FALSE_RETURN_V(meta->Get<Plugin::Tag::VIDEO_PIXEL_FORMAT>(vdecFormat), 0);
 
-    // YUV420: size = stride * height * 1.5
-    uint32_t stride = Plugin::AlignUp(vdecWidth, VIDEO_ALIGN_SIZE);
-    if (vdecFormat == Plugin::VideoPixelFormat::YUV420P ||
-        vdecFormat == Plugin::VideoPixelFormat::NV21 ||
-        vdecFormat == Plugin::VideoPixelFormat::NV12) {
-        bufferSize = static_cast<uint32_t>(Plugin::AlignUp(stride, VIDEO_ALIGN_SIZE) *
-                                           Plugin::AlignUp(vdecHeight, VIDEO_ALIGN_SIZE) * VIDEO_PIX_DEPTH);
-        MEDIA_LOG_D("YUV output buffer size: " PUBLIC_LOG_U32, bufferSize);
-    } else if (vdecFormat == Plugin::VideoPixelFormat::RGBA ||
-               vdecFormat == Plugin::VideoPixelFormat::ARGB ||
-               vdecFormat == Plugin::VideoPixelFormat::ABGR ||
-               vdecFormat == Plugin::VideoPixelFormat::BGRA) {
-        bufferSize = static_cast<uint32_t>(Plugin::AlignUp(stride, VIDEO_ALIGN_SIZE) *
-                                            Plugin::AlignUp(vdecHeight, VIDEO_ALIGN_SIZE) * 4); // 4: 32bit
-        MEDIA_LOG_D("RGBA output buffer size: " PUBLIC_LOG_U32, bufferSize);
-    } else {
-        // need to check video sink support and calc buffer size
-        MEDIA_LOG_E("Unsupported video pixel format: " PUBLIC_LOG_U32, vdecFormat);
-    }
-    return bufferSize;
+    return CalculateVideoBufferSize(vdecWidth, vdecHeight, vdecFormat);
 }
 
 Plugin::Meta VideoDecoderFilter::GetNegotiateParams(const Plugin::Meta& upstreamParams)

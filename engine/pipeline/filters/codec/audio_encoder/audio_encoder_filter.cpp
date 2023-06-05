@@ -20,6 +20,7 @@
 #include "pipeline/filters/codec/audio_encoder/audio_encoder_filter.h"
 #include "foundation/cpp_ext/memory_ext.h"
 #include "foundation/osal/utils/util.h"
+#include "foundation/utils/media_utils.h"
 #include "foundation/utils/steady_clock.h"
 #include "pipeline/factory/filter_factory.h"
 
@@ -130,7 +131,7 @@ uint32_t AudioEncoderFilter::CalculateBufferSize(const std::shared_ptr<const Plu
     FALSE_RETURN_V(meta->Get<Plugin::Tag::AUDIO_CHANNELS>(channels), 0);
     Plugin::AudioSampleFormat format;
     FALSE_RETURN_V(meta->Get<Plugin::Tag::AUDIO_SAMPLE_FORMAT>(format), 0);
-    return GetBytesPerSample(format) * samplesPerFrame * channels;
+    return CalculateAudioBufferSize(samplesPerFrame, channels, format);
 }
 
 bool AudioEncoderFilter::Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta,

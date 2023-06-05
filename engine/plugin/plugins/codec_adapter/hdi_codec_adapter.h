@@ -71,6 +71,8 @@ private:
     Status ChangeState(OMX_STATETYPE state);
     Status WaitForState(OMX_STATETYPE state);
 
+    size_t CalcInBufQueSize();
+
     CodecComponentType* codecComp_ {nullptr};
     CodecCallbackType* codecCallback_ {nullptr};
     std::string componentName_ {};

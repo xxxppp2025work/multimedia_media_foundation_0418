@@ -18,6 +18,8 @@
 #include <tuple>
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/common/plugin_source_tags.h"
+#include "plugin/common/plugin_tags.h"
+#include "plugin/common/plugin_types.h"
 #include "plugin/common/plugin_video_tags.h"
 
 namespace OHOS {
