@@ -35,7 +35,7 @@ enum struct FilterType : uint8_t {
     VIDEO_SINK,
     OUTPUT_SINK,
     AV_INPUT,
-    AV_OUTPUT
+    AV_OUTPUT,
 };
 } // namespace Pipeline
 } // namespace Media
