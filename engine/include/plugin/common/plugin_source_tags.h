@@ -34,6 +34,11 @@ enum struct SrcInputType : uint32_t {
     VID_SURFACE_YUV, ///< Video source input type of YUV video data
     VID_SURFACE_RGB, ///< Video source input type of RGB video data
     VID_SURFACE_ES,  ///< Video source input type of Raw encoded data
+    D_MIC,
+    D_SPEAKER,
+    D_CAMERA,
+    D_SCREEN,
+    D_SOFTBUS,
 };
 } // namespace Plugin
 } // namespace Media
