@@ -387,50 +387,6 @@ std::vector<std::shared_ptr<Plugin::PluginInfo>> FindAvailablePluginsByOutputMim
     }
     return rets;
 }
-//uint8_t GetBytesPerSample(Plugin::AudioSampleFormat fmt)
-//{
-//    uint8_t bytesPerSample = 0;
-//    switch (fmt) {
-//        case Plugin::AudioSampleFormat::S64:
-//        case Plugin::AudioSampleFormat::S64P:
-//        case Plugin::AudioSampleFormat::U64:
-//        case Plugin::AudioSampleFormat::U64P:
-//        case Plugin::AudioSampleFormat::F64:
-//        case Plugin::AudioSampleFormat::F64P:
-//            bytesPerSample = 8; // 8 bytes
-//            break;
-//        case Plugin::AudioSampleFormat::F32:
-//        case Plugin::AudioSampleFormat::F32P:
-//        case Plugin::AudioSampleFormat::S32:
-//        case Plugin::AudioSampleFormat::S32P:
-//        case Plugin::AudioSampleFormat::U32:
-//        case Plugin::AudioSampleFormat::U32P:
-//            bytesPerSample = 4; // 4 bytes
-//            break;
-//        case Plugin::AudioSampleFormat::S24:
-//        case Plugin::AudioSampleFormat::S24P:
-//        case Plugin::AudioSampleFormat::U24:
-//        case Plugin::AudioSampleFormat::U24P:
-//            bytesPerSample = 3; // 3 bytes
-//            break;
-//        case Plugin::AudioSampleFormat::S16:
-//        case Plugin::AudioSampleFormat::S16P:
-//        case Plugin::AudioSampleFormat::U16:
-//        case Plugin::AudioSampleFormat::U16P:
-//            bytesPerSample = 2; // 2 bytes
-//            break;
-//        case Plugin::AudioSampleFormat::S8:
-//        case Plugin::AudioSampleFormat::S8P:
-//        case Plugin::AudioSampleFormat::U8:
-//        case Plugin::AudioSampleFormat::U8P:
-//            bytesPerSample = 1; // 1 bytes
-//            break;
-//        default:
-//            bytesPerSample = 0;
-//            break;
-//    }
-//    return bytesPerSample;
-//}
 
 std::string Capability2String(const Capability& capability)
 {

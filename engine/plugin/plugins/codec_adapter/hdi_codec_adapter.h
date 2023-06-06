@@ -71,7 +71,7 @@ private:
     Status ChangeState(OMX_STATETYPE state);
     Status WaitForState(OMX_STATETYPE state);
 
-    size_t CalcInBufQueSize();
+    size_t CalculateMaxInBufQueSize();
 
     CodecComponentType* codecComp_ {nullptr};
     CodecCallbackType* codecCallback_ {nullptr};
@@ -118,6 +118,8 @@ private:
     std::shared_ptr<CodecCmdExecutor> codecCmdExecutor_{};
     OMX_STATETYPE curState_ {OMX_StateInvalid};
     OMX_STATETYPE targetState_ {OMX_StateInvalid};
+
+    std::atomic<size_t> maxInBufQueSize_ {0};
 };
 } // namespace CodecAdapter
 } // namespace Plugin

@@ -64,15 +64,9 @@ public:
 protected:
     virtual uint32_t GetOutBufferPoolSize();
 
-    virtual uint32_t CalculateBufferSize(const std::shared_ptr<const Plugin::Meta>& meta)
-    {
-        return 0;
-    }
+    virtual uint32_t CalculateBufferSize(const std::shared_ptr<const Plugin::Meta>& meta);
 
-    virtual Plugin::Meta GetNegotiateParams(const Plugin::Meta& upstreamParams)
-    {
-        return upstreamParams;
-    }
+    virtual Plugin::Meta GetNegotiateParams(const Plugin::Meta& upstreamParams);
 
     bool CheckRequiredOutCapKeys(const Capability& capability);
 

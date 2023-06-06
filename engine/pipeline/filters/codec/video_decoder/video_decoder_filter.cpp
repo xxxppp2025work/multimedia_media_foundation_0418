@@ -22,7 +22,6 @@
 #include "foundation/log.h"
 #include "foundation/osal/utils/util.h"
 #include "foundation/utils/constants.h"
-#include "foundation/utils/dump_buffer.h"
 #include "foundation/utils/media_utils.h"
 #include "foundation/utils/steady_clock.h"
 #include "pipeline/factory/filter_factory.h"

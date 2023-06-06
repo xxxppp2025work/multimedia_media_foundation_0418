@@ -1112,7 +1112,7 @@ void HiPlayerImpl::HandlePluginEvent(const Event& event)
             }
             break;
         }
-        case Plugin::PluginEventType::ERROR_BUFFER_QUEUE_IS_FULL:
+        case Plugin::PluginEventType::BUFFER_QUEUE_IS_FULL:
         case Plugin::PluginEventType::BELOW_LOW_WATERLINE:
         case Plugin::PluginEventType::ABOVE_LOW_WATERLINE:
         default:

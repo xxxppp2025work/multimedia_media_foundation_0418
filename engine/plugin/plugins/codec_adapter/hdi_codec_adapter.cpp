@@ -50,7 +50,7 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace CodecAdapter {
-constexpr uint32_t TOTAL_SIZE_OF_ALL_INPUT_BUFFERS = 500*1024*1024;
+constexpr uint32_t MAX_SIZE_OF_ALL_INPUT_BUFFERS = 500*1024*1024;
 
 // hdi adapter callback
 int32_t HdiCodecAdapter::EventHandler(CodecCallbackType* self, OMX_EVENTTYPE event, EventInfo* info)
@@ -268,6 +268,7 @@ Status HdiCodecAdapter::Start()
         MEDIA_LOG_E("Fill all buffer error");
         return Status::ERROR_UNKNOWN;
     }
+    maxInBufQueSize_ = CalculateMaxInBufQueSize();
     MEDIA_LOG_D("start end");
     return Status::OK;
 }
@@ -416,11 +417,12 @@ Status HdiCodecAdapter::QueueInputBuffer(const std::shared_ptr<Buffer>& inputBuf
     }
     {
         OSAL::ScopedLock l(lockInputBuffers_);
-        if (inBufQue_.size() >= CalcInBufQueSize()) {
+        if (inBufQue_.size() >= maxInBufQueSize_) {
             inBufQue_.pop_front();
             inBufQue_.push_back(inputBuffer);
-            callback_->OnEvent(PluginEvent{PluginEventType::ERROR_BUFFER_QUEUE_IS_FULL, 0, "Buffer queue is full"});
-            MEDIA_LOG_D("Max inBufQue size: " PUBLIC_LOG_ZU, inBufQue_.size());
+            callback_->OnEvent(PluginEvent{PluginEventType::BUFFER_QUEUE_IS_FULL, 0, "Buffer queue is full"});
+            MEDIA_LOG_E("Reach max input buffer queue size: " PUBLIC_LOG_ZU ", drop the oldest frame.",
+                        maxInBufQueSize_.load());
             return Status::OK;
         }
         inBufQue_.push_back(inputBuffer);
@@ -591,9 +593,9 @@ Status HdiCodecAdapter::WaitForState(OMX_STATETYPE state)
     return Status::OK;
 }
 
-size_t HdiCodecAdapter::CalcInBufQueSize()
+size_t HdiCodecAdapter::CalculateMaxInBufQueSize()
 {
-    return TOTAL_SIZE_OF_ALL_INPUT_BUFFERS / CalculateVideoBufferSize(width_, height_, pixelFormat_);
+    return MAX_SIZE_OF_ALL_INPUT_BUFFERS / CalculateVideoBufferSize(width_, height_, pixelFormat_);
 }
 } // namespace CodecAdapter
 } // namespace Plugin

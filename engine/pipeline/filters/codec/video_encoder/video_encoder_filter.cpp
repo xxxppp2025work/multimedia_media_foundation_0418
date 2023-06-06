@@ -261,7 +261,7 @@ ErrorCode VideoEncoderFilter::AllocateOutputBuffers()
     outBufPool_ = std::make_shared<BufferPool<AVBuffer>>(bufferCnt);
     uint32_t bufferSize = 0;
     if (GetPluginParameterLocked(Tag::REQUIRED_OUT_BUFFER_SIZE, bufferSize) != ErrorCode::SUCCESS) {
-        bufferSize = CalculateVideoBufferSize(vencFormat_.width, vencFormat_.height, vencFormat_.format);
+        bufferSize = CalculateBufferSize(nullptr);
     }
     auto outAllocator = plugin_->GetAllocator(); // zero copy need change to use sink allocator
     if (outAllocator == nullptr) {
