@@ -49,6 +49,7 @@ public:
         }
         auto available = tail_ - head_;
         while (waitTimes > 0 && available == 0) {
+            MEDIA_LOG_I("ReadBuffer wait , waitTimes is " PUBLIC_LOG_U64, waitTimes);
             writeCondition_.Wait(lck);
             if (!isActive_) {
                 return 0;
@@ -67,6 +68,8 @@ public:
         }
         head_ += available;
         mediaOffset_ += available;
+        MEDIA_LOG_I("ReadBuffer finish available is " PUBLIC_LOG_ZU ", mediaOffset_ " PUBLIC_LOG_U64, available,
+                    mediaOffset_);
         writeCondition_.NotifyOne();
         return available;
     }
@@ -78,6 +81,7 @@ public:
             return false;
         }
         while (writeSize + tail_ > head_ + bufferSize_) {
+            MEDIA_LOG_I("WriteBuffer wait writeSize is " PUBLIC_LOG_U64, writeSize);
             writeCondition_.Wait(lck);
             if (!isActive_) {
                 return false;
@@ -93,8 +97,12 @@ public:
         }
         tail_ += writeSize;
         if (head_ == 0) {
+            MEDIA_LOG_I("WriteBuffer head is 0 write mediaoffset is " PUBLIC_LOG_U64,
+                        mediaOffset_);
             mediaOffset_ = mediaOffset;
         }
+        MEDIA_LOG_I("WriteBuffer head is not 0 mediaoffset is " PUBLIC_LOG_U64,
+                    mediaOffset_);
         writeCondition_.NotifyOne();
         return true;
     }
@@ -122,6 +130,7 @@ public:
         OSAL::ScopedLock lck(writeMutex_);
         head_ = 0;
         tail_ = 0;
+        mediaOffset_ = 0;
         writeCondition_.NotifyOne();
     }
 
