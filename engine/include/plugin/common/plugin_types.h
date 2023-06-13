@@ -120,6 +120,8 @@ enum struct PluginType : int32_t {
     VIDEO_SINK,        ///< reference VideoSinkPlugin
     MUXER,             ///< reference MuxerPlugin
     OUTPUT_SINK,       ///< reference OutputSinkPlugin
+    AVTRANS_INPUT,
+    AVTRANS_OUTPUT,
 };
 
 /*

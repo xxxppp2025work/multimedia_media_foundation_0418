@@ -40,6 +40,8 @@ static std::map<PluginType, int> g_apiVersionMap = {
     {PluginType::VIDEO_SINK,  VIDEO_SINK_API_VERSION},
     {PluginType::MUXER,       MUXER_API_VERSION},
     {PluginType::OUTPUT_SINK, OUTPUT_SINK_API_VERSION},
+    {PluginType::AVTRANS_INPUT, SOURCE_API_VERSION},
+    {PluginType::AVTRANS_OUTPUT, SOURCE_API_VERSION},
 };
 
 static std::string g_libFileHead = "libhistreamer_plugin_";
