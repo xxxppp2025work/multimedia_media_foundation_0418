@@ -51,6 +51,11 @@ public:
 
     void RegisterPlugins();
 
+    template<class T>
+    void RegisterGenericPlugin(GenericPluginDef<T> definition) {
+        genericPluginRegister_->AddPlugin(definition);
+    }
+
 private:
     void RegisterStaticPlugins();
     void RegisterDynamicPlugins();
@@ -125,6 +130,7 @@ private:
         std::map<std::string, std::shared_ptr<PluginRegInfo>>::iterator& info);
     std::shared_ptr<RegisterData> registerData_ = std::make_shared<RegisterData>();
     std::vector<std::shared_ptr<PluginLoader>> registeredLoaders_;
+    std::shared_ptr<RegisterImpl> genericPluginRegister_ = std::make_shared<RegisterImpl>(registerData_);
 };
 } // namespace Plugin
 } // namespace Media

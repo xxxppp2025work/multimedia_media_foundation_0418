@@ -52,15 +52,15 @@ struct GenericPluginDef : public PluginDefBase {
 template <typename T>
 class AutoRegisterPlugin {
 public:
-    explicit AutoRegisterPlugin(const std::string& name) {
-        PluginManager::Instance().RegisterPlugin(name);
+    explicit AutoRegisterPlugin(GenericPluginDef definition) {
+        PluginManager::Instance().RegisterPlugin(definition);
     }
 
     ~AutoRegisterPlugin() = default;
 };
 
 // 选插件的逻辑全部用 name + Caps
-#define REGISTER_GENERIC_PLUGIN(name, pluginClass, registerFunc, unregisterFunc, interfaceVersion)
+AutoRegisterPlugin<AvTranInputPlugin> name_(GenericPluginDef{"name", creator,  version});
 
 } // namespace Plugin
 } // namespace Media

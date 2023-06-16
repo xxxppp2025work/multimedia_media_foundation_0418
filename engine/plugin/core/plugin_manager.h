@@ -43,6 +43,11 @@ public:
         return impl;
     }
 
+    template<class T>
+    void RegisterPlugin(GenericPluginDef<T> definition) {
+        pluginRegister_->RegisterGenericPlugin(definition);
+    }
+
     std::vector<std::string> ListPlugins(PluginType pluginType, CodecMode preferredCodecMode = CodecMode::HARDWARE);
 
     std::shared_ptr<PluginInfo> GetPluginInfo(PluginType type, const std::string& name);
