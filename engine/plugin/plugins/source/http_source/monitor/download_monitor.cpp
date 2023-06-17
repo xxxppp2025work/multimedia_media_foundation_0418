@@ -22,7 +22,7 @@ namespace Media {
 namespace Plugin {
 namespace HttpPlugin {
 namespace {
-    constexpr int RETRY_TIMES_TO_REPORT_ERROR = 5;
+    constexpr int RETRY_TIMES_TO_REPORT_ERROR = 2;
 }
 DownloadMonitor::DownloadMonitor(std::shared_ptr<MediaDownloader> downloader) noexcept
     : downloader_(std::move(downloader))
@@ -39,12 +39,14 @@ DownloadMonitor::DownloadMonitor(std::shared_ptr<MediaDownloader> downloader) no
 
 void DownloadMonitor::HttpMonitorLoop()
 {
+    MEDIA_LOG_I("HttpMonitorLoop start");
     if (isPlaying_) {
         time_t nowTime;
         time(&nowTime);
         if ((lastReadTime_ != 0) && (nowTime - lastReadTime_ >= 60)) {  // 60
-            MEDIA_LOG_D("HttpMonitorLoop : too long without reading data, paused");
+            MEDIA_LOG_I("HttpMonitorLoop : too long without reading data, paused");
             Pause();
+            MEDIA_LOG_I("kaaryachen too long without reading data end");
         }
     }
     RetryRequest task;
@@ -55,10 +57,12 @@ void DownloadMonitor::HttpMonitorLoop()
             retryTasks_.pop_front();
         }
     }
+    MEDIA_LOG_I("function start");
     if (task.request && task.function) {
         task.function();
     }
     OSAL::SleepFor(50); // 50
+    MEDIA_LOG_I("HttpMonitorLoop end");
 }
 
 bool DownloadMonitor::Open(const std::string& url)
@@ -142,11 +146,12 @@ bool DownloadMonitor::NeedRetry(const std::shared_ptr<DownloadRequest>& request)
     auto clientError = request->GetClientError();
     auto serverError = request->GetServerError();
     auto retryTimes = request->GetRetryTimes();
+    MEDIA_LOG_I("NeedRetry: clientError = " PUBLIC_LOG_D32 ", serverError = " PUBLIC_LOG_D32
+                        ", retryTimes = " PUBLIC_LOG_D32, clientError, serverError, retryTimes);
     if ((clientError != NetworkClientErrorCode::ERROR_OK && clientError != NetworkClientErrorCode::ERROR_NOT_RETRY)
         || serverError != 0) {
-        MEDIA_LOG_I("NeedRetry: clientError = " PUBLIC_LOG_D32 ", serverError = " PUBLIC_LOG_D32
-            ", retryTimes = " PUBLIC_LOG_D32, clientError, serverError, retryTimes);
         if (retryTimes > RETRY_TIMES_TO_REPORT_ERROR) { // Report error to upper layer
+            MEDIA_LOG_I("kaaryachen NeedRetry: GetStartedStatus = " PUBLIC_LOG_D32, downloader_->GetStartedStatus());
             if (clientError != NetworkClientErrorCode::ERROR_OK) {
                 MEDIA_LOG_I("Send http client error, code " PUBLIC_LOG_D32, static_cast<int32_t>(clientError));
                 callback_->OnEvent({PluginEventType::CLIENT_ERROR, {clientError}, "http"});
@@ -155,12 +160,15 @@ bool DownloadMonitor::NeedRetry(const std::shared_ptr<DownloadRequest>& request)
                 MEDIA_LOG_I("Send http server error, code " PUBLIC_LOG_D32, serverError);
                 callback_->OnEvent({PluginEventType::SERVER_ERROR, {serverError}, "http"});
             }
-            if (!downloader_->GetStartedStatus()) {
-                task_->Stop();
+            MEDIA_LOG_I("kaaryachen NeedRetry: GetStartedStatus = " PUBLIC_LOG_D32, downloader_->GetStartedStatus());
+            //if (!downloader_->GetStartedStatus()) {
+                MEDIA_LOG_I("kaaryachen start to Stop");
+                task_->StopAsync();
                 // The current thread is the downloader thread, Therefore, the thread must be stopped asynchronously.
+                MEDIA_LOG_I("kaaryachen start to Close");
                 downloader_->Close(true);
                 return false;
-            }
+            //}
         }
         return true;
     }

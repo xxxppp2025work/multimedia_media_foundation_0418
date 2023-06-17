@@ -178,7 +178,7 @@ std::shared_ptr<Allocator> HttpSourcePlugin::GetAllocator()
 
 Status HttpSourcePlugin::Read(std::shared_ptr<Buffer>& buffer, size_t expectedLen)
 {
-    MEDIA_LOG_D("Read in");
+    MEDIA_LOG_I("Read in");
     OSAL::ScopedLock lock(mutex_);
     FALSE_RETURN_V(downloader_ != nullptr, Status::ERROR_NULL_POINTER);
 
