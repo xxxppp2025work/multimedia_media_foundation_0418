@@ -24,7 +24,7 @@ namespace OSAL {
 Task::Task(std::string name, ThreadPriority priority)
     : name_(std::move(name)), priority_(priority), runningState_(RunningState::STOPPED)
 {
-    MEDIA_LOG_D("task " PUBLIC_LOG_S " ctor called", name_.c_str());
+    MEDIA_LOG_I("task1 " PUBLIC_LOG_S " ctor called", name_.c_str());
     loop_ = CppExt::make_unique<OSAL::Thread>(priority);
     loop_->SetName(name_);
 }
@@ -32,13 +32,13 @@ Task::Task(std::string name, ThreadPriority priority)
 Task::Task(std::string name, std::function<void()> handler, ThreadPriority priority)
     : Task(std::move(name), priority)
 {
-    MEDIA_LOG_D("task " PUBLIC_LOG_S " ctor called", name_.c_str());
+    MEDIA_LOG_I("task2 " PUBLIC_LOG_S " ctor called", name_.c_str());
     handler_ = std::move(handler);
 }
 
 Task::~Task()
 {
-    MEDIA_LOG_D("task " PUBLIC_LOG_S " dtor called", name_.c_str());
+    MEDIA_LOG_I("task3 " PUBLIC_LOG_S " dtor called", name_.c_str());
     runningState_ = RunningState::STOPPED;
     syncCond_.NotifyAll();
 }
@@ -47,16 +47,19 @@ void Task::Start()
 {
 #ifndef START_FAKE_TASK
     OSAL::ScopedLock lock(stateMutex_);
+    MEDIA_LOG_I("Start 0");
     runningState_ = RunningState::STARTED;
     if (!loop_) { // thread not exist
+        MEDIA_LOG_I("Start 1");
         loop_ = CppExt::make_unique<OSAL::Thread>(priority_);
     }
     if (!loop_->HasThread() && !loop_->CreateThread([this] { Run(); })) {
-        MEDIA_LOG_E("task " PUBLIC_LOG_S " create failed", name_.c_str());
+        MEDIA_LOG_I("task " PUBLIC_LOG_S " create failed", name_.c_str());
     } else {
+        MEDIA_LOG_I("Start 2");
         syncCond_.NotifyAll();
     }
-    MEDIA_LOG_D("task " PUBLIC_LOG_S " start called", name_.c_str());
+    MEDIA_LOG_I("task " PUBLIC_LOG_S " start called", name_.c_str());
 #endif
 }
 
@@ -87,10 +90,11 @@ void Task::StopAsync()
 
 void Task::Pause()
 {
-    MEDIA_LOG_D("task " PUBLIC_LOG_S " Pause called", name_.c_str());
+    MEDIA_LOG_I("task " PUBLIC_LOG_S " Pause called", name_.c_str());
     OSAL::ScopedLock lock(stateMutex_);
     switch (runningState_.load()) {
         case RunningState::STARTED: {
+            MEDIA_LOG_I("task Pause called 1");
             runningState_ = RunningState::PAUSING;
             syncCond_.Wait(lock, [this] {
                 return runningState_.load() == RunningState::PAUSED || runningState_.load() == RunningState::STOPPED;
@@ -98,22 +102,24 @@ void Task::Pause()
             break;
         }
         case RunningState::STOPPING: {
+            MEDIA_LOG_I("task Pause called 2");
             syncCond_.Wait(lock, [this] { return runningState_.load() == RunningState::STOPPED; });
             break;
         }
         case RunningState::PAUSING: {
+            MEDIA_LOG_I("task Pause called 3");
             syncCond_.Wait(lock, [this] { return runningState_.load() == RunningState::PAUSED; });
             break;
         }
         default:
             break;
     }
-    MEDIA_LOG_D("task " PUBLIC_LOG_S " Pause done.", name_.c_str());
+    MEDIA_LOG_I("task " PUBLIC_LOG_S " Pause done.", name_.c_str());
 }
 
 void Task::PauseAsync()
 {
-    MEDIA_LOG_D("task " PUBLIC_LOG_S " PauseAsync called", name_.c_str());
+    MEDIA_LOG_I("task " PUBLIC_LOG_S " PauseAsync called", name_.c_str());
     OSAL::ScopedLock lock(stateMutex_);
     if (runningState_.load() == RunningState::STARTED) {
         runningState_ = RunningState::PAUSING;
@@ -134,19 +140,22 @@ void Task::DoTask()
 void Task::Run()
 {
     for (;;) {
-        MEDIA_LOG_DD("task " PUBLIC_LOG_S " is running on state : " PUBLIC_LOG_D32,
-                     name_.c_str(), runningState_.load());
         if (runningState_.load() == RunningState::STARTED) {
+            MEDIA_LOG_I("task " PUBLIC_LOG_S " handler_ start", name_.c_str());
             handler_();
         }
+        MEDIA_LOG_I("task " PUBLIC_LOG_S " WaitFor lock", name_.c_str());
         OSAL::ScopedLock lock(stateMutex_);
         if (runningState_.load() == RunningState::PAUSING || runningState_.load() == RunningState::PAUSED) {
             runningState_ = RunningState::PAUSED;
             syncCond_.NotifyAll();
             constexpr int timeoutMs = 500;
+            MEDIA_LOG_I("task " PUBLIC_LOG_S " WaitFor start", name_.c_str());
             syncCond_.WaitFor(lock, timeoutMs, [this] { return runningState_.load() != RunningState::PAUSED; });
+            MEDIA_LOG_I("task " PUBLIC_LOG_S " WaitFor end", name_.c_str());
         }
         if (runningState_.load() == RunningState::STOPPING || runningState_.load() == RunningState::STOPPED) {
+            MEDIA_LOG_I("task " PUBLIC_LOG_S " start stopped", name_.c_str());
             runningState_ = RunningState::STOPPED;
             syncCond_.NotifyAll();
             break;

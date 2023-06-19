@@ -13,9 +13,12 @@
  * limitations under the License.
  */
 #define HST_LOG_TAG "Downloader"
+#define DUMP_BUFFER2FILE_ENABLE 1
+#define DUMP_BUFFER2LOG_ENABLE 1
 
 #include "downloader.h"
 #include <algorithm>
+#include <foundation/utils/dump_buffer.h>
 
 #include "foundation/log.h"
 #include "http_curl_client.h"
@@ -94,12 +97,13 @@ void DownloadRequest::Close()
 
 void DownloadRequest::WaitHeaderUpdated() const
 {
+    MEDIA_LOG_I("isHeaderUpdated1 " PUBLIC_LOG_D32, isHeaderUpdated);
     size_t times = 0;
     while (!isHeaderUpdated && times < RETRY_TIMES) { // Wait Header(fileContentLen etc.) updated
         OSAL::SleepFor(SLEEP_TIME);
         times++;
     }
-    MEDIA_LOG_D("isHeaderUpdated " PUBLIC_LOG_D32 ", times " PUBLIC_LOG_ZU, isHeaderUpdated, times);
+    MEDIA_LOG_I("isHeaderUpdated2 " PUBLIC_LOG_D32 ", times " PUBLIC_LOG_ZU, isHeaderUpdated, times);
 }
 
 Downloader::Downloader(std::string name) noexcept : name_(std::move(name))
@@ -166,6 +170,7 @@ bool Downloader::Seek(int64_t offset)
 {
     MEDIA_LOG_I("Begin");
     if (offset >= 0 && offset < static_cast<int64_t>(currentRequest_->GetFileContentLength())) {
+        MEDIA_LOG_I("Seek startPos_: " PUBLIC_LOG_D32, offset);
         currentRequest_->startPos_ = offset;
         currentRequest_->firstPos_ = offset;
     }
@@ -215,9 +220,11 @@ bool Downloader::BeginDownload()
 
 void Downloader::HttpDownloadLoop()
 {
+    MEDIA_LOG_I("HttpDownloadLoop shouldStartNextRequest = " PUBLIC_LOG_D32,shouldStartNextRequest);
     if (shouldStartNextRequest) {
         currentRequest_ = requestQue_->Pop(); // 1000);
         if (!currentRequest_) {
+            MEDIA_LOG_I("HttpDownloadLoop currentRequest_ is null");
             return;
         }
         BeginDownload();
@@ -230,10 +237,13 @@ void Downloader::HttpDownloadLoop()
     if (currentRequest_->requestWholeFile_) {
         startPos = -1;
     }
+/*    MEDIA_LOG_I("RequestData: startPos " PUBLIC_LOG_D32 ", requestSize_ = " PUBLIC_LOG_D32 ", contentLength = " PUBLIC_LOG_ZU,
+                startPos, currentRequest_->requestSize_, currentRequest_->GetFileContentLength());*/
     Status ret = client_->RequestData(startPos, currentRequest_->requestSize_,
                                       serverCode, clientCode);
     currentRequest_->clientError_ = clientCode;
     currentRequest_->serverError_ = serverCode;
+    MEDIA_LOG_I("RequestData: after ret is " PUBLIC_LOG_D32, ret);
     if (ret == Status::OK) {
         HandleRetOK();
     } else {
@@ -250,6 +260,7 @@ void Downloader::HandleRetOK() {
         currentRequest_->retryTimes_ = 0;
     }
     int64_t remaining = currentRequest_->headerInfo_.fileContentLen - currentRequest_->startPos_;
+    MEDIA_LOG_I("HandleRetOK, remaining: " PUBLIC_LOG_D64, remaining);
     if (currentRequest_->headerInfo_.fileContentLen > 0 && remaining <= 0) { // 检查是否播放结束
         MEDIA_LOG_I("http transfer reach end, startPos_ " PUBLIC_LOG_D64 " url: " PUBLIC_LOG_S,
                     currentRequest_->startPos_, currentRequest_->url_.c_str());
@@ -281,6 +292,11 @@ size_t Downloader::RxBodyData(void* buffer, size_t size, size_t nitems, void* us
     auto mediaDownloader = static_cast<Downloader *>(userParam);
     HeaderInfo* header = &(mediaDownloader->currentRequest_->headerInfo_);
     size_t dataLen = size * nitems;
+    auto bufferInfo = std::make_shared<Plugin::Buffer>();
+    auto bufferMemory = bufferInfo->WrapMemory(static_cast<uint8_t *>(buffer), dataLen, dataLen);
+    if (bufferMemory != nullptr) {
+        DUMP_BUFFER2LOG("RxBodyData", bufferInfo, 0);
+    }
     if (header->fileContentLen == 0) {
         if (header->contentLen > 0) {
             MEDIA_LOG_W("Unsupported range, use content length as content file length");
@@ -327,6 +343,7 @@ char* StringTrim(char* str)
 
 size_t Downloader::RxHeaderData(void* buffer, size_t size, size_t nitems, void* userParam)
 {
+    MEDIA_LOG_I("RxHeaderData size = " PUBLIC_LOG_ZU, size);
     auto mediaDownloader = reinterpret_cast<Downloader *>(userParam);
     HeaderInfo* info = &(mediaDownloader->currentRequest_->headerInfo_);
     char* next = nullptr;

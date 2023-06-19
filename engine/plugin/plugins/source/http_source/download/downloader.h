@@ -49,6 +49,7 @@ struct HeaderInfo {
 
     size_t GetFileContentLength() const
     {
+        MEDIA_LOG_I("GetFileContentLength fileContentLen = " PUBLIC_LOG_ZU ", isChunked = " PUBLIC_LOG_D32 ", isClosed = " PUBLIC_LOG_D32, fileContentLen, isChunked, isClosed);
         while (fileContentLen == 0 && !isChunked && !isClosed) {
             OSAL::SleepFor(10); // 10, wait for fileContentLen updated
         }

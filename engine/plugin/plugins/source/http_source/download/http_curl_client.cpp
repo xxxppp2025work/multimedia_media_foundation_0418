@@ -49,8 +49,10 @@ Status HttpCurlClient::Init()
 
 Status HttpCurlClient::Open(const std::string& url)
 {
+    MEDIA_LOG_I("kaaryachen HttpCurlClient::Open, url: " PUBLIC_LOG_S, url.c_str());
     easyHandle_ = curl_easy_init();
     FALSE_RETURN_V(easyHandle_ != nullptr, Status::ERROR_NULL_POINTER);
+    MEDIA_LOG_I("kaaryachen HttpCurlClient::InitCurlEnvironment");
     InitCurlEnvironment(url);
     return Status::OK;
 }
@@ -80,6 +82,7 @@ void HttpCurlClient::InitCurlEnvironment(const std::string& url)
 {
     curl_easy_setopt(easyHandle_, CURLOPT_URL, UrlParse(url).c_str());
     curl_easy_setopt(easyHandle_, CURLOPT_CONNECTTIMEOUT, 5); // 5
+    curl_easy_setopt(easyHandle_, CURLOPT_TIMEOUT, 5); // 5
 
     curl_easy_setopt(easyHandle_, CURLOPT_SSL_VERIFYPEER, 0L);
     curl_easy_setopt(easyHandle_, CURLOPT_SSL_VERIFYHOST, 0L);
@@ -128,6 +131,7 @@ Status HttpCurlClient::RequestData(long startPos, int len, NetworkServerErrorCod
         } else {
             snprintf_s(requestRange, sizeof(requestRange), sizeof(requestRange) - 1, "%ld-", startPos);
         }
+        MEDIA_LOG_I("RequestData: requestRange " PUBLIC_LOG_S, requestRange);
         curl_easy_setopt(easyHandle_, CURLOPT_RANGE, requestRange);
     }
     curl_slist *headers {nullptr};
@@ -135,13 +139,18 @@ Status HttpCurlClient::RequestData(long startPos, int len, NetworkServerErrorCod
     headers = curl_slist_append(headers, "Keep-Alive: timeout=120");
     curl_easy_setopt(easyHandle_, CURLOPT_HTTPHEADER, headers);
     
-    MEDIA_LOG_D("RequestData: startPos " PUBLIC_LOG_D32 ", len " PUBLIC_LOG_D32, static_cast<int>(startPos), len);
+    MEDIA_LOG_I("RequestData: startPos " PUBLIC_LOG_D32 ", len " PUBLIC_LOG_D32, static_cast<int>(startPos), len);
+    curl_easy_setopt(easyHandle_, CURLOPT_CONNECTTIMEOUT, 5); // 5
+    curl_easy_setopt(easyHandle_, CURLOPT_TIMEOUT, 10); // 5
     CURLcode returnCode = curl_easy_perform(easyHandle_);
+    MEDIA_LOG_I("curl_easy_perform finish");
     if (headers != nullptr) {
         curl_slist_free_all(headers);
+        MEDIA_LOG_I("curl_slist_free_all finish");
     }
     clientCode = NetworkClientErrorCode::ERROR_OK;
     serverCode = 0;
+    MEDIA_LOG_I("Curl error " PUBLIC_LOG_D32, returnCode);
     if (returnCode != CURLE_OK) {
         MEDIA_LOG_E("Curl error " PUBLIC_LOG_D32, returnCode);
         if (returnCode == CURLE_WRITE_ERROR) {
