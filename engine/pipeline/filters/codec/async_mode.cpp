@@ -16,6 +16,7 @@
 #define HST_LOG_TAG "AsyncMode"
 
 #include "pipeline/filters/codec/async_mode.h"
+#include <chrono>
 #include "foundation/osal/utils/util.h"
 #include "foundation/utils/dump_buffer.h"
 #include "pipeline/filters/common/plugin_utils.h"
@@ -72,7 +73,7 @@ ErrorCode AsyncMode::Release()
         pushTask_.reset();
     }
     {
-        OSAL::ScopedLock l(renderMutex_);
+        OSAL::ScopedLock lock(renderMutex_);
         while (!outBufQue_.empty()) {
             outBufQue_.pop();
         }
@@ -133,7 +134,7 @@ ErrorCode AsyncMode::Stop()
     }
     inBufQue_->SetActive(false);
     {
-        OSAL::ScopedLock l(renderMutex_);
+        OSAL::ScopedLock lock(renderMutex_);
         while (!outBufQue_.empty()) {
             outBufQue_.pop();
         }
@@ -175,8 +176,11 @@ void AsyncMode::FlushStart()
     if (pushTask_) {
         pushTask_->Pause();
     }
-    while (!outBufQue_.empty()) {
-        outBufQue_.pop();
+    {
+        OSAL::ScopedLock lock(renderMutex_);
+        while (!outBufQue_.empty()) {
+            outBufQue_.pop();
+        }
     }
     MEDIA_LOG_I("AsyncMode FlushStart exit.");
 }
@@ -265,11 +269,20 @@ ErrorCode AsyncMode::FinishFrame()
     MEDIA_LOG_DD("FinishFrame begin, outBufQue size: " PUBLIC_LOG_ZU, outBufQue_.size());
     std::shared_ptr<AVBuffer> frameBuffer = nullptr;
     {
-        OSAL::ScopedLock l(renderMutex_);
-        if (!outBufQue_.empty()) {
-            frameBuffer = outBufQue_.front();
-            outBufQue_.pop();
+        while (outBufQue_.empty()) {
+            OSAL::SleepFor(1); // 1ms
         }
+        OSAL::ScopedLock lock(renderMutex_);
+        if (outBufQue_.empty()) {
+            return ErrorCode::SUCCESS;
+            auto start = std::chrono::system_clock::now();
+            finishFrame_.Wait(lock);
+            auto end = std::chrono::system_clock::now();
+            auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end-start);
+            MEDIA_LOG_D("wait " PUBLIC_LOG_D64 " milliseconds.", duration);
+        }
+        frameBuffer = outBufQue_.front();
+        outBufQue_.pop();
     }
     if (frameBuffer != nullptr) {
         auto oPort = outPorts_[0];
@@ -285,6 +298,8 @@ ErrorCode AsyncMode::FinishFrame()
             pushTask_->PauseAsync();
         }
         frameBuffer.reset();
+    } else {
+        MEDIA_LOG_DD("frameBuffer == nullptr.");
     }
     MEDIA_LOG_DD("AsyncMode finish frame success");
     return ErrorCode::SUCCESS;
@@ -293,8 +308,9 @@ ErrorCode AsyncMode::FinishFrame()
 void AsyncMode::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& buffer)
 {
     {
-        OSAL::ScopedLock l(renderMutex_);
+        OSAL::ScopedLock lock(renderMutex_);
         outBufQue_.push(buffer);
+        finishFrame_.NotifyOne();
     }
     if (!isNeedQueueInputBuffer_) {
         OSAL::ScopedLock lock(mutex_);
