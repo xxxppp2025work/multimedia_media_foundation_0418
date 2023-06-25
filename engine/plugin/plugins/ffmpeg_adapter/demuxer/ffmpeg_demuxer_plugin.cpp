@@ -376,15 +376,7 @@ Status FFmpegDemuxerPlugin::SeekTo(int32_t trackId, int64_t seekTime, SeekMode m
             keyFrameIdx = av_index_search_timestamp(avStream, ffTime, flags);
         }
         if (keyFrameIdx >= 0) {
-#if LIBAVFORMAT_VERSION_INT >= AV_VERSION_INT(58, 78, 0)
-            ffTime = avformat_index_get_entry(avStream, keyFrameIdx)->timestamp;
-#elif LIBAVFORMAT_VERSION_INT == AV_VERSION_INT(58, 76, 100)
-            ffTime = avStream->index_entries[keyFrameIdx].timestamp;
-#elif LIBAVFORMAT_VERSION_INT > AV_VERSION_INT(58, 64, 100)
-            ffTime = avStream->internal->index_entries[keyFrameIdx].timestamp;
-#else
-            ffTime = avStream->index_entries[keyFrameIdx].timestamp;
-#endif
+            ffTime = retrieveKeyFrameTimestamp(avStream, keyFrameIdx);
             if (ffTime < 0) {
                 ffTime = 0;
             }
@@ -397,6 +389,23 @@ Status FFmpegDemuxerPlugin::SeekTo(int32_t trackId, int64_t seekTime, SeekMode m
         MEDIA_LOG_E("seek failed, return value: " PUBLIC_LOG_D32, rtv);
     }
     return (rtv >= 0) ? Status::OK : Status::ERROR_UNKNOWN;
+}
+
+int64_t FFmpegDemuxerPlugin::retrieveKeyFrameTimestamp(AVStream* avStream, int keyFrameIdx)
+{
+        int64_t ffTime = 0;
+
+#if LIBAVFORMAT_VERSION_INT >= AV_VERSION_INT(58, 78, 0)
+    ffTime = avformat_index_get_entry(avStream, keyFrameIdx)->timestamp;
+#elif LIBAVFORMAT_VERSION_INT == AV_VERSION_INT(58, 76, 100)
+    ffTime = avStream->index_entries[keyFrameIdx].timestamp;
+#elif LIBAVFORMAT_VERSION_INT > AV_VERSION_INT(58, 64, 100)
+    ffTime = avStream->internal->index_entries[keyFrameIdx].timestamp;
+#else
+            ffTime = avStream->index_entries[keyFrameIdx].timestamp;
+#endif
+
+    return ffTime;
 }
 
 void FFmpegDemuxerPlugin::InitAVFormatContext()

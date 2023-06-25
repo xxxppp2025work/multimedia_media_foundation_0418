@@ -109,6 +109,7 @@ private:
     std::unique_ptr<MediaInfo> mediaInfo_;
     std::vector<int32_t> selectedTrackIds_;
     OSAL::Mutex mutex_ {};
+    int64_t retrieveKeyFrameTimestamp(AVStream *avStream, int keyFrameIdx);
 };
 } // namespace Ffmpeg
 } // namespace Plugin
