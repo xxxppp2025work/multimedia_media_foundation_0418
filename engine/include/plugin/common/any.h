@@ -21,8 +21,12 @@
 #elif defined(_MSC_VER)
 #define CPP_STANDARD _MSVC_LANG
 #endif
+#if CPP_STANDARD >= 201703L
+#include <any>
+using Any = std::any;
+#endif
 
-#if CPP_STANDARD >= 201103L
+#if 201103L <= CPP_STANDARD < 201703L
 
 #include <array>
 #include <cstring>
