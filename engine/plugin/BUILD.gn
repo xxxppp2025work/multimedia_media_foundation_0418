@@ -68,6 +68,7 @@ source_set("histreamer_plugin_intf") {
       "common/surface_allocator.cpp",
       "common/surface_memory.cpp",
     ]
+    external_deps = [ "hiviewdfx_hilog_native:libhilog" ]
   }
   public_configs = [
     ":hst_plugin_intf_config",
