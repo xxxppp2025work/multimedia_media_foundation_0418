@@ -261,6 +261,7 @@ Status HdiCodecAdapter::Start()
         Status::ERROR_WRONG_STATE, "Wait omx state to idle failed");
     curState_ = OMX_StateExecuting;
     outBufQue_->SetActive(true);
+    isStop_ = false;
     if (!FillAllTheOutBuffer()) {
         MEDIA_LOG_E("Fill all buffer error");
         return Status::ERROR_UNKNOWN;
@@ -272,6 +273,7 @@ Status HdiCodecAdapter::Start()
 Status HdiCodecAdapter::Stop()
 {
     MEDIA_LOG_D("Stop Enter");
+    isStop_ = true;
     outBufQue_->SetActive(false);
     MEDIA_LOG_D("Stop End");
     return Status::OK;
@@ -438,6 +440,9 @@ void HdiCodecAdapter::HandleFrame()
             codecBuffer = inBufPool_->GetBuffer();
             FALSE_RETURN(codecBuffer != nullptr);
             inBufQue_.pop_front();
+        }
+        if (isStop_) {
+            return;
         }
         if (inputMemoryType_ == MemoryType::VIRTUAL_ADDR) {
             FALSE_RETURN_MSG(codecBuffer->Copy(inputBuffer) == Status::OK, "Copy inBuffer into codecBuffer fail");
