@@ -48,7 +48,7 @@ public:
             return 0;
         }
         auto available = tail_ - head_;
-        while (waitTimes > 0 && available == 0) {
+        while (waitTimes > 0 && available <= 1) {
             MEDIA_LOG_DD("ReadBuffer wait , waitTimes is " PUBLIC_LOG_U64, waitTimes);
             writeCondition_.Wait(lck);
             if (!isActive_) {
