@@ -64,7 +64,10 @@ Status Resample::Convert(const uint8_t* srcBuffer, const size_t srcLength, uint8
         resampleCache_.reserve(destLength);
         resampleCache_.assign(destLength, 0);
         for (size_t i {0}; i < destLength / 2; i++) { // 2
-            memcpy_s(&resampleCache_[0] + i * 2 + 1, sizeof(uint8_t), srcBuffer + i, 1); // 0 2 1
+            errno_t resCode = memcpy_s(&resampleCache_[0] + i * 2 + 1, sizeof(uint8_t), srcBuffer + i, 1); // 0 2 1
+            if (resCode != EOK) {
+                return Status::ERROR_INVALID_OPERATION;
+            }
             *(&resampleCache_[0] + i * 2 + 1) += 0x80; // 0x80
         }
         destBuffer = resampleCache_.data();
@@ -75,7 +78,10 @@ Status Resample::Convert(const uint8_t* srcBuffer, const size_t srcLength, uint8
         resampleCache_.reserve(destLength);
         resampleCache_.assign(destLength, 0);
         for (size_t i = 0; i < destLength / 2; i++) { // 2
-            memcpy_s(&resampleCache_[0] + i * 2, sizeof(uint8_t) * 2, srcBuffer + i * 3 + 1, 2); // 2 3 1
+            errno_t resCode = memcpy_s(&resampleCache_[0] + i * 2, sizeof(uint8_t) * 2, srcBuffer + i * 3 + 1, 2); // 2 3 1
+            if (resCode != EOK) {
+                return Status::ERROR_INVALID_OPERATION;
+            }
         }
         destBuffer = resampleCache_.data();
     } else {
