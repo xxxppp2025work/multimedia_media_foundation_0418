@@ -28,6 +28,7 @@
 #include "foundation/cpp_ext/memory_ext.h"
 #include "foundation/log.h"
 #include "foundation/osal/thread/scoped_lock.h"
+#include "foundation/utils/hitrace_utils.h"
 #include "plugin/common/plugin_buffer.h"
 #include "plugin/common/plugin_time.h"
 #include "plugin/core/plugin_manager.h"
@@ -104,6 +105,7 @@ FFmpegDemuxerPlugin::~FFmpegDemuxerPlugin()
 
 Status FFmpegDemuxerPlugin::Init()
 {
+    SYNC_TRACER();
     MEDIA_LOG_D("Init called.");
     Reset();
     FfmpegLogInit();
@@ -114,6 +116,7 @@ Status FFmpegDemuxerPlugin::Init()
 
 Status FFmpegDemuxerPlugin::Deinit()
 {
+    SYNC_TRACER();
     avbsfContext_.reset();
     vdBitStreamFormat_ = VideoBitStreamFormat{VideoBitStreamFormat::UNKNOWN};
     return Status::OK;
@@ -121,6 +124,7 @@ Status FFmpegDemuxerPlugin::Deinit()
 
 Status FFmpegDemuxerPlugin::Prepare()
 {
+    SYNC_TRACER();
     InitAVFormatContext();
     if (formatContext_ == nullptr) {
         MEDIA_LOG_E("prepare failed due to formatContext init error");
@@ -131,6 +135,7 @@ Status FFmpegDemuxerPlugin::Prepare()
 
 Status FFmpegDemuxerPlugin::Reset()
 {
+    SYNC_TRACER();
     mediaInfo_.reset();
     ioContext_.offset = 0;
     ioContext_.eos = false;
@@ -195,6 +200,7 @@ Status FFmpegDemuxerPlugin::SetDataSource(const std::shared_ptr<DataSource>& sou
 
 Status FFmpegDemuxerPlugin::GetMediaInfo(MediaInfo& mediaInfo)
 {
+    SYNC_TRACER();
     if (!mediaInfo_ && !ParseMediaData()) {
         return Status::ERROR_WRONG_STATE;
     }
@@ -251,6 +257,7 @@ Status FFmpegDemuxerPlugin::GetSelectedTracks(std::vector<int32_t>& trackIds)
 
 bool FFmpegDemuxerPlugin::ConvertAVPacketToFrameInfo(const AVStream& avStream, AVPacket& pkt, Buffer& frameInfo)
 {
+    SYNC_TRACER();
     frameInfo.trackID = static_cast<uint32_t>(pkt.stream_index);
     int64_t pts = (pkt.pts > 0) ? pkt.pts : 0;
     frameInfo.pts = ConvertTimeFromFFmpeg(pts, avStream.time_base);
@@ -290,6 +297,7 @@ bool FFmpegDemuxerPlugin::ConvertAVPacketToFrameInfo(const AVStream& avStream, A
 
 void FFmpegDemuxerPlugin::InitConvertContext(const AVStream& avStream)
 {
+    SYNC_TRACER();
     const AVBitStreamFilter* avBitStreamFilter {nullptr};
     char codeTag[AV_FOURCC_MAX_STRING_SIZE] {0};
     av_fourcc_make_string(codeTag, avStream.codecpar->codec_tag);
@@ -315,6 +323,7 @@ void FFmpegDemuxerPlugin::InitConvertContext(const AVStream& avStream)
 
 void FFmpegDemuxerPlugin::ConvertAvcOrHevcToAnnexb(AVPacket& pkt)
 {
+    SYNC_TRACER();
     (void)av_bsf_send_packet(avbsfContext_.get(), &pkt);
     (void)av_packet_unref(&pkt);
     (void)av_bsf_receive_packet(avbsfContext_.get(), &pkt);
@@ -322,6 +331,7 @@ void FFmpegDemuxerPlugin::ConvertAvcOrHevcToAnnexb(AVPacket& pkt)
 
 Status FFmpegDemuxerPlugin::ReadFrame(Buffer& info, int32_t timeOutMs)
 {
+    SYNC_TRACER();
     (void)timeOutMs;
     AVPacket pkt;
     int res = 0;
@@ -348,6 +358,7 @@ Status FFmpegDemuxerPlugin::ReadFrame(Buffer& info, int32_t timeOutMs)
  */
 Status FFmpegDemuxerPlugin::SeekTo(int32_t trackId, int64_t seekTime, SeekMode mode, int64_t& realSeekTime)
 {
+    SYNC_TRACER();
     if (trackId == -1) {
         trackId = av_find_default_stream_index(formatContext_.get());
     }
@@ -397,6 +408,7 @@ Status FFmpegDemuxerPlugin::SeekTo(int32_t trackId, int64_t seekTime, SeekMode m
 
 void FFmpegDemuxerPlugin::InitAVFormatContext()
 {
+    SYNC_TRACER();
     AVFormatContext* formatContext = avformat_alloc_context();
     if (formatContext == nullptr) {
         MEDIA_LOG_E("InitAVFormatContext  failed.");
@@ -424,6 +436,7 @@ void FFmpegDemuxerPlugin::InitAVFormatContext()
 
 std::shared_ptr<AVCodecContext> FFmpegDemuxerPlugin::InitCodecContext(const AVStream& avStream)
 {
+    SYNC_TRACER();
     auto codecContext = std::shared_ptr<AVCodecContext>(avcodec_alloc_context3(nullptr), [](AVCodecContext* p) {
         if (p) {
             avcodec_free_context(&p);
@@ -445,6 +458,7 @@ std::shared_ptr<AVCodecContext> FFmpegDemuxerPlugin::InitCodecContext(const AVSt
 
 AVIOContext* FFmpegDemuxerPlugin::AllocAVIOContext(int flags)
 {
+    SYNC_TRACER();
     constexpr int bufferSize = 4096;
     auto buffer = static_cast<unsigned char*>(av_malloc(bufferSize));
     if (buffer == nullptr) {
@@ -486,6 +500,7 @@ void FFmpegDemuxerPlugin::SaveFileInfoToMetaInfo(Meta& meta)
 
 bool FFmpegDemuxerPlugin::ParseMediaData()
 {
+    SYNC_TRACER();
     auto formatContext = formatContext_.get();
     // retrieve stream information
     auto ret = avformat_find_stream_info(formatContext, nullptr);
@@ -531,6 +546,7 @@ bool FFmpegDemuxerPlugin::ParseMediaData()
 // ffmpeg provide buf, we write data
 int FFmpegDemuxerPlugin::AVReadPacket(void* opaque, uint8_t* buf, int bufSize) // NOLINT
 {
+    SYNC_TRACER();
     int rtv = -1;
     auto ioContext = static_cast<IOContext*>(opaque);
     if (ioContext && ioContext->dataSource) {
@@ -565,6 +581,7 @@ int FFmpegDemuxerPlugin::AVWritePacket(void* opaque, uint8_t* buf, int bufSize) 
 
 int64_t FFmpegDemuxerPlugin::AVSeek(void* opaque, int64_t offset, int whence) // NOLINT: void*
 {
+    SYNC_TRACER();
     auto ioContext = static_cast<IOContext*>(opaque);
     uint64_t newPos = 0;
     switch (whence) {
@@ -604,6 +621,7 @@ int64_t FFmpegDemuxerPlugin::AVSeek(void* opaque, int64_t offset, int whence) //
 namespace {
 int Sniff(const std::string& pluginName, std::shared_ptr<DataSource> dataSource)
 {
+    SYNC_TRACER();
     if (pluginName.empty() || !dataSource) {
         MEDIA_LOG_E("Sniff failed due to empty plugin name or dataSource invalid.");
         return 0;

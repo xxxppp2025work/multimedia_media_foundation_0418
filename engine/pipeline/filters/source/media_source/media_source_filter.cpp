@@ -130,6 +130,7 @@ std::vector<WorkMode> MediaSourceFilter::GetWorkModes()
 
 ErrorCode MediaSourceFilter::Prepare()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("Prepare entered.");
     if (plugin_ == nullptr) {
         return ErrorCode::ERROR_INVALID_OPERATION;
@@ -153,12 +154,14 @@ ErrorCode MediaSourceFilter::Prepare()
 
 ErrorCode MediaSourceFilter::Start()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("Start entered.");
     return plugin_ ? TranslatePluginStatus(plugin_->Start()) : ErrorCode::ERROR_INVALID_OPERATION;
 }
 
 ErrorCode MediaSourceFilter::PullData(const std::string& outPort, uint64_t offset, size_t size, AVBufferPtr& data)
 {
+    SYNC_TRACER();
     MEDIA_LOG_DD("IN, offset: " PUBLIC_LOG_U64 ", size: " PUBLIC_LOG_ZU ", outPort: " PUBLIC_LOG_S,
                  offset, size, outPort.c_str());
     if (!plugin_) {
@@ -202,6 +205,7 @@ ErrorCode MediaSourceFilter::PullData(const std::string& outPort, uint64_t offse
 
 ErrorCode MediaSourceFilter::Stop()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("Stop entered.");
     ErrorCode ret = ErrorCode::SUCCESS;
     if (plugin_) {
@@ -236,6 +240,7 @@ void MediaSourceFilter::InitPorts()
 
 void MediaSourceFilter::ActivateMode()
 {
+    SYNC_TRACER();
     MEDIA_LOG_D("IN");
     int32_t retry {0};
     do {
@@ -305,6 +310,7 @@ std::string MediaSourceFilter::GetUriSuffix(const std::string& uri)
 
 void MediaSourceFilter::ReadLoop()
 {
+    SYNC_TRACER();
     MEDIA_LOG_D("IN");
     AVBufferPtr bufferPtr = std::make_shared<Buffer>();
     ErrorCode result = TranslatePluginStatus(plugin_->Read(bufferPtr, DEFAULT_READ_SIZE));

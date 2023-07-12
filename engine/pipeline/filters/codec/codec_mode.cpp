@@ -18,6 +18,7 @@
 #include "pipeline/filters/codec/codec_mode.h"
 #include "foundation/cpp_ext/memory_ext.h"
 #include "foundation/log.h"
+#include "foundation/utils/hitrace_utils.h"
 #include "foundation/utils/steady_clock.h"
 #include "pipeline/filters/common/plugin_utils.h"
 
@@ -42,6 +43,7 @@ bool CodecMode::Init(std::shared_ptr<Plugin::Codec>& plugin, std::vector<POutPor
 
 ErrorCode CodecMode::Configure()
 {
+    SYNC_TRACER();
     FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->Prepare()), "Prepare plugin fail");
     FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->Start()), "Start plugin fail");
     return ErrorCode::SUCCESS;
@@ -76,6 +78,7 @@ uint32_t CodecMode::GetOutBufferPoolSize() const
 void CodecMode::CreateOutBufferPool(std::shared_ptr<Allocator>& outAllocator,
                                     uint32_t bufferCnt, uint32_t bufferSize, Plugin::BufferMetaType bufferMetaType)
 {
+    SYNC_TRACER();
     // 每次重新创建bufferPool
     outBufPool_ = std::make_shared<BufferPool<AVBuffer>>(bufferCnt);
     if (outAllocator == nullptr) {

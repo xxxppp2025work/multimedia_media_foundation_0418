@@ -20,6 +20,7 @@
 #include <map>
 #include <set>
 #include "foundation/utils/constants.h"
+#include "foundation/utils/hitrace_utils.h"
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/common/plugin_caps_builder.h"
 #include "plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
@@ -193,6 +194,7 @@ AudioFfmpegDecoderPlugin::~AudioFfmpegDecoderPlugin()
 
 Status AudioFfmpegDecoderPlugin::Init()
 {
+    SYNC_TRACER();
     auto ite = codecMap.find(pluginName_);
     if (ite == codecMap.end()) {
         MEDIA_LOG_W("cannot find codec with name " PUBLIC_LOG_S, pluginName_.c_str());
@@ -218,6 +220,7 @@ Status AudioFfmpegDecoderPlugin::Init()
 
 Status AudioFfmpegDecoderPlugin::Deinit()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("Deinit enter.");
     OSAL::ScopedLock lock(avMutex_);
     OSAL::ScopedLock lock1(parameterMutex_);
@@ -269,6 +272,7 @@ Status AudioFfmpegDecoderPlugin::FindInParameterMapThenAssignLocked(Tag tag, T& 
 
 Status AudioFfmpegDecoderPlugin::Prepare()
 {
+    SYNC_TRACER();
 #define FAIL_RET_WHEN_ASSIGN_LOCKED(tag, type, assign) \
 do { \
     type tmpVal; \
@@ -383,6 +387,7 @@ Status AudioFfmpegDecoderPlugin::OpenCtxLocked()
 
 Status AudioFfmpegDecoderPlugin::Start()
 {
+    SYNC_TRACER();
     OSAL::ScopedLock lock(avMutex_);
     return OpenCtxLocked();
 }
@@ -412,6 +417,7 @@ Status AudioFfmpegDecoderPlugin::StopLocked()
 
 Status AudioFfmpegDecoderPlugin::Stop()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("Stop enter.");
     OSAL::ScopedLock lock(avMutex_);
     return StopLocked();
@@ -419,6 +425,7 @@ Status AudioFfmpegDecoderPlugin::Stop()
 
 Status AudioFfmpegDecoderPlugin::Flush()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("Flush entered.");
     OSAL::ScopedLock lock(avMutex_);
     if (avCodecContext_ != nullptr) {
@@ -430,6 +437,7 @@ Status AudioFfmpegDecoderPlugin::Flush()
 
 Status AudioFfmpegDecoderPlugin::QueueInputBuffer(const std::shared_ptr<Buffer>& inputBuffer, int32_t timeoutMs)
 {
+    SYNC_TRACER();
     MEDIA_LOG_DD("queue input buffer");
     (void)timeoutMs;
     if (inputBuffer->IsEmpty() && !(inputBuffer->flag & BUFFER_FLAG_EOS)) {
@@ -457,6 +465,7 @@ Status AudioFfmpegDecoderPlugin::QueueInputBuffer(const std::shared_ptr<Buffer>&
 
 Status AudioFfmpegDecoderPlugin::QueueOutputBuffer(const std::shared_ptr<Buffer>& outputBuffer, int32_t timeoutMs)
 {
+    SYNC_TRACER();
     MEDIA_LOG_DD("queue output buffer");
     (void)timeoutMs;
     if (!outputBuffer) {

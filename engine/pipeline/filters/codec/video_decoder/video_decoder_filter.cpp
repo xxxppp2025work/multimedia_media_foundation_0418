@@ -22,6 +22,7 @@
 #include "foundation/log.h"
 #include "foundation/osal/utils/util.h"
 #include "foundation/utils/constants.h"
+#include "foundation/utils/hitrace_utils.h"
 #include "foundation/utils/steady_clock.h"
 #include "pipeline/factory/filter_factory.h"
 #include "pipeline/filters/codec/codec_filter_factory.h"
@@ -58,6 +59,7 @@ VideoDecoderFilter::VideoDecoderFilter(const std::string& name, std::shared_ptr<
 
 VideoDecoderFilter::~VideoDecoderFilter()
 {
+    SYNC_TRACER();
     MEDIA_LOG_D("video decoder dtor called");
     if (plugin_) {
         plugin_->Stop();
@@ -68,6 +70,7 @@ VideoDecoderFilter::~VideoDecoderFilter()
 
 ErrorCode VideoDecoderFilter::Prepare()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("video decoder prepare called.");
     codecMode_->SetBufferPoolSize(static_cast<uint32_t>(DEFAULT_IN_BUFFER_POOL_SIZE),
                                   static_cast<uint32_t>(DEFAULT_OUT_BUFFER_POOL_SIZE));
@@ -77,11 +80,13 @@ ErrorCode VideoDecoderFilter::Prepare()
 
 ErrorCode VideoDecoderFilter::Start()
 {
+    SYNC_TRACER();
     return CodecFilterBase::Start();
 }
 
 ErrorCode VideoDecoderFilter::Stop()
 {
+    SYNC_TRACER();
     MEDIA_LOG_D("video decoder stop start.");
     FAIL_RETURN(CodecFilterBase::Stop());
     MEDIA_LOG_D("video decoder stop end.");
@@ -90,6 +95,7 @@ ErrorCode VideoDecoderFilter::Stop()
 
 void VideoDecoderFilter::FlushStart()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("Video decoder FlushStart entered.");
     codecMode_->FlushStart();
     CodecFilterBase::FlushStart();
@@ -97,6 +103,7 @@ void VideoDecoderFilter::FlushStart()
 
 void VideoDecoderFilter::FlushEnd()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("Video decoder FlushEnd entered.");
     codecMode_->FlushEnd();
     CodecFilterBase::FlushEnd();
@@ -105,6 +112,7 @@ void VideoDecoderFilter::FlushEnd()
 bool VideoDecoderFilter::Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta,
                                    Plugin::Meta& upstreamParams, Plugin::Meta& downstreamParams)
 {
+    SYNC_TRACER();
     PROFILE_BEGIN("video decoder configure begin");
     FALSE_RETURN_V(CodecFilterBase::Configure(inPort, upstreamMeta, upstreamParams, downstreamParams), false);
     PROFILE_END("video decoder configure end");
@@ -117,6 +125,7 @@ bool VideoDecoderFilter::Negotiate(const std::string& inPort,
                                    const Plugin::Meta& upstreamParams,
                                    Plugin::Meta& downstreamParams)
 {
+    SYNC_TRACER();
     FALSE_RETURN_V(CodecFilterBase::Negotiate(inPort, upstreamCap, negotiatedCap, upstreamParams, downstreamParams),
                    false);
     MEDIA_LOG_D("video decoder negotiate end");

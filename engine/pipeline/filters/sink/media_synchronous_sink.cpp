@@ -15,6 +15,7 @@
 #define HST_LOG_TAG "MediaSyncSink"
 #include "media_synchronous_sink.h"
 #include "foundation/log.h"
+#include "foundation/utils/hitrace_utils.h"
 
 namespace OHOS {
 namespace Media {
@@ -51,6 +52,7 @@ void MediaSynchronousSink::ResetPrerollReported()
 
 ErrorCode MediaSynchronousSink::WriteToPluginRefTimeSync(const AVBufferPtr& buffer)
 {
+    SYNC_TRACER();
     if (!hasReportedPreroll_) {
         auto syncCenter = syncCenter_.lock();
         if (syncCenter) {
@@ -79,6 +81,7 @@ void MediaSynchronousSink::NotifyAllPrerolled()
 
 void MediaSynchronousSink::UpdateMediaTimeRange(const Plugin::Meta& meta)
 {
+    SYNC_TRACER();
     int64_t trackStartTime = 0;
     meta.Get<Plugin::Tag::MEDIA_START_TIME>(trackStartTime);
     uint32_t trackId = 0;

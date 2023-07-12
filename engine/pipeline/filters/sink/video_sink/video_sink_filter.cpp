@@ -20,6 +20,7 @@
 #include "pipeline/filters/sink/video_sink/video_sink_filter.h"
 #include "foundation/log.h"
 #include "foundation/osal/utils/util.h"
+#include "foundation/utils/hitrace_utils.h"
 #include "foundation/utils/steady_clock.h"
 #include "pipeline/factory/filter_factory.h"
 #include "pipeline/filters/common/plugin_settings.h"
@@ -47,6 +48,7 @@ VideoSinkFilter::VideoSinkFilter(const std::string& name) : MediaSynchronousSink
 
 VideoSinkFilter::~VideoSinkFilter()
 {
+    SYNC_TRACER();
     MEDIA_LOG_D("VideoSinkFilter deCtor.");
     if (renderTask_) {
         renderTask_->Stop();
@@ -121,6 +123,7 @@ ErrorCode VideoSinkFilter::GetParameter(int32_t key, Plugin::Any& value)
 
 void VideoSinkFilter::HandleNegotiateParams(const Plugin::Meta& upstreamParams, Plugin::Meta& downstreamParams)
 {
+    SYNC_TRACER();
 #ifndef OHOS_LITE
     MEDIA_LOG_I("Enter set surface buffer");
     Plugin::Tag tag = Plugin::Tag::VIDEO_MAX_SURFACE_NUM;
@@ -184,6 +187,7 @@ bool VideoSinkFilter::Negotiate(const std::string& inPort,
                                 const Plugin::Meta& upstreamParams,
                                 Plugin::Meta& downstreamParams)
 {
+    SYNC_TRACER();
     PROFILE_BEGIN("video sink negotiate start");
     if (state_ != FilterState::PREPARING) {
         MEDIA_LOG_W("Video sink filter is not in preparing when negotiate");
@@ -215,6 +219,7 @@ bool VideoSinkFilter::Negotiate(const std::string& inPort,
 bool VideoSinkFilter::Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta,
                                 Plugin::Meta& upstreamParams, Plugin::Meta& downstreamParams)
 {
+    SYNC_TRACER();
     PROFILE_BEGIN("video sink configure start");
     if (plugin_ == nullptr || pluginInfo_ == nullptr) {
         MEDIA_LOG_E("cannot configure decoder when no plugin available");
@@ -283,6 +288,7 @@ ErrorCode VideoSinkFilter::ConfigurePluginToStartNoLocked(const std::shared_ptr<
 
 void VideoSinkFilter::RenderFrame()
 {
+    SYNC_TRACER();
     MEDIA_LOG_DD("RenderFrame called, inBufQue size: " PUBLIC_LOG_ZU, inBufQueue_->Size());
     auto frameBuffer = inBufQueue_->Pop();
     if (frameBuffer == nullptr) {
@@ -308,6 +314,7 @@ void VideoSinkFilter::RenderFrame()
 
 ErrorCode VideoSinkFilter::PushData(const std::string& inPort, const AVBufferPtr& buffer, int64_t offset)
 {
+    SYNC_TRACER();
     MEDIA_LOG_DD("video sink push data started, state_: " PUBLIC_LOG_D32, state_.load());
     if (isFlushing_ || state_.load() == FilterState::INITIALIZED) {
         MEDIA_LOG_I("video sink is flushing ignore this buffer");
@@ -333,6 +340,7 @@ ErrorCode VideoSinkFilter::PushData(const std::string& inPort, const AVBufferPtr
 
 ErrorCode VideoSinkFilter::Start()
 {
+    SYNC_TRACER();
     MEDIA_LOG_DD("start called");
     if (state_ != FilterState::READY && state_ != FilterState::PAUSED) {
         MEDIA_LOG_W("sink is not ready when start, state_: " PUBLIC_LOG_D32, state_.load());
@@ -354,6 +362,7 @@ ErrorCode VideoSinkFilter::Start()
 
 ErrorCode VideoSinkFilter::Stop()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("VideoSinkFilter stop called.");
     FAIL_RETURN_MSG(FilterBase::Stop(), "Video sink stop fail");
     FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->Stop()), "Stop plugin fail");
@@ -370,6 +379,7 @@ ErrorCode VideoSinkFilter::Stop()
 
 ErrorCode VideoSinkFilter::Pause()
 {
+    SYNC_TRACER();
     MEDIA_LOG_D("Video sink filter pause start");
     if (state_ != FilterState::READY && state_ != FilterState::RUNNING) {
         MEDIA_LOG_W("video sink cannot pause when not working");
@@ -388,6 +398,7 @@ ErrorCode VideoSinkFilter::Pause()
 
 ErrorCode VideoSinkFilter::Resume()
 {
+    SYNC_TRACER();
     MEDIA_LOG_D("Video sink filter resume");
     // only worked when state_ is paused
     if (state_ == FilterState::PAUSED) {
@@ -413,6 +424,7 @@ ErrorCode VideoSinkFilter::Resume()
 
 void VideoSinkFilter::FlushStart()
 {
+    SYNC_TRACER();
     MEDIA_LOG_D("FlushStart entered");
     isFlushing_ = true;
     if (pushThreadIsBlocking_) {
@@ -430,6 +442,7 @@ void VideoSinkFilter::FlushStart()
 
 void VideoSinkFilter::FlushEnd()
 {
+    SYNC_TRACER();
     MEDIA_LOG_D("FlushEnd entered");
     isFlushing_ = false;
     if (inBufQueue_) {
@@ -464,6 +477,7 @@ ErrorCode VideoSinkFilter::SetVideoSurface(sptr<Surface> surface)
 
 bool VideoSinkFilter::CheckBufferLatenessMayWait(AVBufferPtr buffer)
 {
+    SYNC_TRACER();
     bool tooLate = false;
     auto syncCenter = syncCenter_.lock();
     if (!syncCenter) {
@@ -496,6 +510,7 @@ bool VideoSinkFilter::CheckBufferLatenessMayWait(AVBufferPtr buffer)
 
 ErrorCode VideoSinkFilter::DoSyncWrite(const AVBufferPtr& buffer)
 {
+    SYNC_TRACER();
     bool shouldDrop = false;
     bool render = true;
     if ((buffer->flag & BUFFER_FLAG_EOS) == 0) {

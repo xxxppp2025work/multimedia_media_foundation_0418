@@ -28,6 +28,7 @@
 #include <sys/stat.h>
 #include "foundation/log.h"
 #include "foundation/osal/filesystem/file_system.h"
+#include "foundation/utils/hitrace_utils.h"
 
 namespace OHOS {
 namespace Media {
@@ -84,6 +85,7 @@ Status FileFdSourcePlugin::SetSource(std::shared_ptr<MediaSource> source)
 
 Status FileFdSourcePlugin::Read(std::shared_ptr<Buffer>& buffer, size_t expectedLen)
 {
+    SYNC_TRACER();
     if (!buffer) {
         buffer = std::make_shared<Buffer>();
     }
@@ -119,6 +121,7 @@ Seekable FileFdSourcePlugin::GetSeekable()
 
 Status FileFdSourcePlugin::SeekTo(uint64_t offset)
 {
+    SYNC_TRACER();
     FALSE_RETURN_V_MSG_E(fd_ != -1 && seekable_ == Seekable::SEEKABLE,
                          Status::ERROR_WRONG_STATE, "no valid fd or no seekable.");
     int32_t ret = lseek(fd_, offset + static_cast<uint64_t>(offset_), SEEK_SET);
@@ -134,6 +137,7 @@ Status FileFdSourcePlugin::SeekTo(uint64_t offset)
 // uri format:fd://xxxx?offset=xxxx&size=xxx or fd://xxxx
 Status FileFdSourcePlugin::ParseUriInfo(const std::string& uri)
 {
+    SYNC_TRACER();
     if (uri.empty()) {
         MEDIA_LOG_E("uri is empty");
         return Status::ERROR_INVALID_PARAMETER;
