@@ -59,6 +59,7 @@ void SurfaceMemory::AllocSurfaceBuffer()
             stride_ = bufferHandle->stride;
         }
         fence_ = -1;
+        capacity = static_cast<size_t>(surfaceBuffer_->GetSize());
     } else {
         // Surface often obtain buffer failed, but doesn't cause any problem.
         MEDIA_LOG_DD("AllocSurfaceBuffer failed.");
@@ -115,10 +116,7 @@ uint32_t SurfaceMemory::GetSurfaceBufferStride()
 uint8_t* SurfaceMemory::GetRealAddr() const
 {
     OSAL::ScopedLock l(memMutex_);
-    if (surfaceBuffer_) {
-        return static_cast<uint8_t *>(surfaceBuffer_->GetVirAddr());
-    }
-    return nullptr;
+    return surfaceBuffer_ ? static_cast<uint8_t *>(surfaceBuffer_->GetVirAddr()) : nullptr;
 }
 } // namespace Plugin
 } // namespace Media
