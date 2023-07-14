@@ -290,6 +290,11 @@ ErrorCode AsyncMode::FinishFrame()
     return ErrorCode::SUCCESS;
 }
 
+void AsyncMode::OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& buffer)
+{
+    (void) buffer;
+}
+
 void AsyncMode::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& buffer)
 {
     if (buffer == nullptr) {

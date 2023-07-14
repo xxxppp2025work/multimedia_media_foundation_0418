@@ -104,6 +104,11 @@ ErrorCode SyncMode::FinishFrame()
     return TranslatePluginStatus(status);
 }
 
+void SyncMode::OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& buffer)
+{
+    (void) buffer;
+}
+
 void SyncMode::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& buffer)
 {
     MEDIA_LOG_DD("begin");

@@ -42,6 +42,8 @@ public:
 
     void FlushEnd() override;
 
+    void OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) override;
+
     void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& buffer) override;
 
     ErrorCode Prepare() override;

@@ -52,6 +52,8 @@ public:
 
     virtual void FlushEnd() = 0;
 
+    virtual void OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) = 0;
+
     virtual void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) = 0;
 
     virtual ErrorCode Prepare();

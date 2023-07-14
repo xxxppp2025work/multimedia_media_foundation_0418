@@ -20,6 +20,7 @@
 #include "codec_utils.h"
 #include "foundation/log.h"
 #include "hdf_base.h"
+#include "OMX_Component.h"
 
 namespace OHOS {
 namespace Media {
@@ -181,6 +182,32 @@ void CodecCmdExecutor::HandleEventPortSettingsChanged(OMX_U32 data1, OMX_U32 dat
 {
     MEDIA_LOG_I("HandleEventPortSettingsChanged begin");
     OSAL::ScopedLock lock(mutex_);
+    if (data2 == OMX_IndexParamPortDefinition) {
+        GetPortConfigValue(data1, data2);
+        if (data1 == 0) {
+            MEDIA_LOG_W("InPort setting change, reconfigure.");
+            HandleInPortSetChange(data1, data2);
+        } else if (data1 == 1) {
+            MEDIA_LOG_W("OutPort setting change, reconfigure.");
+            HandleOutPortSetChange(data1, data2);
+        } else {
+            MEDIA_LOG_E("Invalid info->data1.");
+        }
+    }
+}
+
+void CodecCmdExecutor::GetPortConfigValue(OMX_U32 data1, OMX_U32 data2)
+{
+}
+
+void CodecCmdExecutor::HandleInPortSetChange(OMX_U32 data1, OMX_U32 data2)
+{
+    MEDIA_LOG_D("CodecCmdExecutor::HandleInPortSetChange not impl yet.");
+}
+
+void CodecCmdExecutor::HandleOutPortSetChange(OMX_U32 data1, OMX_U32 data2)
+{
+    MEDIA_LOG_D("CodecCmdExecutor::HandleOutPortSetChange not impl yet.");
 }
 
 void CodecCmdExecutor::HandleEventBufferFlag(OMX_U32 data1, OMX_U32 data2)

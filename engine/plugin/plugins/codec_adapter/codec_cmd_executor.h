@@ -36,6 +36,7 @@ enum Result {
     SUCCESS,
     FAIL
 };
+class HdiCodecAdapter;
 class CodecCmdExecutor {
 public:
     CodecCmdExecutor(CodecComponentType* component, uint32_t inPortIndex);
@@ -50,6 +51,10 @@ private:
     void HandleEventPortSettingsChanged(OMX_U32 data1, OMX_U32 data2);
     void HandleEventBufferFlag(OMX_U32 data1, OMX_U32 data2);
     void HandleEventError(OMX_U32 data1, OMX_U32 data2);
+
+    void GetPortConfigValue(OMX_U32 data1, OMX_U32 data2);
+    void HandleInPortSetChange(OMX_U32 data1, OMX_U32 data2);
+    void HandleOutPortSetChange(OMX_U32 data1, OMX_U32 data2);
 
     Callback* callback_ {nullptr};
 
