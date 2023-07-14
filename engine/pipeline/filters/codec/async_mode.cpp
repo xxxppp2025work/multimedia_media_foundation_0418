@@ -22,6 +22,7 @@
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
 #include "plugin/common/surface_memory.h"
 #endif
+#include "plugin/plugins/codec_adapter/codec_port.h"
 
 namespace {
 constexpr uint32_t DEFAULT_TRY_DECODE_TIME = 20;
@@ -393,6 +394,44 @@ ErrorCode AsyncMode::CheckBufferValidity(std::shared_ptr<AVBuffer>& buffer)
     }
 #endif
     return ErrorCode::SUCCESS;
+}
+
+void AsyncMode::OnEvent(const Plugin::PluginEvent& event)
+{
+    MEDIA_LOG_D("Handle event start, eventType:" PUBLIC_LOG_D32, CppExt::to_underlying(event.type));
+    switch (event.type) {
+        case Plugin::PluginEventType::EVENT_PORT_SETTING_CHANGED: {
+            HandleEventPortSettingsChanged(event);
+            break;
+        }
+        default:
+            // FilterBase::OnEvent(event);
+            MEDIA_LOG_D("Invalid event type.");
+            break;
+    }
+    MEDIA_LOG_D("handle event finish");
+}
+
+void AsyncMode::HandleEventPortSettingsChanged(const Plugin::PluginEvent& event)
+{
+    MEDIA_LOG_D("HandleEventPortSettingsChanged start");
+    if (event.description == "Pause thread") {
+        MEDIA_LOG_D("First call HandleEventPortSettingsChanged");
+        decodeFrameTask_->Pause();
+        return;
+    } else if (event.description == "Allocate out buffer pool again") {
+        MEDIA_LOG_D("Second call HandleEventPortSettingsChanged");
+        auto portParam = Plugin::AnyCast<Plugin::CodecAdapter::PortInfo>(event.param);
+        outBufPool_.reset();
+        CreateOutBufferPool(allocator_, portParam.bufferCount, portParam.bufferSize, bufferMetaType_);
+        FALSE_LOG_MSG_W(QueueAllBufferInPoolToPluginLocked() == ErrorCode::SUCCESS,
+                        "Can not configure all output buffers to plugin while HandleEventPortSettingsChanged.");
+    } else if (event.description == "Pause thread end") {
+        MEDIA_LOG_D("Third call HandleEventPortSettingsChanged");
+        decodeFrameTask_->Start();
+    } else {
+        MEDIA_LOG_E("Invalid event.");
+    }
 }
 } // namespace Pipeline
 } // namespace Media

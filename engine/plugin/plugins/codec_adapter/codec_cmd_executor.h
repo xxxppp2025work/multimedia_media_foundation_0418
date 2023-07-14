@@ -20,6 +20,7 @@
 #include <map>
 #include <vector>
 #include "codec_component_if.h"
+#include "codec_port.h"
 #include "foundation/osal/thread/condition_variable.h"
 #include "foundation/osal/thread/mutex.h"
 #include "plugin/common/any.h"
@@ -36,10 +37,12 @@ enum Result {
     SUCCESS,
     FAIL
 };
+
 class HdiCodecAdapter;
+
 class CodecCmdExecutor {
 public:
-    CodecCmdExecutor(CodecComponentType* component, uint32_t inPortIndex);
+    CodecCmdExecutor(HdiCodecAdapter* adapter, CodecComponentType* component, uint32_t inPortIndex);
     ~CodecCmdExecutor() = default;
 
     Status OnEvent(OMX_EVENTTYPE event, EventInfo* info);
@@ -57,7 +60,7 @@ private:
     void HandleOutPortSetChange(OMX_U32 data1, OMX_U32 data2);
 
     Callback* callback_ {nullptr};
-
+    HdiCodecAdapter* adapter_;
     CodecComponentType* codecComp_ {nullptr};
     uint32_t inPortIndex_;
     OSAL::Mutex mutex_;
@@ -65,6 +68,8 @@ private:
 
     int lastCmd_ = -2; // -1 for error cmd and -2 for invaild
     std::map<OMX_COMMANDTYPE, Any> resultMap_{};
+
+    PortInfo portParam_ {};
 };
 } // namespace CodecAdapter
 } // namespace Plugin

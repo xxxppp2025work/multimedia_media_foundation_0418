@@ -32,6 +32,8 @@ namespace Plugin {
 namespace CodecAdapter {
 class HdiCodecAdapter : public CodecPlugin {
 public:
+    friend class CodecCmdExecutor;
+
     HdiCodecAdapter(std::string componentName, std::string pluginMime);
     ~HdiCodecAdapter() override;
     Status Init() override;
@@ -56,7 +58,6 @@ private:
     void HandleFrame();
     bool isFirstCall_ = true;
     bool FillAllTheOutBuffer();
-
 private:
     void NotifyInputBufferDone(const std::shared_ptr<Buffer>& input);
     void NotifyOutputBufferDone(const std::shared_ptr<Buffer>& output);

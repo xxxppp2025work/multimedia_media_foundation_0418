@@ -136,6 +136,11 @@ ErrorCode SyncMode::Release()
 {
     return CodecMode::Release();
 }
+
+void SyncMode::OnEvent(const Plugin::PluginEvent& event)
+{
+    MEDIA_LOG_D("SyncMode::OnEvent not impl");
+}
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS

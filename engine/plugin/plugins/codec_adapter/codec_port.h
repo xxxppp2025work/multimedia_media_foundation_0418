@@ -30,6 +30,8 @@ namespace CodecAdapter {
 struct PortInfo {
     uint32_t bufferCount{};
     uint32_t bufferSize{};
+    uint32_t width {};
+    uint32_t height {};
     bool enabled{false};
 };
 

@@ -76,6 +76,8 @@ Status CodecPort::QueryParam(PortInfo& portInfo)
     FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, Status::ERROR_INVALID_PARAMETER, "HdiGetParameter failed");
     portInfo.bufferCount = portDef_.nBufferCountActual;
     portInfo.bufferSize = portDef_.nBufferSize;
+    portInfo.width = portDef_.format.video.nFrameHeight;
+    portInfo.height = portDef_.format.video.nFrameHeight;
     portInfo.enabled = portDef_.bEnabled;
     return Status::OK;
 }

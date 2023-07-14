@@ -204,22 +204,7 @@ void VideoDecoderFilter::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer
 
 void VideoDecoderFilter::OnEvent(const Plugin::PluginEvent& event)
 {
-    MEDIA_LOG_D("Handle event start, eventType:" PUBLIC_LOG_D32, CppExt::to_underlying(event.type));
-    switch (event.type) {
-        case Plugin::PluginEventType::EVENT_PORT_SETTING_CHANGED: {
-            HandleEventPortSettingsChanged(event);
-            break;
-        }
-        default:
-            // FilterBase::OnEvent(event);
-            break;
-    }
-    MEDIA_LOG_D("handle event finish");
-}
-
-void VideoDecoderFilter::HandleEventPortSettingsChanged(const Plugin::PluginEvent& event)
-{
-    MEDIA_LOG_D("HandleEventPortSettingsChanged start");
+    codecMode_->OnEvent(event);
 }
 } // namespace Pipeline
 } // namespace Media

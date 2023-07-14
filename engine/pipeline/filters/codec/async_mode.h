@@ -42,6 +42,8 @@ public:
 
     void FlushEnd() override;
 
+    void OnEvent(const Plugin::PluginEvent& event) override;
+
     void OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) override;
 
     void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& buffer) override;
@@ -62,6 +64,8 @@ protected:
     ErrorCode CheckBufferValidity(std::shared_ptr<AVBuffer>& buffer);
 
 private:
+    void HandleEventPortSettingsChanged(const Plugin::PluginEvent& event);
+
     // dequeue from es bufferQ then enqueue to plugin
     std::shared_ptr<OHOS::Media::OSAL::Task> handleFrameTask_ {};
 

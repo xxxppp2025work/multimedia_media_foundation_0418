@@ -149,7 +149,7 @@ Status HdiCodecAdapter::Init()
     FALSE_RETURN_V_MSG(InitPortIndex() == Status::OK, Status::ERROR_INVALID_DATA, "Init compVersion failed!");
     inCodecPort_ = std::make_shared<CodecPort>(codecComp_, inPortIndex_, verInfo_);
     outCodecPort_ = std::make_shared<CodecPort>(codecComp_, outPortIndex_, verInfo_);
-    codecCmdExecutor_ = std::make_shared<CodecCmdExecutor>(codecComp_, inPortIndex_);
+    codecCmdExecutor_ = std::make_shared<CodecCmdExecutor>(this, codecComp_, inPortIndex_);
     portConfigured_ = false;
     MEDIA_LOG_D("Init end, component Id = " PUBLIC_LOG_D32, componentId_);
     return Status::OK;
@@ -510,7 +510,7 @@ bool HdiCodecAdapter::FillAllTheOutBuffer()
             FALSE_RETURN_V_MSG_E(codecBuffer != nullptr, false, "Get codecBuffer failed");
             auto ret = HdiFillThisBuffer(codecComp_, codecBuffer->GetOmxBuffer().get());
             FALSE_RETURN_V_MSG_E(ret == HDF_SUCCESS, false, "Call FillThisBuffer() error, ret: " PUBLIC_LOG_S
-                ", isFirstCall: " PUBLIC_LOG_D32, HdfStatus2String(ret).c_str(), isFirstCall_);
+                ", isFirstCall: " PUBLIC_LOG_D32, HdfStatus2String(ret).c_str(), !isFirstCall_);
         }
     } else {
         while (!outBufQue_->Empty()) {

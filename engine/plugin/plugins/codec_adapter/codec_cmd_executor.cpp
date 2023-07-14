@@ -20,14 +20,15 @@
 #include "codec_utils.h"
 #include "foundation/log.h"
 #include "hdf_base.h"
+#include "hdi_codec_adapter.h"
 #include "OMX_Component.h"
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace CodecAdapter {
-CodecCmdExecutor::CodecCmdExecutor(CodecComponentType* component, uint32_t inPortIndex)
-    : codecComp_(component), inPortIndex_(inPortIndex)
+CodecCmdExecutor::CodecCmdExecutor(HdiCodecAdapter* adapter, CodecComponentType* component, uint32_t inPortIndex)
+    : adapter_(adapter), codecComp_(component), inPortIndex_(inPortIndex)
 {
     resultMap_[OMX_CommandStateSet] = OMX_StateInvalid;
     resultMap_[OMX_CommandFlush] = std::pair<Result, Result>{Result::INVALID, Result::INVALID};
@@ -146,6 +147,7 @@ bool CodecCmdExecutor::WaitCmdResult(OMX_COMMANDTYPE cmd, const Plugin::Any& par
 
 Status CodecCmdExecutor::SetCallback(Callback* cb)
 {
+    MEDIA_LOG_D("CodecCmdExecutor::SetCallback begin");
     callback_ = cb;
     return Status::OK;
 }
@@ -198,6 +200,13 @@ void CodecCmdExecutor::HandleEventPortSettingsChanged(OMX_U32 data1, OMX_U32 dat
 
 void CodecCmdExecutor::GetPortConfigValue(OMX_U32 data1, OMX_U32 data2)
 {
+    MEDIA_LOG_D("CodecCmdExecutor::GetPortConfigValue.");
+    adapter_->outCodecPort_->QueryParam(portParam_);
+    adapter_->outBufferCnt_ = portParam_.bufferCount;
+    adapter_->outBufferSize_ = portParam_.bufferSize;
+    MEDIA_LOG_D("Port setting change: width-" PUBLIC_LOG_U32 ", height-" PUBLIC_LOG_U32
+        ", bufferCount-" PUBLIC_LOG_U32 ", bufferSize-" PUBLIC_LOG_U32,
+        portParam_.width, portParam_.height, portParam_.bufferCount, portParam_.bufferSize);
 }
 
 void CodecCmdExecutor::HandleInPortSetChange(OMX_U32 data1, OMX_U32 data2)
@@ -207,7 +216,65 @@ void CodecCmdExecutor::HandleInPortSetChange(OMX_U32 data1, OMX_U32 data2)
 
 void CodecCmdExecutor::HandleOutPortSetChange(OMX_U32 data1, OMX_U32 data2)
 {
-    MEDIA_LOG_D("CodecCmdExecutor::HandleOutPortSetChange not impl yet.");
+    MEDIA_LOG_D("CodecCmdExecutor::HandleOutPortSetChange.");
+
+    // OnEvent first call: pause QueueOutputBuffer()
+    MEDIA_LOG_D("Start first call OnEvent");
+    PluginEvent event;
+    event.type = PluginEventType::EVENT_PORT_SETTING_CHANGED;
+    event.description = "Pause thread";
+    callback_->OnEvent(event);
+    MEDIA_LOG_D("End first call OnEvent");
+
+    // Todo: 后面需要换成调用 CodecCmdExecutor::SendCmd(), WaitCmdResult()
+    auto ret = HdiSendCommand(codecComp_, OMX_CommandPortDisable, data1, nullptr);
+    FALSE_LOG(ret == HDF_SUCCESS);
+    MEDIA_LOG_D("End call HdiSendCommand(OMX_CommandPortDisable)");
+
+    MEDIA_LOG_D("Start call outBufPool_->FreeBuffers()");
+    auto val = adapter_->outBufPool_->FreeBuffers();
+    FALSE_LOG(val == Status::OK);
+    MEDIA_LOG_D("End call outBufPool_->FreeBuffers()");
+    while (!adapter_->outBufQue_->Empty()) {
+        adapter_->outBufQue_->Pop();
+    }
+    adapter_->outBufQue_.reset();
+    adapter_->outBufQue_ = std::make_shared<BlockingQueue<std::shared_ptr<Buffer>>>("hdiAdapterOutQueue",
+                                                                                    portParam_.bufferCount);
+    MEDIA_LOG_D("End call outBufQue_->Pop()");
+
+    // Todo: 后面需要换成调用 CodecCmdExecutor::SendCmd(), WaitCmdResult()
+    ret = HdiSendCommand(codecComp_, OMX_CommandPortEnable, data1, nullptr);
+    FALSE_LOG(ret == HDF_SUCCESS);
+    MEDIA_LOG_D("End call HdiSendCommand(OMX_CommandPortEnable)");
+
+    // Todo: 需要根据相关数据是否有变化来决定是否需要重新配置端口
+
+    // OnEvent second call: 根据端口参数是否改变，决定是否需要重新申请内存，重新分配outBufPool
+    MEDIA_LOG_D("Start second call OnEvent");
+    event.param = portParam_;
+    event.description = "Allocate out buffer pool again";
+    callback_->OnEvent(event);
+    MEDIA_LOG_D("End second call OnEvent");
+
+    // UseBufferOnPort(PortIndex::PORT_INDEX_OUTPUT);
+    MEDIA_LOG_D("Before UseBuffers, outBufQue_.size: " PUBLIC_LOG_ZU, adapter_->outBufQue_->Size());
+    adapter_->outBufPool_->UseBuffers(*(adapter_->outBufQue_), adapter_->outputMemoryType_, false,
+                                      adapter_->outBufferSize_);
+    MEDIA_LOG_E("End call outBufPool_->UseBuffers()");
+
+    // FillAllTheBuffer();
+    MEDIA_LOG_E("Start call isFirstCall_ = true && FillAllTheOutBuffer()");
+    adapter_->isFirstCall_ = true;
+    adapter_->FillAllTheOutBuffer();
+    MEDIA_LOG_E("End call isFirstCall_ = true && FillAllTheOutBuffer()");
+
+    // Todo: 第三次回调按道理来说是不需要的，filter里面处理 QueueOutputBuffer() 的线程，在 outBufferPool 里面没有buffer的时候会阻塞
+    // third call: pause QueueOutputBuffer() cancel
+    MEDIA_LOG_E("Start third call OnEvent");
+    event.description = "Pause thread end";
+    callback_->OnEvent(event);
+    MEDIA_LOG_E("End third call OnEvent");
 }
 
 void CodecCmdExecutor::HandleEventBufferFlag(OMX_U32 data1, OMX_U32 data2)
