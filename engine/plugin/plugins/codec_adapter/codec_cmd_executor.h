@@ -69,7 +69,7 @@ private:
     int lastCmd_ = -2; // -1 for error cmd and -2 for invaild
     std::map<OMX_COMMANDTYPE, Any> resultMap_{};
 
-    PortInfo portParam_ {};
+    HdiPortParam portParam_ {};
 };
 } // namespace CodecAdapter
 } // namespace Plugin

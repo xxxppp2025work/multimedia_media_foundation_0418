@@ -20,9 +20,9 @@
 #include "foundation/utils/dump_buffer.h"
 #include "pipeline/filters/common/plugin_utils.h"
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
+#include "plugin/common/hdi_port_param.h"
 #include "plugin/common/surface_memory.h"
 #endif
-#include "plugin/plugins/codec_adapter/codec_port.h"
 
 namespace {
 constexpr uint32_t DEFAULT_TRY_DECODE_TIME = 20;
@@ -412,6 +412,7 @@ void AsyncMode::OnEvent(const Plugin::PluginEvent& event)
     MEDIA_LOG_D("handle event finish");
 }
 
+#if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
 void AsyncMode::HandleEventPortSettingsChanged(const Plugin::PluginEvent& event)
 {
     MEDIA_LOG_D("HandleEventPortSettingsChanged start");
@@ -421,7 +422,7 @@ void AsyncMode::HandleEventPortSettingsChanged(const Plugin::PluginEvent& event)
         return;
     } else if (event.description == "Allocate out buffer pool again") {
         MEDIA_LOG_D("Second call HandleEventPortSettingsChanged");
-        auto portParam = Plugin::AnyCast<Plugin::CodecAdapter::PortInfo>(event.param);
+        auto portParam = Plugin::AnyCast<Plugin::HdiPortParam>(event.param);
         outBufPool_.reset();
         CreateOutBufferPool(allocator_, portParam.bufferCount, portParam.bufferSize, bufferMetaType_);
         FALSE_LOG_MSG_W(QueueAllBufferInPoolToPluginLocked() == ErrorCode::SUCCESS,
@@ -433,6 +434,7 @@ void AsyncMode::HandleEventPortSettingsChanged(const Plugin::PluginEvent& event)
         MEDIA_LOG_E("Invalid event.");
     }
 }
+#endif
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS

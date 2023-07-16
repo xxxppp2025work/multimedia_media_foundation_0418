@@ -69,7 +69,7 @@ Status CodecPort::Config(Meta& meta)
     return Status::OK;
 }
 
-Status CodecPort::QueryParam(PortInfo& portInfo)
+Status CodecPort::QueryParam(HdiPortParam& portInfo)
 {
     MEDIA_LOG_D("QueryParam Start");
     auto ret = HdiGetParameter(codecComp_, OMX_IndexParamPortDefinition, portDef_);

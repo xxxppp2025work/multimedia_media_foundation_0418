@@ -64,7 +64,9 @@ protected:
     ErrorCode CheckBufferValidity(std::shared_ptr<AVBuffer>& buffer);
 
 private:
+#if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
     void HandleEventPortSettingsChanged(const Plugin::PluginEvent& event);
+#endif
 
     // dequeue from es bufferQ then enqueue to plugin
     std::shared_ptr<OHOS::Media::OSAL::Task> handleFrameTask_ {};

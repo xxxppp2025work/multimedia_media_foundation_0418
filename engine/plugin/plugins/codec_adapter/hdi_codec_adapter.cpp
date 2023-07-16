@@ -376,7 +376,7 @@ Status HdiCodecAdapter::ConfigOmx()
     FALSE_RETURN_V_MSG_E(ret == Status::OK, Status::ERROR_INVALID_OPERATION, "Configure inCodecPort failed");
     ret = outCodecPort_->Config(meta);
     FALSE_RETURN_V_MSG_E(ret == Status::OK, Status::ERROR_INVALID_OPERATION, "Configure outCodecPort failed");
-    PortInfo portInfo;
+    HdiPortParam portInfo;
     inCodecPort_->QueryParam(portInfo);
     inBufferCnt_ = portInfo.bufferCount;
     inBufferSize_ = portInfo.bufferSize;
