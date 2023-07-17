@@ -248,7 +248,8 @@ void CodecCmdExecutor::HandleOutPortSetChange(OMX_U32 data1, OMX_U32 data2)
     FALSE_LOG(ret == HDF_SUCCESS);
     MEDIA_LOG_D("End call HdiSendCommand(OMX_CommandPortEnable)");
 
-    // Todo: 需要根据相关数据是否有变化来决定是否需要重新配置端口
+    // Todo: 这里是否需要重新配置端口？默认先配上
+
 
     // OnEvent second call: 根据端口参数是否改变，决定是否需要重新申请内存，重新分配outBufPool
     MEDIA_LOG_D("Start second call OnEvent");
@@ -258,10 +259,13 @@ void CodecCmdExecutor::HandleOutPortSetChange(OMX_U32 data1, OMX_U32 data2)
     MEDIA_LOG_D("End second call OnEvent");
 
     // UseBufferOnPort(PortIndex::PORT_INDEX_OUTPUT);
+    adapter_->outBufPool_.reset();
+    adapter_->outBufPool_ = std::make_shared<CodecBufferPool>(codecComp_, adapter_->verInfo_,
+                                                              adapter_->outPortIndex_, adapter_->outBufferCnt_);
     MEDIA_LOG_D("Before UseBuffers, outBufQue_.size: " PUBLIC_LOG_ZU, adapter_->outBufQue_->Size());
     adapter_->outBufPool_->UseBuffers(*(adapter_->outBufQue_), adapter_->outputMemoryType_, false,
                                       adapter_->outBufferSize_);
-    MEDIA_LOG_E("End call outBufPool_->UseBuffers()");
+    MEDIA_LOG_D("After UseBuffers, outBufPool_.size: " PUBLIC_LOG_U32, adapter_->outBufPool_->EmptyBufferCount());
 
     // FillAllTheBuffer();
     MEDIA_LOG_E("Start call isFirstCall_ = true && FillAllTheOutBuffer()");
