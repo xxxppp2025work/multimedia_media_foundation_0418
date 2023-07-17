@@ -35,7 +35,10 @@ CodecPort::CodecPort(CodecComponentType* component, uint32_t portIndex, const Co
 {
     InitOmxParam(portDef_, verInfo_);
     portDef_.nPortIndex = portIndex;
-    verInfo_ = verInfo;
+
+    InitHdiParam(nativeBufferParams_, verInfo_);
+    nativeBufferParams_.portIndex = portIndex;
+    MEDIA_LOG_D("TEST-PortIndex: " PUBLIC_LOG_U32, portIndex);
 }
 
 Status CodecPort::Config(Meta& meta)
@@ -66,6 +69,14 @@ Status CodecPort::Config(Meta& meta)
     portDef_.format.video.nBitrate = static_cast<uint32_t>(bitRate);
     ret = HdiSetParameter(codecComp_, OMX_IndexParamPortDefinition, portDef_);
     FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, Status::ERROR_INVALID_PARAMETER, "HdiSetParameter failed");
+
+    if (nativeBufferParams_.portIndex == 1) {
+        MEDIA_LOG_D("TEST-nativeBufferParams_");
+        nativeBufferParams_.enable = OMX_TRUE;
+        ret = HdiSetParameter(codecComp_, OMX_IndexCodecExtEnableNativeBuffer, nativeBufferParams_);
+        FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, Status::ERROR_INVALID_PARAMETER,
+                           "HdiSetNativeBufferParams fail, portIndex: " PUBLIC_LOG_U32, nativeBufferParams_.portIndex);
+    }
     return Status::OK;
 }
 

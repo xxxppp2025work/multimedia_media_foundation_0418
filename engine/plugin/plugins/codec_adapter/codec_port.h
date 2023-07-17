@@ -17,6 +17,7 @@
 #ifndef HISTREAMER_PLUGIN_CODEC_PORT_H
 #define HISTREAMER_PLUGIN_CODEC_PORT_H
 #include "codec_component_if.h"
+#include "codec_omx_ext.h"
 #include "foundation/osal/thread/condition_variable.h"
 #include "foundation/osal/thread/mutex.h"
 #include "plugin/common/hdi_port_param.h"
@@ -37,6 +38,7 @@ public:
 private:
     CodecComponentType* codecComp_ {nullptr};
     OMX_PARAM_PORTDEFINITIONTYPE portDef_ {};
+    CodecEnableNativeBufferParams nativeBufferParams_ {};
     CompVerInfo verInfo_ {};
 };
 } // namespace CodecAdapter
