@@ -49,7 +49,7 @@ HiPlayerImpl::HiPlayerImpl(int32_t appUid, int32_t appPid)
       mediaStats_()
 {
     SYNC_TRACER();
-    MEDIA_LOG_I("hiPlayerImpl ctor");
+    MEDIA_LOG_I("hiPlayerImpl ctor ctor");
     FilterFactory::Instance().Init();
     syncManager_ = std::make_shared<MediaSyncManager>();
 
