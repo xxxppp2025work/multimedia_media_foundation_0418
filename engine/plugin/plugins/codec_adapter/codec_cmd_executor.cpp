@@ -249,7 +249,25 @@ void CodecCmdExecutor::HandleOutPortSetChange(OMX_U32 data1, OMX_U32 data2)
     MEDIA_LOG_D("End call HdiSendCommand(OMX_CommandPortEnable)");
 
     // Todo: 这里是否需要重新配置端口？默认先配上
-
+    // reconfigure port
+    Meta meta;
+    meta.Set<Tag::MIME>(adapter_->pluginMime_);
+    meta.Set<Tag::VIDEO_WIDTH>(adapter_->width_);
+    meta.Set<Tag::VIDEO_HEIGHT>(adapter_->height_);
+    meta.Set<Tag::VIDEO_FRAME_RATE>(adapter_->frameRate_);
+    meta.Set<Tag::VIDEO_PIXEL_FORMAT>(adapter_->pixelFormat_);
+    meta.Set<Tag::MEDIA_BITRATE>(adapter_->bitRate_);
+    auto err = adapter_->outCodecPort_->Config(meta);
+    FALSE_LOG(err == Status::OK);
+    HdiPortParam portInfo;
+    adapter_->outCodecPort_->QueryParam(portInfo);
+    adapter_->outBufferCnt_ = portInfo.bufferCount;
+    adapter_->outBufferSize_ = portInfo.bufferSize;
+    MEDIA_LOG_D("outBufCnt: " PUBLIC_LOG_D32 ", outBufSize: " PUBLIC_LOG_D32 ", width: " PUBLIC_LOG_U32
+        ", height: " PUBLIC_LOG_U32, portInfo.bufferCount, portInfo.bufferSize, portInfo.width, portInfo.height);
+    if (!portInfo.enabled) {
+        MEDIA_LOG_E("portInfo.enabled = false");
+    }
 
     // OnEvent second call: 根据端口参数是否改变，决定是否需要重新申请内存，重新分配outBufPool
     MEDIA_LOG_D("Start second call OnEvent");
