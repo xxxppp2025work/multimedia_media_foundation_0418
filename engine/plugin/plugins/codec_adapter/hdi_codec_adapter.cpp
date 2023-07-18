@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 #if defined(VIDEO_SUPPORT)
-
+#define DUMP_RAW_DATA
 #define HST_LOG_TAG "HdiCodecAdapter"
 
 #include "hdi_codec_adapter.h"
@@ -26,6 +26,7 @@
 #include "hdf_base.h"
 #include "hdi_codec_manager.h"
 #include "plugin/common/plugin_attr_desc.h"
+#include "plugin/common/surface_memory.h"
 
 namespace {
 using namespace OHOS::Media::Plugin;
@@ -83,6 +84,21 @@ int32_t HdiCodecAdapter::FillBufferDone(CodecCallbackType* self, int64_t appData
     std::shared_ptr<Plugin::Buffer> outputBuffer = nullptr;
     (void)codecBuffer->Unbind(outputBuffer, omxBuffer);
     hdiAdapter->outBufPool_->UseBufferDone(omxBuffer->bufferId);
+
+    // dump buffer to file
+#ifdef DUMP_RAW_DATA
+    auto memory = outputBuffer->GetMemory();
+    FALSE_LOG(memory != nullptr);
+    FALSE_LOG(memory->GetMemoryType() == MemoryType::SURFACE_BUFFER);
+    std::shared_ptr<SurfaceMemory> surfaceMemory = ReinterpretPointerCast<SurfaceMemory>(memory);
+    auto surfaceBuffer = surfaceMemory->GetSurfaceBuffer();
+    FALSE_LOG(surfaceBuffer != nullptr);
+    if (hdiAdapter->dumpFd_ && surfaceBuffer->GetVirAddr()) {
+        MEDIA_LOG_D("TEST-start write data.");
+        std::fwrite(reinterpret_cast<const char*>(surfaceBuffer->GetVirAddr()),
+                    surfaceBuffer->GetSize(), 1, hdiAdapter->dumpFd_);
+    }
+#endif
     {
         OSAL::ScopedLock l(hdiAdapter->bufferMetaMutex_);
         auto iter = hdiAdapter->bufferMetaMap_.find(omxBuffer->pts);
@@ -152,6 +168,11 @@ Status HdiCodecAdapter::Init()
     codecCmdExecutor_ = std::make_shared<CodecCmdExecutor>(this, codecComp_, inPortIndex_);
     portConfigured_ = false;
     MEDIA_LOG_D("Init end, component Id = " PUBLIC_LOG_D32, componentId_);
+
+#ifdef DUMP_RAW_DATA
+    MEDIA_LOG_D("TEST-Init dumpFd_");
+    dumpFd_ = std::fopen("/data/local/tmp/fillBufferDone.yuv", "ab+");
+#endif
     return Status::OK;
 }
 
@@ -193,6 +214,13 @@ Status HdiCodecAdapter::Deinit()
         codecCallback_ = nullptr;
     }
     MEDIA_LOG_D("DeInit End;");
+
+#ifdef DUMP_RAW_DATA
+    if (dumpFd_) {
+        std::fclose(dumpFd_);
+        dumpFd_ = nullptr;
+    }
+#endif
     return Status::OK;
 }
 

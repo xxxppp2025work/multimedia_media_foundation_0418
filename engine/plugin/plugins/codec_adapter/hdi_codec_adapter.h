@@ -118,6 +118,10 @@ private:
     std::shared_ptr<CodecCmdExecutor> codecCmdExecutor_{};
     OMX_STATETYPE curState_ {OMX_StateInvalid};
     OMX_STATETYPE targetState_ {OMX_StateInvalid};
+
+#ifdef DUMP_RAW_DATA
+    std::FILE* dumpFd_;
+#endif
 };
 } // namespace CodecAdapter
 } // namespace Plugin
