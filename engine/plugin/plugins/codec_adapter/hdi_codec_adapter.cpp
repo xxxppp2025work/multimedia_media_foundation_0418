@@ -94,8 +94,8 @@ int32_t HdiCodecAdapter::FillBufferDone(CodecCallbackType* self, int64_t appData
             outputBuffer->GetBufferMeta()->SetMeta(Tag::USER_FRAME_NUMBER, frameNum);
         }
     }
-    if (hdiAdapter->isFlushing_) {
-        MEDIA_LOG_DD("hdi adapter is flushing, ignore this data");
+    if (hdiAdapter->isFlushing_ || hdiAdapter->isPortSettingChange_) {
+        MEDIA_LOG_DD("hdi adapter is flushing or port setting change, ignore this data");
         outputBuffer = nullptr;
         return HDF_SUCCESS;
     }

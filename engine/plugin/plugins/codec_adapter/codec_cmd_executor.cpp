@@ -183,7 +183,7 @@ void CodecCmdExecutor::HandleEventCmdComplete(uint32_t data1, uint32_t data2)
 void CodecCmdExecutor::HandleEventPortSettingsChanged(OMX_U32 data1, OMX_U32 data2)
 {
     MEDIA_LOG_I("HandleEventPortSettingsChanged begin");
-    OSAL::ScopedLock lock(mutex_);
+//    OSAL::ScopedLock lock(mutex_);
     if (data2 == OMX_IndexParamPortDefinition) {
         GetPortConfigValue(data1, data2);
         if (data1 == 0) {
@@ -220,13 +220,14 @@ void CodecCmdExecutor::HandleOutPortSetChange(OMX_U32 data1, OMX_U32 data2)
 
     // OnEvent first call: pause QueueOutputBuffer()
     MEDIA_LOG_D("Start first call OnEvent");
+    adapter_->isPortSettingChange_ = true;
     PluginEvent event;
     event.type = PluginEventType::EVENT_PORT_SETTING_CHANGED;
     event.description = "Pause thread";
     callback_->OnEvent(event);
     MEDIA_LOG_D("End first call OnEvent");
 
-    // Todo: 后面需要换成调用 CodecCmdExecutor::SendCmd(), WaitCmdResult()
+    // disable port
     auto ret = HdiSendCommand(codecComp_, OMX_CommandPortDisable, data1, nullptr);
     FALSE_LOG(ret == HDF_SUCCESS);
     MEDIA_LOG_D("End call HdiSendCommand(OMX_CommandPortDisable)");
@@ -243,7 +244,7 @@ void CodecCmdExecutor::HandleOutPortSetChange(OMX_U32 data1, OMX_U32 data2)
                                                                                     portParam_.bufferCount);
     MEDIA_LOG_D("End call outBufQue_->Pop()");
 
-    // Todo: 后面需要换成调用 CodecCmdExecutor::SendCmd(), WaitCmdResult()
+    // enable port
     ret = HdiSendCommand(codecComp_, OMX_CommandPortEnable, data1, nullptr);
     FALSE_LOG(ret == HDF_SUCCESS);
     MEDIA_LOG_D("End call HdiSendCommand(OMX_CommandPortEnable)");
@@ -257,8 +258,8 @@ void CodecCmdExecutor::HandleOutPortSetChange(OMX_U32 data1, OMX_U32 data2)
     meta.Set<Tag::VIDEO_FRAME_RATE>(adapter_->frameRate_);
     meta.Set<Tag::VIDEO_PIXEL_FORMAT>(adapter_->pixelFormat_);
     meta.Set<Tag::MEDIA_BITRATE>(adapter_->bitRate_);
-    auto err = adapter_->outCodecPort_->Config(meta);
-    FALSE_LOG(err == Status::OK);
+    auto err2 = adapter_->outCodecPort_->Config(meta);
+    FALSE_LOG(err2 == Status::OK);
     HdiPortParam portInfo;
     adapter_->outCodecPort_->QueryParam(portInfo);
     adapter_->outBufferCnt_ = portInfo.bufferCount;
@@ -297,6 +298,9 @@ void CodecCmdExecutor::HandleOutPortSetChange(OMX_U32 data1, OMX_U32 data2)
     event.description = "Pause thread end";
     callback_->OnEvent(event);
     MEDIA_LOG_E("End third call OnEvent");
+
+    adapter_->isPortSettingChange_ = false;
+    MEDIA_LOG_E("End HandleOutPortSetChange.");
 }
 
 void CodecCmdExecutor::HandleEventBufferFlag(OMX_U32 data1, OMX_U32 data2)

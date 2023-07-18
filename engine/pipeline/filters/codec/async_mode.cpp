@@ -423,7 +423,7 @@ void AsyncMode::HandleEventPortSettingsChanged(const Plugin::PluginEvent& event)
     MEDIA_LOG_D("HandleEventPortSettingsChanged start");
     if (event.description == "Pause thread") {
         MEDIA_LOG_D("First call HandleEventPortSettingsChanged");
-        decodeFrameTask_->Pause();
+        decodeFrameTask_->PauseAsync();
         return;
     } else if (event.description == "Allocate out buffer pool again") {
         MEDIA_LOG_D("Second call HandleEventPortSettingsChanged");

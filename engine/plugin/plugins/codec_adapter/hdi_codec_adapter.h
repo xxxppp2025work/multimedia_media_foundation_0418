@@ -103,6 +103,7 @@ private:
 
     std::shared_ptr<ShareAllocator> shaAlloc_ {nullptr};
     std::atomic<bool> isFlushing_ {false};
+    std::atomic<bool> isPortSettingChange_ {false};
     uint32_t inPortIndex_{};
     uint32_t outPortIndex_{};
     CompVerInfo verInfo_ {};
