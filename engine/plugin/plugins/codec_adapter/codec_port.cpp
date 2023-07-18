@@ -31,7 +31,7 @@ namespace Media {
 namespace Plugin {
 namespace CodecAdapter {
 CodecPort::CodecPort(CodecComponentType* component, uint32_t portIndex, const CompVerInfo& verInfo)
-    : codecComp_(component), verInfo_(verInfo)
+    : codecComp_(component), portIndex_(portIndex), verInfo_(verInfo)
 {
     InitOmxParam(portDef_, verInfo_);
     portDef_.nPortIndex = portIndex;
@@ -39,6 +39,10 @@ CodecPort::CodecPort(CodecComponentType* component, uint32_t portIndex, const Co
     InitHdiParam(nativeBufferParams_, verInfo_);
     nativeBufferParams_.portIndex = portIndex;
     MEDIA_LOG_D("TEST-PortIndex: " PUBLIC_LOG_U32, portIndex);
+
+    InitHdiParam(bufferType_, verInfo_);
+    bufferType_.portIndex = portIndex;
+    MEDIA_LOG_D("TEST-bufferType_-PortIndex: " PUBLIC_LOG_U32, portIndex);
 }
 
 Status CodecPort::Config(Meta& meta)
@@ -63,13 +67,30 @@ Status CodecPort::Config(Meta& meta)
     portDef_.format.video.nFrameHeight = AlignUp(height, HDI_VIDEO_ALIGNMENT);
     portDef_.format.video.nSliceHeight = AlignUp(height, HDI_VIDEO_ALIGNMENT);
     portDef_.format.video.nFrameWidth = AlignUp(width, HDI_VIDEO_ALIGNMENT);
+    MEDIA_LOG_D("PORT-width: " PUBLIC_LOG_U32 ", height: " PUBLIC_LOG_U32, width, height);
     portDef_.format.video.nStride = static_cast<int32_t>(AlignUp(width, HDI_VIDEO_ALIGNMENT));
     portDef_.format.video.xFramerate = frameRate << HDI_FRAME_RATE_MOVE;
     MEDIA_LOG_D("frame_rate: " PUBLIC_LOG_U32, portDef_.format.video.xFramerate);
     portDef_.format.video.nBitrate = static_cast<uint32_t>(bitRate);
+
+    MEDIA_LOG_W("Before-set-eCompressionFormat: " PUBLIC_LOG_D32, portDef_.format.video.eCompressionFormat);
+    MEDIA_LOG_W("Before-set-eColorFormat: " PUBLIC_LOG_D32, portDef_.format.video.eColorFormat);
+    MEDIA_LOG_W("Before-set-nFrameHeight: " PUBLIC_LOG_U32, portDef_.format.video.nFrameHeight);
+    MEDIA_LOG_W("Before-set-nSliceHeight: " PUBLIC_LOG_U32, portDef_.format.video.nSliceHeight);
+    MEDIA_LOG_W("Before-set-nFrameWidth: " PUBLIC_LOG_U32, portDef_.format.video.nFrameWidth);
+    MEDIA_LOG_W("Before-set-nStride: " PUBLIC_LOG_U32, portDef_.format.video.nStride);
+    MEDIA_LOG_W("Before-set-xFramerate: " PUBLIC_LOG_U32, portDef_.format.video.xFramerate);
+    MEDIA_LOG_W("Before-set-nBitrate: " PUBLIC_LOG_U32, portDef_.format.video.nBitrate);
+
     ret = HdiSetParameter(codecComp_, OMX_IndexParamPortDefinition, portDef_);
     FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, Status::ERROR_INVALID_PARAMETER, "HdiSetParameter failed");
 
+    ConfigPortDefine(width, height, static_cast<int32_t>(AlignUp(width, HDI_VIDEO_ALIGNMENT)), FormatHstToOmx(vdecFormat));
+    ConfigPortFormatType(frameRate, CodingTypeHstToHdi(mime));
+    CheckAndUseBufferHandle();
+    SetFrameRate(frameRate);
+
+    MEDIA_LOG_D("RK NOT Set port config param nativeBufferParams_");
     if (nativeBufferParams_.portIndex == 1) {
         MEDIA_LOG_D("TEST-nativeBufferParams_");
         nativeBufferParams_.enable = OMX_TRUE;
@@ -78,6 +99,85 @@ Status CodecPort::Config(Meta& meta)
                            "HdiSetNativeBufferParams fail, portIndex: " PUBLIC_LOG_U32, nativeBufferParams_.portIndex);
     }
     return Status::OK;
+}
+
+int32_t CodecPort::ConfigPortDefine(uint32_t width, uint32_t height, uint32_t nStride, OMX_COLOR_FORMATTYPE formatType)
+{
+    OMX_PARAM_PORTDEFINITIONTYPE param;
+    InitOmxParam(param, verInfo_);
+    param.nPortIndex = portIndex_;
+    auto ret = HdiGetParameter(codecComp_, OMX_IndexParamPortDefinition, param);
+    FALSE_LOG(ret == HDF_SUCCESS);
+    MEDIA_LOG_W("PortIndex: " PUBLIC_LOG_U32 ", eCompressionFormat: " PUBLIC_LOG_D32 ", eColorFormat: " PUBLIC_LOG_D32,
+                portIndex_, param.format.video.eCompressionFormat, param.format.video.eColorFormat);
+    setParmValue(param, width, height, nStride);
+
+    if (portIndex_ == 0) { // inPort
+        // set width and height on input port
+        ret = HdiSetParameter(codecComp_, OMX_IndexParamPortDefinition, param);
+        FALSE_LOG(ret == HDF_SUCCESS);
+        return 0;
+    }
+    // set width, height and color format on output port
+    param.format.video.eColorFormat = formatType;  // YUV420SP
+    ret = HdiSetParameter(codecComp_, OMX_IndexParamPortDefinition, param);
+    FALSE_LOG(ret == HDF_SUCCESS);
+    return 0;
+}
+
+void CodecPort::setParmValue(OMX_PARAM_PORTDEFINITIONTYPE &param, uint32_t width, uint32_t height, uint32_t stride)
+{
+    param.format.video.nFrameWidth = width;
+    param.format.video.nFrameHeight = height;
+    param.format.video.nStride = stride;
+    param.format.video.nSliceHeight = height;
+}
+
+void CodecPort::ConfigPortFormatType(uint32_t frameRate, OMX_VIDEO_CODINGTYPE codingType)
+{
+    OMX_VIDEO_PARAM_PORTFORMATTYPE param;
+    InitOmxParam(param, verInfo_);
+    param.nPortIndex = portIndex_;
+
+    // PORT_INDEX_INPUT
+    if (param.nPortIndex == 0) {
+        auto ret = HdiGetParameter(codecComp_, OMX_IndexParamVideoPortFormat, param);
+        FALSE_LOG(ret == HDF_SUCCESS);
+        MEDIA_LOG_W("set Format PortIndex: " PUBLIC_LOG_U32 ", eCompressionFormat: " PUBLIC_LOG_D32 ", eColorFormat: " PUBLIC_LOG_D32,
+                    portIndex_, param.eCompressionFormat, param.eColorFormat);
+        param.xFramerate = frameRate << HDI_FRAME_RATE_MOVE;  // 30fps,Q16 format
+        param.eCompressionFormat = codingType;
+        ret = HdiSetParameter(codecComp_, OMX_IndexParamVideoPortFormat, param);
+        FALSE_LOG(ret == HDF_SUCCESS);
+    }
+}
+
+void CodecPort::CheckAndUseBufferHandle()
+{
+    if (bufferType_.portIndex == 1) {
+        SupportBufferType supportBufferTypes;
+        InitHdiParam(supportBufferTypes, verInfo_);
+        supportBufferTypes.portIndex = portIndex_;
+        auto err = HdiGetParameter(codecComp_, OMX_IndexParamSupportBufferType, supportBufferTypes);
+        FALSE_LOG(err == HDF_SUCCESS);
+        if (!(supportBufferTypes.bufferTypes & CODEC_BUFFER_TYPE_HANDLE)) {
+            MEDIA_LOG_E("No CODEC_BUFFER_TYPE_HANDLE, support bufferType: " PUBLIC_LOG_U32, supportBufferTypes.bufferTypes);
+        }
+
+        bufferType_.bufferType = CODEC_BUFFER_TYPE_HANDLE;
+        auto ret = HdiSetParameter(codecComp_, OMX_IndexParamUseBufferType, bufferType_);
+        FALSE_LOG(ret == HDF_SUCCESS);
+    }
+}
+
+void CodecPort::SetFrameRate(uint32_t frameRate)
+{
+    OMX_PARAM_U32TYPE param;
+    InitOmxParam(param, verInfo_);
+    param.nPortIndex = portIndex_;
+    param.nU32 = frameRate << HDI_FRAME_RATE_MOVE;
+    auto ret = HdiSetParameter(codecComp_, OMX_IndexCodecExtConfigOperatingRate, param);
+    FALSE_LOG(ret == HDF_SUCCESS);
 }
 
 Status CodecPort::QueryParam(HdiPortParam& portInfo)

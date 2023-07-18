@@ -36,8 +36,15 @@ public:
     Status Config(Meta& meta);
     Status QueryParam(HdiPortParam& portInfo);
 private:
+    int32_t ConfigPortDefine(uint32_t width, uint32_t height, uint32_t nStride, OMX_COLOR_FORMATTYPE formatType);
+    void setParmValue(OMX_PARAM_PORTDEFINITIONTYPE &param, uint32_t width, uint32_t height, uint32_t stride);
+    void ConfigPortFormatType(uint32_t frameRate, OMX_VIDEO_CODINGTYPE codingType);
+    void CheckAndUseBufferHandle();
+    void SetFrameRate(uint32_t frameRate);
     CodecComponentType* codecComp_ {nullptr};
     OMX_PARAM_PORTDEFINITIONTYPE portDef_ {};
+    UseBufferType bufferType_ {};
+    uint32_t portIndex_ {};
     CodecEnableNativeBufferParams nativeBufferParams_ {};
     CompVerInfo verInfo_ {};
 };
