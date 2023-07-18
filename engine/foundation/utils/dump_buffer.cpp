@@ -41,7 +41,8 @@ std::vector<std::string> allDumpFiles = {
     DEMUXER_INPUT_PEEK,
     DEMUXER_INPUT_GET,
     DEMUXER_OUTPUT,
-    DECODER_OUTPUT
+    DECODER_SYNC_OUTPUT,
+    DECODER_ASYNC_OUTPUT
 };
 std::map<std::string, FILE*> allDumpFileFds;
 

@@ -309,6 +309,8 @@ void AsyncMode::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& buffer
     }
     {
         OSAL::ScopedLock l(renderMutex_);
+        DUMP_BUFFER2FILE(DECODER_ASYNC_OUTPUT, buffer);
+        DUMP_BUFFER2LOG("Async mode out put buffer done.", buffer, -1);
         outBufQue_.push(buffer);
     }
     if (!isNeedQueueInputBuffer_) {

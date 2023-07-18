@@ -96,7 +96,7 @@ public:
 
     virtual size_t GetCapacity();
 
-    size_t GetSize();
+    virtual size_t GetSize();
 
     const uint8_t* GetReadOnlyData(size_t position = 0);
 

@@ -41,6 +41,7 @@ public:
 
     void SetNeedRender(bool needRender);
 
+    size_t GetSize() override;
 protected:
     uint8_t* GetRealAddr() const override;
 
