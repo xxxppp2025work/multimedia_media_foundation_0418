@@ -44,6 +44,7 @@ public:
 private:
     void InitCurlEnvironment(const std::string& url);
     std::string UrlParse(const std::string& url) const;
+    static size_t CurlWriteCallBack(const char *buffer, size_t size, size_t nmemb, void *userp);
 private:
     RxHeader rxHeader_;
     RxBody rxBody_;
