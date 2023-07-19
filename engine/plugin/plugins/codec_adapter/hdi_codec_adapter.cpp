@@ -354,6 +354,9 @@ Status HdiCodecAdapter::SetParameter(Plugin::Tag tag, const ValueType &value)
         case Tag::OUTPUT_MEMORY_TYPE:
             outputMemoryType_ = Plugin::AnyCast<MemoryType>(value);
             break;
+        case Tag::BUFFER_QUEUE_HANDLE_MODE:
+            bufQueHandleMode_ = Plugin::AnyCast<BufferQueueHandleMode>(value);
+            break;
         default:
             MEDIA_LOG_W("Ignore this tag: " PUBLIC_LOG_S, Tag2String(tag));
             break;
@@ -418,12 +421,17 @@ Status HdiCodecAdapter::QueueInputBuffer(const std::shared_ptr<Buffer>& inputBuf
     {
         OSAL::ScopedLock l(lockInputBuffers_);
         if (inBufQue_.size() >= maxInBufQueSize_) {
-            inBufQue_.pop_front();
-            inBufQue_.push_back(inputBuffer);
-            callback_->OnEvent(PluginEvent{PluginEventType::BUFFER_QUEUE_IS_FULL, 0, "Buffer queue is full"});
-            MEDIA_LOG_E("Reach max input buffer queue size: " PUBLIC_LOG_ZU ", drop the oldest frame.",
-                        maxInBufQueSize_.load());
-            return Status::OK;
+            if (bufQueHandleMode_ == BufferQueueHandleMode::RELEASE_OLD_BUFFER) {
+                inBufQue_.pop_front();
+                inBufQue_.push_back(inputBuffer);
+                callback_->OnEvent(PluginEvent{PluginEventType::BUFFER_QUEUE_IS_FULL, 0, "Buffer queue is full"});
+                MEDIA_LOG_E("Reach max input buffer queue size: " PUBLIC_LOG_ZU ", drop the oldest frame.",
+                            maxInBufQueSize_.load());
+                return Status::OK;
+            } else {
+                isBufQueWaited_ = true;
+                cv_.Wait(l);
+            }
         }
         inBufQue_.push_back(inputBuffer);
         MEDIA_LOG_DD("QueueInputBuffer end, inBufQue_.size: " PUBLIC_LOG_ZU, inBufQue_.size());
@@ -443,6 +451,12 @@ void HdiCodecAdapter::HandleFrame()
         std::shared_ptr<CodecBuffer> codecBuffer = nullptr;
         {
             OSAL::ScopedLock l(lockInputBuffers_);
+            if (bufQueHandleMode_ == BufferQueueHandleMode::PAUSE_PUSH_BUFFER && isBufQueWaited_ &&
+                inBufQue_.size() <= maxInBufQueSize_ / 2) {
+                MEDIA_LOG_D("BufferQueueHandleMode::PAUSE_PUSH_BUFFER, cv_.NotifyOne()");
+                isBufQueWaited_ = false;
+                cv_.NotifyOne();
+            }
             if (inBufQue_.empty()) {
                 return;
             }

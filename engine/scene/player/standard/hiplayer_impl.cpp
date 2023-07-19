@@ -961,6 +961,8 @@ ErrorCode HiPlayerImpl::NewVideoPortFound(Filter* filter, const Plugin::Any& par
                     mediaStats_.Append(videoSink_->GetName());
                 }
             }
+            videoDecoder_->SetParameter(static_cast<int32_t>(Tag::BUFFER_QUEUE_HANDLE_MODE),
+                                        Plugin::BufferQueueHandleMode::PAUSE_PUSH_BUFFER);
             break;
         }
     }

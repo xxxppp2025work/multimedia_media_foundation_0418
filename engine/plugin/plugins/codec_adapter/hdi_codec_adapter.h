@@ -101,6 +101,7 @@ private:
     DataCallback* dataCallback_ {nullptr};
 
     OSAL::Mutex lockInputBuffers_;
+    OSAL::ConditionVariable cv_;
 
     std::shared_ptr<ShareAllocator> shaAlloc_ {nullptr};
     std::atomic<bool> isFlushing_ {false};
@@ -120,6 +121,8 @@ private:
     OMX_STATETYPE targetState_ {OMX_StateInvalid};
 
     std::atomic<size_t> maxInBufQueSize_ {0};
+    BufferQueueHandleMode bufQueHandleMode_ {Plugin::BufferQueueHandleMode::RELEASE_OLD_BUFFER};
+    std::atomic<bool> isBufQueWaited_ {false};
 };
 } // namespace CodecAdapter
 } // namespace Plugin

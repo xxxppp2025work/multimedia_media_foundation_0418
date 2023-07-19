@@ -106,6 +106,7 @@ bool VideoDecoderFilter::Configure(const std::string& inPort, const std::shared_
 {
     PROFILE_BEGIN("video decoder configure begin");
     FALSE_RETURN_V(CodecFilterBase::Configure(inPort, upstreamMeta, upstreamParams, downstreamParams), false);
+    plugin_->SetParameter(Tag::BUFFER_QUEUE_HANDLE_MODE, bufQueHandleMode_);
     PROFILE_END("video decoder configure end");
     return true;
 }

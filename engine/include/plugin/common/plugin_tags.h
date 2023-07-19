@@ -110,6 +110,7 @@ enum struct Tag : uint32_t {
     VIDEO_SCALE_TYPE,                 ///< VideoScaleType, video scale type
     INPUT_MEMORY_TYPE,                ///< @see MemoryType
     OUTPUT_MEMORY_TYPE,               ///< @see MemoryType
+    BUFFER_QUEUE_HANDLE_MODE,         ///< @see BufferQueueHandleMode
 
     /* -------------------- media tag -------------------- */
     MEDIA_TITLE = SECTION_MEDIA_START + 1, ///< string
@@ -175,7 +176,7 @@ enum struct Tag : uint32_t {
     USER_TIME_SYNC_RESULT,                                     ///< std::string : The time sync result
     USER_AV_SYNC_GROUP_INFO,                                   ///< std::string : The av sync group info
     USER_SHARED_MEMORY_FD,                                     ///< std::string : The shared memory fd
-    USER_PUSH_DATA_TIME                                        ///< int64_t : The user push data time
+    USER_PUSH_DATA_TIME,                                       ///< int64_t : The user push data time
 };
 /**
  * @enum Media protocol type.
