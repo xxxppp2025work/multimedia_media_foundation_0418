@@ -20,6 +20,7 @@
 #include <vector>
 #include "foundation/log.h"
 #include <foundation/osal/thread/scoped_lock.h>
+#include <foundation/pre_defines.h>
 #include "foundation/utils/hitrace_utils.h"
 #include "securec.h"
 
@@ -104,6 +105,15 @@ void HttpCurlClient::InitCurlEnvironment(const std::string& url)
 
     curl_easy_setopt(easyHandle_, CURLOPT_TCP_KEEPALIVE, 1L);
     curl_easy_setopt(easyHandle_, CURLOPT_TCP_KEEPINTVL, 5L); // 5 心跳
+
+    curl_easy_setopt(easyHandle_, CURLOPT_WRITEFUNCTION, CurlWriteCallBack);
+}
+
+size_t HttpCurlClient::CurlWriteCallBack(const char *buffer, size_t size, size_t nmemb, void *userp)
+{
+    UNUSED_VARIABLE(buffer);
+    UNUSED_VARIABLE(userp);
+    return size * nmemb;
 }
 
 std::string HttpCurlClient::UrlParse(const std::string& url) const
