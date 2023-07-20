@@ -67,6 +67,10 @@ int32_t HdiCodecAdapter::EmptyBufferDone(CodecCallbackType* self, int64_t appDat
     MEDIA_LOG_DD("EmptyBufferDone begin, bufferId: " PUBLIC_LOG_U32, omxBuffer->bufferId);
     auto hdiAdapter = reinterpret_cast<HdiCodecAdapter*>(appData);
     hdiAdapter->inBufPool_->UseBufferDone(omxBuffer->bufferId);
+    if (hdiAdapter->isPortSettingChange_) {
+        MEDIA_LOG_E("Test-isPortSettingChange, not handle input buffer");
+        return HDF_SUCCESS;
+    }
     if (!hdiAdapter->isFlushing_) {
         hdiAdapter->HandleFrame();
     }
@@ -487,6 +491,9 @@ void HdiCodecAdapter::HandleFrame()
 Status HdiCodecAdapter::QueueOutputBuffer(const std::shared_ptr<Buffer>& outputBuffer, int32_t timeoutMs)
 {
     MEDIA_LOG_DD("QueueOutputBuffer start, outBufQue size: " PUBLIC_LOG_ZU, outBufQue_->Size());
+    if (isPortSettingChange_) {
+        return Status::OK;
+    }
     outBufQue_->Push(outputBuffer);
     if (curState_ == OMX_StateExecuting && !isFlushing_) {
         FillAllTheOutBuffer();

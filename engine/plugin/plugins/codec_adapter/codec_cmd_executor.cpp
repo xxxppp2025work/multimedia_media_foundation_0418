@@ -183,7 +183,7 @@ void CodecCmdExecutor::HandleEventCmdComplete(uint32_t data1, uint32_t data2)
 void CodecCmdExecutor::HandleEventPortSettingsChanged(OMX_U32 data1, OMX_U32 data2)
 {
     MEDIA_LOG_I("HandleEventPortSettingsChanged begin");
-//    OSAL::ScopedLock lock(mutex_);
+    OSAL::ScopedLock lock(mutex_);
     if (data2 == OMX_IndexParamPortDefinition) {
         GetPortConfigValue(data1, data2);
         if (data1 == 0) {
@@ -227,14 +227,32 @@ void CodecCmdExecutor::HandleOutPortSetChange(OMX_U32 data1, OMX_U32 data2)
     callback_->OnEvent(event);
     MEDIA_LOG_D("End first call OnEvent");
 
-    // disable port
-    auto ret = HdiSendCommand(codecComp_, OMX_CommandPortDisable, data1, nullptr);
-    FALSE_LOG(ret == HDF_SUCCESS);
-    MEDIA_LOG_D("End call HdiSendCommand(OMX_CommandPortDisable)");
+    // disable inPort
+    auto ret = SendCmd(OMX_CommandPortDisable, inPortIndex_);
+    FALSE_LOG(ret == Status::OK);
+    auto err = WaitCmdResult(OMX_CommandPortDisable, inPortIndex_);
+    FALSE_LOG(err == true);
+//    auto ret = HdiSendCommand(codecComp_, OMX_CommandPortDisable, 0, nullptr);
+//    FALSE_LOG(ret == HDF_SUCCESS);
+    MEDIA_LOG_D("End call HdiSendCommand(OMX_CommandPortDisable inPort)");
+
+    // disable outPort
+    auto ret2 = SendCmd(OMX_CommandPortDisable, data1);
+    FALSE_LOG(ret2 == Status::OK);
+    auto err2 = WaitCmdResult(OMX_CommandPortDisable, data1);
+    FALSE_LOG(err2 == true);
+//    auto ret2 = HdiSendCommand(codecComp_, OMX_CommandPortDisable, data1, nullptr);
+//    FALSE_LOG(ret2 == HDF_SUCCESS);
+    MEDIA_LOG_D("End call HdiSendCommand(OMX_CommandPortDisable outPort)");
+
+    MEDIA_LOG_D("Start call inBufPool_->FreeBuffers()");
+    auto val = adapter_->inBufPool_->FreeBuffers();
+    FALSE_LOG(val == Status::OK);
+    MEDIA_LOG_D("End call inBufPool_->FreeBuffers()");
 
     MEDIA_LOG_D("Start call outBufPool_->FreeBuffers()");
-    auto val = adapter_->outBufPool_->FreeBuffers();
-    FALSE_LOG(val == Status::OK);
+    auto val2 = adapter_->outBufPool_->FreeBuffers();
+    FALSE_LOG(val2 == Status::OK);
     MEDIA_LOG_D("End call outBufPool_->FreeBuffers()");
     while (!adapter_->outBufQue_->Empty()) {
         adapter_->outBufQue_->Pop();
@@ -244,13 +262,26 @@ void CodecCmdExecutor::HandleOutPortSetChange(OMX_U32 data1, OMX_U32 data2)
                                                                                     portParam_.bufferCount);
     MEDIA_LOG_D("End call outBufQue_->Pop()");
 
-    // enable port
-    ret = HdiSendCommand(codecComp_, OMX_CommandPortEnable, data1, nullptr);
-    FALSE_LOG(ret == HDF_SUCCESS);
-    MEDIA_LOG_D("End call HdiSendCommand(OMX_CommandPortEnable)");
+    // enable inPort
+    auto ret3 = SendCmd(OMX_CommandPortEnable, inPortIndex_);
+    FALSE_LOG(ret3 == Status::OK);
+    auto err3 = WaitCmdResult(OMX_CommandPortEnable, inPortIndex_);
+    FALSE_LOG(err3 == true);
+//    ret = HdiSendCommand(codecComp_, OMX_CommandPortEnable, 0, nullptr);
+//    FALSE_LOG(ret == HDF_SUCCESS);
+    MEDIA_LOG_D("End call HdiSendCommand(OMX_CommandPortEnable inPort)");
+
+    // enable outPort
+    auto ret4 = SendCmd(OMX_CommandPortEnable, data1);
+    FALSE_LOG(ret4 == Status::OK);
+    auto err4 = WaitCmdResult(OMX_CommandPortEnable, data1);
+    FALSE_LOG(err4 == true);
+//    ret = HdiSendCommand(codecComp_, OMX_CommandPortEnable, data1, nullptr);
+//    FALSE_LOG(ret == HDF_SUCCESS);
+    MEDIA_LOG_D("End call HdiSendCommand(OMX_CommandPortEnable outPort)");
 
     // Todo: 这里是否需要重新配置端口？默认先配上
-    // reconfigure port
+    // reconfigure inPort
     Meta meta;
     meta.Set<Tag::MIME>(adapter_->pluginMime_);
     meta.Set<Tag::VIDEO_WIDTH>(adapter_->width_);
@@ -258,9 +289,29 @@ void CodecCmdExecutor::HandleOutPortSetChange(OMX_U32 data1, OMX_U32 data2)
     meta.Set<Tag::VIDEO_FRAME_RATE>(adapter_->frameRate_);
     meta.Set<Tag::VIDEO_PIXEL_FORMAT>(adapter_->pixelFormat_);
     meta.Set<Tag::MEDIA_BITRATE>(adapter_->bitRate_);
-    auto err2 = adapter_->outCodecPort_->Config(meta);
-    FALSE_LOG(err2 == Status::OK);
+    auto err5 = adapter_->inCodecPort_->Config(meta);
+    FALSE_LOG(err5 == Status::OK);
     HdiPortParam portInfo;
+    adapter_->inCodecPort_->QueryParam(portInfo);
+    adapter_->inBufferCnt_ = portInfo.bufferCount;
+    adapter_->inBufferSize_ = portInfo.bufferSize;
+    MEDIA_LOG_D("inBufCnt: " PUBLIC_LOG_D32 ", inBufSize: " PUBLIC_LOG_D32 ", width: " PUBLIC_LOG_U32
+                        ", height: " PUBLIC_LOG_U32, portInfo.bufferCount, portInfo.bufferSize, portInfo.width, portInfo.height);
+    if (!portInfo.enabled) {
+        MEDIA_LOG_E("portInfo.enabled = false");
+    }
+
+    // reconfigure outPort
+//    Meta meta;
+    meta.Set<Tag::MIME>(adapter_->pluginMime_);
+    meta.Set<Tag::VIDEO_WIDTH>(adapter_->width_);
+    meta.Set<Tag::VIDEO_HEIGHT>(adapter_->height_);
+    meta.Set<Tag::VIDEO_FRAME_RATE>(adapter_->frameRate_);
+    meta.Set<Tag::VIDEO_PIXEL_FORMAT>(adapter_->pixelFormat_);
+    meta.Set<Tag::MEDIA_BITRATE>(adapter_->bitRate_);
+    auto err6 = adapter_->outCodecPort_->Config(meta);
+    FALSE_LOG(err6 == Status::OK);
+//    HdiPortParam portInfo;
     adapter_->outCodecPort_->QueryParam(portInfo);
     adapter_->outBufferCnt_ = portInfo.bufferCount;
     adapter_->outBufferSize_ = portInfo.bufferSize;
@@ -277,7 +328,28 @@ void CodecCmdExecutor::HandleOutPortSetChange(OMX_U32 data1, OMX_U32 data2)
     callback_->OnEvent(event);
     MEDIA_LOG_D("End second call OnEvent");
 
+    // UseBufferOnPort(PortIndex::PORT_INDEX_INPUT);
+    adapter_->inBufPool_.reset();
+    adapter_->inBufPool_ = std::make_shared<CodecBufferPool>(codecComp_, adapter_->verInfo_, inPortIndex_, adapter_->inBufferCnt_);
+    OHOS::Media::BlockingQueue<std::shared_ptr<Buffer>> inBufQue("TempInBufferQue", adapter_->inBufferCnt_);
+    for (uint32_t i = 0; i < adapter_->inBufferCnt_; i++) {
+        auto buf = std::make_shared<Buffer>(BufferMetaType::VIDEO);
+        if (adapter_->inputMemoryType_ == MemoryType::VIRTUAL_ADDR && !buf->AllocMemory(adapter_->shaAlloc_, adapter_->inBufferSize_)) {
+            MEDIA_LOG_E("alloc buffer " PUBLIC_LOG_U32 " fail, i: ", static_cast<uint32_t>(i));
+        }
+        inBufQue.Push(buf);
+    }
+    auto inputMemoryType = MemoryType::SHARE_MEMORY;
+    if (adapter_->inputMemoryType_ == MemoryType::SURFACE_BUFFER) {
+        inputMemoryType = MemoryType::SURFACE_BUFFER;
+    }
+    bool isInput = true;
+    MEDIA_LOG_D("Before UseBuffers, inBufQue_.size: " PUBLIC_LOG_ZU, adapter_->inBufQue_.size());
+    adapter_->inBufPool_->UseBuffers(inBufQue, inputMemoryType, isInput, adapter_->inBufferSize_);
+    MEDIA_LOG_D("After UseBuffers, inBufPool_.size: " PUBLIC_LOG_U32, adapter_->inBufPool_->EmptyBufferCount());
+
     // UseBufferOnPort(PortIndex::PORT_INDEX_OUTPUT);
+    adapter_->outBufQue_->SetActive(true);
     adapter_->outBufPool_.reset();
     adapter_->outBufPool_ = std::make_shared<CodecBufferPool>(codecComp_, adapter_->verInfo_,
                                                               adapter_->outPortIndex_, adapter_->outBufferCnt_);
@@ -291,6 +363,10 @@ void CodecCmdExecutor::HandleOutPortSetChange(OMX_U32 data1, OMX_U32 data2)
     adapter_->isFirstCall_ = true;
     adapter_->FillAllTheOutBuffer();
     MEDIA_LOG_E("End call isFirstCall_ = true && FillAllTheOutBuffer()");
+
+    // push data into hdi decode
+    adapter_->HandleFrame();
+    MEDIA_LOG_E("adapter_->HandleFrame() end");
 
     // Todo: 第三次回调按道理来说是不需要的，filter里面处理 QueueOutputBuffer() 的线程，在 outBufferPool 里面没有buffer的时候会阻塞
     // third call: pause QueueOutputBuffer() cancel
