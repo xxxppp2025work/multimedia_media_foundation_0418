@@ -144,7 +144,7 @@ Status FFmpegDemuxerPlugin::Reset()
  * GetParameter no need supported by demuxer
  * @return return ERROR_UNIMPLEMENTED always.
  */
-Status FFmpegDemuxerPlugin::GetParameter(Tag tag, ValueType& value)
+Status FFmpegDemuxerPlugin::GetParameter(Tag tag, std::any& value)
 {
     switch (tag) {
         case Tag::MEDIA_PLAYBACK_SPEED:
@@ -160,14 +160,14 @@ Status FFmpegDemuxerPlugin::GetParameter(Tag tag, ValueType& value)
  * SetParameter no need supported by demuxer
  * @return return ERROR_UNIMPLEMENTED always.
  */
-Status FFmpegDemuxerPlugin::SetParameter(Tag tag, const ValueType& value)
+Status FFmpegDemuxerPlugin::SetParameter(Tag tag, const std::any& value)
 {
     switch (tag) {
         case Tag::MEDIA_PLAYBACK_SPEED:
-            playbackSpeed_ = Plugin::AnyCast<double>(value);
+            playbackSpeed_ = std::any_cast<double>(value);
             break;
         case Tag::VIDEO_BIT_STREAM_FORMAT:
-            vdBitStreamFormat_ = Plugin::AnyCast<VideoBitStreamFormat>(value);
+            vdBitStreamFormat_ = std::any_cast<VideoBitStreamFormat>(value);
             break;
         default:
             break;

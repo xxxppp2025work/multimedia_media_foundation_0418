@@ -269,12 +269,12 @@ Status AACDemuxerPlugin::Stop()
     return Status::OK;
 }
 
-Status AACDemuxerPlugin::GetParameter(Tag tag, ValueType &value)
+Status AACDemuxerPlugin::GetParameter(Tag tag, std::any& value)
 {
     return Status::ERROR_UNIMPLEMENTED;
 }
 
-Status AACDemuxerPlugin::SetParameter(Tag tag, const ValueType &value)
+Status AACDemuxerPlugin::SetParameter(Tag tag, const std::any& value)
 {
     return Status::ERROR_UNIMPLEMENTED;
 }

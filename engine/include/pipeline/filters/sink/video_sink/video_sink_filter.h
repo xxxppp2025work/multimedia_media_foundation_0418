@@ -43,9 +43,9 @@ public:
 
     void Init(EventReceiver* receiver, FilterCallback* callback) override;
 
-    ErrorCode SetParameter(int32_t key, const Plugin::Any& value) override;
+    ErrorCode SetParameter(int32_t key, const std::any& value) override;
 
-    ErrorCode GetParameter(int32_t key, Plugin::Any& value) override;
+    ErrorCode GetParameter(int32_t key, std::any& value) override;
 
     bool Negotiate(const std::string& inPort,
                    const std::shared_ptr<const Plugin::Capability>& upstreamCap,

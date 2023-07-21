@@ -16,6 +16,7 @@
 #define HST_LOG_TAG "HiPlayerImpl"
 
 #include "hiplayer_impl.h"
+#include <any>
 #include <audio_info.h>
 #include <av_common.h>
 #include <media_errors.h>
@@ -857,9 +858,9 @@ int32_t HiPlayerImpl::SetPlaybackSpeed(PlaybackRateMode mode)
 int32_t HiPlayerImpl::GetPlaybackSpeed(PlaybackRateMode& mode)
 {
     MEDIA_LOG_I("GetPlaybackSpeed entered.");
-    Plugin::Any any;
-    demuxer_->GetParameter(static_cast<int32_t>(Plugin::Tag::MEDIA_PLAYBACK_SPEED), any);
-    auto playbackSpeed = Plugin::AnyCast<double>(any);
+    std::any value;
+    demuxer_->GetParameter(static_cast<int32_t>(Plugin::Tag::MEDIA_PLAYBACK_SPEED), value);
+    auto playbackSpeed = Plugin::AnyCast<double>(value);
     mode = ChangeSpeedToMode(playbackSpeed);
     return MSERR_OK;
 }

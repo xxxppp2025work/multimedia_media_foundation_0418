@@ -42,9 +42,9 @@ public:
 
     ErrorCode Prepare() override;
 
-    ErrorCode SetParameter(int32_t key, const Plugin::Any& value) override;
+    ErrorCode SetParameter(int32_t key, const std::any& value) override;
 
-    ErrorCode GetParameter(int32_t key, Plugin::Any& outVal) override;
+    ErrorCode GetParameter(int32_t key, std::any& outVal) override;
 
     bool Negotiate(const std::string& inPort,
                    const std::shared_ptr<const Plugin::Capability>& upstreamCap,
@@ -76,7 +76,7 @@ protected:
 
     ErrorCode UpdateMetaFromPlugin(Plugin::Meta& meta);
 
-    ErrorCode SetPluginParameterLocked(Tag tag, const Plugin::ValueType& value);
+    ErrorCode SetPluginParameterLocked(Tag tag, const std::any& value);
 
     virtual void UpdateParams(const std::shared_ptr<const Plugin::Meta>& upMeta,
                               std::shared_ptr<Plugin::Meta>& meta);
@@ -84,10 +84,10 @@ protected:
     template<typename T>
     ErrorCode GetPluginParameterLocked(Tag tag, T& value)
     {
-        Plugin::Any tmp;
+        std::any tmp;
         auto err = TranslatePluginStatus(plugin_->GetParameter(tag, tmp));
-        if (err == ErrorCode::SUCCESS && tmp.SameTypeWith(typeid(T))) {
-            value = Plugin::AnyCast<T>(tmp);
+        if (err == ErrorCode::SUCCESS) {
+            value = std::any_cast<T>(tmp);
         }
         return err;
     }

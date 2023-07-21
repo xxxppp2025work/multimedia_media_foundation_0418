@@ -112,7 +112,7 @@ ErrorCode AudioCaptureFilter::InitAndConfigWithMeta(const std::shared_ptr<Plugin
     return ErrorCode::SUCCESS;
 }
 
-ErrorCode AudioCaptureFilter::SetParameter(int32_t key, const Plugin::Any& value)
+ErrorCode AudioCaptureFilter::SetParameter(int32_t key, const std::any& value)
 {
     auto tag = static_cast<OHOS::Media::Plugin::Tag>(key);
     switch (tag) {
@@ -150,7 +150,7 @@ ErrorCode AudioCaptureFilter::SetParameter(int32_t key, const Plugin::Any& value
     return ErrorCode::SUCCESS;
 }
 
-ErrorCode AudioCaptureFilter::GetParameter(int32_t key, Plugin::Any& value)
+ErrorCode AudioCaptureFilter::GetParameter(int32_t key, std::any& value)
 {
     Tag tag = static_cast<Plugin::Tag>(key);
     switch (tag) {
@@ -181,19 +181,14 @@ ErrorCode AudioCaptureFilter::GetParameter(int32_t key, Plugin::Any& value)
     return ErrorCode::SUCCESS;
 }
 
-void AudioCaptureFilter::PickPreferSampleFmt(const std::shared_ptr<Plugin::Meta>& meta, const Plugin::ValueType& val)
+void AudioCaptureFilter::PickPreferSampleFmt(const std::shared_ptr<Plugin::Meta>& meta, const std::any& val)
 {
     static constexpr AudioSampleFormat preferFmt = AudioSampleFormat::S16;
     bool pickPreferFmt = false;
-    if (val.SameTypeWith(typeid(FixedCapability<AudioSampleFormat>)) &&
-        preferFmt == Plugin::AnyCast<FixedCapability<AudioSampleFormat>>(val)) {
-        pickPreferFmt = true;
-    } else if (val.SameTypeWith(typeid(DiscreteCapability<AudioSampleFormat>))) {
-        const auto* fmts = Plugin::AnyCast<DiscreteCapability<AudioSampleFormat>>(&val);
-        pickPreferFmt = CppExt::AnyOf(fmts->begin(), fmts->end(), [&](AudioSampleFormat tmp) -> bool {
-            return preferFmt == tmp;
-        });
-    }
+    auto fmts = std::any_cast<DiscreteCapability<AudioSampleFormat>>(&val);
+    pickPreferFmt = CppExt::AnyOf(fmts->begin(), fmts->end(), [&](AudioSampleFormat tmp) -> bool {
+        return preferFmt == tmp;
+    });
     if (pickPreferFmt) {
         FALSE_LOG(meta->Set<Tag::AUDIO_SAMPLE_FORMAT>(preferFmt));
     }
@@ -396,11 +391,10 @@ bool AudioCaptureFilter::CheckSampleRate(const Plugin::Capability& cap)
         return true;
     }
     for (const auto& pairKey : cap.keys) {
-        if (pairKey.first != Capability::Key::AUDIO_SAMPLE_RATE ||
-            !pairKey.second.SameTypeWith(typeid(DiscreteCapability<uint32_t>))) {
+        if (pairKey.first != Capability::Key::AUDIO_SAMPLE_RATE) {
             continue;
         }
-        auto supportedSampleRateList = Plugin::AnyCast<DiscreteCapability<uint32_t>>(pairKey.second);
+        auto supportedSampleRateList = std::any_cast<DiscreteCapability<uint32_t>>(pairKey.second);
         for (const auto& rate : supportedSampleRateList) {
             if (rate == sampleRate_) {
                 return true;
@@ -416,11 +410,10 @@ bool AudioCaptureFilter::CheckChannels(const Plugin::Capability& cap)
         return true;
     }
     for (const auto& pairKey : cap.keys) {
-        if (pairKey.first != Capability::Key::AUDIO_CHANNELS ||
-            !pairKey.second.SameTypeWith(typeid(DiscreteCapability<uint32_t>))) {
+        if (pairKey.first != Capability::Key::AUDIO_CHANNELS) {
             continue;
         }
-        auto supportedChannelsList = Plugin::AnyCast<DiscreteCapability<uint32_t>>(pairKey.second);
+        auto supportedChannelsList = std::any_cast<DiscreteCapability<uint32_t>>(pairKey.second);
         for (const auto& channel : supportedChannelsList) {
             if (channel == channelNum_) {
                 return true;
@@ -436,12 +429,10 @@ bool AudioCaptureFilter::CheckSampleFormat(const Plugin::Capability& cap)
         return true;
     }
     for (const auto& pairKey : cap.keys) {
-        if (pairKey.first != Capability::Key::AUDIO_SAMPLE_FORMAT ||
-            !pairKey.second.SameTypeWith(typeid(DiscreteCapability<Plugin::AudioSampleFormat>))) {
+        if (pairKey.first != Capability::Key::AUDIO_SAMPLE_FORMAT) {
             continue;
         }
-        auto supportedSampleFormatList =
-            Plugin::AnyCast<DiscreteCapability<Plugin::AudioSampleFormat>>(pairKey.second);
+        auto supportedSampleFormatList = std::any_cast<DiscreteCapability<Plugin::AudioSampleFormat>>(pairKey.second);
         for (const auto& fmt : supportedSampleFormatList) {
             if (fmt == sampleFormat_) {
                 return true;

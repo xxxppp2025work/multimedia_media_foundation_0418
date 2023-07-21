@@ -50,9 +50,9 @@ public:
 
     Status Stop() override;
 
-    Status GetParameter(Tag tag, ValueType& para) override;
+    Status GetParameter(Tag tag, std::any& para) override;
 
-    Status SetParameter(Tag tag, const ValueType& para) override;
+    Status SetParameter(Tag tag, const std::any& para) override;
 
     std::shared_ptr<Allocator> GetAllocator() override
     {

@@ -33,18 +33,18 @@ do { \
 using namespace OHOS::Media::Plugin;
 using namespace Ffmpeg;
 template <typename T>
-const T* FindTagInMap(Tag tag, const std::map<Tag, ValueType>& tagStore)
+const T* FindTagInMap(Tag tag, const std::map<Tag, std::any>& tagStore)
 {
     auto ite = tagStore.find(tag);
-    if (ite != tagStore.end() && ite->second.SameTypeWith(typeid(T))) {
-        return AnyCast<T>(&ite->second);
+    if (ite != tagStore.end()) {
+        return std::any_cast<T>(&ite->second);
     } else {
         MEDIA_LOG_W("parameter " PUBLIC_LOG_D32 " is not found or type mismatch", static_cast<int32_t>(tag));
         return nullptr;
     }
 }
 
-void ConfigAudioCommonAttr(AVCodecContext& codecContext, const std::map<Tag, ValueType>& tagStore)
+void ConfigAudioCommonAttr(AVCodecContext& codecContext, const std::map<Tag, std::any>& tagStore)
 {
     ASSIGN_IF_NOT_NULL(FindTagInMap<uint32_t>(Tag::AUDIO_CHANNELS, tagStore), codecContext.channels);
     ASSIGN_IF_NOT_NULL(FindTagInMap<uint32_t>(Tag::AUDIO_SAMPLE_RATE, tagStore), codecContext.sample_rate);
@@ -63,7 +63,7 @@ void ConfigAudioCommonAttr(AVCodecContext& codecContext, const std::map<Tag, Val
     }
 }
 
-void ConfigAacCodec(AVCodecContext& codecContext, const std::map<Tag, ValueType>& tagStore)
+void ConfigAacCodec(AVCodecContext& codecContext, const std::map<Tag, std::any>& tagStore)
 {
     ASSIGN_IF_NOT_NULL(FindTagInMap<uint32_t>(Tag::AUDIO_AAC_LEVEL, tagStore), codecContext.level);
     if (codecContext.level == FF_LEVEL_UNKNOWN) {
@@ -77,13 +77,13 @@ void ConfigAacCodec(AVCodecContext& codecContext, const std::map<Tag, ValueType>
         }
     }
 }
-using ConfigFunc = std::function<void(AVCodecContext&, const std::map<Tag, ValueType>&)>;
+using ConfigFunc = std::function<void(AVCodecContext&, const std::map<Tag, std::any>&)>;
 std::map<AVCodecID, ConfigFunc> g_ConfigFuncMap = {
     {AV_CODEC_ID_AAC, ConfigAacCodec},
     {AV_CODEC_ID_AAC_LATM, ConfigAacCodec}
 };
 
-void GetAudioCommonAttr(const AVCodecContext& codecContext, Tag tag, ValueType& outVal)
+void GetAudioCommonAttr(const AVCodecContext& codecContext, Tag tag, std::any& outVal)
 {
     switch (tag) {
         case Tag::AUDIO_SAMPLE_PER_FRAME:
@@ -100,7 +100,7 @@ void GetAudioCommonAttr(const AVCodecContext& codecContext, Tag tag, ValueType& 
     }
 }
 
-void GetAacAttr(const AVCodecContext& codecContext, Tag tag, ValueType& outVal)
+void GetAacAttr(const AVCodecContext& codecContext, Tag tag, std::any& outVal)
 {
     switch (tag) {
         case Tag::AUDIO_AAC_LEVEL:
@@ -114,7 +114,7 @@ void GetAacAttr(const AVCodecContext& codecContext, Tag tag, ValueType& outVal)
     }
 }
 
-using GetAttrFunc = std::function<void(const AVCodecContext&, Tag, ValueType&)>;
+using GetAttrFunc = std::function<void(const AVCodecContext&, Tag, std::any&)>;
 std::map<AVCodecID, GetAttrFunc> g_GetAttrFuncMap = {
     {AV_CODEC_ID_AAC, GetAacAttr},
     {AV_CODEC_ID_AAC_LATM, GetAacAttr}
@@ -125,21 +125,21 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace Ffmpeg {
-void ConfigAudioEncoder(AVCodecContext& codecContext, const std::map<Tag, ValueType>& meta)
+void ConfigAudioEncoder(AVCodecContext& codecContext, const std::map<Tag, std::any>& meta)
 {
     ConfigAudioCommonAttr(codecContext, meta);
     if (g_ConfigFuncMap.count(codecContext.codec_id) != 0) {
         g_ConfigFuncMap.at(codecContext.codec_id)(codecContext, meta);
     }
 }
-Status GetAudioEncoderParameters(const AVCodecContext& codecContext, Tag tag, Plugin::ValueType& outVal)
+Status GetAudioEncoderParameters(const AVCodecContext& codecContext, Tag tag, std::any& outVal)
 {
-    outVal.Reset();
+    outVal.reset();
     GetAudioCommonAttr(codecContext, tag, outVal);
-    if (!outVal.HasValue() && g_GetAttrFuncMap.count(codecContext.codec_id) != 0) {
+    if (!outVal.has_value() && g_GetAttrFuncMap.count(codecContext.codec_id) != 0) {
         g_GetAttrFuncMap.at(codecContext.codec_id)(codecContext, tag, outVal);
     }
-    if (outVal.HasValue()) {
+    if (outVal.has_value()) {
         return Status::OK;
     } else {
         return Status::ERROR_INVALID_PARAMETER;

@@ -59,12 +59,12 @@ void AudioSinkFilter::Init(EventReceiver* receiver, FilterCallback* callback)
     outPorts_.clear();
 }
 
-ErrorCode AudioSinkFilter::SetPluginParameter(Tag tag, const Plugin::ValueType& value)
+ErrorCode AudioSinkFilter::SetPluginParameter(Tag tag, const std::any& value)
 {
     return TranslatePluginStatus(plugin_->SetParameter(tag, value));
 }
 
-ErrorCode AudioSinkFilter::SetParameter(int32_t key, const Plugin::Any& value)
+ErrorCode AudioSinkFilter::SetParameter(int32_t key, const std::any& value)
 {
     Tag tag = Tag::INVALID;
     if (!TranslateIntoParameter(key, tag)) {
@@ -73,24 +73,16 @@ ErrorCode AudioSinkFilter::SetParameter(int32_t key, const Plugin::Any& value)
     }
     switch (tag) {
         case Tag::APP_PID:
-            FALSE_RETURN_V_MSG_E(value.SameTypeWith(typeid(int32_t)), ErrorCode::ERROR_INVALID_PARAMETER_TYPE,
-                                 "APP_PID type should be int32_t");
-            appPid_ = Plugin::AnyCast<int32_t>(value);
+            appPid_ = std::any_cast<int32_t>(value);
             break;
         case Tag::APP_UID:
-            FALSE_RETURN_V_MSG_E(value.SameTypeWith(typeid(int32_t)), ErrorCode::ERROR_INVALID_PARAMETER_TYPE,
-                                 "APP_UID type should be int32_t");
-            appUid_ = Plugin::AnyCast<int32_t>(value);
+            appUid_ = std::any_cast<int32_t>(value);
             break;
         case Tag::AUDIO_RENDER_INFO:
-            FALSE_RETURN_V_MSG_E(value.SameTypeWith(typeid(AudioRenderInfo)), ErrorCode::ERROR_INVALID_PARAMETER_TYPE,
-                                 "AUDIO_RENDER_INFO type should be AudioRenderInfo");
-            audioRenderInfo_ = Plugin::AnyCast<AudioRenderInfo>(value);
+            audioRenderInfo_ = std::any_cast<AudioRenderInfo>(value);
             break;
         case Tag::AUDIO_INTERRUPT_MODE:
-            FALSE_RETURN_V_MSG_E(value.SameTypeWith(typeid(int32_t)), ErrorCode::ERROR_INVALID_PARAMETER_TYPE,
-                                 "AUDIO_INTERRUPT_MODE type should be int32_t");
-            audioInterruptMode_ = static_cast<AudioInterruptMode>(Plugin::AnyCast<int32_t>(value));
+            audioInterruptMode_ = static_cast<AudioInterruptMode>(std::any_cast<int32_t>(value));
             if (plugin_) {
                 (void)plugin_->SetParameter(Tag::AUDIO_INTERRUPT_MODE, audioInterruptMode_);
             }
@@ -101,7 +93,7 @@ ErrorCode AudioSinkFilter::SetParameter(int32_t key, const Plugin::Any& value)
     return ErrorCode::SUCCESS;
 }
 
-ErrorCode AudioSinkFilter::GetParameter(int32_t key, Plugin::Any& value)
+ErrorCode AudioSinkFilter::GetParameter(int32_t key, std::any& value)
 {
     if (state_.load() == FilterState::CREATED) {
         return ErrorCode::ERROR_AGAIN;
@@ -151,14 +143,14 @@ bool AudioSinkFilter::Negotiate(const std::string& inPort,
         return plugin;
     });
     NOK_LOG(plugin_->SetParameter(Tag::MEDIA_SEEKABLE, seekable_));
-    Plugin::ValueType pluginValue;
+    std::any pluginValue;
     if (plugin_->GetParameter(Tag::AUDIO_OUTPUT_CHANNELS, pluginValue) == Plugin::Status::OK) {
-        auto outputChannels = Plugin::AnyCast<uint32_t>(pluginValue);
+        auto outputChannels = std::any_cast<uint32_t>(pluginValue);
         downstreamParams.Set<Tag::AUDIO_OUTPUT_CHANNELS>(outputChannels);
         MEDIA_LOG_D("Get support outputChannels: " PUBLIC_LOG_U32, outputChannels);
     }
     if (plugin_->GetParameter(Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT, pluginValue) == Plugin::Status::OK) {
-        auto outputChanLayout = Plugin::AnyCast<Plugin::AudioChannelLayout>(pluginValue);
+        auto outputChanLayout = std::any_cast<Plugin::AudioChannelLayout>(pluginValue);
         downstreamParams.Set<Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT>(outputChanLayout);
         MEDIA_LOG_D("Get support outputChannelLayout: " PUBLIC_LOG_U64, outputChanLayout);
     }

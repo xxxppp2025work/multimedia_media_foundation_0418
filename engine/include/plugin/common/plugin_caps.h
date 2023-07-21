@@ -16,6 +16,7 @@
 #ifndef HISTREAMER_PLUGIN_COMMON_CAPS_H
 #define HISTREAMER_PLUGIN_COMMON_CAPS_H
 
+#include <any>
 #include <utility>
 #include <vector> // NOLINT: used it
 #include "plugin_tags.h"
@@ -67,7 +68,7 @@ struct Capability {
     };
 
     /// Used to store the capability in the key-value format.
-    using KeyMap = std::map<Key, ValueType>;
+    using KeyMap = std::map<Key, std::any>;
 
     /// default constructor
     Capability() = default;

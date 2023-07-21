@@ -94,13 +94,13 @@ Status StdStreamSourcePlugin::Stop()
     return Status::OK;
 }
 
-Status StdStreamSourcePlugin::GetParameter(Tag tag, ValueType& value)
+Status StdStreamSourcePlugin::GetParameter(Tag tag, std::any& value)
 {
     MEDIA_LOG_D("IN");
     return Status::OK;
 }
 
-Status StdStreamSourcePlugin::SetParameter(Tag tag, const ValueType& value)
+Status StdStreamSourcePlugin::SetParameter(Tag tag, const std::any& value)
 {
     MEDIA_LOG_D("IN");
     return Status::OK;

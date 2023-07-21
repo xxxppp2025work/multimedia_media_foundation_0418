@@ -40,8 +40,8 @@ public:
     ~AudioCaptureFilter() override;
 
     std::vector<WorkMode> GetWorkModes() override;
-    ErrorCode SetParameter(int32_t key, const Plugin::Any& value) override;
-    ErrorCode GetParameter(int32_t key, Plugin::Any& value) override;
+    ErrorCode SetParameter(int32_t key, const std::any& value) override;
+    ErrorCode GetParameter(int32_t key, std::any& value) override;
     ErrorCode Prepare() override;
     ErrorCode Start() override;
     ErrorCode Stop() override;
@@ -61,7 +61,7 @@ private:
     bool CheckSampleFormat(const Plugin::Capability& cap);
     ErrorCode DoConfigure();
     void SendBuffer(const std::shared_ptr<AVBuffer>& buffer);
-    void PickPreferSampleFmt(const std::shared_ptr<Plugin::Meta>& meta, const Plugin::ValueType& val);
+    void PickPreferSampleFmt(const std::shared_ptr<Plugin::Meta>& meta, const std::any& val);
     std::shared_ptr<Plugin::Meta> PickPreferParameters();
 
     std::shared_ptr<OSAL::Task> taskPtr_ {nullptr};

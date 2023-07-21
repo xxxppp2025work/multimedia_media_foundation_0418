@@ -77,7 +77,7 @@ ErrorCode CodecFilterBase::UpdateMetaFromPlugin(Plugin::Meta& meta)
         if ((keyPair.second.second & PARAM_GET) == 0) {
             continue;
         }
-        Plugin::ValueType tmpVal;
+        std::any tmpVal;
         auto ret = TranslatePluginStatus(plugin_->GetParameter(keyPair.first, tmpVal));
         if (ret != ErrorCode::SUCCESS) {
             if (Plugin::HasTagInfo(keyPair.first)) {
@@ -93,7 +93,7 @@ ErrorCode CodecFilterBase::UpdateMetaFromPlugin(Plugin::Meta& meta)
         if (!keyPair.second.first(keyPair.first, tmpVal)) {
             if (Plugin::HasTagInfo(keyPair.first)) {
                 MEDIA_LOG_I("Type of Tag " PUBLIC_LOG_S " should be " PUBLIC_LOG_S,
-                    Plugin::GetTagStrName(keyPair.first), std::get<2>(Plugin::g_tagInfoMap.at(keyPair.first)));
+                    Plugin::GetTagStrName(keyPair.first), Plugin::g_tagInfoMap.at(keyPair.first).typeName);
             } else {
                 MEDIA_LOG_I("Tag " PUBLIC_LOG_D32 " is not is map, may be update it?", keyPair.first);
                 MEDIA_LOG_I("Type of Tag " PUBLIC_LOG_D32 "mismatch", keyPair.first);
@@ -105,12 +105,12 @@ ErrorCode CodecFilterBase::UpdateMetaFromPlugin(Plugin::Meta& meta)
     return ErrorCode::SUCCESS;
 }
 
-ErrorCode CodecFilterBase::SetPluginParameterLocked(Tag tag, const Plugin::ValueType& value)
+ErrorCode CodecFilterBase::SetPluginParameterLocked(Tag tag, const std::any& value)
 {
     return TranslatePluginStatus(plugin_->SetParameter(tag, value));
 }
 
-ErrorCode CodecFilterBase::SetParameter(int32_t key, const Plugin::Any& value)
+ErrorCode CodecFilterBase::SetParameter(int32_t key, const std::any& value)
 {
     if (state_.load() == FilterState::CREATED) {
         return ErrorCode::ERROR_AGAIN;
@@ -122,7 +122,7 @@ ErrorCode CodecFilterBase::SetParameter(int32_t key, const Plugin::Any& value)
     return SetPluginParameterLocked(tag, value);
 }
 
-ErrorCode CodecFilterBase::GetParameter(int32_t key, Plugin::Any& outVal)
+ErrorCode CodecFilterBase::GetParameter(int32_t key, std::any& outVal)
 {
     if (state_.load() == FilterState::CREATED) {
         return ErrorCode::ERROR_AGAIN;

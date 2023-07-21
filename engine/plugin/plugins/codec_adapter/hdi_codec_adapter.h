@@ -41,8 +41,8 @@ public:
     Status Start() override;
     Status Stop() override;
     Status Flush() override;
-    Status GetParameter(Plugin::Tag tag, Plugin::ValueType& value) override;
-    Status SetParameter(Plugin::Tag tag, const Plugin::ValueType& value) override;
+    Status GetParameter(Plugin::Tag tag, std::any& value) override;
+    Status SetParameter(Plugin::Tag tag, const std::any& value) override;
     std::shared_ptr<Plugin::Allocator> GetAllocator() override;
     Status QueueInputBuffer(const std::shared_ptr<Buffer>& inputBuffer, int32_t timeoutMs) override;
     Status QueueOutputBuffer(const std::shared_ptr<Buffer>& outputBuffer, int32_t timeoutMs) override;

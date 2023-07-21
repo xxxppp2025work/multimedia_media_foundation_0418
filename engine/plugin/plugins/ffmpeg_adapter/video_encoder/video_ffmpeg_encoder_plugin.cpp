@@ -164,14 +164,14 @@ Status VideoFfmpegEncoderPlugin::Deinit()
     return Status::OK;
 }
 
-Status VideoFfmpegEncoderPlugin::SetParameter(Tag tag, const ValueType& value)
+Status VideoFfmpegEncoderPlugin::SetParameter(Tag tag, const std::any& value)
 {
     OSAL::ScopedLock l(parameterMutex_);
     vencParams_.insert(std::make_pair(tag, value));
     return Status::OK;
 }
 
-Status VideoFfmpegEncoderPlugin::GetParameter(Tag tag, ValueType& value)
+Status VideoFfmpegEncoderPlugin::GetParameter(Tag tag, std::any& value)
 {
     {
         OSAL::ScopedLock l(parameterMutex_);
@@ -190,8 +190,8 @@ template <typename T>
 void VideoFfmpegEncoderPlugin::FindInParameterMapThenAssignLocked(Tag tag, T& assign)
 {
     auto iter = vencParams_.find(tag);
-    if (iter != vencParams_.end() && typeid(T) == iter->second.Type()) {
-        assign = Plugin::AnyCast<T>(iter->second);
+    if (iter != vencParams_.end()) {
+        assign = std::any_cast<T>(iter->second);
     } else {
         MEDIA_LOG_W("parameter %d is not found or type mismatch", static_cast<int32_t>(tag));
     }

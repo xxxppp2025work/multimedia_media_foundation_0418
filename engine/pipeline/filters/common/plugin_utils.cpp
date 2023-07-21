@@ -465,8 +465,8 @@ std::string Capability2String(const Capability& capability)
             continue;
         }
         const auto& info = Plugin::g_tagInfoMap.at(static_cast<Tag>(cap.first));
-        RETURN_IF_SNPRI_FAILED(capStrnessMap.at(cap.first)(buffer + pos, MAX_BUF_LEN - pos, std::get<0>(info),
-            std::get<2>(info), cap.second), ret, buffer); // secondary parameter
+        RETURN_IF_SNPRI_FAILED(capStrnessMap.at(cap.first)(buffer + pos, MAX_BUF_LEN - pos, info.tagName,
+            info.typeName, cap.second), ret, buffer); // secondary parameter
         pos += ret;
         RETURN_IF_SNPRI_FAILED(snprintf_truncated_s(buffer + pos, MAX_BUF_LEN - pos, ", "), ret, buffer);
         pos += ret;
@@ -501,12 +501,12 @@ std::string Meta2String(const Plugin::Meta& meta)
             MEDIA_LOG_W("meta id " PUBLIC_LOG_D32 "is not is map, may be update the info map?", item);
             continue;
         }
-        Plugin::ValueType value;
+        std::any value;
         auto isValueExist = meta.GetData(item, value);
         const auto& tuple = Plugin::g_tagInfoMap.at(static_cast<Tag>(item));
         if (isValueExist) {
             RETURN_IF_SNPRI_FAILED(g_metaStrnessMap.at(item)(buffer + pos, MAX_BUF_LEN - pos,
-                std::get<0>(tuple), std::get<2>(tuple), value), ret, buffer); // secondary parameter
+                tuple.typeName, tuple.typeName, value), ret, buffer);
             pos += ret;
             RETURN_IF_SNPRI_FAILED(snprintf_truncated_s(buffer + pos, MAX_BUF_LEN - pos, ", "), ret, buffer);
             pos += ret;

@@ -167,12 +167,12 @@ Status WavDemuxerPlugin::Reset()
     return Status::OK;
 }
 
-Status WavDemuxerPlugin::GetParameter(Tag tag, ValueType &value)
+Status WavDemuxerPlugin::GetParameter(Tag tag, std::any& value)
 {
     return Status::ERROR_UNIMPLEMENTED;
 }
 
-Status WavDemuxerPlugin::SetParameter(Tag tag, const ValueType &value)
+Status WavDemuxerPlugin::SetParameter(Tag tag, const std::any& value)
 {
     return Status::ERROR_UNIMPLEMENTED;
 }

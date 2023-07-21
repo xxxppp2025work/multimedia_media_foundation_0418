@@ -171,7 +171,7 @@ Status VideoCapturePlugin::Stop()
     return Status::OK;
 }
 
-Status VideoCapturePlugin::GetParameter(Tag tag, ValueType& value)
+Status VideoCapturePlugin::GetParameter(Tag tag, std::any& value)
 {
     MEDIA_LOG_D("IN");
     switch (tag) {
@@ -186,31 +186,23 @@ Status VideoCapturePlugin::GetParameter(Tag tag, ValueType& value)
     return Status::OK;
 }
 
-Status VideoCapturePlugin::SetParameter(Tag tag, const ValueType& value)
+Status VideoCapturePlugin::SetParameter(Tag tag, const std::any& value)
 {
     switch (tag) {
         case Tag::VIDEO_HEIGHT: {
-            if (value.SameTypeWith(typeid(uint32_t))) {
-                height_ = Plugin::AnyCast<uint32_t>(value);
-            }
+            height_ = std::any_cast<uint32_t>(value);
             break;
         }
         case Tag::VIDEO_WIDTH: {
-            if (value.SameTypeWith(typeid(uint32_t))) {
-                width_ = Plugin::AnyCast<uint32_t>(value);
-            }
+            width_ = std::any_cast<uint32_t>(value);
             break;
         }
         case Tag::VIDEO_CAPTURE_RATE: {
-            if (value.SameTypeWith(typeid(double))) {
-                captureRate_ = Plugin::AnyCast<double>(value);
-            }
+            captureRate_ = std::any_cast<double>(value);
             break;
         }
         case Tag::VIDEO_PIXEL_FORMAT: {
-            if (value.SameTypeWith(typeid(VideoPixelFormat))) {
-                pixelFormat_ = Plugin::AnyCast<VideoPixelFormat>(value);
-            }
+            pixelFormat_ = std::any_cast<VideoPixelFormat>(value);
             break;
         }
         default:

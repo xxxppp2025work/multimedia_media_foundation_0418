@@ -130,7 +130,7 @@ BufferMeta::BufferMeta(BufferMetaType type) : type_(type), tags_(std::make_share
 {
 }
 
-ValueType BufferMeta::GetMeta(Tag tag)
+std::any BufferMeta::GetMeta(Tag tag)
 {
     if (tags_) {
         return (*tags_)[tag];
@@ -138,7 +138,7 @@ ValueType BufferMeta::GetMeta(Tag tag)
     return {};
 }
 
-void BufferMeta::SetMeta(Tag tag, ValueType value)
+void BufferMeta::SetMeta(Tag tag, std::any value)
 {
     (*tags_)[tag] = value;
 }

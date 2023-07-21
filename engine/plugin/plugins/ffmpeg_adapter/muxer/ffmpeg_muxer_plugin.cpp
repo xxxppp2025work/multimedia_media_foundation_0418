@@ -276,11 +276,12 @@ Status SetTagsOfGeneral(AVFormatContext* fmtCtx, const Meta& tags)
             MEDIA_LOG_I("tag " PUBLIC_LOG_U32 " will not written as general meta", pair.first);
             continue;
         }
-        if (!pair.second.SameTypeWith(typeid(std::string))) {
+        try {
+            auto value = std::any_cast<std::string>(pair.second);
+            av_dict_set(&fmtCtx->metadata, metaName.c_str(), value.c_str(), 0);
+        } catch (...) {
             continue;
         }
-        auto value = AnyCast<std::string>(pair.second);
-        av_dict_set(&fmtCtx->metadata, metaName.c_str(), value.c_str(), 0);
     }
     return Status::OK;
 }
@@ -393,23 +394,23 @@ Status FFmpegMuxerPlugin::Reset()
     return InitFormatCtxLocked();
 }
 
-Status FFmpegMuxerPlugin::GetParameter(Tag tag, ValueType& value)
+Status FFmpegMuxerPlugin::GetParameter(Tag tag, std::any& value)
 {
     return PluginBase::GetParameter(tag, value);
 }
 
-Status FFmpegMuxerPlugin::GetTrackParameter(uint32_t trackId, Tag tag, Plugin::ValueType& value)
+Status FFmpegMuxerPlugin::GetTrackParameter(uint32_t trackId, Tag tag, std::any& value)
 {
     return Status::ERROR_UNIMPLEMENTED;
 }
 
-Status FFmpegMuxerPlugin::SetParameter(Tag tag, const ValueType& value)
+Status FFmpegMuxerPlugin::SetParameter(Tag tag, const std::any& value)
 {
     generalParameters_[tag] = value;
     return Status::OK;
 }
 
-Status FFmpegMuxerPlugin::SetTrackParameter(uint32_t trackId, Tag tag, const Plugin::ValueType& value)
+Status FFmpegMuxerPlugin::SetTrackParameter(uint32_t trackId, Tag tag, const std::any& value)
 {
     FALSE_RETURN_V(trackId < formatContext_->nb_streams, Status::ERROR_INVALID_PARAMETER);
     if (trackParameters_.count(trackId) == 0) {

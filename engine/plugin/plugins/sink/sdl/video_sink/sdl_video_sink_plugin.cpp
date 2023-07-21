@@ -281,34 +281,28 @@ Status SdlVideoSinkPlugin::Stop()
     return Status::OK;
 }
 
-Status SdlVideoSinkPlugin::GetParameter(Tag tag, ValueType& value)
+Status SdlVideoSinkPlugin::GetParameter(Tag tag, std::any& value)
 {
     return Status::ERROR_UNIMPLEMENTED;
 }
 
-Status SdlVideoSinkPlugin::SetParameter(Tag tag, const ValueType& value)
+Status SdlVideoSinkPlugin::SetParameter(Tag tag, const std::any& value)
 {
     switch (tag) {
         case Tag::VIDEO_WIDTH: {
-            if (value.SameTypeWith(typeid(uint32_t))) {
-                pixelWidth_ = Plugin::AnyCast<uint32_t>(value);
-                MEDIA_LOG_D("pixelWidth_: " PUBLIC_LOG_U32, pixelWidth_);
-            }
+            pixelWidth_ = std::any_cast<uint32_t>(value);
+            MEDIA_LOG_D("pixelWidth_: " PUBLIC_LOG_U32, pixelWidth_);
             break;
         }
         case Tag::VIDEO_HEIGHT: {
-            if (value.SameTypeWith(typeid(uint32_t))) {
-                pixelHeight_ = Plugin::AnyCast<uint32_t>(value);
-                MEDIA_LOG_D("pixelHeight_: " PUBLIC_LOG_U32, pixelHeight_);
-            }
+            pixelHeight_ = std::any_cast<uint32_t>(value);
+            MEDIA_LOG_D("pixelHeight_: " PUBLIC_LOG_U32, pixelHeight_);
             break;
         }
         case Tag::VIDEO_PIXEL_FORMAT: {
-            if (value.SameTypeWith(typeid(VideoPixelFormat))) {
-                VideoPixelFormat format = Plugin::AnyCast<VideoPixelFormat>(value);
-                pixelFormat_ = TranslatePixelFormat(format);
-                MEDIA_LOG_D("SDL pixelFormat: " PUBLIC_LOG_U32, pixelFormat_);
-            }
+            auto format = std::any_cast<VideoPixelFormat>(value);
+            pixelFormat_ = TranslatePixelFormat(format);
+            MEDIA_LOG_D("SDL pixelFormat: " PUBLIC_LOG_U32, pixelFormat_);
             break;
         }
         default:

@@ -41,18 +41,18 @@ const size_t DEFAULT_GOP_SIZE = 10;
 const size_t DEFAULT_BIT_PER_CODED_SAMPLE = 24;
 
 template <typename T>
-const T* FindTagInMap(Tag tag, const std::map<Tag, ValueType>& tagStore)
+const T* FindTagInMap(Tag tag, const std::map<Tag, std::any>& tagStore)
 {
     auto ite = tagStore.find(tag);
-    if (ite != tagStore.end() && ite->second.SameTypeWith(typeid(T))) {
-        return AnyCast<T>(&ite->second);
+    if (ite != tagStore.end()) {
+        return std::any_cast<T>(&ite->second);
     } else {
         MEDIA_LOG_D("parameter " PUBLIC_LOG_D32 " is not found or type mismatch", static_cast<int32_t>(tag));
         return nullptr;
     }
 }
 
-Status SetVideoResolution(AVCodecContext& codecContext, const std::map<Tag, ValueType>& tagStore)
+Status SetVideoResolution(AVCodecContext& codecContext, const std::map<Tag, std::any>& tagStore)
 {
     uint32_t width = 0;
     uint32_t height = 0;
@@ -67,7 +67,7 @@ Status SetVideoResolution(AVCodecContext& codecContext, const std::map<Tag, Valu
     return Status::OK;
 }
 
-void SetVideoFrameRateAndTimeBase(AVCodecContext& codecContext, const std::map<Tag, ValueType>& tagStore)
+void SetVideoFrameRateAndTimeBase(AVCodecContext& codecContext, const std::map<Tag, std::any>& tagStore)
 {
     uint32_t frameRate = 0;
     ASSIGN_IF_NOT_NULL(FindTagInMap<uint32_t>(Tag::VIDEO_FRAME_RATE, tagStore), frameRate);
@@ -84,7 +84,7 @@ void SetVideoFrameRateAndTimeBase(AVCodecContext& codecContext, const std::map<T
     }
 }
 
-Status SetVideoPixelFormat(AVCodecContext& codecContext, const std::map<Tag, ValueType>& tagStore)
+Status SetVideoPixelFormat(AVCodecContext& codecContext, const std::map<Tag, std::any>& tagStore)
 {
     VideoPixelFormat pixelFormat = VideoPixelFormat::UNKNOWN;
     ASSIGN_IF_NOT_NULL(FindTagInMap<VideoPixelFormat>(Tag::VIDEO_PIXEL_FORMAT, tagStore), pixelFormat);
@@ -141,7 +141,7 @@ void SetDefaultColorimetry(AVCodecContext& codecContext)
     codecContext.chroma_sample_location = AVCHROMA_LOC_UNSPECIFIED;
 }
 
-void SetDefaultEncodeParams(AVCodecContext& codecContext, const std::map<Tag, ValueType>& tagStore)
+void SetDefaultEncodeParams(AVCodecContext& codecContext, const std::map<Tag, std::any>& tagStore)
 {
     int64_t bitRate = 0;
     ASSIGN_IF_NOT_NULL(FindTagInMap<int64_t>(Tag::MEDIA_BITRATE, tagStore), bitRate);
@@ -151,7 +151,7 @@ void SetDefaultEncodeParams(AVCodecContext& codecContext, const std::map<Tag, Va
     SetDefaultColorimetry(codecContext);
 }
 
-Status ConfigVideoCommonAttr(AVCodecContext& codecContext, const std::map<Tag, ValueType>& tagStore)
+Status ConfigVideoCommonAttr(AVCodecContext& codecContext, const std::map<Tag, std::any>& tagStore)
 {
     auto ret = SetVideoResolution(codecContext, tagStore);
     FALSE_RETURN_V_MSG_E(ret == Status::OK, ret, "SetVideoResolution() fail");
@@ -162,7 +162,7 @@ Status ConfigVideoCommonAttr(AVCodecContext& codecContext, const std::map<Tag, V
     return ret;
 }
 
-void ConfigH264Codec(AVCodecContext& codecContext, const std::map<Tag, ValueType>& tagStore)
+void ConfigH264Codec(AVCodecContext& codecContext, const std::map<Tag, std::any>& tagStore)
 {
     ASSIGN_IF_NOT_NULL(FindTagInMap<uint32_t>(Tag::VIDEO_H264_LEVEL, tagStore), codecContext.level);
     if (codecContext.level == FF_LEVEL_UNKNOWN) {
@@ -183,12 +183,12 @@ void ConfigH264Codec(AVCodecContext& codecContext, const std::map<Tag, ValueType
     av_opt_set(codecContext.priv_data, "tune", "zerolatency", 0);
     codecContext.flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 }
-using ConfigFunc = std::function<void(AVCodecContext&, const std::map<Tag, ValueType>&)>;
+using ConfigFunc = std::function<void(AVCodecContext&, const std::map<Tag, std::any>&)>;
 std::map<AVCodecID, ConfigFunc> g_videoConfigFuncMap = {
     {AV_CODEC_ID_H264, ConfigH264Codec},
 };
 
-void GetVideoCommonAttr(const AVCodecContext& codecContext, Tag tag, ValueType& outVal)
+void GetVideoCommonAttr(const AVCodecContext& codecContext, Tag tag, std::any& outVal)
 {
     switch (tag) {
         case Tag::MEDIA_CODEC_CONFIG: {
@@ -202,7 +202,7 @@ void GetVideoCommonAttr(const AVCodecContext& codecContext, Tag tag, ValueType& 
     }
 }
 
-void GetH264Attr(const AVCodecContext& codecContext, Tag tag, ValueType& outVal)
+void GetH264Attr(const AVCodecContext& codecContext, Tag tag, std::any& outVal)
 {
     switch (tag) {
         case Tag::VIDEO_H264_PROFILE:
@@ -216,7 +216,7 @@ void GetH264Attr(const AVCodecContext& codecContext, Tag tag, ValueType& outVal)
     }
 }
 
-using GetAttrFunc = std::function<void(const AVCodecContext&, Tag, ValueType&)>;
+using GetAttrFunc = std::function<void(const AVCodecContext&, Tag, std::any&)>;
 std::map<AVCodecID, GetAttrFunc> g_getVideoAttrFuncMap = {
     {AV_CODEC_ID_H264, GetH264Attr},
 };
@@ -226,7 +226,7 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace Ffmpeg {
-void ConfigVideoEncoder(AVCodecContext& codecContext, const std::map<Tag, ValueType>& meta)
+void ConfigVideoEncoder(AVCodecContext& codecContext, const std::map<Tag, std::any>& meta)
 {
     ConfigVideoCommonAttr(codecContext, meta);
     if (g_videoConfigFuncMap.count(codecContext.codec_id) != 0) {
@@ -234,14 +234,14 @@ void ConfigVideoEncoder(AVCodecContext& codecContext, const std::map<Tag, ValueT
     }
 }
 
-Status GetVideoEncoderParameters(const AVCodecContext& codecContext, Tag tag, Plugin::ValueType& outVal)
+Status GetVideoEncoderParameters(const AVCodecContext& codecContext, Tag tag, std::any& outVal)
 {
-    outVal.Reset();
+    outVal.reset();
     GetVideoCommonAttr(codecContext, tag, outVal);
-    if (!outVal.HasValue() && g_getVideoAttrFuncMap.count(codecContext.codec_id) != 0) {
+    if (!outVal.has_value() && g_getVideoAttrFuncMap.count(codecContext.codec_id) != 0) {
         g_getVideoAttrFuncMap.at(codecContext.codec_id)(codecContext, tag, outVal);
     }
-    if (outVal.HasValue()) {
+    if (outVal.has_value()) {
         return Status::OK;
     } else {
         return Status::ERROR_INVALID_PARAMETER;

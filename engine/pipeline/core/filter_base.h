@@ -63,13 +63,13 @@ public:
     void FlushEnd() override
     {
     }
-    ErrorCode SetParameter(int32_t key, const Plugin::Any& value) override
+    ErrorCode SetParameter(int32_t key, const std::any& value) override
     {
         UNUSED_VARIABLE(key);
         UNUSED_VARIABLE(value);
         return ErrorCode::ERROR_UNIMPLEMENTED;
     }
-    ErrorCode GetParameter(int32_t key, Plugin::Any& value) override
+    ErrorCode GetParameter(int32_t key, std::any& value) override
     {
         UNUSED_VARIABLE(key);
         UNUSED_VARIABLE(value);

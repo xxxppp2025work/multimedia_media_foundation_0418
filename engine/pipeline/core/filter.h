@@ -15,6 +15,7 @@
 
 #ifndef HISTREAMER_PIPELINE_CORE_FILTER_H
 #define HISTREAMER_PIPELINE_CORE_FILTER_H
+#include <any>
 #include <functional>
 #include <list>
 #include <memory>
@@ -117,8 +118,8 @@ public:
     virtual void FlushEnd() = 0;
 
     // Filter的使用者可以直接调用Filter的SetParameter接口设置参数
-    virtual ErrorCode SetParameter(int32_t key, const Plugin::Any& value) = 0;
-    virtual ErrorCode GetParameter(int32_t key, Plugin::Any& value) = 0;
+    virtual ErrorCode SetParameter(int32_t key, const std::any& value) = 0;
+    virtual ErrorCode GetParameter(int32_t key, std::any& value) = 0;
 
     virtual void UnlinkPrevFilters() = 0;
     virtual std::vector<Filter*> GetNextFilters() = 0;

@@ -193,13 +193,13 @@ void DemuxerFilter::FlushEnd()
     }
 }
 
-ErrorCode DemuxerFilter::SetParameter(int32_t key, const Plugin::Any& value)
+ErrorCode DemuxerFilter::SetParameter(int32_t key, const std::any& value)
 {
     FALSE_RETURN_V_MSG(plugin_ != nullptr, ErrorCode::ERROR_INVALID_OPERATION, "plugin is nullptr");
     return TranslatePluginStatus(plugin_->SetParameter(static_cast<Plugin::Tag>(key), value));
 }
 
-ErrorCode DemuxerFilter::GetParameter(int32_t key, Plugin::Any& value)
+ErrorCode DemuxerFilter::GetParameter(int32_t key, std::any& value)
 {
     FALSE_RETURN_V_MSG(plugin_ != nullptr, ErrorCode::ERROR_INVALID_OPERATION, "plugin is nullptr");
     return TranslatePluginStatus(plugin_->SetParameter(static_cast<Plugin::Tag>(key), value));
@@ -208,6 +208,7 @@ ErrorCode DemuxerFilter::GetParameter(int32_t key, Plugin::Any& value)
 ErrorCode DemuxerFilter::Prepare()
 {
     MEDIA_LOG_I("Prepare called");
+    DUMP_BUFFER2FILE_PREPARE();
     dataPacker_->Start();
     pluginState_ = DemuxerState::DEMUXER_STATE_NULL;
     task_->RegisterHandler([this] { DemuxerLoop(); });
@@ -516,7 +517,7 @@ std::shared_ptr<Plugin::Meta> DemuxerFilter::GetTrackMeta(uint32_t trackId)
 void DemuxerFilter::SendEventEos()
 {
     MEDIA_LOG_I("SendEventEos called");
-    AVBufferPtr bufferPtr = std::make_shared<AVBuffer>();
+    auto bufferPtr = std::make_shared<AVBuffer>();
     bufferPtr->flag = BUFFER_FLAG_EOS;
     for (const auto& stream : mediaMetaData_.trackInfos) {
         stream.port->PushData(bufferPtr, -1);
@@ -542,8 +543,8 @@ void DemuxerFilter::UpdateStreamMeta(std::shared_ptr<Plugin::Meta>& streamMeta, 
     if (type == Plugin::MediaType::AUDIO) {
         uint32_t channels = 2;
         uint32_t outputChannels = 2;
-        Plugin::AudioChannelLayout channelLayout = Plugin::AudioChannelLayout::STEREO;
-        Plugin::AudioChannelLayout outputChannelLayout = Plugin::AudioChannelLayout::STEREO;
+        auto channelLayout = Plugin::AudioChannelLayout::STEREO;
+        auto outputChannelLayout = Plugin::AudioChannelLayout::STEREO;
         FALSE_LOG(streamMeta->Get<Plugin::Tag::AUDIO_CHANNELS>(channels));
         FALSE_LOG(streamMeta->Get<Plugin::Tag::AUDIO_CHANNEL_LAYOUT>(channelLayout));
 
@@ -557,7 +558,7 @@ void DemuxerFilter::UpdateStreamMeta(std::shared_ptr<Plugin::Meta>& streamMeta, 
         FALSE_LOG(streamMeta->Set<Plugin::Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT>(outputChannelLayout));
     } else if (type == Plugin::MediaType::VIDEO) {
         if (negotiatedCap.keys.count(Capability::Key::VIDEO_BIT_STREAM_FORMAT)) {
-            auto vecVdBitStreamFormat = Plugin::AnyCast<std::vector<Plugin::VideoBitStreamFormat>>(
+            auto vecVdBitStreamFormat = std::any_cast<std::vector<Plugin::VideoBitStreamFormat>>(
                 negotiatedCap.keys[Capability::Key::VIDEO_BIT_STREAM_FORMAT]);
             if (!vecVdBitStreamFormat.empty()) {
                 (void)plugin_->SetParameter(Tag::VIDEO_BIT_STREAM_FORMAT, vecVdBitStreamFormat[0]);

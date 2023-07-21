@@ -197,7 +197,7 @@ ErrorCode FilterBase::ConfigPluginWithMeta(Plugin::Base& plugin, const Plugin::M
         if ((keyPair.second.second & PARAM_SET) == 0) {
             continue;
         }
-        Plugin::ValueType outValPtr;
+        std::any outValPtr;
         auto ret = meta.GetData(static_cast<Plugin::Tag>(keyPair.first), outValPtr);
         if (ret && keyPair.second.first(keyPair.first, outValPtr)) {
             if (plugin.SetParameter(keyPair.first, outValPtr) != Plugin::Status::OK) {
