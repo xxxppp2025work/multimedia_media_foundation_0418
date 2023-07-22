@@ -236,7 +236,7 @@ Status HdiCodecAdapter::Reset()
     FALSE_RETURN_V_MSG_E(FreeBuffers() == Status::OK, Status::ERROR_WRONG_STATE, "FreeBuffers failed");
     outBufQue_->SetActive(false);
     outBufQue_->Clear();
-    inBufQue_.clear();
+    inBufQue_->Clear();
     {
         OSAL::ScopedLock l(bufferMetaMutex_);
         bufferMetaMap_.clear();
@@ -281,10 +281,7 @@ Status HdiCodecAdapter::Flush()
 {
     MEDIA_LOG_D("Flush begin");
     isFlushing_ = true;
-    {
-        OSAL::ScopedLock l(lockInputBuffers_);
-        inBufQue_.clear();
-    }
+    inBufQue_->Clear();
     // -1: Refresh input and output ports
     auto ret = codecCmdExecutor_->SendCmd(OMX_CommandFlush, inPortIndex_);
     FALSE_RETURN_V_MSG_E(ret == Status::OK, Status::ERROR_UNKNOWN, "Flush inPort failed");
@@ -380,6 +377,7 @@ Status HdiCodecAdapter::ConfigOmx()
     inCodecPort_->QueryParam(portInfo);
     inBufferCnt_ = portInfo.bufferCount;
     inBufferSize_ = portInfo.bufferSize;
+    inBufQue_ = std::make_shared<BlockingQueue<std::shared_ptr<Buffer>>>("hdiAdapterInQueue", inBufferCnt_ * 3);
     MEDIA_LOG_D("inBufCnt: " PUBLIC_LOG_D32 ", inBufSize: " PUBLIC_LOG_D32, inBufferCnt_, inBufferSize_);
     if (!portInfo.enabled) {
         codecCmdExecutor_->SendCmd(OMX_CommandPortEnable, inPortIndex_);
@@ -411,33 +409,25 @@ Status HdiCodecAdapter::QueueInputBuffer(const std::shared_ptr<Buffer>& inputBuf
         MEDIA_LOG_E("empty input buffer without eos flag");
         return Status::ERROR_INVALID_DATA;
     }
-    {
-        OSAL::ScopedLock l(lockInputBuffers_);
-        inBufQue_.push_back(inputBuffer);
-        MEDIA_LOG_DD("QueueInputBuffer end, inBufQue_.size: " PUBLIC_LOG_ZU, inBufQue_.size());
-    }
+    inBufQue_->Push(inputBuffer);
+    MEDIA_LOG_DD("QueueInputBuffer end, inBufQue_.size: " PUBLIC_LOG_ZU, inBufQue_.size());
     if (!isFlushing_) {
         HandleFrame();
     }
     return Status::OK;
 }
 
-// 循环从输入buffer队列中取出一个buffer，转换成 omxBuffer 后调用 HDI 的 EmptyThisBuffer() 进行解码
 void HdiCodecAdapter::HandleFrame()
 {
     MEDIA_LOG_DD("handle frame begin");
-    while (inBufPool_->EmptyBufferCount()) {
+    while (inBufPool_->EmptyBufferCount() && !inBufQue_->Empty()) {
         std::shared_ptr<Buffer> inputBuffer = nullptr;
         std::shared_ptr<CodecBuffer> codecBuffer = nullptr;
         {
             OSAL::ScopedLock l(lockInputBuffers_);
-            if (inBufQue_.empty()) {
-                return;
-            }
-            inputBuffer = inBufQue_.front();
             codecBuffer = inBufPool_->GetBuffer();
             FALSE_RETURN(codecBuffer != nullptr);
-            inBufQue_.pop_front();
+            inputBuffer = inBufQue_->Pop();
         }
         if (inputMemoryType_ == MemoryType::VIRTUAL_ADDR) {
             FALSE_RETURN_MSG(codecBuffer->Copy(inputBuffer) == Status::OK, "Copy inBuffer into codecBuffer fail");
