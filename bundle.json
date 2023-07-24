@@ -52,6 +52,9 @@
                 "minimp4"
             ],
             "components": [
+                "c_utils",
+                "drivers_interface_codec",
+                "hdf_core",
                 "hilog",
                 "hilog_lite",
                 "hitrace",

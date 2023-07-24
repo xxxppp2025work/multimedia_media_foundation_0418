@@ -36,14 +36,15 @@ void CodecBuffer::Init(bool isInput, uint32_t bufferSize, MemoryType bufMemType)
     MEDIA_LOG_DD("CodecBuffer Init Start");
     omxBuffer_ = std::make_shared<OmxCodecBuffer>();
     omxBuffer_->size = sizeof(OmxCodecBuffer);
-    omxBuffer_->version.s.nVersionMajor = verInfo_.compVersion.s.nVersionMajor;
+    omxBuffer_->version.version.majorVersion = verInfo_.compVersion.version.majorVersion;
     omxBuffer_->fenceFd = -1; // check use -1 first with no window
+    omxBuffer_->fd = -1;
     omxBuffer_->pts = 0;
     omxBuffer_->flag = 0;
     omxBuffer_->bufferType = GetOmxBufferType(bufMemType, isInput);
     omxBuffer_->allocLen = bufferSize;
-    omxBuffer_->bufferLen = 0;
-    omxBuffer_->buffer = nullptr;
+    omxBuffer_->filledLen = 0;
+    omxBuffer_->bufferhandle = nullptr;
     memory_ = buffer_->GetMemory();
     FALSE_RETURN(memory_ != nullptr);
     omxBuffer_->allocLen = memory_->GetCapacity();
@@ -52,15 +53,15 @@ void CodecBuffer::Init(bool isInput, uint32_t bufferSize, MemoryType bufMemType)
             BufferHandle* bufferHandle =
                 std::static_pointer_cast<Plugin::SurfaceMemory>(memory_)->GetSurfaceBuffer()->GetBufferHandle();
             FALSE_LOG_MSG(bufferHandle != nullptr, "bufferHandle is null");
-            omxBuffer_->bufferLen =
+            omxBuffer_->filledLen =
                 sizeof(BufferHandle) + (sizeof(int32_t) * (bufferHandle->reserveFds + bufferHandle->reserveInts));
-            omxBuffer_->buffer = reinterpret_cast<uint8_t *>(bufferHandle);
+            omxBuffer_->bufferhandle = reinterpret_cast<NativeBuffer *>(bufferHandle);;
             break;
         }
         case MemoryType::SHARE_MEMORY: {
-            omxBuffer_->bufferLen = sizeof(int);
+            omxBuffer_->filledLen  = sizeof(int);
             omxBuffer_->type = isInput ? READ_ONLY_TYPE : READ_WRITE_TYPE;
-            omxBuffer_->buffer = reinterpret_cast<uint8_t *>(static_cast<long long>(
+            omxBuffer_->fd = *reinterpret_cast<uint8_t *>(static_cast<long long>(
                 std::static_pointer_cast<Plugin::ShareMemory>(memory_)->GetShareMemoryFd()));
             MEDIA_LOG_D("share memory fd: " PUBLIC_LOG_D32,
                         std::static_pointer_cast<Plugin::ShareMemory>(memory_)->GetShareMemoryFd());
@@ -72,7 +73,7 @@ void CodecBuffer::Init(bool isInput, uint32_t bufferSize, MemoryType bufMemType)
     }
 }
 
-std::shared_ptr<OmxCodecBuffer> CodecBuffer::GetOmxBuffer()
+std::shared_ptr<OHOS::HDI::Codec::V1_0::OmxCodecBuffer> CodecBuffer::GetOmxBuffer()
 {
     return omxBuffer_;
 }
@@ -123,15 +124,18 @@ Status CodecBuffer::Rebind(const std::shared_ptr<Plugin::Buffer>& pluginBuffer)
             FALSE_RETURN_V_MSG_E(surfaceBuf != nullptr, Status::ERROR_NULL_POINTER, "GetSurfaceBuffer failed");
             BufferHandle* bufferHandle = surfaceBuf->GetBufferHandle();
             FALSE_RETURN_V_MSG_E(bufferHandle != nullptr, Status::ERROR_NULL_POINTER, "GetBufferHandle failed");
-            omxBuffer_->bufferLen =
+            omxBuffer_->filledLen =
                 sizeof(BufferHandle) + sizeof(int32_t) * (bufferHandle->reserveFds + bufferHandle->reserveInts);
-            omxBuffer_->buffer = reinterpret_cast<uint8_t *>(bufferHandle);
+            omxBuffer_->bufferhandle = reinterpret_cast<NativeBuffer *>(bufferHandle);
+            //buffer = reinterpret_cast<uint8_t *>(bufferHandle);
             break;
         }
         case MemoryType::SHARE_MEMORY:
-            omxBuffer_->bufferLen = sizeof(int);
-            omxBuffer_->buffer = reinterpret_cast<uint8_t *>(static_cast<long long>(
-                std::static_pointer_cast<Plugin::ShareMemory>(memory_)->GetShareMemoryFd()));
+            omxBuffer_->size = sizeof(OHOS::HDI::Codec::V1_0::OmxCodecBuffer);
+            //omxBuffer_->bufferhandle = reinterpret_cast<uint8_t *>(static_cast<long long>(
+             //   std::static_pointer_cast<Plugin::ShareMemory>(memory_)->GetShareMemoryFd()));
+            omxBuffer_->fd = *reinterpret_cast<uint8_t *>(static_cast<long long>(
+                    std::static_pointer_cast<Plugin::ShareMemory>(memory_)->GetShareMemoryFd()));
             omxBuffer_->offset = 0;
             omxBuffer_->filledLen = 0;
             break;

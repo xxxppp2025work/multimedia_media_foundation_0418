@@ -19,6 +19,12 @@
 
 #include "plugin/interface/codec_plugin.h"
 
+#include "v1_0/codec_types.h"
+#include "v1_0/icodec_callback.h"
+#include "v1_0/icodec_component_manager.h"
+#include "v1_0/codec_component_manager_proxy.h"
+using namespace OHOS::HDI::Codec::V1_0;
+
 namespace OHOS {
 namespace Media {
 namespace Plugin {
@@ -29,6 +35,16 @@ struct CodecCapability {
     std::string name;         ///< plugin name
     CapabilitySet inCaps{};   ///< Plug-in input capability, For details, @see Capability.
     CapabilitySet outCaps{};  ///< Plug-in output capability, For details, @see Capability.
+};
+
+class CodecComponentManagerHdi: public CodecComponentManagerProxy {
+public:
+    CodecComponentManagerHdi();
+    //static CodecComponentProxy& GetInstance();
+    ~CodecComponentManagerHdi() ;
+    void DecStrongRef(const void *objectId){
+        //ComponentDeInit_();
+    }
 };
 
 class CodecManager {

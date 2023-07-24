@@ -22,6 +22,7 @@
 #include "foundation/log.h"
 #include "hdf_base.h"
 #include "OMX_Core.h"
+#include "codec_omx_ext.h"
 
 namespace OHOS {
 namespace Media {

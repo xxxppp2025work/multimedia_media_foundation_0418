@@ -25,7 +25,7 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace CodecAdapter {
-CodecCmdExecutor::CodecCmdExecutor(CodecComponentType* component, uint32_t inPortIndex)
+CodecCmdExecutor::CodecCmdExecutor(OHOS::sptr<ICodecComponent> component, uint32_t inPortIndex)
     : codecComp_(component), inPortIndex_(inPortIndex)
 {
     resultMap_[OMX_CommandStateSet] = OMX_StateInvalid;
@@ -64,7 +64,7 @@ Status CodecCmdExecutor::SendCmd(OMX_COMMANDTYPE cmd, const Plugin::Any& param)
     switch (cmd) {
         case OMX_CommandStateSet: {
             resultMap_[cmd] = OMX_StateInvalid;
-            auto ret = HdiSendCommand(codecComp_, cmd,  Plugin::AnyCast<OMX_STATETYPE>(param), 0);
+            auto ret = HdiSendCommand(cmd,  Plugin::AnyCast<OMX_STATETYPE>(param), 0);
             FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, Status::ERROR_INVALID_OPERATION, "HdiSendCommand failed");
             break;
         }
@@ -75,13 +75,13 @@ Status CodecCmdExecutor::SendCmd(OMX_COMMANDTYPE cmd, const Plugin::Any& param)
             } else {
                 portIndex = Plugin::AnyCast<uint32_t>(param);
             }
-            auto ret = HdiSendCommand(codecComp_, cmd, portIndex, 0);
+            auto ret = HdiSendCommand(cmd, portIndex, 0);
             FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, Status::ERROR_INVALID_OPERATION, "HdiSendCommand failed");
             break;
         }
         case OMX_CommandPortEnable:
         case OMX_CommandPortDisable: {
-            auto ret = HdiSendCommand(codecComp_, cmd, Plugin::AnyCast<uint32_t>(param), 0);
+            auto ret = HdiSendCommand(cmd, Plugin::AnyCast<uint32_t>(param), 0);
             FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, Status::ERROR_INVALID_OPERATION, "HdiSendCommand failed");
             break;
         }

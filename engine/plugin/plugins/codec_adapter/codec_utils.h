@@ -23,10 +23,26 @@
 #include "display_type.h"
 #include "OMX_Video.h"
 
+#include "v1_0/codec_types.h"
+#include "v1_0/codec_component_proxy.h"
+#include "v1_0/icodec_component_manager.h"
+using namespace OHOS::HDI::Codec::V1_0;
+
 namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace CodecAdapter {
+
+class CodecComponentHdi: public CodecComponentProxy {
+public:
+    CodecComponentHdi();
+    //static CodecComponentProxy& GetInstance();
+    ~CodecComponentHdi() ;
+    void DecStrongRef(const void *objectId){
+        //ComponentDeInit_();
+    }
+};
+
 std::string HdfStatus2String(int32_t status);
 
 std::string OmxErrorType2String(uint32_t errorType);
@@ -43,7 +59,7 @@ OMX_COLOR_FORMATTYPE FormatHstToOmx(const VideoPixelFormat format);
 
 uint32_t GetOmxBufferType(const MemoryType& bufMemType, bool isInput);
 template <typename T>
-inline void InitHdiParam(T& param, CompVerInfo& verInfo)
+inline void InitHdiParam(T& param, struct CompVerInfo& verInfo)
 {
     memset_s(&param, sizeof(param), 0x0, sizeof(param));
     param.size = sizeof(param);
@@ -51,41 +67,56 @@ inline void InitHdiParam(T& param, CompVerInfo& verInfo)
 }
 
 template <typename T>
-inline void InitOmxParam(T& param, CompVerInfo& verInfo)
+inline void InitOmxParam(T& param, struct CompVerInfo& verInfo)
 {
     memset_s(&param, sizeof(param), 0x0, sizeof(param));
     param.nSize = sizeof(param);
     param.nVersion = verInfo.compVersion;
 }
 
-template <typename T, typename U>
-inline int32_t HdiSetParameter(T* component, uint32_t paramIndex, U& param)
+template <typename U>
+inline int32_t HdiSetParameter(uint32_t paramIndex, U& param)
 {
-    return component->SetParameter(component, paramIndex, reinterpret_cast<int8_t*>(&param), sizeof(param));
+    return component->SetParameter(paramIndex, reinterpret_cast<int8_t*>(&param), sizeof(param));
 }
 
-template <typename T, typename U>
-inline int32_t HdiGetParameter(T* component, uint32_t paramIndex, U& param)
+template <typename U>
+inline int32_t HdiGetParameter(uint32_t paramIndex, U& param)
 {
-    return component->GetParameter(component, paramIndex, reinterpret_cast<int8_t*>(&param), sizeof(param));
+    return component->GetParameter(paramIndex, reinterpret_cast<int8_t*>(&param), sizeof(param));
 }
 
-template <typename T, typename U>
-inline int32_t HdiSendCommand(T* component, OMX_COMMANDTYPE cmd, uint32_t param, U&& cmdData)
+template <typename U>
+inline int32_t HdiSendCommand(OMX_COMMANDTYPE cmd, uint32_t param, U&& cmdData)
 {
-    return component->SendCommand(component, cmd, param, reinterpret_cast<int8_t*>(&cmdData), sizeof(cmdData));
+    return component->SendCommand(cmd, param, reinterpret_cast<int8_t*>(&cmdData), sizeof(cmdData));
 }
 
-template <typename T, typename U>
-inline int32_t HdiFillThisBuffer(T* component, U* buffer)
+template <typename U>
+inline int32_t HdiFillThisBuffer(U* buffer)
 {
-    return component->FillThisBuffer(component, buffer);
+    return component->FillThisBuffer(buffer);
 }
 
-template <typename T, typename U>
-inline int32_t HdiEmptyThisBuffer(T* component, U* buffer)
+template <typename U>
+inline int32_t HdiEmptyThisBuffer(U* buffer)
 {
-    return component->EmptyThisBuffer(component, buffer);
+    return component->EmptyThisBuffer(buffer);
+}
+
+template <typename T>
+inline void ObjectToVector(T& param, std::vector<int8_t>& vec)
+{
+    vec.clear();
+    int8_t *paramPointer = (int8_t *)&param;
+    vec.insert(vec.end(), paramPointer, paramPointer + sizeof(param));
+}
+
+template <typename T>
+inline void VectorToObject(std::vector<int8_t> &vec, T &param)
+{
+    (void)::memcpy_s(&param, sizeof(param), vec.data(), vec.size());
+    vec.clear();
 }
 
 } // namespace CodecAdapter
