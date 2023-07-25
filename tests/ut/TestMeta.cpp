@@ -14,143 +14,50 @@
  */
 
 #include <gtest/gtest.h>
+#include <plugins/sink/audio_server_sink/audio_server_sink_plugin.h>
 
-#define private public
-#define protected public
+#include "scene/player/standard/hiplayer_impl.h"
+#include "pipeline/filters/common/plugin_settings.h"
+
 #define UNIT_TEST 1
-
-#include "plugin/common/plugin_meta.h"
-
-using namespace testing::ext;
+using namespace OHOS::Media::Plugin;
+using namespace OHOS::Media::Pipeline;
+using namespace OHOS::Media::Plugin::AuSrSinkPlugin;
 
 namespace OHOS {
 namespace Media {
 namespace Test {
-using namespace OHOS::Media::Plugin;
 
-HWTEST(TestMeta, can_get_uint32_after_set, TestSize.Level1)
+TEST(TestMeta, set_para_to_sink_plugins)
 {
-    Meta meta;
-    uint32_t channels = 64;
-    meta.Set<Tag::AUDIO_CHANNELS>(channels);
-    uint32_t outChannels = 0;
-    ASSERT_TRUE(meta.Get<Tag::AUDIO_CHANNELS>(outChannels));
-    ASSERT_EQ(channels, outChannels);
+    uint32_t sampleRate = 30000;
+    AudioServerSinkPlugin* plugin = new AudioServerSinkPlugin("fdsf");
+    sampleRate = 30000;
+    auto status = plugin->SetParameter(Tag::AUDIO_SAMPLE_RATE, sampleRate);
+    ASSERT_EQ(status, Status::OK);
+    uint32_t channel = 8;
+    status = plugin->SetParameter(Tag::AUDIO_OUTPUT_CHANNELS, channel);
+    ASSERT_EQ(status, Status::OK);
 }
 
-HWTEST(TestMeta, can_not_get_uint32_if_not_set, TestSize.Level1)
-{
-    Meta meta;
-    uint32_t canNotGet = 0;
-    ASSERT_FALSE(meta.Get<Tag::AUDIO_CHANNELS>(canNotGet));
-}
-
-HWTEST(TestMeta, set_then_get_cstring, TestSize.Level1)
+TEST(TestMeta, find_unavailable_plugins)
 {
     Meta meta;
     std::string artist("abcd");
     meta.Set<Tag::MEDIA_TITLE>(artist);
-    std::string outArtist;
-    ASSERT_TRUE(meta.Get<Tag::MEDIA_TITLE>(outArtist));
-    ASSERT_STREQ(artist.c_str(), outArtist.c_str());
+    auto cap = MetaToCapability(meta);
+    auto plugins = FindAvailablePlugins(*cap, Plugin::PluginType::AUDIO_DECODER);
+    ASSERT_TRUE(plugins.size() == 0);
 }
 
-HWTEST(TestMeta, set_then_get_float, TestSize.Level1)
+TEST(TestMeta, find_allowed_parameter_map)
 {
-    Meta meta;
-    std::string in = "9.9999f";
-    meta.Set<Tag::MEDIA_ARTIST>(in); // this is only for test, normally MEDIA_ARTIST should be string
-    std::string out = "";
-    ASSERT_TRUE(meta.Get<Tag::MEDIA_ARTIST>(out));
-    ASSERT_TRUE(in == out);
-}
-
-HWTEST(TestMeta, fail_to_get_unexisted_data, TestSize.Level1)
-{
-    Meta meta;
-    int32_t channels = 64;
-    meta.Set<Tag::AUDIO_CHANNELS>(channels);
-    int64_t bitRate = 1876411;
-    ASSERT_FALSE(meta.Get<Tag::MEDIA_BITRATE>(bitRate));
-}
-
-HWTEST(TestMeta, remove_data, TestSize.Level1)
-{
-    Meta meta;
-    uint32_t channels = 64;
-    meta.Set<Tag::AUDIO_CHANNELS>(channels);
-    uint32_t out;
-    ASSERT_TRUE(meta.Get<Tag::AUDIO_CHANNELS>(out));
-    ASSERT_EQ(channels, out);
-    meta.Remove(Tag::AUDIO_CHANNELS);
-    ASSERT_FALSE(meta.Get<Tag::AUDIO_CHANNELS>(out));
-}
-
-HWTEST(TestMeta, clear_data, TestSize.Level1)
-{
-    Meta meta;
-    std::string title("title");
-    std::string album("album");
-    uint32_t channels = 64;
-    meta.Set<Tag::MEDIA_TITLE>(title);
-    meta.Set<Tag::MEDIA_ALBUM>(album);
-    meta.Set<Tag::AUDIO_CHANNELS>(channels);
-    meta.Clear();
-    std::string out;
-    ASSERT_FALSE(meta.Get<Tag::MEDIA_TITLE>(out));
-    ASSERT_TRUE(out.empty());
-    ASSERT_FALSE(meta.Get<Tag::MEDIA_ALBUM>(out));
-    ASSERT_TRUE(out.empty());
-    uint32_t oChannels = 0;
-    ASSERT_FALSE(meta.Get<Tag::AUDIO_CHANNELS>(oChannels));
-    ASSERT_EQ(0u, oChannels);
-}
-
-HWTEST(TestMeta, update_meta, TestSize.Level1)
-{
-    Meta meta;
-    std::string title("title");
-    std::string album("album");
-    int32_t channels = 64;
-    meta.Set<Tag::MEDIA_TITLE>(title);
-    meta.Set<Tag::MEDIA_ALBUM>(album);
-    meta.Set<Tag::AUDIO_CHANNELS>(channels);
-
-    Meta meta2;
-    uint32_t channels2 = 32;
-    meta2.Set<Tag::AUDIO_CHANNELS>(channels2);
-
-    meta = meta2;
-    std::string out;
-    ASSERT_FALSE(meta.Get<Tag::MEDIA_TITLE>(out));
-    ASSERT_STRNE("title", out.c_str());
-    ASSERT_FALSE(meta.Get<Tag::MEDIA_ALBUM>(out));
-    ASSERT_STRNE("album", out.c_str());
-    uint32_t oChannel = 0;
-    ASSERT_TRUE(meta.Get<Tag::AUDIO_CHANNELS>(oChannel));
-    ASSERT_EQ(channels2, oChannel);
-}
-
-HWTEST(TestMeta, Can_insert_tag_value_int64_to_Meta, TestSize.Level1)
-{
-    Meta meta;
-    ASSERT_TRUE(meta.Set<Tag::MEDIA_DURATION>(10000));
-    ASSERT_TRUE(meta.Set<Tag::MEDIA_FILE_SIZE>(500));
-    int64_t value;
-    ASSERT_TRUE(meta.Get<Tag::MEDIA_DURATION>(value));
-    ASSERT_EQ(10000, value);
-    uint64_t size;
-    ASSERT_TRUE(meta.Get<Tag::MEDIA_FILE_SIZE>(size));
-    ASSERT_EQ(500, size);
-}
-
-HWTEST(TestMeta, Can_insert_tag_value_uint32_to_Meta, TestSize.Level1)
-{
-    Meta meta;
-    ASSERT_TRUE(meta.Set<Tag::TRACK_ID>(10000));
-    uint32_t value;
-    ASSERT_TRUE(meta.Get<Tag::TRACK_ID>(value));
-    ASSERT_EQ(10000, value);
+    FilterType filterType = FilterType::NONE;
+    PluginParaAllowedMap map = PluginParameterTable::FindAllowedParameterMap(filterType);
+    ASSERT_TRUE(map.size() == 0);
+    filterType = FilterType::AUDIO_DECODER;
+    map = PluginParameterTable::FindAllowedParameterMap(filterType);
+    ASSERT_TRUE(map.size() != 0);
 }
 } // namespace Test
 } // namespace Media

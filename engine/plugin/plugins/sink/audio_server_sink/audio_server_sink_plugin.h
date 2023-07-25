@@ -34,7 +34,7 @@ namespace Plugin {
 namespace AuSrSinkPlugin {
 class AudioServerSinkPlugin : public Plugin::AudioSinkPlugin {
 public:
-    explicit AudioServerSinkPlugin(std::string name);
+    AudioServerSinkPlugin(std::string name);
 
     ~AudioServerSinkPlugin() override;
 
