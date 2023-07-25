@@ -20,6 +20,7 @@
 namespace OHOS {
 namespace Media {
 namespace Record {
+
 struct HstRecParam {
     int32_t srcId {-1};
     RecorderPublicParamType stdParamType {};
@@ -27,8 +28,99 @@ struct HstRecParam {
     template<typename T>
     inline const T* GetValPtr() const
     {
-        if (!val.SameTypeWith(typeid(T))) {
-            return nullptr;
+        switch (stdParamType) {
+            case VID_ENC_FMT: {
+                if (!Plugin::SameTypeWith(val, VidEnc{VideoCodecFormat{}})) {
+                    return nullptr;
+                }
+                break;
+            }
+            case VID_RECTANGLE: {
+                if (!Plugin::SameTypeWith(val, VidRectangle{int32_t{}, int32_t{}})) {
+                    return nullptr;
+                }
+                break;
+            }
+            case AUD_SAMPLERATE: {
+                if (!Plugin::SameTypeWith(val, AudSampleRate{int32_t{}})) {
+                    return nullptr;
+                }
+                break;
+            }
+            case AUD_CHANNEL: {
+                if (!Plugin::SameTypeWith(val, AudChannel{int32_t{}})) {
+                    return nullptr;
+                }
+                break;
+            }
+            case AUD_BITRATE: {
+                if (!Plugin::SameTypeWith(val, AudBitRate{int32_t{}})) {
+                    return nullptr;
+                }
+                break;
+            }
+            case MAX_DURATION: {
+                if (!Plugin::SameTypeWith(val, MaxDuration{int32_t{}})) {
+                    return nullptr;
+                }
+                break;
+            }
+            case MAX_SIZE:{
+                if (!Plugin::SameTypeWith(val, MaxFileSize{int32_t{}})) {
+                    return nullptr;
+                }
+                break;
+            }
+            case VID_BITRATE:  {
+                if (!Plugin::SameTypeWith(val, VidBitRate{int32_t{}})) {
+                    return nullptr;
+                }
+                break;
+            }
+            case VID_FRAMERATE: {
+                if (!Plugin::SameTypeWith(val, VidFrameRate{int32_t{}})) {
+                    return nullptr;
+                }
+                break;
+            }
+            case VID_CAPTURERATE: {
+                if (!Plugin::SameTypeWith(val, CaptureRate{double{}})) {
+                    return nullptr;
+                }
+                break;
+            }
+            case VID_ORIENTATION_HINT: {
+                if (!Plugin::SameTypeWith(val, RotationAngle{int32_t{}})) {
+                    return nullptr;
+                }
+                break;
+            }
+            case AUD_ENC_FMT: {
+                if (!Plugin::SameTypeWith(val, AudEnc{AudioCodecFormat{}})) {
+                    return nullptr;
+                }
+                break;
+            }
+            case OUT_FD: {
+                if (!Plugin::SameTypeWith(val, OutFd{int32_t{}})) {
+                    return nullptr;
+                }
+                break;
+            }
+            case NEXT_OUT_FD: {
+                if (!Plugin::SameTypeWith(val, NextOutFd{int32_t{}})) {
+                    return nullptr;
+                }
+                break;
+            }
+            case GEO_LOCATION: {
+                if (!Plugin::SameTypeWith(val, GeoLocation{float{}, float{}})) {
+                    return nullptr;
+                }
+                break;
+            }
+            default:
+                return nullptr;
         }
         return Plugin::AnyCast<T>(&val);
     }

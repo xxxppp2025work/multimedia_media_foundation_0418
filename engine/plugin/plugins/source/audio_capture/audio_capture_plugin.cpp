@@ -291,9 +291,9 @@ Status AudioCapturePlugin::GetParameter(Tag tag, ValueType& value)
 
 bool AudioCapturePlugin::AssignSampleRateIfSupported(const ValueType& value)
 {
-    FALSE_RETURN_V_MSG_E(value.SameTypeWith(typeid(uint32_t)), false, "Check sample rate value fail.");
-    uint32_t sampleRate = AnyCast<uint32_t>(value);
-    AudioStandard::AudioSamplingRate aRate = AudioStandard::SAMPLE_RATE_8000;
+    FALSE_RETURN_V_MSG_E(SameTypeWith(value, uint32_t{}), false, "Check sample rate value fail.");
+    auto sampleRate = AnyCast<uint32_t>(value);
+    auto aRate = AudioStandard::SAMPLE_RATE_8000;
     FALSE_RETURN_V_MSG_E(AuCapturePlugin::SampleRateNum2Enum(sampleRate, aRate), false, "sample rate " PUBLIC_LOG_U32
                          "not supported", sampleRate);
     for (const auto& rate : AudioStandard::AudioCapturer::GetSupportedSamplingRates()) {
@@ -307,13 +307,13 @@ bool AudioCapturePlugin::AssignSampleRateIfSupported(const ValueType& value)
 
 bool AudioCapturePlugin::AssignChannelNumIfSupported(const ValueType& value)
 {
-    FALSE_RETURN_V_MSG_E(value.SameTypeWith(typeid(uint32_t)), false, "Check channel num value fail.");
-    uint32_t channelNum = AnyCast<uint32_t>(value);
+    FALSE_RETURN_V_MSG_E(SameTypeWith(value, uint32_t{}), false, "Check channel num value fail.");
+    auto channelNum = AnyCast<uint32_t>(value);
     if (channelNum > 2) { // 2
         MEDIA_LOG_E("Unsupported channelNum: " PUBLIC_LOG_U32, channelNum);
         return false;
     }
-    AudioStandard::AudioChannel aChannel = AudioStandard::MONO;
+    auto aChannel = AudioStandard::MONO;
     FALSE_RETURN_V_MSG_E(AuCapturePlugin::ChannelNumNum2Enum(channelNum, aChannel), false, "Channel num "
                          PUBLIC_LOG_U32 "not supported", channelNum);
     for (const auto& channel : AudioStandard::AudioCapturer::GetSupportedChannels()) {
@@ -327,9 +327,9 @@ bool AudioCapturePlugin::AssignChannelNumIfSupported(const ValueType& value)
 
 bool AudioCapturePlugin::AssignSampleFmtIfSupported(const ValueType& value)
 {
-    FALSE_RETURN_V_MSG_E(value.SameTypeWith(typeid(AudioSampleFormat)), false, "Check sample format value fail.");
-    AudioSampleFormat sampleFormat = AnyCast<AudioSampleFormat>(value);
-    AudioStandard::AudioSampleFormat aFmt = AudioStandard::AudioSampleFormat::INVALID_WIDTH;
+    FALSE_RETURN_V_MSG_E(SameTypeWith(value, AudioSampleFormat{}), false, "Check sample format value fail.");
+    auto sampleFormat = AnyCast<AudioSampleFormat>(value);
+    auto aFmt = AudioStandard::AudioSampleFormat::INVALID_WIDTH;
     FALSE_RETURN_V_MSG_E(AuCapturePlugin::PluginFmt2SampleFmt(sampleFormat, aFmt), false,
                          "sample format " PUBLIC_LOG_U8 " not supported", static_cast<uint8_t>(sampleFormat));
     for (const auto& fmt : AudioStandard::AudioCapturer::GetSupportedFormats()) {
@@ -355,7 +355,7 @@ Status AudioCapturePlugin::SetParameter(Tag tag, const ValueType& value)
             break;
         }
         case Tag::MEDIA_BITRATE: {
-            if (value.SameTypeWith(typeid(int64_t))) {
+            if (SameTypeWith(value, int64_t{})) {
                 bitRate_ = Plugin::AnyCast<int64_t>(value);
                 MEDIA_LOG_D("BitRate_: " PUBLIC_LOG_D64, bitRate_);
             }
@@ -367,19 +367,19 @@ Status AudioCapturePlugin::SetParameter(Tag tag, const ValueType& value)
             break;
         }
         case Tag::APP_TOKEN_ID: {
-            if (value.SameTypeWith(typeid(uint32_t))) {
+            if (SameTypeWith(value, uint32_t{})) {
                 appTokenId_ = Plugin::AnyCast<uint32_t>(value);
             }
             break;
         }
         case Tag::APP_UID: {
-            if (value.SameTypeWith(typeid(int32_t))) {
+            if (SameTypeWith(value, int32_t{})) {
                 appUid_ = Plugin::AnyCast<int32_t>(value);
             }
             break;
         }
         case Tag::APP_PID: {
-            if (value.SameTypeWith(typeid(int32_t))) {
+            if (SameTypeWith(value, int32_t{})) {
                 appPid_ = Plugin::AnyCast<int32_t>(value);
             }
             break;

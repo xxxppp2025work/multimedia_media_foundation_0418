@@ -25,11 +25,17 @@ config("histreamer_presets") {
     "-O2",
     "-fPIC",
     "-Wall",
-    "-frtti",
+    "-fno-rtti",
     "-fexceptions",
     "-Wno-unused-but-set-variable",
     "-Wno-format",
   ]
+  if (hst_is_lite_sys) {
+    cflags += [ "-frtti" ]
+    defines += [ "OHOS_LITE" ]
+  } else {
+    cflags += [ "-fno-rtti" ]
+  }
   cflags_cc = cflags
   if (histreamer_enable_recorder) {
     defines += [ "RECORDER_SUPPORT" ]
@@ -39,9 +45,6 @@ config("histreamer_presets") {
   }
   if (histreamer_enable_avs3da) {
     defines += [ "AVS3DA_SUPPORT" ]
-  }
-  if (hst_is_lite_sys) {
-    defines += [ "OHOS_LITE" ]
   }
 }
 if (hst_is_lite_sys) {

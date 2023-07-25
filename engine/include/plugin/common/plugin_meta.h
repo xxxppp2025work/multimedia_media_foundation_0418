@@ -175,7 +175,7 @@ public:
     bool GetData(Plugin::Tag id, T& value) const
     {
         auto ite = map_.find(id);
-        if (ite == map_.end() || !ite->second.SameTypeWith(typeid(T))) {
+        if (ite == map_.end() || !SameTypeWith<T>(ite->second, value)) {
             return false;
         }
         value = Plugin::AnyCast<T>(ite->second);

@@ -18,6 +18,7 @@
 #include <cstring>
 #include "foundation/log.h"
 #include "foundation/utils/dump_buffer.h"
+#include "securec.h"
 
 namespace OHOS {
 namespace Media {

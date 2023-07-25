@@ -24,6 +24,7 @@
 #include "foundation/osal/thread/scoped_lock.h"
 #include "plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
 #include "plugins/ffmpeg_adapter/utils/ffmpeg_codec_map.h"
+#include "securec.h"
 
 namespace {
 using namespace OHOS::Media::Plugin;
@@ -276,7 +277,7 @@ Status SetTagsOfGeneral(AVFormatContext* fmtCtx, const Meta& tags)
             MEDIA_LOG_I("tag " PUBLIC_LOG_U32 " will not written as general meta", pair.first);
             continue;
         }
-        if (!pair.second.SameTypeWith(typeid(std::string))) {
+        if (!SameTypeWith(pair.second, std::string{})) {
             continue;
         }
         auto value = AnyCast<std::string>(pair.second);

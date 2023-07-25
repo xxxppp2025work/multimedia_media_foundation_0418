@@ -23,6 +23,7 @@
 #include "foundation/utils/constants.h"
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/common/plugin_caps_builder.h"
+#include "securec.h"
 
 namespace OHOS {
 namespace Media {

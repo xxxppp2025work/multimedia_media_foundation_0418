@@ -442,7 +442,7 @@ Status AudioServerSinkPlugin::GetParameter(Tag tag, ValueType& para)
 bool AudioServerSinkPlugin::AssignSampleRateIfSupported(uint32_t sampleRate)
 {
     sampleRate_ = sampleRate;
-    AudioStandard::AudioSamplingRate aRate = AudioStandard::SAMPLE_RATE_8000;
+    auto aRate = AudioStandard::SAMPLE_RATE_8000;
     if (!SampleRateNum2Enum(sampleRate, aRate)) {
         MEDIA_LOG_E("sample rate " PUBLIC_LOG_U32 "not supported", sampleRate);
         return false;
@@ -464,7 +464,7 @@ bool AudioServerSinkPlugin::AssignSampleRateIfSupported(uint32_t sampleRate)
 
 bool AudioServerSinkPlugin::AssignChannelNumIfSupported(uint32_t channelNum)
 {
-    AudioStandard::AudioChannel aChannel = AudioStandard::MONO;
+    auto aChannel = AudioStandard::MONO;
     if (!ChannelNumNum2Enum(channelNum, aChannel)) {
         MEDIA_LOG_E("channel num " PUBLIC_LOG_U32 "not supported", channelNum);
         return false;
@@ -528,70 +528,70 @@ Status AudioServerSinkPlugin::SetParameter(Tag tag, const ValueType& para)
     MEDIA_LOG_I("SetParameter entered, key: " PUBLIC_LOG_S, Tag2String(tag));
     switch (tag) {
         case Tag::AUDIO_SAMPLE_RATE:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(uint32_t)), Status::ERROR_MISMATCHED_TYPE,
+            FALSE_RETURN_V_MSG_E(SameTypeWith(para, uint32_t{}), Status::ERROR_MISMATCHED_TYPE,
                 "sample rate type should be uint32_t");
             FALSE_RETURN_V_MSG_E(AssignSampleRateIfSupported(Plugin::AnyCast<uint32_t>(para)),
                 Status::ERROR_INVALID_PARAMETER, "sampleRate isn't supported");
             break;
         case Tag::AUDIO_OUTPUT_CHANNELS:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(uint32_t)), Status::ERROR_MISMATCHED_TYPE,
+            FALSE_RETURN_V_MSG_E(SameTypeWith(para, uint32_t{}), Status::ERROR_MISMATCHED_TYPE,
                 "channels type should be uint32_t");
-            channels_ = Plugin::AnyCast<uint32_t>(para);
+            channels_ = AnyCast<uint32_t>(para);
             MEDIA_LOG_I("Set outputChannels: " PUBLIC_LOG_U32, channels_);
             FALSE_RETURN_V_MSG_E(AssignChannelNumIfSupported(channels_), Status::ERROR_INVALID_PARAMETER,
                 "channel isn't supported");
             break;
         case Tag::MEDIA_BITRATE:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(int64_t)), Status::ERROR_MISMATCHED_TYPE,
+            FALSE_RETURN_V_MSG_E(SameTypeWith(para, int64_t{}), Status::ERROR_MISMATCHED_TYPE,
                 "bit rate type should be int64_t");
-            bitRate_ = Plugin::AnyCast<int64_t>(para);
+            bitRate_ = AnyCast<int64_t>(para);
             break;
         case Tag::AUDIO_SAMPLE_FORMAT:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(AudioSampleFormat)), Status::ERROR_MISMATCHED_TYPE,
+            FALSE_RETURN_V_MSG_E(SameTypeWith(para, AudioSampleFormat{}), Status::ERROR_MISMATCHED_TYPE,
                 "AudioSampleFormat type should be AudioSampleFormat");
             FALSE_RETURN_V_MSG_E(AssignSampleFmtIfSupported(Plugin::AnyCast<AudioSampleFormat>(para)),
                 Status::ERROR_INVALID_PARAMETER, "sampleFmt isn't supported by audio renderer or resample lib");
             break;
         case Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(AudioChannelLayout)), Status::ERROR_MISMATCHED_TYPE,
+            FALSE_RETURN_V_MSG_E(SameTypeWith(para, AudioChannelLayout{}), Status::ERROR_MISMATCHED_TYPE,
                 "channel layout type should be AudioChannelLayout");
-            channelLayout_ = Plugin::AnyCast<AudioChannelLayout>(para);
+            channelLayout_ = AnyCast<AudioChannelLayout>(para);
             MEDIA_LOG_I("Set outputChannelLayout: " PUBLIC_LOG_U64, channelLayout_);
             break;
         case Tag::AUDIO_SAMPLE_PER_FRAME:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(uint32_t)), Status::ERROR_MISMATCHED_TYPE,
+            FALSE_RETURN_V_MSG_E(SameTypeWith(para, uint32_t{}), Status::ERROR_MISMATCHED_TYPE,
                 "SAMPLE_PER_FRAME type should be uint32_t");
-            samplesPerFrame_ = Plugin::AnyCast<uint32_t>(para);
+            samplesPerFrame_ = AnyCast<uint32_t>(para);
             break;
         case Tag::BITS_PER_CODED_SAMPLE:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(uint32_t)), Status::ERROR_MISMATCHED_TYPE,
+            FALSE_RETURN_V_MSG_E(SameTypeWith(para, uint32_t{}), Status::ERROR_MISMATCHED_TYPE,
                                  "BITS_PER_CODED_SAMPLE type should be uint32_t");
-            bitsPerSample_ = Plugin::AnyCast<uint32_t>(para);
+            bitsPerSample_ = AnyCast<uint32_t>(para);
             break;
         case Tag::MEDIA_SEEKABLE:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(Seekable)), Status::ERROR_MISMATCHED_TYPE,
+            FALSE_RETURN_V_MSG_E(SameTypeWith(para, Seekable{}), Status::ERROR_MISMATCHED_TYPE,
                                  "MEDIA_SEEKABLE type should be Seekable");
-            seekable_ = Plugin::AnyCast<Plugin::Seekable>(para);
+            seekable_ = AnyCast<Seekable>(para);
             break;
         case Tag::APP_PID:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(int32_t)), Status::ERROR_MISMATCHED_TYPE,
+            FALSE_RETURN_V_MSG_E(SameTypeWith(para, int32_t{}), Status::ERROR_MISMATCHED_TYPE,
                 "APP_PID type should be int32_t");
-            appPid_ = Plugin::AnyCast<int32_t>(para);
+            appPid_ = AnyCast<int32_t>(para);
             break;
         case Tag::APP_UID:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(int32_t)), Status::ERROR_MISMATCHED_TYPE,
+            FALSE_RETURN_V_MSG_E(SameTypeWith(para, int32_t{}), Status::ERROR_MISMATCHED_TYPE,
                 "APP_UID type should be int32_t");
-            appUid_ = Plugin::AnyCast<int32_t>(para);
+            appUid_ = AnyCast<int32_t>(para);
             break;
         case Tag::AUDIO_RENDER_INFO:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(AudioRenderInfo)), Status::ERROR_MISMATCHED_TYPE,
+            FALSE_RETURN_V_MSG_E(SameTypeWith(para, AudioRenderInfo{}), Status::ERROR_MISMATCHED_TYPE,
                                  "AUDIO_RENDER_INFO type should be AudioRenderInfo");
-            audioRenderInfo_ = Plugin::AnyCast<AudioRenderInfo>(para);
+            audioRenderInfo_ = AnyCast<AudioRenderInfo>(para);
             break;
         case Tag::AUDIO_INTERRUPT_MODE:
-            FALSE_RETURN_V_MSG_E(para.SameTypeWith(typeid(AudioInterruptMode)), Status::ERROR_MISMATCHED_TYPE,
+            FALSE_RETURN_V_MSG_E(SameTypeWith(para, AudioInterruptMode{}), Status::ERROR_MISMATCHED_TYPE,
                                  "AUDIO_INTERRUPT_MODE type should be AudioInterruptMode");
-            AudioInterruptMode2InterruptMode(Plugin::AnyCast<AudioInterruptMode>(para), audioInterruptMode_);
+            AudioInterruptMode2InterruptMode(AnyCast<AudioInterruptMode>(para), audioInterruptMode_);
             SetInterruptMode(audioInterruptMode_);
             break;
         default:

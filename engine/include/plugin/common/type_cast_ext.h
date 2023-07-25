@@ -23,25 +23,6 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 /**
- * This function is used to compare two type_info. Besides the basic compare using operator == of type_info,
- * we also consider types with the same names are the same types.
- * @param t1 type
- * @param t2 type
- * @return true if t1 and t2 are the same type. otherwise, false.
- */
-inline bool IsSameType(const std::type_info& t1, const std::type_info& t2) noexcept
-{
-    if (t1 == t2) {
-        return true;
-    }
-    auto t1Length = strlen(t1.name());
-    if (t1Length == strlen(t2.name()) && strncmp(t1.name(), t2.name(), t1Length) == 0) {
-        return true;
-    }
-    return false;
-}
-
-/**
  * This function is used to reinterpret cast one shared_ptr into another shared_ptr.
  * @tparam T type
  * @tparam U type

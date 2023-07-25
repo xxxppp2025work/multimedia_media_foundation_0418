@@ -23,6 +23,7 @@
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/common/plugin_caps_builder.h"
 #include "plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
+#include "securec.h"
 
 namespace {
 using namespace OHOS::Media::Plugin;
@@ -259,7 +260,7 @@ Status AudioFfmpegDecoderPlugin::FindInParameterMapThenAssignLocked(Tag tag, T& 
         return Status::OK;
     }
     const auto& item = audioParameter_.at(tag);
-    if (item.SameTypeWith(typeid(T))) {
+    if (Plugin::SameTypeWith(item, T{})) {
         assign = Plugin::AnyCast<T>(item);
         return Status::OK;
     }
@@ -326,7 +327,7 @@ Status AudioFfmpegDecoderPlugin::AssignExtraDataIfExistsLocked(const std::shared
         return Status::OK;
     }
     const auto& item = audioParameter_.at(Tag::MEDIA_CODEC_CONFIG);
-    if (!item.SameTypeWith(typeid(CodecConfig))) {
+    if (!Plugin::SameTypeWith(item, CodecConfig{})) {
         return Status::ERROR_MISMATCHED_TYPE;
     }
     const auto* codecConfig = Plugin::AnyCast<CodecConfig>(&item);
