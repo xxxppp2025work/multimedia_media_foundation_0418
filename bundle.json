@@ -55,8 +55,7 @@
                 "hilog",
                 "hilog_lite",
                 "hitrace",
-                "audio_framework",
-                "drivers_peripheral_codec"
+                "audio_framework"
             ]
         },
         "build": {
