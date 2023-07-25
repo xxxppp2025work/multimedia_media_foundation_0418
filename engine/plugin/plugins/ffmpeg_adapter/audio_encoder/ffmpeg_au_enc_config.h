@@ -16,6 +16,7 @@
 #ifndef HISTREAMER_FFMPEG_AU_ENC_CONFIG_H
 #define HISTREAMER_FFMPEG_AU_ENC_CONFIG_H
 
+#include <any>
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -31,8 +32,8 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace Ffmpeg {
-void ConfigAudioEncoder(AVCodecContext& codecContext, const std::map<Tag, ValueType>& meta);
-Status GetAudioEncoderParameters(const AVCodecContext& codecContext, Tag tag, Plugin::ValueType& outVal);
+void ConfigAudioEncoder(AVCodecContext& codecContext, const std::map<Tag, std::any>& meta);
+Status GetAudioEncoderParameters(const AVCodecContext& codecContext, Tag tag, std::any& outVal);
 } // Ffmpeg
 } // namespace Plugin
 } // namespace Media

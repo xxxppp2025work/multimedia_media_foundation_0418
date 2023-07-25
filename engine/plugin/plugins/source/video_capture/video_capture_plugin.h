@@ -41,8 +41,8 @@ public:
     Status Reset() override;
     Status Start() override;
     Status Stop() override;
-    Status GetParameter(Tag tag, ValueType& value) override;
-    Status SetParameter(Tag tag, const ValueType& value) override;
+    Status GetParameter(Tag tag, std::any& value) override;
+    Status SetParameter(Tag tag, const std::any& value) override;
     std::shared_ptr<Allocator> GetAllocator() override;
     Status SetCallback(Callback* cb) override;
     Status SetSource(std::shared_ptr<MediaSource> source) override;

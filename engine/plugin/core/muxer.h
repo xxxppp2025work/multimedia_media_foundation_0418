@@ -32,8 +32,8 @@ public:
     Muxer(const Muxer &) = delete;
     Muxer operator=(const Muxer &) = delete;
     ~Muxer() override = default;
-    Status SetTrackParameter(uint32_t trackId, Plugin::Tag tag, const Plugin::ValueType& value);
-    Status GetTrackParameter(uint32_t trackId, Plugin::Tag tag, Plugin::ValueType& value);
+    Status SetTrackParameter(uint32_t trackId, Plugin::Tag tag, const std::any& value);
+    Status GetTrackParameter(uint32_t trackId, Plugin::Tag tag, std::any& value);
     Status AddTrack(uint32_t& trackId);
     Status SetDataSink(const std::shared_ptr<DataSinkHelper>& dataSink);
     Status WriteHeader();

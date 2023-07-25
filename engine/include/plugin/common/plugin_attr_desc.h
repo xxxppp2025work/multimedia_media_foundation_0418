@@ -15,6 +15,7 @@
 
 #ifndef HISTREAMER_PIPELINE_PLUGIN_CAP_DESC_H
 #define HISTREAMER_PIPELINE_PLUGIN_CAP_DESC_H
+#include <any>
 #include <tuple>
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/common/plugin_source_tags.h"
@@ -23,30 +24,35 @@
 namespace OHOS {
 namespace Media {
 namespace Plugin {
-const ValueType g_emptyString = std::string();
-const ValueType g_u8Def = (uint8_t)0;
-const ValueType g_u32Def = (uint32_t)0;
-const ValueType g_d32Def = (int32_t)0;
-const ValueType g_d64Def = (int64_t)0;
-const ValueType g_u64Def = (uint64_t)0;
-const ValueType g_doubleDef = (double)0.0;
-const ValueType g_seekableDef = Seekable::INVALID;
-const ValueType g_srcInputTypedef = SrcInputType::UNKNOWN;
-const ValueType g_unknown = nullptr;
-const ValueType g_vecBufDef = std::vector<uint8_t>();
-const ValueType g_mediaTypeDef = MediaType::AUDIO;
-const ValueType g_channelLayoutDef = AudioChannelLayout::MONO;
-const ValueType g_auSampleFmtDef = AudioSampleFormat::U8;
-const ValueType g_aacProfileDef = AudioAacProfile::LC;
-const ValueType g_aacStFmtDef = AudioAacStreamFormat::RAW;
-const ValueType g_vdPixelFmtDef = VideoPixelFormat::UNKNOWN;
-const ValueType g_vdBitStreamFmtDef = VideoBitStreamFormat::UNKNOWN;
-const ValueType g_vdH264ProfileDef = VideoH264Profile::BASELINE;
-const ValueType g_audioRenderInfoDef = AudioRenderInfo {};
-const ValueType g_audioInterruptModeDef = AudioInterruptMode::SHARE_MODE;
+const std::any g_emptyString = std::string();
+const std::any g_u8Def = (uint8_t)0;
+const std::any g_u32Def = (uint32_t)0;
+const std::any g_d32Def = (int32_t)0;
+const std::any g_d64Def = (int64_t)0;
+const std::any g_u64Def = (uint64_t)0;
+const std::any g_doubleDef = (double)0.0;
+const std::any g_seekableDef = Seekable::INVALID;
+const std::any g_srcInputTypedef = SrcInputType::UNKNOWN;
+const std::any g_unknown = nullptr;
+const std::any g_vecBufDef = std::vector<uint8_t>();
+const std::any g_mediaTypeDef = MediaType::AUDIO;
+const std::any g_channelLayoutDef = AudioChannelLayout::MONO;
+const std::any g_auSampleFmtDef = AudioSampleFormat::U8;
+const std::any g_aacProfileDef = AudioAacProfile::LC;
+const std::any g_aacStFmtDef = AudioAacStreamFormat::RAW;
+const std::any g_vdPixelFmtDef = VideoPixelFormat::UNKNOWN;
+const std::any g_vdBitStreamFmtDef = VideoBitStreamFormat::UNKNOWN;
+const std::any g_vdH264ProfileDef = VideoH264Profile::BASELINE;
+const std::any g_audioRenderInfoDef = AudioRenderInfo {};
+const std::any g_audioInterruptModeDef = AudioInterruptMode::SHARE_MODE;
 
+struct Tuple {
+    const char* tagName;
+    std::any defaultVal;
+    const char* typeName;
+};
 // tuple is <tagName, default_val, typeName> default_val is used for type compare
-const std::map<Tag, std::tuple<const char*, const ValueType&, const char*>> g_tagInfoMap = {
+const std::map<Tag, Tuple> g_tagInfoMap = {
     {Tag::MIME, {"mime",                               g_emptyString,      "string"}},
     {Tag::TRACK_ID, {"track_id",                       g_u32Def,           "uint32_t"}},
     {Tag::REQUIRED_OUT_BUFFER_CNT, {"req_out_buf_cnt", g_u32Def,           "uint32_t"}},
@@ -248,7 +254,7 @@ inline const char* GetTagStrName(Tag tag)
     if (!HasTagInfo(tag)) {
         return "null";
     }
-    return std::get<0>(g_tagInfoMap.at(tag));
+    return g_tagInfoMap.at(tag).tagName;
 }
 
 inline const char* GetTagTypeStrName(Tag tag)
@@ -256,15 +262,15 @@ inline const char* GetTagTypeStrName(Tag tag)
     if (!HasTagInfo(tag)) {
         return "null";
     }
-    return std::get<2>(g_tagInfoMap.at(tag)); // secondary parameter 2
+    return g_tagInfoMap.at(tag).typeName;
 }
 
-inline const Plugin::ValueType* GetTagDefValue(Tag tag)
+inline const std::any* GetTagDefValue(Tag tag)
 {
     if (!HasTagInfo(tag)) {
         return nullptr;
     }
-    return &std::get<1>(g_tagInfoMap.at(tag));
+    return &g_tagInfoMap.at(tag).defaultVal;
 }
 
 inline bool HasAudSampleFmtInfo(AudioSampleFormat fmt)
@@ -338,7 +344,7 @@ inline const char* Tag2String(const Tag tag)
     if (mapIte == g_tagInfoMap.end()) {
         return "NULL";
     }
-    return std::get<0>(mapIte->second);
+    return mapIte->second.tagName;
 }
 } // Plugin
 } // Media

@@ -300,7 +300,7 @@ Status HdiCodecAdapter::Flush()
     return Status::OK;
 }
 
-Status HdiCodecAdapter::GetParameter(Plugin::Tag tag, ValueType &value)
+Status HdiCodecAdapter::GetParameter(Plugin::Tag tag, std::any& value)
 {
     MEDIA_LOG_D("GetParameter begin");
     switch (tag) {
@@ -323,32 +323,32 @@ Status HdiCodecAdapter::GetParameter(Plugin::Tag tag, ValueType &value)
     return Status::OK;
 }
 
-Status HdiCodecAdapter::SetParameter(Plugin::Tag tag, const ValueType &value)
+Status HdiCodecAdapter::SetParameter(Plugin::Tag tag, const std::any& value)
 {
     // When use hdi as codec plugin, must set width & height into hdi,
     // Hdi use these params to calc out buffer size & count then return to filter
     MEDIA_LOG_D("SetParameter begin");
     switch (tag) {
         case Tag::VIDEO_WIDTH:
-            width_ = Plugin::AnyCast<uint32_t>(value);
+            width_ = std::any_cast<uint32_t>(value);
             break;
         case Tag::VIDEO_HEIGHT:
-            height_ = Plugin::AnyCast<uint32_t>(value);
+            height_ = std::any_cast<uint32_t>(value);
             break;
         case Tag::VIDEO_PIXEL_FORMAT:
-            pixelFormat_ = Plugin::AnyCast<VideoPixelFormat>(value);
+            pixelFormat_ = std::any_cast<VideoPixelFormat>(value);
             break;
         case Tag::VIDEO_FRAME_RATE:
-            frameRate_ = Plugin::AnyCast<uint32_t>(value);
+            frameRate_ = std::any_cast<uint32_t>(value);
             break;
         case Tag::MEDIA_BITRATE:
-            bitRate_ = Plugin::AnyCast<int64_t>(value);
+            bitRate_ = std::any_cast<int64_t>(value);
             break;
         case Tag::INPUT_MEMORY_TYPE:
-            inputMemoryType_ = Plugin::AnyCast<MemoryType>(value);
+            inputMemoryType_ = std::any_cast<MemoryType>(value);
             break;
         case Tag::OUTPUT_MEMORY_TYPE:
-            outputMemoryType_ = Plugin::AnyCast<MemoryType>(value);
+            outputMemoryType_ = std::any_cast<MemoryType>(value);
             break;
         default:
             MEDIA_LOG_W("Ignore this tag: " PUBLIC_LOG_S, Tag2String(tag));

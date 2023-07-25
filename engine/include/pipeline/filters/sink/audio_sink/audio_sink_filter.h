@@ -36,9 +36,9 @@ public:
 
     void Init(EventReceiver* receiver, FilterCallback* callback) override;
 
-    ErrorCode SetParameter(int32_t key, const Plugin::Any& value) override;
+    ErrorCode SetParameter(int32_t key, const std::any& value) override;
 
-    ErrorCode GetParameter(int32_t key, Plugin::Any& value) override;
+    ErrorCode GetParameter(int32_t key, std::any& value) override;
 
     bool Negotiate(const std::string& inPort,
                    const std::shared_ptr<const Plugin::Capability>& upstreamCap,
@@ -74,7 +74,7 @@ protected:
     void ResetSyncInfo() override;
 
 private:
-    ErrorCode SetPluginParameter(Tag tag, const Plugin::ValueType& value);
+    ErrorCode SetPluginParameter(Tag tag, const std::any& value);
     ErrorCode ConfigureToPreparePlugin(const std::shared_ptr<const Plugin::Meta>& meta);
     ErrorCode SetVolumeToPlugin();
     void OnEvent(const Plugin::PluginEvent& event) override;

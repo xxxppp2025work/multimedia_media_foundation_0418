@@ -88,13 +88,13 @@ Status StreamSourcePlugin::Stop()
     return Status::OK;
 }
 
-Status StreamSourcePlugin::GetParameter(Tag tag, ValueType& value)
+Status StreamSourcePlugin::GetParameter(Tag tag, std::any& value)
 {
     MEDIA_LOG_D("IN");
     return Status::OK;
 }
 
-Status StreamSourcePlugin::SetParameter(Tag tag, const ValueType& value)
+Status StreamSourcePlugin::SetParameter(Tag tag, const std::any& value)
 {
     MEDIA_LOG_D("IN");
     return Status::OK;

@@ -111,13 +111,13 @@ Status FileSourcePlugin::Reset()
     return Status::OK;
 }
 
-Status FileSourcePlugin::GetParameter(Tag tag, ValueType& value)
+Status FileSourcePlugin::GetParameter(Tag tag, std::any& value)
 {
     MEDIA_LOG_D("IN");
     return Status::ERROR_UNIMPLEMENTED;
 }
 
-Status FileSourcePlugin::SetParameter(Tag tag, const ValueType& value)
+Status FileSourcePlugin::SetParameter(Tag tag, const std::any& value)
 {
     MEDIA_LOG_D("IN");
     return Status::ERROR_UNIMPLEMENTED;

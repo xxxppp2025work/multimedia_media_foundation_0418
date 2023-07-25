@@ -67,13 +67,13 @@ Status Minimp3DecoderPlugin::Deinit()
     return Status::OK;
 }
 
-Status Minimp3DecoderPlugin::SetParameter(Tag tag, const ValueType& value)
+Status Minimp3DecoderPlugin::SetParameter(Tag tag, const std::any& value)
 {
     mp3Parameter_.insert(std::make_pair(tag, value));
     return Status::OK;
 }
 
-Status Minimp3DecoderPlugin::GetParameter(Tag tag, ValueType& value)
+Status Minimp3DecoderPlugin::GetParameter(Tag tag, std::any& value)
 {
     auto res = mp3Parameter_.find(tag);
     if (res != mp3Parameter_.end()) {

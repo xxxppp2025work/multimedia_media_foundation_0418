@@ -233,14 +233,14 @@ Status AudioFfmpegDecoderPlugin::DeInitLocked()
     return Status::OK;
 }
 
-Status AudioFfmpegDecoderPlugin::SetParameter(Tag tag, const ValueType& value)
+Status AudioFfmpegDecoderPlugin::SetParameter(Tag tag, const std::any& value)
 {
     OSAL::ScopedLock lock(parameterMutex_);
     audioParameter_.insert(std::make_pair(tag, value));
     return Status::OK;
 }
 
-Status AudioFfmpegDecoderPlugin::GetParameter(Tag tag, ValueType& value)
+Status AudioFfmpegDecoderPlugin::GetParameter(Tag tag, std::any& value)
 {
     OSAL::ScopedLock lock(parameterMutex_);
     auto res = audioParameter_.find(tag);
@@ -259,12 +259,8 @@ Status AudioFfmpegDecoderPlugin::FindInParameterMapThenAssignLocked(Tag tag, T& 
         return Status::OK;
     }
     const auto& item = audioParameter_.at(tag);
-    if (item.SameTypeWith(typeid(T))) {
-        assign = Plugin::AnyCast<T>(item);
-        return Status::OK;
-    }
-    MEDIA_LOG_E("type of tag " PUBLIC_LOG_D32 "not matched", static_cast<int32_t>(tag));
-    return Status::ERROR_MISMATCHED_TYPE;
+    assign = std::any_cast<T>(item);
+    return Status::OK;
 }
 
 Status AudioFfmpegDecoderPlugin::Prepare()
@@ -326,10 +322,7 @@ Status AudioFfmpegDecoderPlugin::AssignExtraDataIfExistsLocked(const std::shared
         return Status::OK;
     }
     const auto& item = audioParameter_.at(Tag::MEDIA_CODEC_CONFIG);
-    if (!item.SameTypeWith(typeid(CodecConfig))) {
-        return Status::ERROR_MISMATCHED_TYPE;
-    }
-    const auto* codecConfig = Plugin::AnyCast<CodecConfig>(&item);
+    const auto* codecConfig = std::any_cast<CodecConfig>(&item);
     if (!codecConfig->empty()) {
         auto configSize = codecConfig->size();
         auto allocSize = AlignUp(configSize + AV_INPUT_BUFFER_PADDING_SIZE, 16); // 16

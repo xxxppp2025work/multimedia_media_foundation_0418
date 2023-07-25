@@ -158,8 +158,8 @@ void AudioDecoderFilter::UpdateParams(const std::shared_ptr<const Plugin::Meta>&
                   "Set per sample frame failed.");
     bool useStreamChannelParams {false};
     auto iter = sinkParams_.Find(Plugin::Tag::AUDIO_OUTPUT_CHANNELS);
-    if (iter != std::end(sinkParams_) && iter->second.SameTypeWith(typeid(uint32_t))) {
-        auto outputChannels = Plugin::AnyCast<uint32_t>(iter->second);
+    if (iter != std::end(sinkParams_)) {
+        auto outputChannels = std::any_cast<uint32_t>(iter->second);
         uint32_t upChannels {0};
         FALSE_LOG(upMeta->Get<Plugin::Tag::AUDIO_CHANNELS>(upChannels));
         if (upChannels < outputChannels) {
@@ -173,8 +173,8 @@ void AudioDecoderFilter::UpdateParams(const std::shared_ptr<const Plugin::Meta>&
         FALSE_LOG_MSG(meta->Set<Plugin::Tag::AUDIO_OUTPUT_CHANNELS>(outputChannels), "Set channel failed.");
     }
     iter = sinkParams_.Find(Plugin::Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT);
-    if (iter != std::end(sinkParams_) && iter->second.SameTypeWith(typeid(Plugin::AudioChannelLayout))) {
-        auto outputChanLayout = Plugin::AnyCast<Plugin::AudioChannelLayout>(iter->second);
+    if (iter != std::end(sinkParams_)) {
+        auto outputChanLayout = std::any_cast<Plugin::AudioChannelLayout>(iter->second);
         Plugin::AudioChannelLayout upAudioChannelLayout;
         if (useStreamChannelParams && upMeta->Get<Plugin::Tag::AUDIO_CHANNEL_LAYOUT>(upAudioChannelLayout)) {
             outputChanLayout = upAudioChannelLayout;

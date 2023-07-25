@@ -58,8 +58,8 @@ public:
     Status ReadFrame(Buffer& outBuffer, int32_t timeOutMs) override;
     Status SeekTo(int32_t trackId, int64_t seekTime, SeekMode mode, int64_t& realSeekTime) override;
     Status Reset() override;
-    Status GetParameter(Tag tag, ValueType &value) override;
-    Status SetParameter(Tag tag, const ValueType &value) override;
+    Status GetParameter(Tag tag, std::any& value) override;
+    Status SetParameter(Tag tag, const std::any& value) override;
     std::shared_ptr<Allocator> GetAllocator() override;
     Status SetCallback(Callback* cb) override;
     size_t GetTrackCount() override;

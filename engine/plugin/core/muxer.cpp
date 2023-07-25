@@ -23,11 +23,11 @@ namespace Plugin {
 Muxer::Muxer (uint32_t pkgVer, uint32_t apiVer, std::shared_ptr<MuxerPlugin> plugin)
     : Base(pkgVer, apiVer, plugin), muxer_(std::move(plugin)) {}
 
-Status Muxer::SetTrackParameter(uint32_t trackId, Plugin::Tag tag, const Plugin::ValueType& value)
+Status Muxer::SetTrackParameter(uint32_t trackId, Plugin::Tag tag, const std::any& value)
 {
     return muxer_->SetTrackParameter(trackId, tag, value);
 }
-Status Muxer::GetTrackParameter(uint32_t trackId, Plugin::Tag tag, Plugin::ValueType& value)
+Status Muxer::GetTrackParameter(uint32_t trackId, Plugin::Tag tag, std::any& value)
 {
     return muxer_->GetTrackParameter(trackId, tag, value);
 }

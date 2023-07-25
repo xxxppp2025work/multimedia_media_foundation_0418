@@ -133,12 +133,12 @@ Status Base::Stop()
     return ret;
 }
 
-Status Base::GetParameter(Tag tag, ValueType& value)
+Status Base::GetParameter(Tag tag, std::any& value)
 {
     return plugin_->GetParameter(tag, value);
 }
 
-Status Base::SetParameter(Tag tag, const ValueType& value)
+Status Base::SetParameter(Tag tag, const std::any& value)
 {
     return plugin_->SetParameter(tag, value);
 }

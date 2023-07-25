@@ -16,6 +16,7 @@
 #define HST_LOG_TAG "HiRecorderImpl"
 
 #include "hirecorder_impl.h"
+#include <any>
 #include <regex>
 #include "foundation/cpp_ext/type_traits_ext.h"
 #include "foundation/utils/hitrace_utils.h"
@@ -127,10 +128,11 @@ sptr<Surface> HiRecorderImpl::GetSurface(int32_t sourceId)
 #ifdef VIDEO_SUPPORT
     FALSE_RETURN_V(SourceIdGenerator::IsVideo(sourceId) && sourceId == static_cast<int32_t>(videoSourceId_) &&
         videoCapture_ != nullptr, nullptr);
-    Plugin::Any any;
-    FALSE_RETURN_V(videoCapture_ ->GetParameter(static_cast<int32_t>(Plugin::Tag::VIDEO_SURFACE), any)
+    std::any value;
+    FALSE_RETURN_V(videoCapture_ ->GetParameter(static_cast<int32_t>(Plugin::Tag::VIDEO_SURFACE), value)
                    != ErrorCode::SUCCESS, nullptr);
-    return any.SameTypeWith(typeid(sptr<Surface>)) ? Plugin::AnyCast<sptr<Surface>>(any) : nullptr;
+
+    return value.has_value() ? std::any_cast<sptr<Surface>>(value) : nullptr;
 #else
     return nullptr;
 #endif

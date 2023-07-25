@@ -46,9 +46,9 @@ public:
 
     Status SetCallback(Callback* cb) override;
 
-    Status GetParameter(Tag tag, ValueType& value) override;
+    Status GetParameter(Tag tag, std::any& value) override;
 
-    Status SetParameter(Tag tag, const ValueType& value) override;
+    Status SetParameter(Tag tag, const std::any& value) override;
 
     Status Prepare() override;
 
@@ -56,9 +56,9 @@ public:
 
     Status AddTrack(uint32_t& trackId) override;
 
-    Status SetTrackParameter(uint32_t trackId, Tag tag, const ValueType& value) override;
+    Status SetTrackParameter(uint32_t trackId, Tag tag, const std::any& value) override;
 
-    Status GetTrackParameter(uint32_t trackId, Tag tag, ValueType& value) override;
+    Status GetTrackParameter(uint32_t trackId, Tag tag, std::any& value) override;
 
     Status SetDataSink(const std::shared_ptr<DataSink>& dataSink) override;
 

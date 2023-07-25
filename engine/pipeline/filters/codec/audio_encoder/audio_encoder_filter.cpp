@@ -119,9 +119,8 @@ bool AudioEncoderFilter::Negotiate(const std::string& inPort,
 
 uint32_t AudioEncoderFilter::CalculateBufferSize(const std::shared_ptr<const Plugin::Meta>& meta)
 {
-    Plugin::ValueType value;
-    if (plugin_->GetParameter(Plugin::Tag::AUDIO_SAMPLE_PER_FRAME, value) != Plugin::Status::OK ||
-        !value.SameTypeWith(typeid(uint32_t))) {
+    std::any value;
+    if (plugin_->GetParameter(Plugin::Tag::AUDIO_SAMPLE_PER_FRAME, value) != Plugin::Status::OK) {
         MEDIA_LOG_E("Get samplePerFrame from plugin fail");
         return 0;
     }

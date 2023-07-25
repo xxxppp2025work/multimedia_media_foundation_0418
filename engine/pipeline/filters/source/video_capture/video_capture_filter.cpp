@@ -85,7 +85,7 @@ ErrorCode VideoCaptureFilter::InitAndConfigPlugin(const std::shared_ptr<Plugin::
     return ErrorCode::SUCCESS;
 }
 
-ErrorCode VideoCaptureFilter::SetParameter(int32_t key, const Plugin::Any& value)
+ErrorCode VideoCaptureFilter::SetParameter(int32_t key, const std::any& value)
 {
     auto tag = static_cast<OHOS::Media::Plugin::Tag>(key);
     switch (tag) {
@@ -121,7 +121,7 @@ ErrorCode VideoCaptureFilter::SetParameter(int32_t key, const Plugin::Any& value
     return ErrorCode::SUCCESS;
 }
 
-ErrorCode VideoCaptureFilter::GetParameter(int32_t key, Plugin::Any& value)
+ErrorCode VideoCaptureFilter::GetParameter(int32_t key, std::any& value)
 {
     Tag tag = static_cast<Plugin::Tag>(key);
     switch (tag) {

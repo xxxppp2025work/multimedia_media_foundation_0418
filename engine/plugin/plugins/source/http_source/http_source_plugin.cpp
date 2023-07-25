@@ -107,7 +107,7 @@ Status HttpSourcePlugin::Stop()
 
 #undef ERROR_INVALID_PARAMETER
 
-Status HttpSourcePlugin::GetParameter(Tag tag, ValueType& value)
+Status HttpSourcePlugin::GetParameter(Tag tag, std::any& value)
 {
     MEDIA_LOG_D("GetParameter enter.");
     switch (tag) {
@@ -122,15 +122,15 @@ Status HttpSourcePlugin::GetParameter(Tag tag, ValueType& value)
     }
 }
 
-Status HttpSourcePlugin::SetParameter(Tag tag, const ValueType& value)
+Status HttpSourcePlugin::SetParameter(Tag tag, const std::any& value)
 {
     MEDIA_LOG_D("SetParameter enter.");
     switch (tag) {
         case Tag::BUFFERING_SIZE:
-            bufferSize_ = AnyCast<uint32_t>(value);
+            bufferSize_ = std::any_cast<uint32_t>(value);
             return Status::OK;
         case Tag::WATERLINE_HIGH:
-            waterline_ = AnyCast<uint32_t>(value);
+            waterline_ = std::any_cast<uint32_t>(value);
             return Status::OK;
         default:
             return Status::ERROR_INVALID_PARAMETER;

@@ -70,9 +70,9 @@ public:
     /// Destructor
     virtual ~BufferMeta() = default;
 
-    ValueType GetMeta(Tag tag);
+    std::any GetMeta(Tag tag);
 
-    void SetMeta(Tag tag, ValueType value);
+    void SetMeta(Tag tag, std::any value);
 
     BufferMetaType GetType() const;
 

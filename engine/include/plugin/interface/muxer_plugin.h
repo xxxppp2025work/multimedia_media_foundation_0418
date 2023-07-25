@@ -30,8 +30,8 @@ struct DataSink {
 
 struct MuxerPlugin : public PluginBase {
     explicit MuxerPlugin(std::string&& name) : PluginBase(std::move(name)) {}
-    virtual Status SetTrackParameter(uint32_t trackId, Plugin::Tag tag, const Plugin::ValueType& value) = 0;
-    virtual Status GetTrackParameter(uint32_t trackId, Plugin::Tag tag, Plugin::ValueType& value) = 0;
+    virtual Status SetTrackParameter(uint32_t trackId, Plugin::Tag tag, const std::any& value) = 0;
+    virtual Status GetTrackParameter(uint32_t trackId, Plugin::Tag tag, std::any& value) = 0;
     virtual Status AddTrack(uint32_t& trackId) = 0;
     virtual Status SetDataSink(const std::shared_ptr<DataSink>& dataSink) = 0;
     virtual Status WriteHeader() = 0;

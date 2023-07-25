@@ -16,6 +16,8 @@
 #ifndef HISTREAMER_PLUGIN_TAG_VALUE_MAP_H
 #define HISTREAMER_PLUGIN_TAG_VALUE_MAP_H
 
+#include <any>
+#include <type_traits>
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/common/plugin_source_tags.h"
 #include "plugin/common/plugin_tags.h"
@@ -47,11 +49,12 @@ namespace Plugin {
             if (map_.count(tag) == 0) {                          \
                 return false;                                    \
             }                                                    \
-            return AnyCast<ValueType>(&map_.at(tag), value);     \
+            value = std::any_cast<ValueType>(map_.at(tag));      \
+            return true;                                         \
         }
 
 
-using MapIt = std::map<Tag, Any>::const_iterator;
+using MapIt = std::map<Tag, std::any>::const_iterator;
 class Meta {
 public:
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
@@ -135,7 +138,7 @@ public:
         map_ = other.map_;
     }
 
-    ValueType& operator[](const Tag &tag)
+    std::any& operator[](const Tag& tag)
     {
         return map_[tag];
     }
@@ -175,14 +178,14 @@ public:
     bool GetData(Plugin::Tag id, T& value) const
     {
         auto ite = map_.find(id);
-        if (ite == map_.end() || !ite->second.SameTypeWith(typeid(T))) {
+        if (ite == map_.end()) {
             return false;
         }
-        value = Plugin::AnyCast<T>(ite->second);
+        value = std::any_cast<T>(ite->second);
         return true;
     }
 
-    bool GetData(Plugin::Tag id, Plugin::ValueType& value) const
+    bool GetData(Plugin::Tag id, std::any& value) const
     {
         auto ite = map_.find(id);
         if (ite == map_.end()) {
@@ -209,7 +212,7 @@ public:
         }
     }
 private:
-    std::map<Tag, Any> map_;
+    std::map<Tag, std::any> map_;
 };
 } // namespace Plugin
 } // namespace Media

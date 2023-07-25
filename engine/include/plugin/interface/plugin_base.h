@@ -16,6 +16,7 @@
 #ifndef HISTREAMER_PLUGIN_INTF_PLUGIN_BASE_H
 #define HISTREAMER_PLUGIN_INTF_PLUGIN_BASE_H
 
+#include <any>
 #include <memory>
 #include "plugin/common/plugin_buffer.h"
 #include "plugin/common/plugin_event.h"
@@ -179,7 +180,7 @@ struct PluginBase {
      *  @retval OK: Plugin GetParameter succeeded.
      *  @retval ERROR_INVALID_PARAMETER: The plugin does not support this parameter.
      */
-    virtual Status GetParameter(Tag tag, ValueType &value)
+    virtual Status GetParameter(Tag tag, std::any& value)
     {
         return Status::ERROR_UNIMPLEMENTED;
     }
@@ -197,7 +198,7 @@ struct PluginBase {
      *  @retval ERROR_INVALID_DATA: The value is not in the valid range.
      *  @retval ERROR_MISMATCHED_TYPE: The data type is mismatched.
      */
-    virtual Status SetParameter(Tag tag, const ValueType &value)
+    virtual Status SetParameter(Tag tag, const std::any& value)
     {
         return Status::ERROR_UNIMPLEMENTED;
     }

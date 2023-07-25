@@ -357,12 +357,12 @@ Status Minimp3DemuxerPlugin::Stop()
     return Status::OK;
 }
 
-Status Minimp3DemuxerPlugin::GetParameter(Tag tag, ValueType &value)
+Status Minimp3DemuxerPlugin::GetParameter(Tag tag, std::any& value)
 {
     return Status::ERROR_UNIMPLEMENTED;
 }
 
-Status Minimp3DemuxerPlugin::SetParameter(Tag tag, const ValueType &value)
+Status Minimp3DemuxerPlugin::SetParameter(Tag tag, const std::any& value)
 {
     return Status::ERROR_UNIMPLEMENTED;
 }

@@ -16,6 +16,7 @@
 #ifndef HISTREAMER_PLUGIN_CORE_BASE_H
 #define HISTREAMER_PLUGIN_CORE_BASE_H
 
+#include <any>
 #include <atomic>
 #include <cstdint>
 #include <iosfwd>
@@ -73,9 +74,9 @@ public:
 
     virtual Status Stop();
 
-    virtual Status GetParameter(Tag tag, ValueType &value);
+    virtual Status GetParameter(Tag tag, std::any& value);
 
-    virtual Status SetParameter(Tag tag, const ValueType &value);
+    virtual Status SetParameter(Tag tag, const std::any& value);
 
     virtual Status GetState(State &state);
 

@@ -52,8 +52,8 @@ public:
     Status Start() override;
     Status Stop() override;
 
-    Status GetParameter(Tag tag, ValueType &value) override;
-    Status SetParameter(Tag tag, const ValueType &value) override;
+    Status GetParameter(Tag tag, std::any& value) override;
+    Status SetParameter(Tag tag, const std::any& value) override;
 
     std::shared_ptr<Allocator> GetAllocator() override;
 
@@ -110,7 +110,7 @@ private:
 
     std::shared_ptr<const AVCodec> avCodec_;
     mutable OSAL::Mutex parameterMutex_ {};
-    std::map<Tag, ValueType> vencParams_ {};
+    std::map<Tag, std::any> vencParams_ {};
     std::shared_ptr<AVFrame> cachedFrame_;
     std::shared_ptr<AVPacket> cachedPacket_;
     DataCallback* dataCb_ {};

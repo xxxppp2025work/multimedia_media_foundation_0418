@@ -83,7 +83,7 @@ void VideoSinkFilter::Init(EventReceiver* receiver, FilterCallback* callback)
 #endif
 }
 
-ErrorCode VideoSinkFilter::SetParameter(int32_t key, const Plugin::Any& value)
+ErrorCode VideoSinkFilter::SetParameter(int32_t key, const std::any& value)
 {
     Tag tag = Tag::INVALID;
     if (!TranslateIntoParameter(key, tag)) {
@@ -92,9 +92,7 @@ ErrorCode VideoSinkFilter::SetParameter(int32_t key, const Plugin::Any& value)
     }
     switch (tag) {
         case Tag::VIDEO_SCALE_TYPE:
-            FALSE_RETURN_V_MSG_E(value.SameTypeWith(typeid(Plugin::VideoScaleType)),
-                ErrorCode::ERROR_INVALID_PARAMETER_TYPE, "VIDEO_SCALE_TYPE type should be Plugin::VideoScaleType");
-            videoScaleType_ = Plugin::AnyCast<Plugin::VideoScaleType>(value);
+            videoScaleType_ = std::any_cast<Plugin::VideoScaleType>(value);
             if (plugin_) {
                 (void)plugin_->SetParameter(Tag::VIDEO_SCALE_TYPE, videoScaleType_);
             }
@@ -105,7 +103,7 @@ ErrorCode VideoSinkFilter::SetParameter(int32_t key, const Plugin::Any& value)
     return ErrorCode::SUCCESS;
 }
 
-ErrorCode VideoSinkFilter::GetParameter(int32_t key, Plugin::Any& value)
+ErrorCode VideoSinkFilter::GetParameter(int32_t key, std::any& value)
 {
     if (state_.load() == FilterState::CREATED) {
         return ErrorCode::ERROR_AGAIN;
@@ -126,11 +124,9 @@ void VideoSinkFilter::HandleNegotiateParams(const Plugin::Meta& upstreamParams, 
     Plugin::Tag tag = Plugin::Tag::VIDEO_MAX_SURFACE_NUM;
     auto ite = upstreamParams.Find(tag);
     if (ite != std::end(upstreamParams)) {
-        if (ite->second.SameTypeWith(typeid(uint32_t))) {
-            auto ret = plugin_->SetParameter(tag, Plugin::AnyCast<uint32_t>(ite->second));
-            if (ret != Plugin::Status::OK) {
-                MEDIA_LOG_W("Set max surface num to plugin fail");
-            }
+        auto ret = plugin_->SetParameter(tag, std::any_cast<uint32_t>(ite->second));
+        if (ret != Plugin::Status::OK) {
+            MEDIA_LOG_W("Set max surface num to plugin fail");
         }
     }
     auto pluginAllocator = plugin_->GetAllocator();

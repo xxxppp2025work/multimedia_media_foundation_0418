@@ -160,14 +160,14 @@ Status AudioFfmpegEncoderPlugin::DeInitLocked()
     return Status::OK;
 }
 
-Status AudioFfmpegEncoderPlugin::SetParameter(Tag tag, const ValueType& value)
+Status AudioFfmpegEncoderPlugin::SetParameter(Tag tag, const std::any& value)
 {
     OSAL::ScopedLock lock(parameterMutex_);
     audioParameter_.insert(std::make_pair(tag, value));
     return Status::OK;
 }
 
-Status AudioFfmpegEncoderPlugin::GetParameter(Tag tag, ValueType& value)
+Status AudioFfmpegEncoderPlugin::GetParameter(Tag tag, std::any& value)
 {
     if (tag == Tag::REQUIRED_OUT_BUFFER_CNT) {
         value = static_cast<uint32_t>(BUFFER_QUEUE_SIZE);

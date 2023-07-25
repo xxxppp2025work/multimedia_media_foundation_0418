@@ -205,7 +205,7 @@ Status SdlAudioSinkPlugin::Stop()
     return Status::OK;
 }
 
-Status SdlAudioSinkPlugin::GetParameter(Tag tag, ValueType& value)
+Status SdlAudioSinkPlugin::GetParameter(Tag tag, std::any& value)
 {
     switch (tag) {
         case Tag::AUDIO_OUTPUT_CHANNELS: {
@@ -226,34 +226,29 @@ Status SdlAudioSinkPlugin::GetParameter(Tag tag, ValueType& value)
     return Status::OK;
 }
 
-Status SdlAudioSinkPlugin::SetParameter(Tag tag, const ValueType& value)
+Status SdlAudioSinkPlugin::SetParameter(Tag tag, const std::any& value)
 {
-#define RETURN_ERROR_IF_CHECK_ERROR(typenames)                                                                         \
-    if (!value.SameTypeWith(typeid(typenames))) {                                                                      \
-        return Status::ERROR_MISMATCHED_TYPE;                                                                          \
-    }
     MEDIA_LOG_I("SetParameter entered, key: " PUBLIC_LOG_S, Tag2String(tag));
     switch (tag) {
-        case Tag::AUDIO_OUTPUT_CHANNELS: {
-            RETURN_ERROR_IF_CHECK_ERROR(uint32_t);
-            channels_ = Plugin::AnyCast<uint32_t>(value);
+        case Tag::AUDIO_OUTPUT_CHANNELS: try {
+            channels_ = std::any_cast<uint32_t>(value);
             if (channels_ > DEFAULT_OUTPUT_CHANNELS) {
                 channels_ = DEFAULT_OUTPUT_CHANNELS;
             }
             MEDIA_LOG_D("Set outputChannels: " PUBLIC_LOG_U32, channels_);
             break;
+        } catch (...) {
+            MEDIA_LOG_E("Channel type should be uint32_t.");
+            return Status::ERROR_MISMATCHED_TYPE;
         }
         case Tag::AUDIO_SAMPLE_RATE:
-            RETURN_ERROR_IF_CHECK_ERROR(uint32_t);
-            sampleRate_ = Plugin::AnyCast<uint32_t>(value);
+            sampleRate_ = std::any_cast<uint32_t>(value);
             break;
         case Tag::AUDIO_SAMPLE_PER_FRAME:
-            RETURN_ERROR_IF_CHECK_ERROR(uint32_t);
-            samplesPerFrame_ = Plugin::AnyCast<uint32_t>(value);
+            samplesPerFrame_ = std::any_cast<uint32_t>(value);
             break;
         case Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT: {
-            RETURN_ERROR_IF_CHECK_ERROR(AudioChannelLayout);
-            auto chanLayout = Plugin::AnyCast<AudioChannelLayout>(value);
+            auto chanLayout = std::any_cast<AudioChannelLayout>(value);
             if (chanLayout == AudioChannelLayout::MONO) {
                 channelLayout_ = AV_CH_LAYOUT_MONO;
             } else if (chanLayout == AudioChannelLayout::STEREO) {
@@ -263,12 +258,10 @@ Status SdlAudioSinkPlugin::SetParameter(Tag tag, const ValueType& value)
             break;
         }
         case Tag::AUDIO_SAMPLE_FORMAT:
-            RETURN_ERROR_IF_CHECK_ERROR(AudioSampleFormat);
-            audioFormat_ = Plugin::AnyCast<AudioSampleFormat>(value);
+            audioFormat_ = std::any_cast<AudioSampleFormat>(value);
             break;
         case Tag::BITS_PER_CODED_SAMPLE:
-            RETURN_ERROR_IF_CHECK_ERROR(uint32_t);
-            bitsPerSample_ = Plugin::AnyCast<uint32_t>(value);
+            bitsPerSample_ = std::any_cast<uint32_t>(value);
             break;
         default: {
             MEDIA_LOG_W("receive one parameter with unconcern key: " PUBLIC_LOG_S, Tag2String(tag));

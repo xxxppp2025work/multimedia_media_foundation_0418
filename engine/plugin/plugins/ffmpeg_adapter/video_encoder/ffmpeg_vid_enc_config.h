@@ -17,7 +17,7 @@
 #define HISTREAMER_FFMPEG_VID_ENC_CONFIG_H
 
 #if defined(RECORDER_SUPPORT) && defined(VIDEO_SUPPORT)
-
+#include <any>
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -34,8 +34,8 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace Ffmpeg {
-void ConfigVideoEncoder(AVCodecContext& codecContext, const std::map<Tag, ValueType>& meta);
-Status GetVideoEncoderParameters(const AVCodecContext& codecContext, Tag tag, Plugin::ValueType& outVal);
+void ConfigVideoEncoder(AVCodecContext& codecContext, const std::map<Tag, std::any>& meta);
+Status GetVideoEncoderParameters(const AVCodecContext& codecContext, Tag tag, std::any& outVal);
 } // namespace Ffmpeg
 } // namespace Plugin
 } // namespace Media

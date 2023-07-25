@@ -173,7 +173,7 @@ Status VideoFfmpegDecoderPlugin::Deinit()
     return Status::OK;
 }
 
-Status VideoFfmpegDecoderPlugin::SetParameter(Tag tag, const ValueType& value)
+Status VideoFfmpegDecoderPlugin::SetParameter(Tag tag, const std::any& value)
 {
     OSAL::ScopedLock l(avMutex_);
     if (videoDecParams_.count(tag)) {
@@ -184,7 +184,7 @@ Status VideoFfmpegDecoderPlugin::SetParameter(Tag tag, const ValueType& value)
     return Status::OK;
 }
 
-Status VideoFfmpegDecoderPlugin::GetParameter(Tag tag, ValueType& value)
+Status VideoFfmpegDecoderPlugin::GetParameter(Tag tag, std::any& value)
 {
     OSAL::ScopedLock l(avMutex_);
     auto res = videoDecParams_.find(tag);
@@ -199,8 +199,8 @@ template <typename T>
 void VideoFfmpegDecoderPlugin::FindInParameterMapThenAssignLocked(Tag tag, T& assign)
 {
     auto iter = videoDecParams_.find(tag);
-    if (iter != videoDecParams_.end() && iter->second.SameTypeWith(typeid(T))) {
-        assign = Plugin::AnyCast<T>(iter->second);
+    if (iter != videoDecParams_.end()) {
+        assign = std::any_cast<T>(iter->second);
     } else {
         MEDIA_LOG_W("parameter " PUBLIC_LOG_D32 " is not found or type mismatch", static_cast<int32_t>(tag));
     }
@@ -270,10 +270,10 @@ void VideoFfmpegDecoderPlugin::DeinitCodecContext()
 void VideoFfmpegDecoderPlugin::SetCodecExtraData()
 {
     auto iter = videoDecParams_.find(Tag::MEDIA_CODEC_CONFIG);
-    if (iter == videoDecParams_.end() || !iter->second.SameTypeWith(typeid(std::vector<uint8_t>))) {
+    if (iter == videoDecParams_.end()) {
         return;
     }
-    auto codecConfig = Plugin::AnyCast<std::vector<uint8_t>>(iter->second);
+    auto codecConfig = std::any_cast<std::vector<uint8_t>>(iter->second);
     int configSize = codecConfig.size();
     if (configSize > 0) {
         auto allocSize = AlignUp(configSize + AV_INPUT_BUFFER_PADDING_SIZE, STRIDE_ALIGN);
