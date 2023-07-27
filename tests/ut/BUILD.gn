@@ -52,6 +52,7 @@ ohos_unittest("histreamer_unit_test") {
     "./TestCommon.cpp",
     "./TestCompatibleCheck.cpp",
     "./TestDataPacker.cpp",
+    "./TestFFmpegAudioEncoder.cpp",
     "./TestFFmpegAvcConfigDataParser.cpp",
     "./TestFFmpegUtils.cpp",
     "./TestFilter.cpp",
