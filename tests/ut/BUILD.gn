@@ -38,6 +38,7 @@ ohos_unittest("histreamer_unit_test") {
     "$histreamer_root_dir/engine/plugin:histreamer_plugin_base",
     "$histreamer_root_dir/engine/plugin:histreamer_plugin_core",
     "$histreamer_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_demuxers_encoders",
+    "$histreamer_root_dir/engine/plugin/plugins/source/file_source:filesource",
     "$histreamer_root_dir/engine/scene/player:histreamer_player",
     "//third_party/googletest:gtest_rtti",
   ]
