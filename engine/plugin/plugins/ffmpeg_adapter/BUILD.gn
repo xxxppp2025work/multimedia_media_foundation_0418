@@ -92,6 +92,40 @@ source_set("ffmpeg_demuxers") {
   }
 }
 
+source_set("ffmpeg_common") {
+  sources = [
+    "audio_decoder/audio_ffmpeg_decoder_plugin.cpp",
+    "audio_encoder/audio_ffmpeg_encoder_plugin.cpp",
+    "audio_encoder/ffmpeg_au_enc_config.cpp",
+    "demuxer/ffmpeg_demuxer_plugin.cpp",
+    "demuxer/ffmpeg_track_meta.cpp",
+    "utils/aac_audio_config_parser.cpp",
+    "utils/bit_reader.cpp",
+    "utils/ffmpeg_utils.cpp",
+    "video_encoder/ffmpeg_vid_enc_config.cpp",
+    "video_decoder/video_ffmpeg_decoder_plugin.cpp",
+    "video_encoder/video_ffmpeg_encoder_plugin.cpp",
+  ]
+  if (histreamer_enable_video) {
+    sources += [ "utils/avc_config_data_parser.cpp" ]
+  }
+  public_configs = [
+    ":plugin_ffmpeg_adapter_config",
+    "//foundation/multimedia/histreamer:histreamer_presets",
+  ]
+  public_deps = [
+    "//foundation/multimedia/histreamer/engine/foundation:histreamer_foundation",
+    "//foundation/multimedia/histreamer/engine/plugin:ffmpeg_convert",
+    "//foundation/multimedia/histreamer/engine/plugin:histreamer_plugin_base",
+  ]
+
+  if (hst_is_lite_sys) {
+    # deps on lite
+  } else {
+    public_deps += [ "//third_party/ffmpeg:libohosffmpeg" ]
+  }
+}
+
 source_set("ffmpeg_audio_encoders") {
   sources = [
     "audio_encoder/audio_ffmpeg_encoder_plugin.cpp",

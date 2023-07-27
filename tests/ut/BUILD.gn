@@ -37,7 +37,7 @@ ohos_unittest("histreamer_unit_test") {
     "$histreamer_root_dir/engine/pipeline/filters/demux:demuxer_filter",
     "$histreamer_root_dir/engine/plugin:histreamer_plugin_base",
     "$histreamer_root_dir/engine/plugin:histreamer_plugin_core",
-    "$histreamer_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_demuxers",
+    "$histreamer_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_common",
     "$histreamer_root_dir/engine/scene/player:histreamer_player",
     "//third_party/googletest:gtest_rtti",
   ]
@@ -52,6 +52,7 @@ ohos_unittest("histreamer_unit_test") {
     "./TestCommon.cpp",
     "./TestCompatibleCheck.cpp",
     "./TestDataPacker.cpp",
+    "./TestFFmpegAudioEncoder.cpp",
     "./TestFFmpegAvcConfigDataParser.cpp",
     "./TestFFmpegUtils.cpp",
     "./TestFilter.cpp",
