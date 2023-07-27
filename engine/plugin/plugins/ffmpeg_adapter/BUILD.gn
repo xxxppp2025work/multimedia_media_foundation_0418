@@ -102,8 +102,8 @@ source_set("ffmpeg_common") {
     "utils/aac_audio_config_parser.cpp",
     "utils/bit_reader.cpp",
     "utils/ffmpeg_utils.cpp",
-    "video_encoder/ffmpeg_vid_enc_config.cpp",
     "video_decoder/video_ffmpeg_decoder_plugin.cpp",
+    "video_encoder/ffmpeg_vid_enc_config.cpp",
     "video_encoder/video_ffmpeg_encoder_plugin.cpp",
   ]
   if (histreamer_enable_video) {
