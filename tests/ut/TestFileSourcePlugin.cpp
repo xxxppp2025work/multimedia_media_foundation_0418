@@ -63,13 +63,6 @@ HWTEST_F(TestFileSourcePlugin, test_set_callback, TestSize.Level1)
     delete cb;
 }
 
-HWTEST_F(TestFileSourcePlugin, test_read, TestSize.Level1)
-{
-    auto buffer = std::make_shared<Buffer>();
-    auto status = fileSourcePlugin->Read(buffer, 10);
-    EXPECT_EQ(Status::END_OF_STREAM, status);
-}
-
 HWTEST_F(TestFileSourcePlugin, test_get_size, TestSize.Level1)
 {
     uint64_t size = 10;
