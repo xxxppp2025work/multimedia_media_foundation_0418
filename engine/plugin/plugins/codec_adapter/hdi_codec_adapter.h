@@ -76,7 +76,7 @@ private:
     std::string componentName_ {};
     uint32_t componentId_{};
     std::string pluginMime_{};
-    std::list<std::shared_ptr<Buffer>> inBufQue_ {};
+    std::shared_ptr<OHOS::Media::BlockingQueue<std::shared_ptr<Buffer>>> inBufQue_ {};
     std::shared_ptr<OHOS::Media::BlockingQueue<std::shared_ptr<Buffer>>> outBufQue_{};
 
     uint32_t inBufferSize_{};
