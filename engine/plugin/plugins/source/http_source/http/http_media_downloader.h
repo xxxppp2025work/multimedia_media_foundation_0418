@@ -29,7 +29,7 @@ namespace HttpPlugin {
 class HttpMediaDownloader : public MediaDownloader {
 public:
     HttpMediaDownloader() noexcept;
-    ~HttpMediaDownloader() override = default;
+    ~HttpMediaDownloader() override;
     bool Open(const std::string& url) override;
     void Close(bool isAsync) override;
     void Pause() override;
@@ -50,6 +50,8 @@ private:
     std::shared_ptr<RingBuffer> buffer_;
     std::shared_ptr<Downloader> downloader_;
     std::shared_ptr<DownloadRequest> downloadRequest_;
+    OSAL::Mutex mutex_;
+    OSAL::ConditionVariable cvReadWrite_;
     Callback* callback_ {nullptr};
     StatusCallbackFunc statusCallback_ {nullptr};
     bool aboveWaterline_ {false};

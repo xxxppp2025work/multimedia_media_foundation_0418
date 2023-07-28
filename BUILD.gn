@@ -77,12 +77,13 @@ if (ohos_kernel_type != "liteos_m") {
     ohos_shared_library("media_engine_histreamer") {
       sanitize = {
         cfi = true
+        cfi_cross_dso = true
         debug = false
         integer_overflow = true
       }
       sources = []
       deps = [ "engine/scene:std_engine_factory" ]
-      external_deps = [ "hitrace_native:hitrace_meter" ]
+      external_deps = [ "hitrace:hitrace_meter" ]
       relative_install_dir = "media"
       subsystem_name = "multimedia"
       part_name = "histreamer"
