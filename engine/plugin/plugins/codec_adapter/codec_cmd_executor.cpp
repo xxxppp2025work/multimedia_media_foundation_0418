@@ -19,37 +19,36 @@
 #include "codec_cmd_executor.h"
 #include "codec_utils.h"
 #include "foundation/log.h"
-#include "hdf_base.h"
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace CodecAdapter {
-CodecCmdExecutor::CodecCmdExecutor(CodecComponentType* component, uint32_t inPortIndex)
+CodecCmdExecutor::CodecCmdExecutor(sptr<ICodecComponent>& component, uint32_t inPortIndex)
     : codecComp_(component), inPortIndex_(inPortIndex)
 {
-    resultMap_[OMX_CommandStateSet] = OMX_StateInvalid;
-    resultMap_[OMX_CommandFlush] = std::pair<Result, Result>{Result::INVALID, Result::INVALID};
-    resultMap_[OMX_CommandPortEnable] = std::pair<Result, Result>{Result::INVALID, Result::INVALID};
-    resultMap_[OMX_CommandPortDisable] = std::pair<Result, Result>{Result::INVALID, Result::INVALID};
+    resultMap_[CODEC_COMMAND_STATE_SET] = CODEC_STATE_INVALID;
+    resultMap_[CODEC_COMMAND_FLUSH] = std::pair<Result, Result>{Result::INVALID, Result::INVALID};
+    resultMap_[CODEC_COMMAND_PORT_ENABLE] = std::pair<Result, Result>{Result::INVALID, Result::INVALID};
+    resultMap_[CODEC_COMMAND_PORT_DISABLE] = std::pair<Result, Result>{Result::INVALID, Result::INVALID};
 }
 
-Status CodecCmdExecutor::OnEvent(OMX_EVENTTYPE event, EventInfo* info)
+Status CodecCmdExecutor::OnEvent(CodecEventType event, const EventInfo& info)
 {
     MEDIA_LOG_I("OnEvent begin - eEvent: " PUBLIC_LOG_D32 ", nData1: " PUBLIC_LOG_U32 ", nData2: " PUBLIC_LOG_U32,
-        static_cast<int>(event), info->data1, info->data2);
+        static_cast<int>(event), info.data1, info.data2);
     switch (event) {
-        case OMX_EventCmdComplete:
-            HandleEventCmdComplete(info->data1, info->data2); // data2 indicates a state
+        case CODEC_EVENT_CMD_COMPLETE:
+            HandleEventCmdComplete(info.data1, info.data2); // data2 indicates a state
             break;
-        case OMX_EventPortSettingsChanged:
-            HandleEventPortSettingsChanged(info->data1, info->data2);
+        case CODEC_EVENT_PORT_SETTINGS_CHANGED:
+            HandleEventPortSettingsChanged(info.data1, info.data2);
             break;
-        case OMX_EventBufferFlag:
-            HandleEventBufferFlag(info->data1, info->data2);
+        case CODEC_EVENT_BUFFER_FLAG:
+            HandleEventBufferFlag(info.data1, info.data2);
             break;
-        case OMX_EventError:
-            HandleEventError(info->data1, info->data2);
+        case CODEC_EVENT_ERROR:
+            HandleEventError(info.data1, info.data2);
             break;
         default:
             break;
@@ -58,17 +57,17 @@ Status CodecCmdExecutor::OnEvent(OMX_EVENTTYPE event, EventInfo* info)
     return Status::OK;
 }
 
-Status CodecCmdExecutor::SendCmd(OMX_COMMANDTYPE cmd, const Plugin::Any& param)
+Status CodecCmdExecutor::SendCmd(CodecCommandType cmd, const Plugin::Any& param)
 {
     MEDIA_LOG_D("SendCmd Start");
     switch (cmd) {
-        case OMX_CommandStateSet: {
-            resultMap_[cmd] = OMX_StateInvalid;
-            auto ret = HdiSendCommand(codecComp_, cmd,  Plugin::AnyCast<OMX_STATETYPE>(param), 0);
+        case CODEC_COMMAND_STATE_SET: {
+            resultMap_[cmd] = CODEC_STATE_INVALID;
+            auto ret = HdiSendCommand(codecComp_, cmd,  Plugin::AnyCast<CodecStateType>(param), 0);
             FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, Status::ERROR_INVALID_OPERATION, "HdiSendCommand failed");
             break;
         }
-        case OMX_CommandFlush: {
+        case CODEC_COMMAND_FLUSH: {
             uint32_t portIndex;
             if (param.SameTypeWith(typeid(int32_t)) && Plugin::AnyCast<int32_t>(param) == -1) {
                 portIndex = static_cast<uint32_t>(-1);
@@ -79,8 +78,8 @@ Status CodecCmdExecutor::SendCmd(OMX_COMMANDTYPE cmd, const Plugin::Any& param)
             FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, Status::ERROR_INVALID_OPERATION, "HdiSendCommand failed");
             break;
         }
-        case OMX_CommandPortEnable:
-        case OMX_CommandPortDisable: {
+        case CODEC_COMMAND_PORT_ENABLE:
+        case CODEC_COMMAND_PORT_DISABLE: {
             auto ret = HdiSendCommand(codecComp_, cmd, Plugin::AnyCast<uint32_t>(param), 0);
             FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, Status::ERROR_INVALID_OPERATION, "HdiSendCommand failed");
             break;
@@ -91,27 +90,27 @@ Status CodecCmdExecutor::SendCmd(OMX_COMMANDTYPE cmd, const Plugin::Any& param)
     return Status::OK;
 }
 
-bool CodecCmdExecutor::WaitCmdResult(OMX_COMMANDTYPE cmd, const Plugin::Any& param)
+bool CodecCmdExecutor::WaitCmdResult(CodecCommandType cmd, const Plugin::Any& param)
 {
     OSAL::ScopedLock lock(mutex_);
     MEDIA_LOG_D("WaitCmdResult lastCmd: " PUBLIC_LOG_D32 ", cmd:" PUBLIC_LOG_D32, lastCmd_,  static_cast<int32_t>(cmd));
     bool result {true};
     static constexpr int32_t timeout = 2000; // ms
     switch (cmd) {
-        case OMX_CommandStateSet: {
+        case CODEC_COMMAND_STATE_SET: {
             cond_.WaitFor(lock, timeout, [&] {
                 if (lastCmd_ == -1) {
-                    resultMap_[cmd] = OMX_StateInvalid;
+                    resultMap_[cmd] = CODEC_STATE_INVALID;
                     result = false;
                     return true;
                 }
-                return Plugin::AnyCast<OMX_STATETYPE>(resultMap_[cmd]) == AnyCast<OMX_STATETYPE>(param);
+                return Plugin::AnyCast<CodecStateType>(resultMap_[cmd]) == AnyCast<CodecStateType>(param);
             });
             return result;
         }
-        case OMX_CommandFlush:
-        case OMX_CommandPortEnable:
-        case OMX_CommandPortDisable: {
+        case CODEC_COMMAND_FLUSH:
+        case CODEC_COMMAND_PORT_ENABLE:
+        case CODEC_COMMAND_PORT_DISABLE: {
             auto portIndex = AnyCast<uint32_t>(param);
             cond_.WaitFor(lock, timeout, [&] {
                 auto tempPair = AnyCast<std::pair<Result, Result>>(resultMap_[cmd]);
@@ -153,14 +152,14 @@ void CodecCmdExecutor::HandleEventCmdComplete(uint32_t data1, uint32_t data2)
 {
     MEDIA_LOG_D("HandleEventCmdComplete begin");
     OSAL::ScopedLock lock(mutex_);
-    auto cmd = static_cast<OMX_COMMANDTYPE>(data1);
+    auto cmd = static_cast<CodecCommandType>(data1);
     switch (data1) {
-        case OMX_CommandStateSet:
-            resultMap_[cmd] = static_cast<OMX_STATETYPE>(data2);
+        case CODEC_COMMAND_STATE_SET:
+            resultMap_[cmd] = static_cast<CodecStateType>(data2);
             break;
-        case OMX_CommandFlush:
-        case OMX_CommandPortEnable:
-        case OMX_CommandPortDisable: {
+        case CODEC_COMMAND_FLUSH:
+        case CODEC_COMMAND_PORT_ENABLE:
+        case CODEC_COMMAND_PORT_DISABLE: {
             auto tempPair = AnyCast<std::pair<Result, Result>>(resultMap_[cmd]);
             if (data2 == inPortIndex_) {
                 resultMap_[cmd] = std::pair<Result, Result>{Result::SUCCESS, tempPair.second};
@@ -177,13 +176,13 @@ void CodecCmdExecutor::HandleEventCmdComplete(uint32_t data1, uint32_t data2)
     MEDIA_LOG_D("HandelCmdCompleteEvent end");
 }
 
-void CodecCmdExecutor::HandleEventPortSettingsChanged(OMX_U32 data1, OMX_U32 data2)
+void CodecCmdExecutor::HandleEventPortSettingsChanged(uint32_t data1, uint32_t data2)
 {
     MEDIA_LOG_I("HandleEventPortSettingsChanged begin");
     OSAL::ScopedLock lock(mutex_);
 }
 
-void CodecCmdExecutor::HandleEventBufferFlag(OMX_U32 data1, OMX_U32 data2)
+void CodecCmdExecutor::HandleEventBufferFlag(uint32_t data1, uint32_t data2)
 {
     MEDIA_LOG_I("HandleEventBufferFlag begin");
     OSAL::ScopedLock lock(mutex_);
@@ -192,7 +191,7 @@ void CodecCmdExecutor::HandleEventBufferFlag(OMX_U32 data1, OMX_U32 data2)
     }
 }
 
-void CodecCmdExecutor::HandleEventError(OMX_U32 data1, OMX_U32 data2)
+void CodecCmdExecutor::HandleEventError(uint32_t data1, uint32_t data2)
 {
     {
         OSAL::ScopedLock lock(mutex_);

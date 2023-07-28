@@ -18,15 +18,15 @@
 #ifndef HISTREAMER_PLUGIN_CODEC_BUFFER_H
 #define HISTREAMER_PLUGIN_CODEC_BUFFER_H
 
-#include "codec_component_type.h"
-#include "codec_omx_ext.h"
 #include "plugin/common/plugin_buffer.h"
 #include "plugin/common/share_memory.h"
+#include "v1_0/codec_types.h"
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace CodecAdapter {
+using namespace OHOS::HDI::Codec::V1_0;
 class CodecBuffer {
 public:
     CodecBuffer(std::shared_ptr<Buffer>& buffer, CompVerInfo& verInfo,
@@ -42,7 +42,7 @@ public:
 
     Status Rebind(const std::shared_ptr<Plugin::Buffer>& pluginBuffer); // 重新申请内存时， CodecBuffer都要重新创建
 
-    Status Unbind(std::shared_ptr<Plugin::Buffer>& buffer, const OmxCodecBuffer* omxBuffer);
+    Status Unbind(std::shared_ptr<Plugin::Buffer>& buffer, const OmxCodecBuffer& omxBuffer);
 
 private:
     void Init(bool isInput, uint32_t bufferSize, MemoryType bufMemType);
