@@ -199,7 +199,7 @@ template <typename T>
 void VideoFfmpegDecoderPlugin::FindInParameterMapThenAssignLocked(Tag tag, T& assign)
 {
     auto iter = videoDecParams_.find(tag);
-    if (iter != videoDecParams_.end() && iter->second.SameTypeWith(typeid(T))) {
+    if (iter != videoDecParams_.end() && SameTypeWith(iter->second, T{})) {
         assign = Plugin::AnyCast<T>(iter->second);
     } else {
         MEDIA_LOG_W("parameter " PUBLIC_LOG_D32 " is not found or type mismatch", static_cast<int32_t>(tag));
@@ -270,7 +270,7 @@ void VideoFfmpegDecoderPlugin::DeinitCodecContext()
 void VideoFfmpegDecoderPlugin::SetCodecExtraData()
 {
     auto iter = videoDecParams_.find(Tag::MEDIA_CODEC_CONFIG);
-    if (iter == videoDecParams_.end() || !iter->second.SameTypeWith(typeid(std::vector<uint8_t>))) {
+    if (iter == videoDecParams_.end() || !SameTypeWith(iter->second, std::vector<uint8_t>{})) {
         return;
     }
     auto codecConfig = Plugin::AnyCast<std::vector<uint8_t>>(iter->second);
@@ -618,8 +618,7 @@ Status VideoFfmpegDecoderPlugin::WriteYuvData(const std::shared_ptr<Buffer>& fra
     auto frameBufferMem = frameBuffer->GetMemory();
 #ifndef OHOS_LITE
     if (frameBufferMem->GetMemoryType() == Plugin::MemoryType::SURFACE_BUFFER) {
-        std::shared_ptr<Plugin::SurfaceMemory> surfaceMemory =
-                Plugin::ReinterpretPointerCast<Plugin::SurfaceMemory>(frameBufferMem);
+        auto surfaceMemory = ReinterpretPointerCast<Plugin::SurfaceMemory>(frameBufferMem);
         auto stride = surfaceMemory->GetSurfaceBufferStride();
         if (stride % width_) {
             return WriteYuvDataStride(frameBuffer, stride);

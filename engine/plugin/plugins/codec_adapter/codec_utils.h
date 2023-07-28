@@ -22,6 +22,7 @@
 #include "codec_buffer_pool.h"
 #include "display_type.h"
 #include "OMX_Video.h"
+#include "securec.h"
 
 namespace OHOS {
 namespace Media {

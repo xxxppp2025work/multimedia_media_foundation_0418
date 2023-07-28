@@ -24,6 +24,7 @@
 #include "foundation/utils/blocking_queue.h"
 #include "foundation/osal/utils/util.h"
 #include "network_client.h"
+#include "securec.h"
 
 namespace OHOS {
 namespace Media {

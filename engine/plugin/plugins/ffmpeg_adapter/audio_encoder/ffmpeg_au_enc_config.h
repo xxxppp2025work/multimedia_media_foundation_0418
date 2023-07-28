@@ -23,7 +23,7 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
-
+#include "plugin/common/any.h"
 #include "plugin/common/plugin_tags.h"
 #include "plugin/common/plugin_types.h"
 

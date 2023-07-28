@@ -44,7 +44,7 @@ template <typename T>
 const T* FindTagInMap(Tag tag, const std::map<Tag, ValueType>& tagStore)
 {
     auto ite = tagStore.find(tag);
-    if (ite != tagStore.end() && ite->second.SameTypeWith(typeid(T))) {
+    if (ite != tagStore.end() && SameTypeWith(ite->second, T{})) {
         return AnyCast<T>(&ite->second);
     } else {
         MEDIA_LOG_D("parameter " PUBLIC_LOG_D32 " is not found or type mismatch", static_cast<int32_t>(tag));
@@ -236,12 +236,12 @@ void ConfigVideoEncoder(AVCodecContext& codecContext, const std::map<Tag, ValueT
 
 Status GetVideoEncoderParameters(const AVCodecContext& codecContext, Tag tag, Plugin::ValueType& outVal)
 {
-    outVal.Reset();
+    AnyUtils::Reset(outVal);
     GetVideoCommonAttr(codecContext, tag, outVal);
-    if (!outVal.HasValue() && g_getVideoAttrFuncMap.count(codecContext.codec_id) != 0) {
+    if (!AnyUtils::HasValue(outVal) && g_getVideoAttrFuncMap.count(codecContext.codec_id) != 0) {
         g_getVideoAttrFuncMap.at(codecContext.codec_id)(codecContext, tag, outVal);
     }
-    if (outVal.HasValue()) {
+    if (AnyUtils::HasValue(outVal)) {
         return Status::OK;
     } else {
         return Status::ERROR_INVALID_PARAMETER;

@@ -42,7 +42,7 @@ bool IsPluginSupportedExtension(Plugin::PluginInfo& pluginInfo, const std::strin
     }
     bool rtv = false;
     auto info = pluginInfo.extra[PLUGIN_INFO_EXTRA_EXTENSIONS];
-    if (info.HasValue() && info.SameTypeWith(typeid(std::vector<std::string>))) {
+    if (Plugin::AnyUtils::HasValue(info) && Plugin::SameTypeWith(info, std::vector<std::string>{})) {
         for (const auto& ext : Plugin::AnyCast<std::vector<std::string>&>(info)) {
             if (ext == extension) {
                 rtv = true;

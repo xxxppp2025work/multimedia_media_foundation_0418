@@ -175,11 +175,10 @@ std::shared_ptr<Allocator> VideoDecoderFilter::GetAllocator()
     // Use sink allocator first, zero copy while passing data
     Plugin::Tag tag = Plugin::Tag::BUFFER_ALLOCATOR;
     auto ite = sinkParams_.Find(tag);
-    if (ite != std::end(sinkParams_)) {
-        if (ite->second.SameTypeWith(typeid(std::shared_ptr<Plugin::SurfaceAllocator>))) {
-            MEDIA_LOG_D("Get SurfaceAllocator from sink");
-            return Plugin::AnyCast<std::shared_ptr<Plugin::SurfaceAllocator>>(ite->second);
-        }
+    if (ite != std::end(sinkParams_)
+        && Plugin::SameTypeWith(ite->second, std::shared_ptr<Plugin::SurfaceAllocator>{})) {
+        MEDIA_LOG_D("Get SurfaceAllocator from sink");
+        return Plugin::AnyCast<std::shared_ptr<Plugin::SurfaceAllocator>>(ite->second);
     }
 #endif
     return plugin_->GetAllocator();

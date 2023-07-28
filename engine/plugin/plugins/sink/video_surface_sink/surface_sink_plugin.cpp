@@ -218,8 +218,8 @@ Status SurfaceSinkPlugin::SetParameter(Tag tag, const ValueType& value)
             SetVideoPixelFormat(value);
             break;
         case Tag::VIDEO_SURFACE:
-            if (value.SameTypeWith(typeid(sptr<Surface>))) {
-                surface_ = Plugin::AnyCast<sptr<Surface>>(value);
+            if (SameTypeWith(value, sptr<Surface>{})) {
+                surface_ = AnyCast<sptr<Surface>>(value);
                 if (!surface_) {
                     MEDIA_LOG_E("surface is null");
                     return Status::ERROR_INVALID_PARAMETER;
@@ -244,32 +244,32 @@ Status SurfaceSinkPlugin::SetParameter(Tag tag, const ValueType& value)
 
 void SurfaceSinkPlugin::SetVideoWidth(const ValueType& value)
 {
-    if (value.SameTypeWith(typeid(uint32_t))) {
-        width_ = Plugin::AnyCast<uint32_t>(value);
+    if (SameTypeWith(value, uint32_t{})) {
+        width_ = AnyCast<uint32_t>(value);
         MEDIA_LOG_D("width_: " PUBLIC_LOG_U32, width_);
     }
 }
 
 void SurfaceSinkPlugin::SetVideoHeight(const ValueType& value)
 {
-    if (value.SameTypeWith(typeid(uint32_t))) {
-        height_ = Plugin::AnyCast<uint32_t>(value);
+    if (SameTypeWith(value, uint32_t{})) {
+        height_ = AnyCast<uint32_t>(value);
         MEDIA_LOG_D("height_: " PUBLIC_LOG_U32, height_);
     }
 }
 
 void SurfaceSinkPlugin::SetVideoPixelFormat(const ValueType& value)
 {
-    if (value.SameTypeWith(typeid(VideoPixelFormat))) {
-        decodeOutputPixelFmt_ = Plugin::AnyCast<VideoPixelFormat>(value);
+    if (SameTypeWith(value, VideoPixelFormat{})) {
+        decodeOutputPixelFmt_ = AnyCast<VideoPixelFormat>(value);
         MEDIA_LOG_D("decode output pixel fmt: " PUBLIC_LOG_U32, static_cast<uint32_t>(decodeOutputPixelFmt_));
     }
 }
 
 void SurfaceSinkPlugin::SetMaxSurfaceNum(const ValueType& value)
 {
-    if (value.SameTypeWith(typeid(uint32_t))) {
-        auto bufferNum = Plugin::AnyCast<uint32_t>(value);
+    if (SameTypeWith(value, uint32_t{})) {
+        auto bufferNum = AnyCast<uint32_t>(value);
         if (bufferNum < DEFAULT_BUFFER_NUM) {
             maxSurfaceNum_ = bufferNum;
         }
@@ -279,8 +279,8 @@ void SurfaceSinkPlugin::SetMaxSurfaceNum(const ValueType& value)
 
 void SurfaceSinkPlugin::SetVideoScaleType(const ValueType& value)
 {
-    if (value.SameTypeWith(typeid(Plugin::VideoScaleType))) {
-        scalingType_ = Plugin::AnyCast<Plugin::VideoScaleType>(value);
+    if (SameTypeWith(value, VideoScaleType{})) {
+        scalingType_ = AnyCast<VideoScaleType>(value);
         MEDIA_LOG_D("scalingType_: " PUBLIC_LOG_U32, static_cast<uint32_t>(scalingType_));
         if (mAllocator_) {
             mAllocator_->SetScaleType(scalingType_);
