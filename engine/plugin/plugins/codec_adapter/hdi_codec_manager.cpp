@@ -17,9 +17,8 @@
 #define HST_LOG_TAG "HdiCodecManager"
 
 #include "hdi_codec_manager.h"
-#include "foundation/utils/constants.h"
 #include "foundation/log.h"
-#include "hdf_base.h"
+#include "foundation/utils/constants.h"
 #include "hdi_codec_adapter.h"
 #include "plugin/common/plugin_caps_builder.h"
 
@@ -43,21 +42,18 @@ HdiCodecManager::~HdiCodecManager()
     Reset();
 }
 
-int32_t HdiCodecManager::CreateComponent(const Plugin::Any& component, uint32_t& id, const std::string& name,
-                                         const Plugin::Any& appData, const Plugin::Any& callbacks)
+int32_t HdiCodecManager::CreateComponent(sptr<ICodecComponent>& component, uint32_t& componentId,
+                                         const std::string& compName, int64_t appData, const sptr<ICodecCallback>& callbacks)
 {
     MEDIA_LOG_I("CreateComponent Start");
     if (!mgr_) {
         Init();
         FALSE_RETURN_V_MSG(mgr_ != nullptr, HDF_FAILURE, "mgr is nullptr");
     }
-    auto codecComponent = Plugin::AnyCast<CodecComponentType**>(component);
-    FALSE_RETURN_V_MSG(codecComponent != nullptr, HDF_FAILURE, "component is nullptr");
-    return mgr_->CreateComponent(codecComponent, &id, const_cast<char *>(name.c_str()),
-        Plugin::AnyCast<int64_t>(appData), Plugin::AnyCast<CodecCallbackType*>(callbacks));
+    return mgr_->CreateComponent(component, componentId, compName, appData, callbacks);
 }
 
-int32_t HdiCodecManager::DestroyComponent(const Plugin::Any& component, uint32_t id)
+int32_t HdiCodecManager::DestroyComponent(sptr<ICodecComponent>& component, uint32_t id)
 {
     MEDIA_LOG_I("DestroyComponent Start");
     FALSE_RETURN_V_MSG(mgr_ != nullptr, HDF_FAILURE, "mgr_ is nullptr");
@@ -109,13 +105,12 @@ Status HdiCodecManager::UnRegisterCodecPlugins()
 void HdiCodecManager::Init()
 {
     MEDIA_LOG_I("Init Start");
-    mgr_ = GetCodecComponentManager();
+    mgr_ = ICodecComponentManager::Get(false);
 }
 
 void HdiCodecManager::Reset()
 {
     MEDIA_LOG_I("Reset Start");
-    CodecComponentManagerRelease();
     mgr_ = nullptr;
 }
 
@@ -155,21 +150,26 @@ void HdiCodecManager::AddHdiCap(const CodecCompCapability& hdiCap)
 void HdiCodecManager::InitCaps()
 {
     MEDIA_LOG_I("InitCaps Start");
-    auto len = mgr_->GetComponentNum();
-    CodecCompCapability hdiCaps[len];
-    auto ret = mgr_->GetComponentCapabilityList(hdiCaps, len);
-    FALSE_RETURN_MSG(ret == HDF_SUCCESS, "GetComponentCapabilityList fail");
-    for (auto i = 0; i < len; ++i) {
-        AddHdiCap(hdiCaps[i]);
+    int32_t count = 0;
+    auto err = mgr_->GetComponentNum(count);
+    FALSE_RETURN_MSG(err == HDF_SUCCESS && count > 0, "GetComponentNum return " PUBLIC_LOG_D32 ", count = " PUBLIC_LOG_D32, err, count);
+
+    std::vector<CodecCompCapability> hdiCaps;
+    err = mgr_->GetComponentCapabilityList(hdiCaps, count);
+    FALSE_RETURN_MSG(err == HDF_SUCCESS, "GetComponentCapabilityList return " PUBLIC_LOG_D32, err);
+    for (auto hdiCap : hdiCaps) {
+        AddHdiCap(hdiCap);
     }
 }
 
 std::vector<VideoPixelFormat> HdiCodecManager::GetCodecFormats(const CodecVideoPortCap& port)
 {
-    int32_t index = 0;
     std::vector<VideoPixelFormat> formats;
-    while (index < PIX_FORMAT_NUM && port.supportPixFmts[index] > 0) {
-        switch (port.supportPixFmts[index]) {
+    for (auto supportPixFmt : port.supportPixFmts) {
+        if (supportPixFmt <= 0) {
+            continue;
+        }
+        switch (supportPixFmt) {
             case GRAPHIC_PIXEL_FMT_YCBCR_420_SP:
                 formats.push_back(VideoPixelFormat::NV12);
                 break;
@@ -186,9 +186,8 @@ std::vector<VideoPixelFormat> HdiCodecManager::GetCodecFormats(const CodecVideoP
                 formats.push_back(VideoPixelFormat::BGRA);
                 break;
             default:
-                MEDIA_LOG_W("Unknown Format" PUBLIC_LOG_D32, port.supportPixFmts[index]);
+                MEDIA_LOG_W("Unknown Format" PUBLIC_LOG_D32, supportPixFmt);
         }
-        index++;
     }
     return formats;
 }

@@ -16,17 +16,19 @@
 
 #ifndef HISTREAMER_PLUGIN_CODEC_PORT_H
 #define HISTREAMER_PLUGIN_CODEC_PORT_H
-#include "codec_component_if.h"
 #include "foundation/osal/thread/condition_variable.h"
 #include "foundation/osal/thread/mutex.h"
 #include "plugin/common/plugin_types.h"
 #include "plugin/common/plugin_meta.h"
 #include "OMX_Component.h"
+#include "v1_0/codec_types.h"
+#include "v1_0/icodec_component.h"
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace CodecAdapter {
+using namespace OHOS::HDI::Codec::V1_0;
 struct PortInfo {
     uint32_t bufferCount{};
     uint32_t bufferSize{};
@@ -35,12 +37,12 @@ struct PortInfo {
 
 class CodecPort {
 public:
-    CodecPort(CodecComponentType* component, uint32_t portIndex, const CompVerInfo& verInfo);
+    CodecPort(sptr<ICodecComponent>& component, uint32_t portIndex, const CompVerInfo& verInfo);
     ~CodecPort() = default;
     Status Config(Meta& meta);
     Status QueryParam(PortInfo& portInfo);
 private:
-    CodecComponentType* codecComp_ {nullptr};
+    sptr<ICodecComponent> codecComp_{nullptr};
     OMX_PARAM_PORTDEFINITIONTYPE portDef_ {};
     CompVerInfo verInfo_ {};
 };
