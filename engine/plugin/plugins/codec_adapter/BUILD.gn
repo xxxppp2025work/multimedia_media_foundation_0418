@@ -21,38 +21,6 @@ group("plugin_codec_adapter") {
   }
 }
 
-config("plugin_codec_adapter_config") {
-  include_dirs = [
-    "//drivers/peripheral/base/",
-    "//drivers/peripheral/codec/hal/include/",
-    "//drivers/peripheral/codec/interfaces/include/",
-    "//drivers/peripheral/display/interfaces/include/",
-    "//foundation/multimedia/histreamer/engine/include/",
-    "//third_party/openmax/api/1.1.2/",
-  ]
-}
-
-source_set("std_plugin_codec_adapter") {
-  sources = [
-    "codec_buffer.cpp",
-    "codec_buffer_pool.cpp",
-    "codec_cmd_executor.cpp",
-    "codec_port.cpp",
-    "codec_utils.cpp",
-    "hdi_codec_adapter.cpp",
-    "hdi_codec_manager.cpp",
-  ]
-  public_deps = [
-    "//drivers/hdf_core/adapter/uhdf2/pub_utils:libpub_utils",
-    "//foundation/multimedia/histreamer/engine/foundation:histreamer_foundation",
-    "//foundation/multimedia/histreamer/engine/plugin:histreamer_plugin_base",
-  ]
-  public_configs = [
-    ":plugin_codec_adapter_config",
-    "//foundation/multimedia/histreamer:histreamer_presets",
-  ]
-}
-
 if (hst_is_lite_sys) {
   print("std hdi codec adapter is not available on lite systems")
 } else {
@@ -64,8 +32,36 @@ if (hst_is_lite_sys) {
       debug = false
       integer_overflow = true
     }
-    deps = [ ":std_plugin_codec_adapter" ]
-    external_deps = [ "drivers_peripheral_codec:libcodec_hdi_omx_client" ]
+    include_dirs = [
+      "//drivers/peripheral/codec/interfaces/include/",
+      "//drivers/peripheral/display/interfaces/include/",
+      "//foundation/multimedia/histreamer/engine/include/",
+      "//third_party/openmax/api/1.1.2/",
+    ]
+    sources = [
+      "codec_buffer.cpp",
+      "codec_buffer_pool.cpp",
+      "codec_cmd_executor.cpp",
+      "codec_port.cpp",
+      "codec_utils.cpp",
+      "hdi_codec_adapter.cpp",
+      "hdi_codec_manager.cpp",
+    ]
+    deps = [
+      "//foundation/multimedia/histreamer/engine/foundation:histreamer_foundation",
+      "//foundation/multimedia/histreamer/engine/plugin:histreamer_plugin_base",
+    ]
+    external_deps = [
+      "c_utils:utils",
+      "drivers_interface_codec:codec_idl_headers",
+      "drivers_interface_codec:libcodec_proxy_1.0",
+      "graphic_chipsetsdk:buffer_handle",
+      "hdf_core:libhdf_host",
+      "hdf_core:libhdf_ipc_adapter",
+      "hdf_core:libhdf_utils",
+      "hdf_core:libhdi",
+      "ipc:ipc_single",
+    ]
     relative_install_dir = "media/histreamer_plugins"
     subsystem_name = "multimedia"
     part_name = "histreamer"
