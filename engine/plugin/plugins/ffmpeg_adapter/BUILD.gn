@@ -46,11 +46,25 @@ config("plugin_ffmpeg_adapter_config") {
   ]
 }
 
-source_set("ffmpeg_audio_decoders") {
-  sources = [
-    "audio_decoder/audio_ffmpeg_decoder_plugin.cpp",
-    "utils/ffmpeg_utils.cpp",
+source_set("ffmpeg_adapter_common") {
+  sources = [ "utils/ffmpeg_utils.cpp" ]
+  public_configs = [
+    ":plugin_ffmpeg_adapter_config",
+    "//foundation/multimedia/histreamer:histreamer_presets",
   ]
+  public_deps = [
+    "//foundation/multimedia/histreamer/engine/foundation:histreamer_foundation",
+    "//foundation/multimedia/histreamer/engine/plugin:histreamer_plugin_base",
+  ]
+  if (hst_is_lite_sys) {
+    print("histreamer audio encoder plugin only supports standard system")
+  } else {
+    public_deps += [ "//third_party/ffmpeg:libohosffmpeg" ]
+  }
+}
+
+source_set("ffmpeg_audio_decoders") {
+  sources = [ "audio_decoder/audio_ffmpeg_decoder_plugin.cpp" ]
   public_configs = [
     ":plugin_ffmpeg_adapter_config",
     "//foundation/multimedia/histreamer:histreamer_presets",
@@ -71,7 +85,6 @@ source_set("ffmpeg_demuxers") {
     "demuxer/ffmpeg_track_meta.cpp",
     "utils/aac_audio_config_parser.cpp",
     "utils/bit_reader.cpp",
-    "utils/ffmpeg_utils.cpp",
   ]
   if (histreamer_enable_video) {
     sources += [ "utils/avc_config_data_parser.cpp" ]
@@ -125,7 +138,6 @@ source_set("ffmpeg_audio_encoders") {
   sources = [
     "audio_encoder/audio_ffmpeg_encoder_plugin.cpp",
     "audio_encoder/ffmpeg_au_enc_config.cpp",
-    "utils/ffmpeg_utils.cpp",
   ]
   public_configs = [
     ":plugin_ffmpeg_adapter_config",
@@ -144,10 +156,7 @@ source_set("ffmpeg_audio_encoders") {
 }
 
 source_set("ffmpeg_video_decoders") {
-  sources = [
-    "utils/ffmpeg_utils.cpp",
-    "video_decoder/video_ffmpeg_decoder_plugin.cpp",
-  ]
+  sources = [ "video_decoder/video_ffmpeg_decoder_plugin.cpp" ]
   public_configs = [
     ":plugin_ffmpeg_adapter_config",
     "//foundation/multimedia/histreamer:histreamer_presets",
@@ -166,7 +175,6 @@ source_set("ffmpeg_video_decoders") {
 
 source_set("ffmpeg_video_encoders") {
   sources = [
-    "utils/ffmpeg_utils.cpp",
     "video_encoder/ffmpeg_vid_enc_config.cpp",
     "video_encoder/video_ffmpeg_encoder_plugin.cpp",
   ]
@@ -189,7 +197,6 @@ source_set("ffmpeg_muxers") {
   sources = [
     "muxer/ffmpeg_muxer_plugin.cpp",
     "utils/ffmpeg_codec_map.cpp",
-    "utils/ffmpeg_utils.cpp",
   ]
   public_configs = [
     ":plugin_ffmpeg_adapter_config",
@@ -215,7 +222,10 @@ if (hst_is_lite_sys) {
     lite_library("histreamer_plugin_FFmpegAudioDecoders") {
       target_type = "shared_library"
       sources = []
-      deps = [ ":ffmpeg_audio_decoders" ]
+      deps = [
+        ":ffmpeg_adapter_common",
+        ":ffmpeg_audio_decoders",
+      ]
       ldflags = [
         "-lavcodec",
         "-lswresample",
@@ -224,7 +234,10 @@ if (hst_is_lite_sys) {
     lite_library("histreamer_plugin_FFmpegDemuxer") {
       target_type = "shared_library"
       sources = []
-      deps = [ ":ffmpeg_demuxers" ]
+      deps = [
+        ":ffmpeg_adapter_common",
+        ":ffmpeg_demuxers",
+      ]
       ldflags = [
         "-lavformat",
         "-lavcodec",
@@ -241,7 +254,10 @@ if (hst_is_lite_sys) {
       debug = false
       integer_overflow = true
     }
-    deps = [ ":ffmpeg_audio_decoders" ]
+    deps = [
+      ":ffmpeg_adapter_common",
+      ":ffmpeg_audio_decoders",
+    ]
     relative_install_dir = "media/histreamer_plugins"
     subsystem_name = "multimedia"
     part_name = "histreamer"
@@ -253,7 +269,10 @@ if (hst_is_lite_sys) {
       debug = false
       integer_overflow = true
     }
-    deps = [ ":ffmpeg_video_decoders" ]
+    deps = [
+      ":ffmpeg_adapter_common",
+      ":ffmpeg_video_decoders",
+    ]
     relative_install_dir = "media/histreamer_plugins"
     subsystem_name = "multimedia"
     part_name = "histreamer"
@@ -265,7 +284,10 @@ if (hst_is_lite_sys) {
       debug = false
       integer_overflow = true
     }
-    deps = [ ":ffmpeg_demuxers" ]
+    deps = [
+      ":ffmpeg_adapter_common",
+      ":ffmpeg_demuxers",
+    ]
     relative_install_dir = "media/histreamer_plugins"
     subsystem_name = "multimedia"
     part_name = "histreamer"
@@ -277,7 +299,10 @@ if (hst_is_lite_sys) {
       debug = false
       integer_overflow = true
     }
-    deps = [ ":ffmpeg_audio_encoders" ]
+    deps = [
+      ":ffmpeg_adapter_common",
+      ":ffmpeg_audio_encoders",
+    ]
     relative_install_dir = "media/histreamer_plugins"
     subsystem_name = "multimedia"
     part_name = "histreamer"
@@ -289,7 +314,10 @@ if (hst_is_lite_sys) {
       debug = false
       integer_overflow = true
     }
-    deps = [ ":ffmpeg_video_encoders" ]
+    deps = [
+      ":ffmpeg_adapter_common",
+      ":ffmpeg_video_encoders",
+    ]
     relative_install_dir = "media/histreamer_plugins"
     subsystem_name = "multimedia"
     part_name = "histreamer"
@@ -301,7 +329,10 @@ if (hst_is_lite_sys) {
       debug = false
       integer_overflow = true
     }
-    deps = [ ":ffmpeg_muxers" ]
+    deps = [
+      ":ffmpeg_adapter_common",
+      ":ffmpeg_muxers",
+    ]
     relative_install_dir = "media/histreamer_plugins"
     subsystem_name = "multimedia"
     part_name = "histreamer"

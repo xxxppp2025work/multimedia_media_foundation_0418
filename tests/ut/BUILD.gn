@@ -28,19 +28,36 @@ ohos_unittest("histreamer_unit_test") {
     "$histreamer_root_dir/tests/ut/plugins/",
     "$histreamer_root_dir/tests/ut/",
     "$histreamer_root_dir/engine/include/plugin/",
+    "$histreamer_root_dir/engine/pipeline/core/",
+    "$histreamer_root_dir/engine/pipeline/filters/common/",
     "./plugins/",
   ]
   cflags = histreamer_unittest_cflags
 
   deps = [
     "$histreamer_root_dir/engine/pipeline:histreamer_pipeline_base",
+    "$histreamer_root_dir/engine/pipeline/filters/codec:codec_filters",
     "$histreamer_root_dir/engine/pipeline/filters/demux:demuxer_filter",
+    "$histreamer_root_dir/engine/plugin:ffmpeg_convert",
     "$histreamer_root_dir/engine/plugin:histreamer_plugin_base",
     "$histreamer_root_dir/engine/plugin:histreamer_plugin_core",
-    "$histreamer_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_demuxers_encoders",
+    "$histreamer_root_dir/engine/plugin/plugins/codec_adapter:histreamer_plugin_CodecAdapter",
+    "$histreamer_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_adapter_common",
+    "$histreamer_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_audio_decoders",
+    "$histreamer_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_audio_encoders",
+    "$histreamer_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_demuxers",
+    "$histreamer_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_video_encoders",
+    "$histreamer_root_dir/engine/plugin/plugins/source/audio_capture:histreamer_plugin_StdAudioCapture",
     "$histreamer_root_dir/engine/plugin/plugins/source/file_source:filesource",
     "$histreamer_root_dir/engine/scene/player:histreamer_player",
     "//third_party/googletest:gtest_rtti",
+  ]
+
+  external_deps = [ "hdf_core:libpub_utils" ]
+
+  public_configs = [
+    "$histreamer_root_dir/engine/plugin/plugins/codec_adapter:plugin_codec_adapter_config",
+    "//foundation/multimedia/audio_framework/frameworks/native/audiocapturer:audio_capturer_config",
   ]
 
   sources = [
@@ -48,10 +65,15 @@ ohos_unittest("histreamer_unit_test") {
     "$histreamer_root_dir/engine/include/plugin/core/plugin_manager.h",
     "./TestAlgoExt.cpp",
     "./TestAny.cpp",
+    "./TestAudioCapturePlugin.cpp",
     "./TestBitReader.cpp",
     "./TestBufferPool.cpp",
+    "./TestCommon.cpp",
     "./TestCompatibleCheck.cpp",
     "./TestDataPacker.cpp",
+    "./TestFFmpegAudioDecoder.cpp",
+    "./TestFFmpegAudioEncoder.cpp",
+    "./TestFFmpegAvcConfigDataParser.cpp",
     "./TestFFmpegUtils.cpp",
     "./TestFFmpegVidEncConfig.cpp",
     "./TestFileSourcePlugin.cpp",
@@ -59,6 +81,9 @@ ohos_unittest("histreamer_unit_test") {
     "./TestHiPlayer.cpp",
     "./TestMeta.cpp",
     "./TestMimeDefs.cpp",
+    "./TestPipline.cpp",
+    "./TestPlugin.cpp",
+    "./TestPluginCommon.cpp",
     "./TestPluginManager.cpp",
     "./TestSynchronizer.cpp",
     "./TestVideoFFmpegEncoder.cpp",
