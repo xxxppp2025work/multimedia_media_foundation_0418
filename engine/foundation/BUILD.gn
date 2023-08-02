@@ -50,7 +50,7 @@ ohos_source_set("histreamer_foundation") {
   ]
   public_deps = []
   if (hst_is_lite_sys) {
-    external = [
+    external_deps = [
       "media_utils_lite:media_common",
       "hilog_featured_lite:hilog_shared",
       "bounds_checking_function:libsec_shared"
