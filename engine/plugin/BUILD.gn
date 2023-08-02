@@ -86,6 +86,8 @@ source_set("histreamer_plugin_intf") {
     public_deps = [ "//third_party/bounds_checking_function:libsec_static" ]
     if (histreamer_enable_video) {
       public_deps += [
+        "//base/hiviewdfx/hilog/interfaces/native/innerkits:libhilog",
+        "//commonlibrary/c_utils/base:utils",
         "//foundation/graphic/graphic_2d/frameworks/surface:surface",
         "//foundation/graphic/graphic_2d/utils:sync_fence",
       ]
@@ -259,7 +261,10 @@ source_set("histreamer_plugin_core") {
       public_deps += [ "//third_party/bounds_checking_function:libsec_shared" ]
     }
   } else {
-    public_deps += [ "//third_party/bounds_checking_function:libsec_static" ]
+    public_deps += [
+      "//base/hiviewdfx/hilog/interfaces/native/innerkits:libhilog",
+      "//third_party/bounds_checking_function:libsec_static",
+    ]
   }
   public_deps += [ "plugins:gen_plugin_static_header" ]
 }
