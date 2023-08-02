@@ -18,6 +18,7 @@
 #include "audio_buffer_calibration.h"
 #include <cmath>
 #include "foundation/log.h"
+#include "foundation/utils/media_utils.h"
 #include "pipeline/filters/common/plugin_utils.h"
 #include "plugin/common/plugin_time.h"
 
@@ -38,7 +39,7 @@ void AudioBufferCalibration::SetParam(Tag tag, const Plugin::Any& param)
     switch (tag) {
         case Plugin::Tag::AUDIO_SAMPLE_FORMAT:
             ExtractTag(sampleFormat_, param);
-            bytesPerSample_ = Pipeline::GetBytesPerSample(sampleFormat_);
+            bytesPerSample_ = GetBytesPerSample(sampleFormat_);
             break;
         case Plugin::Tag::AUDIO_CHANNELS:
             ExtractTag(channels_, param);

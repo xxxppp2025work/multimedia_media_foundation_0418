@@ -213,7 +213,7 @@ ErrorCode AsyncMode::HandleFrame()
     MEDIA_LOG_DD("AsyncMode handle frame called, inBufQue_->Size(): " PUBLIC_LOG_ZU, inBufQue_->Size());
     auto oneBuffer = inBufQue_->Pop();
     if (oneBuffer == nullptr) {
-        MEDIA_LOG_DD("decoder find nullptr in esBufferQ");
+        MEDIA_LOG_D("decoder find nullptr in esBufferQ");
         return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
     }
     Plugin::Status status = Plugin::Status::OK;

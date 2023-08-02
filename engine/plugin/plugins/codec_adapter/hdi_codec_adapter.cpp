@@ -23,6 +23,7 @@
 #include "codec_component_if.h"
 #include "codec_utils.h"
 #include "foundation/log.h"
+#include "foundation/utils/media_utils.h"
 #include "hdf_base.h"
 #include "hdi_codec_manager.h"
 #include "plugin/common/plugin_attr_desc.h"
@@ -49,6 +50,8 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace CodecAdapter {
+constexpr uint32_t MAX_SIZE_OF_ALL_INPUT_BUFFERS = 500*1024*1024;
+
 // hdi adapter callback
 int32_t HdiCodecAdapter::EventHandler(CodecCallbackType* self, OMX_EVENTTYPE event, EventInfo* info)
 {
@@ -265,6 +268,7 @@ Status HdiCodecAdapter::Start()
         MEDIA_LOG_E("Fill all buffer error");
         return Status::ERROR_UNKNOWN;
     }
+    maxInBufQueSize_ = CalculateMaxInBufQueSize();
     MEDIA_LOG_D("start end");
     return Status::OK;
 }
@@ -350,6 +354,9 @@ Status HdiCodecAdapter::SetParameter(Plugin::Tag tag, const ValueType &value)
         case Tag::OUTPUT_MEMORY_TYPE:
             outputMemoryType_ = Plugin::AnyCast<MemoryType>(value);
             break;
+        case Tag::BUFFER_QUEUE_HANDLE_MODE:
+            bufQueHandleMode_ = Plugin::AnyCast<BufferQueueHandleMode>(value);
+            break;
         default:
             MEDIA_LOG_W("Ignore this tag: " PUBLIC_LOG_S, Tag2String(tag));
             break;
@@ -413,6 +420,19 @@ Status HdiCodecAdapter::QueueInputBuffer(const std::shared_ptr<Buffer>& inputBuf
     }
     {
         OSAL::ScopedLock l(lockInputBuffers_);
+        if (inBufQue_.size() >= maxInBufQueSize_) {
+            if (bufQueHandleMode_ == BufferQueueHandleMode::RELEASE_OLD_BUFFER) {
+                inBufQue_.pop_front();
+                inBufQue_.push_back(inputBuffer);
+                callback_->OnEvent(PluginEvent{PluginEventType::BUFFER_QUEUE_IS_FULL, 0, "Buffer queue is full"});
+                MEDIA_LOG_E("Reach max input buffer queue size: " PUBLIC_LOG_ZU ", drop the oldest frame.",
+                            maxInBufQueSize_.load());
+                return Status::OK;
+            } else {
+                isBufQueWaited_ = true;
+                cv_.Wait(l);
+            }
+        }
         inBufQue_.push_back(inputBuffer);
         MEDIA_LOG_DD("QueueInputBuffer end, inBufQue_.size: " PUBLIC_LOG_ZU, inBufQue_.size());
     }
@@ -431,6 +451,12 @@ void HdiCodecAdapter::HandleFrame()
         std::shared_ptr<CodecBuffer> codecBuffer = nullptr;
         {
             OSAL::ScopedLock l(lockInputBuffers_);
+            if (bufQueHandleMode_ == BufferQueueHandleMode::PAUSE_PUSH_BUFFER && isBufQueWaited_ &&
+                inBufQue_.size() <= maxInBufQueSize_ / 2) {
+                MEDIA_LOG_D("BufferQueueHandleMode::PAUSE_PUSH_BUFFER, cv_.NotifyOne()");
+                isBufQueWaited_ = false;
+                cv_.NotifyOne();
+            }
             if (inBufQue_.empty()) {
                 return;
             }
@@ -579,6 +605,11 @@ Status HdiCodecAdapter::WaitForState(OMX_STATETYPE state)
     curState_ = state;
     MEDIA_LOG_D("WaitForState end");
     return Status::OK;
+}
+
+size_t HdiCodecAdapter::CalculateMaxInBufQueSize()
+{
+    return MAX_SIZE_OF_ALL_INPUT_BUFFERS / CalculateVideoBufferSize(width_, height_, pixelFormat_);
 }
 } // namespace CodecAdapter
 } // namespace Plugin

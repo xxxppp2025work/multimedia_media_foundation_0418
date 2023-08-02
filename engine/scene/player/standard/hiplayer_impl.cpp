@@ -961,6 +961,8 @@ ErrorCode HiPlayerImpl::NewVideoPortFound(Filter* filter, const Plugin::Any& par
                     mediaStats_.Append(videoSink_->GetName());
                 }
             }
+            videoDecoder_->SetParameter(static_cast<int32_t>(Tag::BUFFER_QUEUE_HANDLE_MODE),
+                                        Plugin::BufferQueueHandleMode::PAUSE_PUSH_BUFFER);
             break;
         }
     }
@@ -1112,6 +1114,7 @@ void HiPlayerImpl::HandlePluginEvent(const Event& event)
             }
             break;
         }
+        case Plugin::PluginEventType::BUFFER_QUEUE_IS_FULL:
         case Plugin::PluginEventType::BELOW_LOW_WATERLINE:
         case Plugin::PluginEventType::ABOVE_LOW_WATERLINE:
         default:

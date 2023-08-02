@@ -98,6 +98,7 @@ protected:
     std::shared_ptr<CodecMode> codecMode_ {nullptr};
     Plugin::PluginType pluginType_ {};
     Plugin::CodecMode preferredCodecMode_ {Plugin::CodecMode::HARDWARE};
+    Plugin::BufferQueueHandleMode bufQueHandleMode_ {Plugin::BufferQueueHandleMode::PAUSE_PUSH_BUFFER};
 private:
     std::atomic<bool> isFlushing_ {false};
     virtual std::shared_ptr<Allocator> GetAllocator();

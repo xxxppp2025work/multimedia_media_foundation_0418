@@ -107,17 +107,23 @@ ErrorCode CodecFilterBase::UpdateMetaFromPlugin(Plugin::Meta& meta)
 
 ErrorCode CodecFilterBase::SetPluginParameterLocked(Tag tag, const Plugin::ValueType& value)
 {
+    MEDIA_LOG_D("Start SetPluginParameterLocked.");
     return TranslatePluginStatus(plugin_->SetParameter(tag, value));
 }
 
 ErrorCode CodecFilterBase::SetParameter(int32_t key, const Plugin::Any& value)
 {
+    MEDIA_LOG_D("Start SetParameter.");
     if (state_.load() == FilterState::CREATED) {
+        MEDIA_LOG_E("Error cause invalid state.");
         return ErrorCode::ERROR_AGAIN;
     }
     Tag tag = Tag::INVALID;
     FALSE_RETURN_V_MSG_E(TranslateIntoParameter(key, tag), ErrorCode::ERROR_INVALID_PARAMETER_VALUE,
                          "key " PUBLIC_LOG_D32 " is out of boundary", key);
+    if (tag == Tag::BUFFER_QUEUE_HANDLE_MODE) {
+        bufQueHandleMode_ = Plugin::AnyCast<Plugin::BufferQueueHandleMode>(value);
+    }
     RETURN_AGAIN_IF_NULL(plugin_);
     return SetPluginParameterLocked(tag, value);
 }

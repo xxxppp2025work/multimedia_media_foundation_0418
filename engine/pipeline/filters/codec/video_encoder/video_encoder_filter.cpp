@@ -22,6 +22,7 @@
 #include "foundation/log.h"
 #include "foundation/osal/utils/util.h"
 #include "foundation/utils/constants.h"
+#include "foundation/utils/media_utils.h"
 #include "foundation/utils/steady_clock.h"
 #include "pipeline/factory/filter_factory.h"
 #include "plugin/common/plugin_attr_desc.h"
@@ -33,8 +34,6 @@ namespace Media {
 namespace Pipeline {
 const uint32_t DEFAULT_IN_BUFFER_POOL_SIZE = 8;
 const uint32_t DEFAULT_OUT_BUFFER_POOL_SIZE = 8;
-const float VIDEO_PIX_DEPTH = 1.5;
-static uint32_t VIDEO_ALIGN_SIZE = 16;
 static uint32_t DEFAULT_TRY_DECODE_TIME = 10;
 
 static AutoRegisterFilter<VideoEncoderFilter> g_registerFilterHelper("builtin.recorder.videoencoder");
@@ -283,23 +282,7 @@ ErrorCode VideoEncoderFilter::AllocateOutputBuffers()
 
 uint32_t VideoEncoderFilter::CalculateBufferSize(const std::shared_ptr<const Plugin::Meta>& meta)
 {
-    (void)meta;
-    uint32_t bufferSize = vencFormat_.width * vencFormat_.height;
-
-    // YUV420: size = stride * height * 1.5
-    uint32_t stride = Plugin::AlignUp(vencFormat_.width, VIDEO_ALIGN_SIZE);
-    if (vencFormat_.format == Plugin::VideoPixelFormat::YUV420P ||
-        vencFormat_.format == Plugin::VideoPixelFormat::NV21 ||
-        vencFormat_.format == Plugin::VideoPixelFormat::NV12) {
-        bufferSize = static_cast<uint32_t>(Plugin::AlignUp(stride, VIDEO_ALIGN_SIZE) *
-                                           Plugin::AlignUp(vencFormat_.height, VIDEO_ALIGN_SIZE) * VIDEO_PIX_DEPTH);
-        MEDIA_LOG_D("Output buffer size: " PUBLIC_LOG_U32, bufferSize);
-    } else {
-        // need to check video sink support and calc buffer size
-        MEDIA_LOG_E("Unsupported video pixel format: " PUBLIC_LOG_S,
-            Plugin::GetVideoPixelFormatNameStr(vencFormat_.format));
-    }
-    return bufferSize;
+    return CalculateVideoBufferSize(vencFormat_.width, vencFormat_.height, vencFormat_.format);
 }
 
 ErrorCode VideoEncoderFilter::SetVideoEncoderFormat(const std::shared_ptr<const Plugin::Meta> &meta)

@@ -142,6 +142,17 @@ enum class VideoScaleType {
     VIDEO_SCALE_TYPE_FIT,
     VIDEO_SCALE_TYPE_FIT_CROP,
 };
+
+/**
+ * @enum Buffer Queue Handle Mode.
+ *
+ * @since 1.0
+ * @version 1.0
+ */
+enum struct BufferQueueHandleMode : uint32_t {
+    PAUSE_PUSH_BUFFER,
+    RELEASE_OLD_BUFFER,
+};
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS

@@ -40,6 +40,7 @@ source_set("histreamer_foundation") {
     "utils/constants.cpp",
     "utils/dump_buffer.cpp",
     "utils/hitrace_utils.cpp",
+    "utils/media_utils.cpp",
     "utils/steady_clock.cpp",
   ]
   public_configs = [
