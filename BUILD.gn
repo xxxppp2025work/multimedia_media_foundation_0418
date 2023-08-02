@@ -11,7 +11,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-import("//build/ohos.gni")
 import("//foundation/multimedia/histreamer/config.gni")
 if (!hst_is_lite_sys) {
   ohos_kernel_type = ""
@@ -69,9 +68,7 @@ if (ohos_kernel_type != "liteos_m") {
       if (histreamer_enable_recorder) {
         deps += [ "engine/scene/recorder:histreamer_recorder" ]
       }
-      external_deps = [
-        "media_utils_lite:media_common"
-      ]
+      public_deps = [ "//foundation/multimedia/media_utils_lite:media_common" ]
       public_configs = [ ":hiplayer_external_library_config" ]
       output_name = "histreamer"
     }
