@@ -11,6 +11,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
+import("//build/ohos.gni")
 import("//foundation/multimedia/histreamer/config.gni")
 if (!hst_is_lite_sys) {
   ohos_kernel_type = ""
