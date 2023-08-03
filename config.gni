@@ -84,5 +84,5 @@ if (!defined(ohos_lite) || !ohos_lite) {
   histreamer_enable_plugin_file_source = true
   histreamer_enable_plugin_file_fd_source = true
 } else {
-  hst_is_lite_sys = false
+  hst_is_lite_sys = true
 }
