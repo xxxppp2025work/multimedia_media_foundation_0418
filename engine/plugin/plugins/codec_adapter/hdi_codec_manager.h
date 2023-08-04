@@ -15,28 +15,36 @@
 #if defined(VIDEO_SUPPORT)
 #ifndef HISTREAMER_PLUGIN_HDI_CODEC_MANAGER_H
 #define HISTREAMER_PLUGIN_HDI_CODEC_MANAGER_H
-#include "codec_manager.h"
-#include <unordered_map>
 #include "avcodec_info.h"
-#include "codec_component_manager.h"
-#include "codec_callback_type_stub.h"
-#include "codec_omx_ext.h"
+#include "plugin/interface/codec_plugin.h"
+#include "v1_0/codec_types.h"
+#include "v1_0/icodec_callback.h"
+#include "v1_0/icodec_component.h"
+#include "v1_0/icodec_component_manager.h"
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace CodecAdapter {
-class HdiCodecManager : public CodecManager {
+using namespace OHOS::HDI::Codec::V1_0;
+struct CodecCapability {
+    PluginType pluginType;    ///< plugin type, For details, @see PluginType.
+    std::string pluginMime;   ///< plugin mime
+    std::string name;         ///< plugin name
+    CapabilitySet inCaps{};   ///< Plug-in input capability, For details, @see Capability.
+    CapabilitySet outCaps{};  ///< Plug-in output capability, For details, @see Capability.
+};
+class HdiCodecManager {
 public:
     static HdiCodecManager& GetInstance();
-    ~HdiCodecManager() override;
+    ~HdiCodecManager() ;
 
-    int32_t CreateComponent(const Plugin::Any& component, uint32_t& id, const std::string& name,
-                                 const Plugin::Any& appData, const Plugin::Any& callbacks) override;
-    int32_t DestroyComponent(const Plugin::Any& component, uint32_t id) override;
+    int32_t CreateComponent(sptr<ICodecComponent>& component, uint32_t& componentId,
+                            const std::string& compName, int64_t appData, const sptr<ICodecCallback>& callbacks);
+    int32_t DestroyComponent(sptr<ICodecComponent>& component, uint32_t id);
 
-    Status RegisterCodecPlugins(const std::shared_ptr<OHOS::Media::Plugin::Register>& reg) override;
-    Status UnRegisterCodecPlugins() override;
+    Status RegisterCodecPlugins(const std::shared_ptr<OHOS::Media::Plugin::Register>& reg);
+    Status UnRegisterCodecPlugins();
 private:
     HdiCodecManager();
     void Init();
@@ -47,7 +55,7 @@ private:
     static std::string GetCodecMime(const AvCodecRole& role);
     static PluginType GetCodecType(const CodecType& hdiType);
 
-    CodecComponentManager* mgr_ {nullptr};
+    sptr<ICodecComponentManager> mgr_ {nullptr};
     std::vector<CodecCapability> codecCapabilitys_;
 };
 } // namespace CodecAdapter
