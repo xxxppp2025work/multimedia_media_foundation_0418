@@ -49,16 +49,7 @@ ohos_source_set("histreamer_foundation") {
     "//foundation/multimedia/histreamer:histreamer_presets",
   ]
   public_deps = []
-  if (hst_is_lite_sys) {
-    deps = [ "//foundation/multimedia/media_utils_lite:media_common" ]
-    if (ohos_kernel_type == "liteos_m") {
-      deps += [ "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static" ]
-      public_deps += [ "//third_party/bounds_checking_function:libsec_static" ]
-    } else {
-      deps += [ "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_shared" ]
-      public_deps += [ "//third_party/bounds_checking_function:libsec_shared" ]
-    }
-  } else {
+  if (!hst_is_lite_sys) {
     public_deps += [
       "//foundation/multimedia/histreamer/engine/plugin:histreamer_plugin_intf",
     ]
