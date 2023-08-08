@@ -19,18 +19,19 @@
 #define HISTREAMER_PLUGIN_CODEC_CMD_EXECUTOR_H
 #include <map>
 #include <vector>
-#include "codec_component_if.h"
 #include "foundation/osal/thread/condition_variable.h"
 #include "foundation/osal/thread/mutex.h"
 #include "plugin/common/any.h"
 #include "plugin/common/plugin_types.h"
 #include "plugin/interface/plugin_base.h"
-#include "OMX_Core.h"
+#include "v1_0/codec_types.h"
+#include "v1_0/icodec_component.h"
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace CodecAdapter {
+using namespace OHOS::HDI::Codec::V1_0;
 enum Result {
     INVALID,
     SUCCESS,
@@ -38,28 +39,28 @@ enum Result {
 };
 class CodecCmdExecutor {
 public:
-    CodecCmdExecutor(CodecComponentType* component, uint32_t inPortIndex);
+    CodecCmdExecutor(sptr<ICodecComponent>& component, uint32_t inPortIndex);
     ~CodecCmdExecutor() = default;
 
-    Status OnEvent(OMX_EVENTTYPE event, EventInfo* info);
-    Status SendCmd(OMX_COMMANDTYPE cmd, const Plugin::Any& param);
-    bool WaitCmdResult(OMX_COMMANDTYPE cmd, const Plugin::Any& param);
+    Status OnEvent(CodecEventType event, const EventInfo& info);
+    Status SendCmd(CodecCommandType cmd, const Plugin::Any& param);
+    bool WaitCmdResult(CodecCommandType cmd, const Plugin::Any& param);
     Status SetCallback(Callback* cb);
 private:
     void HandleEventCmdComplete(uint32_t data1, uint32_t data2);
-    void HandleEventPortSettingsChanged(OMX_U32 data1, OMX_U32 data2);
-    void HandleEventBufferFlag(OMX_U32 data1, OMX_U32 data2);
-    void HandleEventError(OMX_U32 data1, OMX_U32 data2);
+    void HandleEventPortSettingsChanged(uint32_t  data1, uint32_t data2);
+    void HandleEventBufferFlag(uint32_t data1, uint32_t data2);
+    void HandleEventError(uint32_t data1, uint32_t data2);
 
     Callback* callback_ {nullptr};
 
-    CodecComponentType* codecComp_ {nullptr};
+    sptr<ICodecComponent> codecComp_{nullptr};
     uint32_t inPortIndex_;
     OSAL::Mutex mutex_;
     OSAL::ConditionVariable cond_;
 
     int lastCmd_ = -2; // -1 for error cmd and -2 for invaild
-    std::map<OMX_COMMANDTYPE, Any> resultMap_{};
+    std::map<CodecCommandType, Any> resultMap_{};
 };
 } // namespace CodecAdapter
 } // namespace Plugin
