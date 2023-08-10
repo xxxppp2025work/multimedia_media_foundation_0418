@@ -96,6 +96,16 @@ void CodecMode::CreateOutBufferPool(std::shared_ptr<Allocator>& outAllocator,
         }
     }
 }
+
+void CodecMode::SetAllocator(std::shared_ptr<Allocator>& outAllocator)
+{
+    allocator_ = outAllocator;
+}
+
+void CodecMode::SetBufferMetaType(Plugin::BufferMetaType bufferMetaType)
+{
+    bufferMetaType_ = bufferMetaType;
+}
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS

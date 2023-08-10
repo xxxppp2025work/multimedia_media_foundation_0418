@@ -270,6 +270,8 @@ bool CodecFilterBase::Configure(const std::string& inPort, const std::shared_ptr
         }
     }
     std::shared_ptr<Allocator> outAllocator = GetAllocator();
+    codecMode_->SetAllocator(outAllocator);
+    codecMode_->SetBufferMetaType(bufferMetaType_);
     codecMode_->CreateOutBufferPool(outAllocator, bufferCnt, bufferSize, bufferMetaType_);
     MEDIA_LOG_D("AllocateOutputBuffers success");
     auto err = ConfigureToStartPluginLocked(thisMeta);

@@ -104,6 +104,11 @@ ErrorCode SyncMode::FinishFrame()
     return TranslatePluginStatus(status);
 }
 
+void SyncMode::OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& buffer)
+{
+    (void) buffer;
+}
+
 void SyncMode::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& buffer)
 {
     MEDIA_LOG_DD("begin");
@@ -130,6 +135,11 @@ ErrorCode SyncMode::Prepare()
 ErrorCode SyncMode::Release()
 {
     return CodecMode::Release();
+}
+
+void SyncMode::OnEvent(const Plugin::PluginEvent& event)
+{
+    MEDIA_LOG_D("SyncMode::OnEvent not impl");
 }
 } // namespace Pipeline
 } // namespace Media

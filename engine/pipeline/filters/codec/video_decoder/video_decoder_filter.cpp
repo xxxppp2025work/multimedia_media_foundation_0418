@@ -194,11 +194,17 @@ void VideoDecoderFilter::UpdateParams(const std::shared_ptr<const Plugin::Meta>&
 void VideoDecoderFilter::OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& input)
 {
     MEDIA_LOG_DD("VideoDecoderFilter::OnInputBufferDone");
+    codecMode_->OnInputBufferDone(input);
 }
 
 void VideoDecoderFilter::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output)
 {
     codecMode_->OnOutputBufferDone(output);
+}
+
+void VideoDecoderFilter::OnEvent(const Plugin::PluginEvent& event)
+{
+    codecMode_->OnEvent(event);
 }
 } // namespace Pipeline
 } // namespace Media

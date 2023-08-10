@@ -17,8 +17,10 @@
 #ifndef HISTREAMER_PLUGIN_CODEC_PORT_H
 #define HISTREAMER_PLUGIN_CODEC_PORT_H
 #include "codec_component_if.h"
+#include "codec_omx_ext.h"
 #include "foundation/osal/thread/condition_variable.h"
 #include "foundation/osal/thread/mutex.h"
+#include "plugin/common/hdi_port_param.h"
 #include "plugin/common/plugin_types.h"
 #include "plugin/common/plugin_meta.h"
 #include "OMX_Component.h"
@@ -27,21 +29,23 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace CodecAdapter {
-struct PortInfo {
-    uint32_t bufferCount{};
-    uint32_t bufferSize{};
-    bool enabled{false};
-};
-
 class CodecPort {
 public:
     CodecPort(CodecComponentType* component, uint32_t portIndex, const CompVerInfo& verInfo);
     ~CodecPort() = default;
     Status Config(Meta& meta);
-    Status QueryParam(PortInfo& portInfo);
+    Status QueryParam(HdiPortParam& portInfo);
 private:
+    int32_t ConfigPortDefine(uint32_t width, uint32_t height, uint32_t nStride, OMX_COLOR_FORMATTYPE formatType);
+    void setParmValue(OMX_PARAM_PORTDEFINITIONTYPE &param, uint32_t width, uint32_t height, uint32_t stride);
+    void ConfigPortFormatType(uint32_t frameRate, OMX_VIDEO_CODINGTYPE codingType);
+    void CheckAndUseBufferHandle();
+    void SetFrameRate(uint32_t frameRate);
     CodecComponentType* codecComp_ {nullptr};
     OMX_PARAM_PORTDEFINITIONTYPE portDef_ {};
+    UseBufferType bufferType_ {};
+    uint32_t portIndex_ {};
+    CodecEnableNativeBufferParams nativeBufferParams_ {};
     CompVerInfo verInfo_ {};
 };
 } // namespace CodecAdapter

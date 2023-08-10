@@ -20,6 +20,7 @@
 #include "foundation/utils/dump_buffer.h"
 #include "pipeline/filters/common/plugin_utils.h"
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
+#include "plugin/common/hdi_port_param.h"
 #include "plugin/common/surface_memory.h"
 #endif
 
@@ -263,6 +264,7 @@ ErrorCode AsyncMode::DecodeFrame()
 ErrorCode AsyncMode::FinishFrame()
 {
     MEDIA_LOG_DD("FinishFrame begin, outBufQue size: " PUBLIC_LOG_ZU, outBufQue_.size());
+    bool isRendered = false;
     std::shared_ptr<AVBuffer> frameBuffer = nullptr;
     {
         OSAL::ScopedLock l(renderMutex_);
@@ -276,6 +278,7 @@ ErrorCode AsyncMode::FinishFrame()
         if (oPort->GetWorkMode() == WorkMode::PUSH) {
             DUMP_BUFFER2LOG("AsyncMode PushData to Sink", frameBuffer, -1);
             oPort->PushData(frameBuffer, -1);
+            isRendered = true;
         } else {
             MEDIA_LOG_W("decoder out port works in pull mode");
             return ErrorCode::ERROR_INVALID_OPERATION;
@@ -286,8 +289,16 @@ ErrorCode AsyncMode::FinishFrame()
         }
         frameBuffer.reset();
     }
+    if (!isRendered) {
+        OSAL::SleepFor(5); // 5ms
+    }
     MEDIA_LOG_DD("AsyncMode finish frame success");
     return ErrorCode::SUCCESS;
+}
+
+void AsyncMode::OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& buffer)
+{
+    (void) buffer;
 }
 
 void AsyncMode::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& buffer)
@@ -389,6 +400,48 @@ ErrorCode AsyncMode::CheckBufferValidity(std::shared_ptr<AVBuffer>& buffer)
 #endif
     return ErrorCode::SUCCESS;
 }
+
+void AsyncMode::OnEvent(const Plugin::PluginEvent& event)
+{
+    MEDIA_LOG_D("Handle event start, eventType:" PUBLIC_LOG_D32, CppExt::to_underlying(event.type));
+    switch (event.type) {
+        case Plugin::PluginEventType::EVENT_PORT_SETTING_CHANGED: {
+            HandleEventPortSettingsChanged(event);
+            break;
+        }
+        default:
+            // FilterBase::OnEvent(event);
+            MEDIA_LOG_D("Invalid event type.");
+            break;
+    }
+    MEDIA_LOG_D("handle event finish");
+}
+
+#if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
+void AsyncMode::HandleEventPortSettingsChanged(const Plugin::PluginEvent& event)
+{
+    MEDIA_LOG_D("HandleEventPortSettingsChanged start");
+    if (event.description == "Pause thread") {
+        MEDIA_LOG_D("First call HandleEventPortSettingsChanged");
+        decodeFrameTask_->PauseAsync();
+        handleFrameTask_->PauseAsync();
+        return;
+    } else if (event.description == "Allocate out buffer pool again") {
+        MEDIA_LOG_D("Second call HandleEventPortSettingsChanged");
+        auto portParam = Plugin::AnyCast<Plugin::HdiPortParam>(event.param);
+        outBufPool_.reset();
+        CreateOutBufferPool(allocator_, portParam.bufferCount, portParam.bufferSize, bufferMetaType_);
+        FALSE_LOG_MSG_W(QueueAllBufferInPoolToPluginLocked() == ErrorCode::SUCCESS,
+                        "Can not configure all output buffers to plugin while HandleEventPortSettingsChanged.");
+    } else if (event.description == "Pause thread end") {
+        MEDIA_LOG_D("Third call HandleEventPortSettingsChanged");
+        decodeFrameTask_->Start();
+        handleFrameTask_->Start();
+    } else {
+        MEDIA_LOG_E("Invalid event.");
+    }
+}
+#endif
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS
