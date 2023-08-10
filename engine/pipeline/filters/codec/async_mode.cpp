@@ -18,6 +18,7 @@
 #include "pipeline/filters/codec/async_mode.h"
 #include "foundation/osal/utils/util.h"
 #include "foundation/utils/dump_buffer.h"
+#include "foundation/utils/hitrace_utils.h"
 #include "pipeline/filters/common/plugin_utils.h"
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
 #include "plugin/common/surface_memory.h"
@@ -43,6 +44,7 @@ AsyncMode::~AsyncMode()
 
 ErrorCode AsyncMode::Release()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("AsyncMode Release start.");
     stopped_ = true;
 
@@ -83,6 +85,7 @@ ErrorCode AsyncMode::Release()
 
 ErrorCode AsyncMode::Configure()
 {
+    SYNC_TRACER();
     stopped_ = false;
     FALSE_LOG_MSG_W(QueueAllBufferInPoolToPluginLocked() == ErrorCode::SUCCESS,
                     "Can not configure all output buffers to plugin before start.");
@@ -106,6 +109,7 @@ ErrorCode AsyncMode::Configure()
 
 ErrorCode AsyncMode::PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset)
 {
+    SYNC_TRACER();
     DUMP_BUFFER2LOG("AsyncMode in", buffer, offset);
     MEDIA_LOG_DD("PushData called, inBufQue_->Size(): " PUBLIC_LOG_ZU ", capacity: " PUBLIC_LOG_ZU,
                  inBufQue_->Size(), inBufQue_->Capacity());
@@ -120,6 +124,7 @@ ErrorCode AsyncMode::PushData(const std::string &inPort, const AVBufferPtr& buff
 
 ErrorCode AsyncMode::Stop()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("AsyncMode stop start.");
     stopped_ = true;
     if (outBufPool_) {
@@ -153,6 +158,7 @@ ErrorCode AsyncMode::Stop()
 
 void AsyncMode::FlushStart()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("AsyncMode FlushStart entered.");
     stopped_ = true; // thread will pause, should not enter endless loop
     if (inBufQue_) {
@@ -183,6 +189,7 @@ void AsyncMode::FlushStart()
 
 void AsyncMode::FlushEnd()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("AsyncMode FlushEnd entered");
     stopped_ = false;
     if (inBufQue_) {
@@ -210,6 +217,7 @@ void AsyncMode::FlushEnd()
 
 ErrorCode AsyncMode::HandleFrame()
 {
+    SYNC_TRACER();
     MEDIA_LOG_DD("AsyncMode handle frame called, inBufQue_->Size(): " PUBLIC_LOG_ZU, inBufQue_->Size());
     auto oneBuffer = inBufQue_->Pop();
     if (oneBuffer == nullptr) {
@@ -240,6 +248,7 @@ ErrorCode AsyncMode::HandleFrame()
 
 ErrorCode AsyncMode::DecodeFrame()
 {
+    SYNC_TRACER();
     MEDIA_LOG_DD("AsyncMode decode frame called, outBufPool_->Size(): " PUBLIC_LOG_ZU, outBufPool_->Size());
     Plugin::Status status = Plugin::Status::OK;
     auto newOutBuffer = outBufPool_->AllocateBuffer();
@@ -262,6 +271,7 @@ ErrorCode AsyncMode::DecodeFrame()
 
 ErrorCode AsyncMode::FinishFrame()
 {
+    SYNC_TRACER();
     MEDIA_LOG_DD("FinishFrame begin, outBufQue size: " PUBLIC_LOG_ZU, outBufQue_.size());
     std::shared_ptr<AVBuffer> frameBuffer = nullptr;
     {
@@ -292,6 +302,7 @@ ErrorCode AsyncMode::FinishFrame()
 
 void AsyncMode::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& buffer)
 {
+    SYNC_TRACER();
     if (buffer == nullptr) {
         MEDIA_LOG_E("Out put buffer is null.");
         return;
@@ -320,6 +331,7 @@ void AsyncMode::OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& buffer
 
 ErrorCode AsyncMode::Prepare()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("AsyncMode prepare called.");
     if (!inBufQue_) {
         inBufQue_ = std::make_shared<BlockingQueue<AVBufferPtr>>("asyncFilterInBufQue", GetInBufferPoolSize());
@@ -348,6 +360,7 @@ ErrorCode AsyncMode::Prepare()
  */
 ErrorCode AsyncMode::QueueAllBufferInPoolToPluginLocked()
 {
+    SYNC_TRACER();
     ErrorCode err = ErrorCode::SUCCESS;
     while (!outBufPool_->Empty()) {
         auto buf = outBufPool_->AllocateBuffer();

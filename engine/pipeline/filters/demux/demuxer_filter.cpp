@@ -21,6 +21,7 @@
 #include "foundation/log.h"
 #include "foundation/utils/constants.h"
 #include "foundation/utils/dump_buffer.h"
+#include "foundation/utils/hitrace_utils.h"
 #include "foundation/utils/steady_clock.h"
 #include "pipeline/core/compatible_check.h"
 #include "pipeline/factory/filter_factory.h"
@@ -126,6 +127,7 @@ DemuxerFilter::DemuxerFilter(std::string name)
 
 DemuxerFilter::~DemuxerFilter()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("dtor called");
     StopTask(true);
     if (plugin_) {
@@ -145,6 +147,7 @@ void DemuxerFilter::Init(EventReceiver* receiver, FilterCallback* callback)
 
 ErrorCode DemuxerFilter::Start()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("Start called.");
     if (task_) {
         task_->Start();
@@ -154,6 +157,7 @@ ErrorCode DemuxerFilter::Start()
 
 ErrorCode DemuxerFilter::Stop()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("Stop called.");
     dataPacker_->Stop();
     StopTask(true);
@@ -174,12 +178,14 @@ ErrorCode DemuxerFilter::Stop()
 
 ErrorCode DemuxerFilter::Pause()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("Pause called");
     return FilterBase::Pause();
 }
 
 void DemuxerFilter::FlushStart()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("FlushStart entered");
     task_->Pause();
     dataPacker_->Flush();
@@ -187,6 +193,7 @@ void DemuxerFilter::FlushStart()
 
 void DemuxerFilter::FlushEnd()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("FlushEnd entered");
     if (task_) {
         task_->Start();
@@ -207,6 +214,7 @@ ErrorCode DemuxerFilter::GetParameter(int32_t key, Plugin::Any& value)
 
 ErrorCode DemuxerFilter::Prepare()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("Prepare called");
     dataPacker_->Start();
     pluginState_ = DemuxerState::DEMUXER_STATE_NULL;
@@ -225,6 +233,7 @@ ErrorCode DemuxerFilter::Prepare()
 
 ErrorCode DemuxerFilter::PushData(const std::string& inPort, const AVBufferPtr& buffer, int64_t offset)
 {
+    SYNC_TRACER();
     MEDIA_LOG_D("PushData for port: " PUBLIC_LOG_S, inPort.c_str());
     if (buffer->flag & BUFFER_FLAG_EOS) {
         dataPacker_->SetEos();
@@ -260,6 +269,7 @@ bool DemuxerFilter::Configure(const std::string& inPort, const std::shared_ptr<c
 
 ErrorCode DemuxerFilter::SeekTo(int64_t seekTime, Plugin::SeekMode mode, int64_t& realSeekTime)
 {
+    SYNC_TRACER();
     if (!plugin_) {
         MEDIA_LOG_E("SeekTo failed due to no valid plugin");
         return ErrorCode::ERROR_INVALID_OPERATION;
@@ -340,6 +350,7 @@ bool DemuxerFilter::InitPlugin(std::string pluginName)
 
 void DemuxerFilter::ActivatePullMode()
 {
+    SYNC_TRACER();
     MEDIA_LOG_D("ActivatePullMode called");
     InitTypeFinder();
     checkRange_ = [this](uint64_t offset, uint32_t size) {
@@ -391,6 +402,7 @@ void DemuxerFilter::ActivatePullMode()
 
 void DemuxerFilter::ActivatePushMode()
 {
+    SYNC_TRACER();
     MEDIA_LOG_D("ActivatePushMode called");
     InitTypeFinder();
     checkRange_ = [this](uint64_t offset, uint32_t size) {
@@ -441,6 +453,7 @@ bool DemuxerFilter::IsOffsetValid(int64_t offset) const
 
 bool DemuxerFilter::PrepareStreams(const Plugin::MediaInfoHelper& mediaInfo)
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("PrepareStreams called");
     InitMediaMetaData(mediaInfo);
     outPorts_.clear();
@@ -489,6 +502,7 @@ bool DemuxerFilter::PrepareStreams(const Plugin::MediaInfoHelper& mediaInfo)
 
 ErrorCode DemuxerFilter::ReadFrame(AVBuffer& buffer, uint32_t& trackId)
 {
+    SYNC_TRACER();
     MEDIA_LOG_DD("ReadFrame called");
     ErrorCode result = ErrorCode::ERROR_UNKNOWN;
     auto rtv = plugin_->ReadFrame(buffer, 0);
@@ -515,6 +529,7 @@ std::shared_ptr<Plugin::Meta> DemuxerFilter::GetTrackMeta(uint32_t trackId)
 
 void DemuxerFilter::SendEventEos()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("SendEventEos called");
     AVBufferPtr bufferPtr = std::make_shared<AVBuffer>();
     bufferPtr->flag = BUFFER_FLAG_EOS;
@@ -525,6 +540,7 @@ void DemuxerFilter::SendEventEos()
 
 void DemuxerFilter::HandleFrame(const AVBufferPtr& bufferPtr, uint32_t trackId)
 {
+    SYNC_TRACER();
     for (auto& stream : mediaMetaData_.trackInfos) {
         if (stream.trackId != trackId) {
             continue;
@@ -568,6 +584,7 @@ void DemuxerFilter::UpdateStreamMeta(std::shared_ptr<Plugin::Meta>& streamMeta, 
 
 void DemuxerFilter::NegotiateDownstream()
 {
+    SYNC_TRACER();
     PROFILE_BEGIN("NegotiateDownstream profile begins.");
     for (auto& stream : mediaMetaData_.trackInfos) {
         if (stream.needNegoCaps) {
@@ -595,6 +612,7 @@ void DemuxerFilter::NegotiateDownstream()
 
 void DemuxerFilter::DemuxerLoop()
 {
+    SYNC_TRACER();
     if (pluginState_.load() == DemuxerState::DEMUXER_STATE_PARSE_FRAME) {
         AVBufferPtr bufferPtr = std::make_shared<AVBuffer>();
         uint32_t streamIndex = 0;

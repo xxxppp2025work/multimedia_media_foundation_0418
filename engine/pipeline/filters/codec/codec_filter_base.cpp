@@ -17,6 +17,7 @@
 
 #include "pipeline/filters/codec/codec_filter_base.h"
 #include "foundation/cpp_ext/memory_ext.h"
+#include "foundation/utils/hitrace_utils.h"
 #include "foundation/utils/steady_clock.h"
 #include "pipeline/filters/common/plugin_settings.h"
 #include "plugin/common/plugin_attr_desc.h"
@@ -38,6 +39,7 @@ CodecFilterBase::~CodecFilterBase()
 
 ErrorCode CodecFilterBase::Start()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("codec filter base start called");
     if (state_ != FilterState::READY && state_ != FilterState::PAUSED) {
         MEDIA_LOG_W("call decoder start() when state is not ready or working");
@@ -48,6 +50,7 @@ ErrorCode CodecFilterBase::Start()
 
 ErrorCode CodecFilterBase::Stop()
 {
+    SYNC_TRACER();
     MEDIA_LOG_D("CodecFilterBase stop start.");
     // 先改变底层状态 然后停掉上层线程 否则会产生死锁
     FALSE_RETURN_V_MSG_W(plugin_!= nullptr, ErrorCode::ERROR_NULL_POINTER, "plugin is null");
@@ -60,6 +63,7 @@ ErrorCode CodecFilterBase::Stop()
 
 ErrorCode CodecFilterBase::Prepare()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("codec filter base prepare called");
     if (state_ != FilterState::INITIALIZED) {
         MEDIA_LOG_W("codec filter is not in init state");
@@ -72,6 +76,7 @@ ErrorCode CodecFilterBase::Prepare()
 
 ErrorCode CodecFilterBase::UpdateMetaFromPlugin(Plugin::Meta& meta)
 {
+    SYNC_TRACER();
     auto parameterMap = PluginParameterTable::FindAllowedParameterMap(filterType_);
     for (const auto& keyPair : parameterMap) {
         if ((keyPair.second.second & PARAM_GET) == 0) {
@@ -184,6 +189,7 @@ bool CodecFilterBase::Negotiate(const std::string& inPort,
                                 const Plugin::Meta& upstreamParams,
                                 Plugin::Meta& downstreamParams)
 {
+    SYNC_TRACER();
     PROFILE_BEGIN("CodecFilterBase negotiate start");
     FALSE_RETURN_V_MSG_W(state_ == FilterState::PREPARING, false, "filter is not preparing when negotiate");
     auto targetOutPort = GetRouteOutPort(inPort);
@@ -235,6 +241,7 @@ bool CodecFilterBase::Negotiate(const std::string& inPort,
 bool CodecFilterBase::Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta,
                                 Plugin::Meta& upstreamParams, Plugin::Meta& downstreamParams)
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("receive upstream meta " PUBLIC_LOG_S, Meta2String(*upstreamMeta).c_str());
     FALSE_RETURN_V_MSG_E(plugin_ != nullptr && pluginInfo_ != nullptr, false,
                          "can't configure codec when no plugin available");
@@ -286,6 +293,7 @@ bool CodecFilterBase::Configure(const std::string& inPort, const std::shared_ptr
 
 ErrorCode CodecFilterBase::ConfigureToStartPluginLocked(const std::shared_ptr<const Plugin::Meta>& meta)
 {
+    SYNC_TRACER();
     MEDIA_LOG_D("CodecFilterBase configure called");
     FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->SetCallback(this)), "plugin set callback fail");
     FAIL_RETURN_MSG(TranslatePluginStatus(plugin_->SetDataCallback(this)), "plugin set data callback fail");
@@ -295,6 +303,7 @@ ErrorCode CodecFilterBase::ConfigureToStartPluginLocked(const std::shared_ptr<co
 
 void CodecFilterBase::FlushStart()
 {
+    SYNC_TRACER();
     MEDIA_LOG_D("FlushStart entered.");
     isFlushing_ = true;
     if (plugin_ != nullptr) {
@@ -308,12 +317,14 @@ void CodecFilterBase::FlushStart()
 
 void CodecFilterBase::FlushEnd()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("FlushEnd entered");
     isFlushing_ = false;
 }
 
 ErrorCode CodecFilterBase::PushData(const std::string &inPort, const AVBufferPtr& buffer, int64_t offset)
 {
+    SYNC_TRACER();
     if (state_ != FilterState::READY && state_ != FilterState::PAUSED && state_ != FilterState::RUNNING) {
         MEDIA_LOG_W("pushing data to decoder when state is " PUBLIC_LOG_D32, static_cast<int>(state_.load()));
         return ErrorCode::ERROR_INVALID_OPERATION;

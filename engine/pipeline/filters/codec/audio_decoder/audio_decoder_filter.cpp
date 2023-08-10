@@ -18,6 +18,7 @@
 #include "pipeline/filters/codec/audio_decoder/audio_decoder_filter.h"
 #include "foundation/log.h"
 #include "foundation/osal/utils/util.h"
+#include "foundation/utils/hitrace_utils.h"
 #include "foundation/utils/steady_clock.h"
 #include "pipeline/factory/filter_factory.h"
 #include "pipeline/filters/codec/codec_filter_factory.h"
@@ -51,6 +52,7 @@ AudioDecoderFilter::AudioDecoderFilter(const std::string& name, std::shared_ptr<
 
 AudioDecoderFilter::~AudioDecoderFilter()
 {
+    SYNC_TRACER();
     MEDIA_LOG_D("audio decoder dtor called");
     if (plugin_) {
         plugin_->Stop();
@@ -61,6 +63,7 @@ AudioDecoderFilter::~AudioDecoderFilter()
 
 ErrorCode AudioDecoderFilter::Prepare()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("audio decoder prepare called.");
 #ifndef OHOH_LITE
     codecMode_->SetBufferPoolSize(static_cast<uint32_t>(DEFAULT_IN_BUFFER_POOL_SIZE),
@@ -72,6 +75,7 @@ ErrorCode AudioDecoderFilter::Prepare()
 
 ErrorCode AudioDecoderFilter::Stop()
 {
+    SYNC_TRACER();
     MEDIA_LOG_D("audio decoder stop start.");
     FAIL_RETURN(CodecFilterBase::Stop());
     MEDIA_LOG_D("audio decoder stop end.");
@@ -84,6 +88,7 @@ bool AudioDecoderFilter::Negotiate(const std::string& inPort,
                                    const Plugin::Meta& upstreamParams,
                                    Plugin::Meta& downstreamParams)
 {
+    SYNC_TRACER();
     FALSE_RETURN_V(CodecFilterBase::Negotiate(inPort, upstreamCap, negotiatedCap, upstreamParams, downstreamParams),
                    false);
     MEDIA_LOG_D("audio decoder negotiate end");
@@ -93,6 +98,7 @@ bool AudioDecoderFilter::Negotiate(const std::string& inPort,
 bool AudioDecoderFilter::Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta,
                                    Plugin::Meta& upstreamParams, Plugin::Meta& downstreamParams)
 {
+    SYNC_TRACER();
     PROFILE_BEGIN("audio decoder configure begin");
     FALSE_RETURN_V(CodecFilterBase::Configure(inPort, upstreamMeta, upstreamParams, downstreamParams), false);
     PROFILE_END("audio decoder configure end");
@@ -101,6 +107,7 @@ bool AudioDecoderFilter::Configure(const std::string& inPort, const std::shared_
 
 void AudioDecoderFilter::FlushStart()
 {
+    SYNC_TRACER();
     MEDIA_LOG_D("audio decoder FlushStart entered.");
     codecMode_->FlushStart();
     CodecFilterBase::FlushStart();
@@ -109,6 +116,7 @@ void AudioDecoderFilter::FlushStart()
 
 void AudioDecoderFilter::FlushEnd()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("audio decoder FlushEnd entered");
     codecMode_->FlushEnd();
     CodecFilterBase::FlushEnd();
@@ -149,6 +157,7 @@ std::vector<Capability::Key> AudioDecoderFilter::GetRequiredOutCapKeys()
 void AudioDecoderFilter::UpdateParams(const std::shared_ptr<const Plugin::Meta>& upMeta,
                                       std::shared_ptr<Plugin::Meta>& meta)
 {
+    SYNC_TRACER();
     uint32_t samplesPerFrame = 0;
     if (GetPluginParameterLocked(Tag::AUDIO_SAMPLE_PER_FRAME, samplesPerFrame) != ErrorCode::SUCCESS) {
         MEDIA_LOG_W("Can't acquire samples per frame from decoder plugin: " PUBLIC_LOG_S, pluginInfo_->name.c_str());

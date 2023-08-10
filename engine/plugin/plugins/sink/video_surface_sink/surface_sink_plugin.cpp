@@ -21,6 +21,7 @@
 #include <algorithm>
 #include "foundation/log.h"
 #include "foundation/utils/constants.h"
+#include "foundation/utils/hitrace_utils.h"
 #include "securec.h"
 
 namespace {
@@ -115,6 +116,7 @@ SurfaceSinkPlugin::SurfaceSinkPlugin(std::string name)
 
 Status SurfaceSinkPlugin::Init()
 {
+    SYNC_TRACER();
     std::weak_ptr<SurfaceSinkPlugin> weakPtr(shared_from_this());
     // must get the surface_ from app
     if (surface_ == nullptr) {
@@ -142,6 +144,7 @@ Status SurfaceSinkPlugin::Deinit()
 
 Status SurfaceSinkPlugin::Prepare()
 {
+    SYNC_TRACER();
     FALSE_RETURN_V_MSG_E(surface_ != nullptr && mAllocator_ != nullptr,
                          Status::ERROR_UNKNOWN, "need surface config first");
     FALSE_RETURN_V_MSG_E(surface_->SetQueueSize(maxSurfaceNum_) == OHOS::SurfaceError::SURFACE_ERROR_OK,
@@ -310,6 +313,7 @@ Status SurfaceSinkPlugin::Resume()
 
 Status SurfaceSinkPlugin::UpdateSurfaceMemory(std::shared_ptr<SurfaceMemory>& surfaceMemory, int64_t pts)
 {
+    SYNC_TRACER();
     auto surfaceBuffer = surfaceMemory->GetSurfaceBuffer();
     FALSE_RETURN_V_MSG_E(surfaceBuffer != nullptr, Status::ERROR_NULL_POINTER, "surfaceBuffer is NULL");
 #ifdef DUMP_RAW_DATA
@@ -338,6 +342,7 @@ Status SurfaceSinkPlugin::UpdateSurfaceMemory(std::shared_ptr<SurfaceMemory>& su
 
 Status SurfaceSinkPlugin::Write(const std::shared_ptr<Buffer>& inputInfo)
 {
+    SYNC_TRACER();
     MEDIA_LOG_DD("SurfaceSink write begin");
     if (inputInfo == nullptr || inputInfo->IsEmpty()) {
         return Status::ERROR_INVALID_PARAMETER;

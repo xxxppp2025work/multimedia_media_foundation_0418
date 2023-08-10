@@ -18,6 +18,7 @@
 #include "foundation/log.h"
 #include "foundation/osal/utils/util.h"
 #include "foundation/utils/dump_buffer.h"
+#include "foundation/utils/hitrace_utils.h"
 #include "foundation/utils/steady_clock.h"
 #include "pipeline/factory/filter_factory.h"
 #include "pipeline/filters/common/plugin_settings.h"
@@ -46,6 +47,7 @@ AudioSinkFilter::AudioSinkFilter(const std::string& name) : MediaSynchronousSink
 }
 AudioSinkFilter::~AudioSinkFilter()
 {
+    SYNC_TRACER();
     MEDIA_LOG_D("audio sink dtor called");
     if (plugin_) {
         plugin_->Stop();
@@ -121,6 +123,7 @@ bool AudioSinkFilter::Negotiate(const std::string& inPort,
                                 const Plugin::Meta& upstreamParams,
                                 Plugin::Meta& downstreamParams)
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("audio sink negotiate started");
     FALSE_LOG(const_cast<Plugin::Meta&>(upstreamParams).Get<Tag::MEDIA_SEEKABLE>(seekable_));
     PROFILE_BEGIN("Audio Sink Negotiate begin");
@@ -169,6 +172,7 @@ bool AudioSinkFilter::Negotiate(const std::string& inPort,
 bool AudioSinkFilter::Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta,
                                 Plugin::Meta& upstreamParams, Plugin::Meta& downstreamParams)
 {
+    SYNC_TRACER();
     PROFILE_BEGIN("Audio sink configure begin");
     MEDIA_LOG_I("receive upstream meta " PUBLIC_LOG_S, Meta2String(*upstreamMeta).c_str());
     if (plugin_ == nullptr || pluginInfo_ == nullptr) {
@@ -199,6 +203,7 @@ ErrorCode AudioSinkFilter::ConfigureToPreparePlugin(const std::shared_ptr<const 
 
 ErrorCode AudioSinkFilter::PushData(const std::string& inPort, const AVBufferPtr& buffer, int64_t offset)
 {
+    SYNC_TRACER();
     MEDIA_LOG_DD("audio sink push data started, state: " PUBLIC_LOG_D32, state_.load());
     if (isFlushing || state_.load() == FilterState::INITIALIZED) {
         MEDIA_LOG_DD("audio sink is flushing ignore this buffer");
@@ -235,6 +240,7 @@ ErrorCode AudioSinkFilter::PushData(const std::string& inPort, const AVBufferPtr
 
 ErrorCode AudioSinkFilter::Start()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("start called");
     if (state_ != FilterState::READY && state_ != FilterState::PAUSED) {
         MEDIA_LOG_W("sink is not ready when start, state: " PUBLIC_LOG_D32, static_cast<int32_t>(state_.load()));
@@ -257,6 +263,7 @@ ErrorCode AudioSinkFilter::Start()
 
 ErrorCode AudioSinkFilter::Stop()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("audio sink stop start");
     FilterBase::Stop();
     if (plugin_ != nullptr) {
@@ -271,6 +278,7 @@ ErrorCode AudioSinkFilter::Stop()
 
 ErrorCode AudioSinkFilter::Pause()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("audio sink filter pause start");
     // only worked when state is working
     if (state_ != FilterState::READY && state_ != FilterState::RUNNING) {
@@ -285,6 +293,7 @@ ErrorCode AudioSinkFilter::Pause()
 }
 ErrorCode AudioSinkFilter::Resume()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("audio sink filter resume");
     // only worked when state is paused
     if (state_ == FilterState::PAUSED) {
@@ -303,6 +312,7 @@ ErrorCode AudioSinkFilter::Resume()
 
 void AudioSinkFilter::FlushStart()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("audio sink flush start entered");
     isFlushing = true;
     if (pushThreadIsBlocking) {
@@ -312,6 +322,7 @@ void AudioSinkFilter::FlushStart()
 
 void AudioSinkFilter::FlushEnd()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("audio sink flush end entered");
     plugin_->Resume();
     isFlushing = false;
@@ -337,6 +348,7 @@ ErrorCode AudioSinkFilter::SetVolume(float volume)
 
 ErrorCode AudioSinkFilter::DoSyncWrite(const AVBufferPtr &buffer)
 {
+    SYNC_TRACER();
     bool render = true;
     if ((buffer->flag & BUFFER_FLAG_EOS) == 0) { // only need to update when not eos
         // audio sink always report time anchor and do not drop

@@ -23,6 +23,7 @@
 #include "foundation/osal/thread/scoped_lock.h"
 #include "foundation/osal/utils/util.h"
 #include "foundation/utils/constants.h"
+#include "foundation/utils/hitrace_utils.h"
 #include "plugin/common/plugin_attr_desc.h"
 #include "plugin/common/plugin_time.h"
 
@@ -229,12 +230,14 @@ AudioServerSinkPlugin::AudioServerSinkPlugin(std::string name)
 
 AudioServerSinkPlugin::~AudioServerSinkPlugin()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("~AudioServerSinkPlugin() entered.");
     ReleaseRender();
 }
 
 Status AudioServerSinkPlugin::Init()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("Init entered.");
     OSAL::ScopedLock lock(renderMutex_);
     if (audioRenderer_ == nullptr) {
@@ -270,6 +273,7 @@ Status AudioServerSinkPlugin::Init()
 
 void AudioServerSinkPlugin::ReleaseRender()
 {
+    SYNC_TRACER();
     OSAL::ScopedLock lock(renderMutex_);
     if (audioRenderer_ != nullptr && audioRenderer_->GetStatus() != AudioStandard::RendererState::RENDERER_RELEASED) {
         if (!audioRenderer_->Release()) {
@@ -289,6 +293,7 @@ Status AudioServerSinkPlugin::Deinit()
 
 Status AudioServerSinkPlugin::Prepare()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("Prepare entered.");
     FALSE_RETURN_V_MSG_E(fmtSupported_, Status::ERROR_INVALID_PARAMETER, "sample fmt is not supported");
     if (bitsPerSample_ == 8 || bitsPerSample_ == 24) { // 8 24
@@ -333,6 +338,7 @@ Status AudioServerSinkPlugin::Prepare()
 
 bool AudioServerSinkPlugin::StopRender()
 {
+    SYNC_TRACER();
     OSAL::ScopedLock lock(renderMutex_);
     if (audioRenderer_) {
         if (audioRenderer_->GetStatus() == AudioStandard::RendererState::RENDERER_STOPPED) {
@@ -346,6 +352,7 @@ bool AudioServerSinkPlugin::StopRender()
 
 Status AudioServerSinkPlugin::Reset()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("Reset entered.");
     if (!StopRender()) {
         MEDIA_LOG_E("stop render error");
@@ -367,6 +374,7 @@ Status AudioServerSinkPlugin::Reset()
 
 Status AudioServerSinkPlugin::Start()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("Start entered.");
     bool ret = false;
     OSAL::ScopedLock lock(renderMutex_);
@@ -387,6 +395,7 @@ Status AudioServerSinkPlugin::Start()
 
 Status AudioServerSinkPlugin::Stop()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("Stop entered.");
     if (StopRender()) {
         MEDIA_LOG_I("stop render success");
@@ -635,6 +644,7 @@ Status AudioServerSinkPlugin::Resume()
 
 Status AudioServerSinkPlugin::Pause()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("Pause entered.");
     OSAL::ScopedLock lock(renderMutex_);
     if (audioRenderer_ && audioRenderer_->GetStatus() == OHOS::AudioStandard::RENDERER_RUNNING
@@ -654,6 +664,7 @@ Status AudioServerSinkPlugin::GetLatency(uint64_t& hstTime)
 
 Status AudioServerSinkPlugin::Write(const std::shared_ptr<Buffer>& input)
 {
+    SYNC_TRACER();
     FALSE_RETURN_V_MSG_W(input != nullptr && !input->IsEmpty(), Status::OK, "Receive empty buffer."); // return ok
     auto mem = input->GetMemory();
     auto srcBuffer = mem->GetReadOnlyData();
@@ -688,6 +699,7 @@ Status AudioServerSinkPlugin::Write(const std::shared_ptr<Buffer>& input)
 
 Status AudioServerSinkPlugin::Flush()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("Flush entered.");
     OSAL::ScopedLock lock(renderMutex_);
     if (audioRenderer_ == nullptr) {
@@ -703,6 +715,7 @@ Status AudioServerSinkPlugin::Flush()
 
 Status AudioServerSinkPlugin::Drain()
 {
+    SYNC_TRACER();
     MEDIA_LOG_I("Drain entered.");
     OSAL::ScopedLock lock(renderMutex_);
     if (audioRenderer_ == nullptr) {
