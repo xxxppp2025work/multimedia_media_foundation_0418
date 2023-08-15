@@ -31,6 +31,7 @@ ohos_unittest("histreamer_unit_test") {
     "$histreamer_root_dir/engine/include/plugin/",
     "$histreamer_root_dir/engine/pipeline/core/",
     "$histreamer_root_dir/engine/pipeline/filters/common/",
+    "$histreamer_root_dir/engine/scene/player/standard/",
     "./plugins/",
   ]
   cflags = histreamer_unittest_cflags
@@ -71,6 +72,7 @@ ohos_unittest("histreamer_unit_test") {
   sources = [
     "$histreamer_root_dir/engine/include/plugin/common/plugin_types.h",
     "$histreamer_root_dir/engine/include/plugin/core/plugin_manager.h",
+    "../st/audiocapture/audio_capture_creator.cpp",
     "../st/helper/media_data_source_imp.cpp",
     "../st/helper/std_player.cpp",
     "./TestAlgoExt.cpp",
@@ -86,6 +88,7 @@ ohos_unittest("histreamer_unit_test") {
     "./TestFFmpegUtils.cpp",
     "./TestFFmpegVidEncConfig.cpp",
     "./TestFFmpegVideoDecoder.cpp",
+    "./TestFastAudioRecorder.cpp",
     "./TestFileSourcePlugin.cpp",
     "./TestFilter.cpp",
     "./TestHiPlayer.cpp",
