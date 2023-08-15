@@ -68,6 +68,8 @@ ohos_unittest("histreamer_unit_test") {
     "//foundation/multimedia/audio_framework/frameworks/native/audiocapturer:audio_capturer_config",
   ]
 
+  resource_config_file = "./resources/ohos_test.xml"
+
   sources = [
     "$histreamer_root_dir/engine/include/plugin/common/plugin_types.h",
     "$histreamer_root_dir/engine/include/plugin/core/plugin_manager.h",
