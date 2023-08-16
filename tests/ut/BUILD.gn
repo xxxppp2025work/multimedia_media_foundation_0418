@@ -86,6 +86,7 @@ ohos_unittest("histreamer_unit_test") {
     "./TestFFmpegUtils.cpp",
     "./TestFFmpegVidEncConfig.cpp",
     "./TestFFmpegVideoDecoder.cpp",
+    "./TestFastAudioRecorder.cpp",
     "./TestFileSourcePlugin.cpp",
     "./TestFilter.cpp",
     "./TestHiPlayer.cpp",
