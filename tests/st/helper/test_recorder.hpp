@@ -16,7 +16,7 @@
 #define HISTREAMER_ST_TEST_RECORDER
 #include <memory>
 #include <string>
-#include "audio_capture_creator.h"
+#include "audiocapturer/src/audio_capture_creator.h"
 #include "i_recorder_engine.h"
 
 namespace OHOS::Media::Test {

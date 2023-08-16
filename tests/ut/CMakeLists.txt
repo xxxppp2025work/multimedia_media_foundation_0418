@@ -11,6 +11,9 @@ include_directories(
 
 set(ffmpeg_inc_path ${THIRD_PARTY_DIR}/ffmpeg/windows/include)
 set(sdl_inc_path ${THIRD_PARTY_DIR}/SDL2.0/include)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+
+ADD_DEFINITIONS(-D__STDC_FORMAT_MACROS -DHST_WORKING_DIR="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
 
 if (MINGW)
 set(ffmpeg_lib_path ${THIRD_PARTY_DIR}/ffmpeg/windows/lib)
@@ -29,6 +32,7 @@ endif()
 include_directories(
         ${ffmpeg_inc_path}
         ${sdl_inc_path}
+        ../st/helper/audiocapturer/src
 )
 link_directories(
         ${ffmpeg_lib_path}
@@ -40,8 +44,14 @@ link_directories(
 file(GLOB UT_TEST_SRCS
         ../st/helper/media_data_source_imp.cpp
         ../st/helper/std_player.cpp
+        ../st/helper/audiocapturer/src/*.cpp
+        ../st/helper/audio_capturer_impl.cpp
+        ../st/helper/std_audio_recorder.cpp
         ./testaudio/TestFastPlayer.cpp
-        ./*.cpp
+        ./testvedio/TestFastVedioPlayer.cpp
+        ./testrecorder/TestFastRecorder.cpp
+
+        #./*.cpp
         )
 
 file(GLOB UT_TEST_PLUGINS ./plugins/*.cpp)

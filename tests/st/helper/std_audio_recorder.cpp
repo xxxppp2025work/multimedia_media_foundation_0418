@@ -23,6 +23,11 @@
 #include "i_engine_factory.h"
 #include "foundation/log.h"
 
+#ifndef WIN32
+#define HST_WORKING_DIR "/data/test/media/recorder"
+#endif
+
+
 extern "C" {
 __attribute__((visibility("default"))) OHOS::Media::IEngineFactory* CreateEngineFactory();
 }

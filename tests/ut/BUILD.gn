@@ -72,6 +72,10 @@ ohos_unittest("histreamer_unit_test") {
     "$histreamer_root_dir/engine/include/plugin/common/plugin_types.h",
     "$histreamer_root_dir/engine/include/plugin/core/plugin_manager.h",
     "../st/helper/media_data_source_imp.cpp",
+    "../st/helper/audiocapturer/src/audio_capturer.cpp",
+    "../st/helper/audiocapturer/src/audio_capturer_creator.cpp",
+    "../st/helper/audiocapturer/src/audio_capturer_impl.cpp",
+    "../st/helper/std_audio_recorder.cpp",
     "../st/helper/std_player.cpp",
     "./TestAlgoExt.cpp",
     "./TestAny.cpp",
@@ -99,5 +103,7 @@ ohos_unittest("histreamer_unit_test") {
     "./plugins/UtSourceTest1.cpp",
     "./plugins/UtSourceTest2.cpp",
     "./testaudio/TestFastPlayer.cpp",
+    "./testrecorder/TestFastRecorder.cpp",
+    "./testvedio/TestFastVedioPlayer.cpp",
   ]
 }
