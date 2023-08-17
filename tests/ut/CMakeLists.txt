@@ -44,7 +44,7 @@ link_directories(
 file(GLOB UT_TEST_SRCS
         ../st/helper/media_data_source_imp.cpp
         ../st/helper/std_player.cpp
-        ../st/helper/audiocapturer/src/*.cpp
+        #../st/helper/audiocapturer/src/*.cpp
         ../st/helper/audio_capturer_impl.cpp
         ../st/helper/std_audio_recorder.cpp
         ./testaudio/TestFastPlayer.cpp

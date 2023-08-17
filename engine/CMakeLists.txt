@@ -137,7 +137,7 @@ else ()
             ${TOP_DIR}/engine/scene/recorder/standard/*.cpp
             )
     file(GLOB_RECURSE PLAT_PLUGIN_SRCS
-            ${TOP_DIR}/tests/st/helper/audiocapturer/src/*.cpp
+            #${TOP_DIR}/tests/st/helper/audiocapturer/src/*.cpp
             ${TOP_DIR}/engine/plugin/plugins/source/audio_capture/*.cpp
             ${TOP_DIR}/engine/plugin/plugins/source/video_capture/*.cpp
             )
