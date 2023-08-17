@@ -106,6 +106,11 @@ void SurfaceMemory::SetNeedRender(bool needRender)
     needRender_ = needRender;
 }
 
+size_t SurfaceMemory::GetSize()
+{
+    return surfaceBuffer_->GetSize();
+}
+
 uint32_t SurfaceMemory::GetSurfaceBufferStride()
 {
     OSAL::ScopedLock l(memMutex_);

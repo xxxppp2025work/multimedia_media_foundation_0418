@@ -19,7 +19,8 @@
 #define DEMUXER_INPUT_PEEK "hst_dump_demuxer_input_peek.data"
 #define DEMUXER_INPUT_GET "hst_dump_demuxer_input_get.data"
 #define DEMUXER_OUTPUT "hst_dump_demuxer_output.data"
-#define DECODER_OUTPUT "hst_dump_decoder_output.data"
+#define DECODER_SYNC_OUTPUT "hst_dump_sync_decoder_output.data"
+#define DECODER_ASYNC_OUTPUT "hst_dump_async_decoder_output.data"
 
 #include <cstddef>
 #include <cstdint>
