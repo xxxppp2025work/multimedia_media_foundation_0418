@@ -18,10 +18,15 @@
 #ifndef HISTREAMER_PLUGIN_CODEC_BUFFER_H
 #define HISTREAMER_PLUGIN_CODEC_BUFFER_H
 
-#include "codec_component_type.h"
 #include "codec_omx_ext.h"
 #include "plugin/common/plugin_buffer.h"
 #include "plugin/common/share_memory.h"
+
+#include "refbase.h"
+#include "v1_0/codec_types.h"
+#include "v1_0/icodec_component.h"
+#include "v1_0/icodec_component_manager.h"
+using namespace OHOS::HDI::Codec::V1_0;
 
 namespace OHOS {
 namespace Media {
@@ -48,7 +53,7 @@ private:
     void Init(bool isInput, uint32_t bufferSize, MemoryType bufMemType);
 
     std::shared_ptr<Buffer> buffer_;
-    CompVerInfo verInfo_ {};
+    struct CompVerInfo verInfo_ {};
     std::shared_ptr<Memory> memory_;
     std::shared_ptr<OmxCodecBuffer> omxBuffer_;
 };

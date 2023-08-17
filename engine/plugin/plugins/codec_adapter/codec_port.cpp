@@ -30,7 +30,7 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace CodecAdapter {
-CodecPort::CodecPort(CodecComponentType* component, uint32_t portIndex, const CompVerInfo& verInfo)
+CodecPort::CodecPort(OHOS::sptr<ICodecComponent> component, uint32_t portIndex, const CompVerInfo& verInfo)
     : codecComp_(component), verInfo_(verInfo)
 {
     InitOmxParam(portDef_, verInfo_);
@@ -41,7 +41,7 @@ CodecPort::CodecPort(CodecComponentType* component, uint32_t portIndex, const Co
 Status CodecPort::Config(Meta& meta)
 {
     MEDIA_LOG_D("Config Start");
-    auto ret = HdiGetParameter(codecComp_, OMX_IndexParamPortDefinition, portDef_);
+    auto ret = HdiGetParameter(OMX_IndexParamPortDefinition, portDef_);
     FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, Status::ERROR_INVALID_PARAMETER, "HdiGetParameter portDef failed");
     std::string mime;
     uint32_t height;
@@ -64,7 +64,7 @@ Status CodecPort::Config(Meta& meta)
     portDef_.format.video.xFramerate = frameRate << HDI_FRAME_RATE_MOVE;
     MEDIA_LOG_D("frame_rate: " PUBLIC_LOG_U32, portDef_.format.video.xFramerate);
     portDef_.format.video.nBitrate = static_cast<uint32_t>(bitRate);
-    ret = HdiSetParameter(codecComp_, OMX_IndexParamPortDefinition, portDef_);
+    ret = HdiSetParameter(OMX_IndexParamPortDefinition, portDef_);
     FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, Status::ERROR_INVALID_PARAMETER, "HdiSetParameter failed");
     return Status::OK;
 }
@@ -72,7 +72,7 @@ Status CodecPort::Config(Meta& meta)
 Status CodecPort::QueryParam(PortInfo& portInfo)
 {
     MEDIA_LOG_D("QueryParam Start");
-    auto ret = HdiGetParameter(codecComp_, OMX_IndexParamPortDefinition, portDef_);
+    auto ret = HdiGetParameter(OMX_IndexParamPortDefinition, portDef_);
     FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, Status::ERROR_INVALID_PARAMETER, "HdiGetParameter failed");
     portInfo.bufferCount = portDef_.nBufferCountActual;
     portInfo.bufferSize = portDef_.nBufferSize;

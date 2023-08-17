@@ -19,13 +19,18 @@
 #define HISTREAMER_PLUGIN_CODEC_CMD_EXECUTOR_H
 #include <map>
 #include <vector>
-#include "codec_component_if.h"
+//#include "codec_component_if.h"
 #include "foundation/osal/thread/condition_variable.h"
 #include "foundation/osal/thread/mutex.h"
 #include "plugin/common/any.h"
 #include "plugin/common/plugin_types.h"
 #include "plugin/interface/plugin_base.h"
 #include "OMX_Core.h"
+
+#include "v1_0/codec_types.h"
+#include "v1_0/icodec_component.h"
+//#include "v1_0/icodec_component_manager.h"
+using namespace OHOS::HDI::Codec::V1_0;
 
 namespace OHOS {
 namespace Media {
@@ -38,7 +43,7 @@ enum Result {
 };
 class CodecCmdExecutor {
 public:
-    CodecCmdExecutor(CodecComponentType* component, uint32_t inPortIndex);
+    CodecCmdExecutor(OHOS::sptr<ICodecComponent> component, uint32_t inPortIndex);
     ~CodecCmdExecutor() = default;
 
     Status OnEvent(OMX_EVENTTYPE event, EventInfo* info);
@@ -53,7 +58,7 @@ private:
 
     Callback* callback_ {nullptr};
 
-    CodecComponentType* codecComp_ {nullptr};
+    OHOS::sptr<ICodecComponent> codecComp_ {nullptr};
     uint32_t inPortIndex_;
     OSAL::Mutex mutex_;
     OSAL::ConditionVariable cond_;

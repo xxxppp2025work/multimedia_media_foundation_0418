@@ -27,6 +27,8 @@ config("plugin_codec_adapter_config") {
     "//drivers/peripheral/codec/hal/include/",
     "//drivers/peripheral/codec/interfaces/include/",
     "//drivers/peripheral/display/interfaces/include/",
+    "//drivers/hdf_core/adapter/uhdf2/include/hdi/",
+    #"//out/rk3568/gen/drivers/interface/codec/",
     "//foundation/multimedia/histreamer/engine/include/",
     "//third_party/openmax/api/1.1.2/",
   ]
@@ -69,8 +71,13 @@ if (hst_is_lite_sys) {
       debug = false
       integer_overflow = true
     }
+    external_deps = [
+      "c_utils:utils",
+      "drivers_interface_codec:codec_idl_headers",
+      "drivers_interface_codec:libcodec_proxy_1.0",
+      "hdf_core:libhdi",
+    ]
     deps = [ ":std_plugin_codec_adapter" ]
-    external_deps = [ "drivers_peripheral_codec:libcodec_hdi_omx_client" ]
     relative_install_dir = "media/histreamer_plugins"
     subsystem_name = "multimedia"
     part_name = "histreamer"

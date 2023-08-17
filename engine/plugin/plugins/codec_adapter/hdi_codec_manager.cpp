@@ -23,6 +23,7 @@
 #include "hdi_codec_adapter.h"
 #include "plugin/common/plugin_caps_builder.h"
 
+
 namespace OHOS {
 namespace Media {
 namespace Plugin {
@@ -43,21 +44,19 @@ HdiCodecManager::~HdiCodecManager()
     Reset();
 }
 
-int32_t HdiCodecManager::CreateComponent(const Plugin::Any& component, uint32_t& id, const std::string& name,
-                                         const Plugin::Any& appData, const Plugin::Any& callbacks)
+int32_t HdiCodecManager::CreateComponent(OHOS::sptr<ICodecComponent>& component, uint32_t& id,
+                                         const std::string& name,const int64_t & appData,
+                                         const OHOS::sptr<ICodecCallback>& callbacks)
 {
     MEDIA_LOG_I("CreateComponent Start");
     if (!mgr_) {
         Init();
         FALSE_RETURN_V_MSG(mgr_ != nullptr, HDF_FAILURE, "mgr is nullptr");
     }
-    auto codecComponent = Plugin::AnyCast<CodecComponentType**>(component);
-    FALSE_RETURN_V_MSG(codecComponent != nullptr, HDF_FAILURE, "component is nullptr");
-    return mgr_->CreateComponent(codecComponent, &id, const_cast<char *>(name.c_str()),
-        Plugin::AnyCast<int64_t>(appData), Plugin::AnyCast<CodecCallbackType*>(callbacks));
+    return mgr_->CreateComponent(component, &id, const_cast<char *>(name.c_str()), appData, callbacks);
 }
 
-int32_t HdiCodecManager::DestroyComponent(const Plugin::Any& component, uint32_t id)
+    int32_t HdiCodecManager::DestroyComponent(OHOS::sptr<ICodecComponent>& component, uint32_t id)
 {
     MEDIA_LOG_I("DestroyComponent Start");
     FALSE_RETURN_V_MSG(mgr_ != nullptr, HDF_FAILURE, "mgr_ is nullptr");
@@ -109,17 +108,17 @@ Status HdiCodecManager::UnRegisterCodecPlugins()
 void HdiCodecManager::Init()
 {
     MEDIA_LOG_I("Init Start");
-    mgr_ = GetCodecComponentManager();
+    mgr_ = OHOS::HDI::Codec::V1_0::ICodecComponentManager::Get(false);//.GetRefPtr();
 }
 
 void HdiCodecManager::Reset()
 {
     MEDIA_LOG_I("Reset Start");
-    CodecComponentManagerRelease();
+    //CodecComponentManagerRelease();
     mgr_ = nullptr;
 }
 
-void HdiCodecManager::AddHdiCap(const CodecCompCapability& hdiCap)
+void HdiCodecManager::AddHdiCap(const OHOS::HDI::Codec::V1_0::CodecCompCapability& hdiCap)
 {
     MEDIA_LOG_DD("AddHdiCap Start");
     auto pluginType = GetCodecType(hdiCap.type);
@@ -155,16 +154,18 @@ void HdiCodecManager::AddHdiCap(const CodecCompCapability& hdiCap)
 void HdiCodecManager::InitCaps()
 {
     MEDIA_LOG_I("InitCaps Start");
-    auto len = mgr_->GetComponentNum();
-    CodecCompCapability hdiCaps[len];
-    auto ret = mgr_->GetComponentCapabilityList(hdiCaps, len);
+    int32_t comNum;
+    std::vector<OHOS::HDI::Codec::V1_0::CodecCompCapability> caps;
+    auto len = mgr_->GetComponentNum(comNum);
+
+    auto ret = mgr_->GetComponentCapabilityList(caps, len);
     FALSE_RETURN_MSG(ret == HDF_SUCCESS, "GetComponentCapabilityList fail");
-    for (auto i = 0; i < len; ++i) {
-        AddHdiCap(hdiCaps[i]);
+    for (auto i = 0; i < comNum; ++i) {
+        AddHdiCap(caps[i]);
     }
 }
 
-std::vector<VideoPixelFormat> HdiCodecManager::GetCodecFormats(const CodecVideoPortCap& port)
+std::vector<VideoPixelFormat> HdiCodecManager::GetCodecFormats(const OHOS::HDI::Codec::V1_0::CodecVideoPortCap& port)
 {
     int32_t index = 0;
     std::vector<VideoPixelFormat> formats;
@@ -193,7 +194,7 @@ std::vector<VideoPixelFormat> HdiCodecManager::GetCodecFormats(const CodecVideoP
     return formats;
 }
 
-PluginType HdiCodecManager::GetCodecType(const CodecType& hdiType)
+PluginType HdiCodecManager::GetCodecType(const OHOS::HDI::Codec::V1_0::CodecType& hdiType)
 {
     switch (hdiType) {
         case VIDEO_DECODER:
@@ -209,7 +210,7 @@ PluginType HdiCodecManager::GetCodecType(const CodecType& hdiType)
     }
 }
 
-std::string HdiCodecManager::GetCodecMime(const AvCodecRole& role)
+std::string HdiCodecManager::GetCodecMime(const OHOS::HDI::Codec::V1_0::AvCodecRole& role)
 {
     switch (role) {
         case MEDIA_ROLETYPE_VIDEO_AVC:

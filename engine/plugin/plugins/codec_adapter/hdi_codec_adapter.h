@@ -20,17 +20,34 @@
 #include <list>
 #include "codec_buffer_pool.h"
 #include "codec_cmd_executor.h"
-#include "codec_component_manager.h"
-#include "codec_manager.h"
+//include "codec_component_manager.h"
+//#include "codec_manager.h"
 #include "codec_port.h"
 #include "foundation/utils/blocking_queue.h"
 #include "plugin/interface/codec_plugin.h"
+
+
+#include "v1_0/codec_types.h"
+#include "v1_0/icodec_callback.h"
+#include "v1_0/icodec_component.h"
+#include "v1_0/icodec_component_manager.h"
+//using namespace OHOS::HDI::Codec::V1_0;
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace CodecAdapter {
-class HdiCodecAdapter : public CodecPlugin {
+
+/*
+class ICodecHdiCallBackBase {
+public:
+    virtual int32_t EventHandler(OHOS::HDI::Codec::V1_0::CodecEventType event,
+                                 const OHOS::HDI::Codec::V1_0::EventInfo &info) = 0;
+    virtual int32_t OnEmptyBufferDone(const OHOS::HDI::Codec::V1_0::OmxCodecBuffer &buffer) = 0;
+    virtual int32_t OnFillBufferDone(const OHOS::HDI::Codec::V1_0::OmxCodecBuffer &buffer) = 0;
+};
+*/
+class HdiCodecAdapter : public CodecPlugin, public ICodecCallback, public std::enable_shared_from_this<HdiCodecAdapter>{
 public:
     HdiCodecAdapter(std::string componentName, std::string pluginMime);
     ~HdiCodecAdapter() override;
@@ -49,6 +66,11 @@ public:
     Status SetCallback(Callback* cb) override;
     Status SetDataCallback(DataCallback* dataCallback) override;
 
+    int32_t EventHandler(CodecEventType event, const EventInfo& info) override;
+
+    int32_t EmptyBufferDone(int64_t appData, const OmxCodecBuffer& buffer) override;
+
+    int32_t FillBufferDone(int64_t appData, const OmxCodecBuffer& buffer) override;
 private:
     Status InitVersion();
     Status InitPortIndex();
@@ -61,18 +83,14 @@ private:
     void NotifyInputBufferDone(const std::shared_ptr<Buffer>& input);
     void NotifyOutputBufferDone(const std::shared_ptr<Buffer>& output);
 
-    // HDI callback
-    static int32_t EventHandler(CodecCallbackType* self, OMX_EVENTTYPE event, EventInfo* info);
-    static int32_t EmptyBufferDone(CodecCallbackType* self, int64_t appData, const OmxCodecBuffer* omxBuffer);
-    static int32_t FillBufferDone(CodecCallbackType* self, int64_t appData, const OmxCodecBuffer* omxBuffer);
-
     Status ConfigOmx();
 
     Status ChangeState(OMX_STATETYPE state);
     Status WaitForState(OMX_STATETYPE state);
 
-    CodecComponentType* codecComp_ {nullptr};
-    CodecCallbackType* codecCallback_ {nullptr};
+    OHOS::sptr<ICodecComponent> codecComp_{nullptr};
+    struct OHOS::HDI::Codec::V1_0::CompVerInfo verInfo_ {};
+    std::shared_ptr<CodecCmdExecutor> codecCmdExecutor_{};
     std::string componentName_ {};
     uint32_t componentId_{};
     std::string pluginMime_{};
@@ -104,7 +122,6 @@ private:
     std::atomic<bool> isFlushing_ {false};
     uint32_t inPortIndex_{};
     uint32_t outPortIndex_{};
-    CompVerInfo verInfo_ {};
     OMX_PORT_PARAM_TYPE portParam_ = {};
     std::shared_ptr<CodecPort> inCodecPort_{};
     std::shared_ptr<CodecPort> outCodecPort_{};
@@ -113,7 +130,6 @@ private:
     OSAL::Mutex bufferMetaMutex_;
     std::map<int64_t, std::shared_ptr<BufferMeta>> bufferMetaMap_;
 
-    std::shared_ptr<CodecCmdExecutor> codecCmdExecutor_{};
     OMX_STATETYPE curState_ {OMX_StateInvalid};
     OMX_STATETYPE targetState_ {OMX_StateInvalid};
 };
