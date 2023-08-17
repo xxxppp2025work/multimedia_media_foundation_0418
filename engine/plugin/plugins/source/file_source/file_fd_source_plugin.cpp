@@ -14,6 +14,7 @@
 */
 
 #define HST_LOG_TAG "FileFdSourcePlugin"
+#define DUMP_BUFFER2LOG_ENABLE 1
 
 #include "file_fd_source_plugin.h"
 #include <cerrno>
@@ -28,6 +29,8 @@
 #include <sys/stat.h>
 #include "foundation/log.h"
 #include "foundation/osal/filesystem/file_system.h"
+#include "foundation/utils/dump_buffer.h"
+
 
 namespace OHOS {
 namespace Media {
@@ -96,7 +99,10 @@ Status FileFdSourcePlugin::Read(std::shared_ptr<Buffer>& buffer, size_t expected
     expectedLen = std::min(static_cast<size_t>(size_ + offset_ - position_), expectedLen);
     expectedLen = std::min(bufData->GetCapacity(), expectedLen);
     MEDIA_LOG_DD("buffer position " PUBLIC_LOG_U64 ", expectedLen " PUBLIC_LOG_ZU, position_, expectedLen);
+    //DUMP_BUFFER2LOG("buffer read before",buffer,static_cast<uint64_t>(expectedLen));
     auto size = read(fd_, bufData->GetWritableAddr(expectedLen), expectedLen);
+    DUMP_BUFFER2LOG("buffer read after",buffer,static_cast<uint64_t>(expectedLen));
+    MEDIA_LOG_I("fd_: " PUBLIC_LOG_D32 ", buffer position: " PUBLIC_LOG_U64, fd_, position_);
     bufData->UpdateDataSize(size);
     position_ += bufData->GetSize();
     MEDIA_LOG_DD("position_: " PUBLIC_LOG_U64 ", readSize: " PUBLIC_LOG_ZU, position_, bufData->GetSize());
@@ -163,6 +169,9 @@ Status FileFdSourcePlugin::ParseUriInfo(const std::string& uri)
     }
     position_ = offset_;
     seekable_ = OSAL::FileSystem::IsSeekable(fd_) ? Seekable::SEEKABLE : Seekable::UNSEEKABLE;
+    MEDIA_LOG_I("Fd: " PUBLIC_LOG_D32  ", position_: " PUBLIC_LOG_D64 " Seekable_: " PUBLIC_LOG_D32,
+                fd_,position_ ,static_cast<int32_t>(seekable_));
+    MEDIA_LOG_I("Object ID: " PUBLIC_LOG_U32, reinterpret_cast<uint32_t *>(this));
     if (seekable_ == Seekable::SEEKABLE) {
         NOK_LOG(SeekTo(0));
     }

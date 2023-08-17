@@ -16,6 +16,7 @@
 #include "plugin/core/plugin_manager.h"
 #include <utility>
 #include "plugin/core/plugin_wrapper.h"
+#include "foundation/log.h"
 
 namespace OHOS {
 namespace Media {

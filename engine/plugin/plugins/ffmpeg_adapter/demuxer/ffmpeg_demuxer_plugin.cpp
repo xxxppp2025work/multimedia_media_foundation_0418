@@ -18,6 +18,7 @@
 
 // Modify FFMPEG_LOG_DEBUG_ENABLE to 1 to show Ffmpeg log.
 #define FFMPEG_LOG_DEBUG_ENABLE 0
+#define DUMP_BUFFER2LOG_ENABLE 1
 
 #include "ffmpeg_demuxer_plugin.h"
 #include <algorithm>
@@ -32,6 +33,7 @@
 #include "plugin/common/plugin_time.h"
 #include "plugin/core/plugin_manager.h"
 #include "plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
+#include "foundation/utils/dump_buffer.h"
 
 #if LIBAVFORMAT_VERSION_INT < AV_VERSION_INT(58, 78, 0) and LIBAVFORMAT_VERSION_INT >= AV_VERSION_INT(58, 64, 100)
 #if LIBAVFORMAT_VERSION_INT != AV_VERSION_INT(58, 76, 100)
@@ -618,6 +620,7 @@ int Sniff(const std::string& pluginName, std::shared_ptr<DataSource> dataSource)
     if (dataSource->GetSize(fileSize) == Status::OK) {
         bufferSize = (bufferSize < fileSize) ? bufferSize : fileSize;
     }
+    MEDIA_LOG_I("Sniff: plugin fileSize = "  PUBLIC_LOG_U64 ", bufferSize = " PUBLIC_LOG_ZU, fileSize,bufferSize);
     std::vector<uint8_t> buff(bufferSize);
     auto bufferInfo = std::make_shared<Buffer>();
     auto bufData = bufferInfo->WrapMemory(buff.data(), bufferSize, bufferSize);
@@ -625,7 +628,23 @@ int Sniff(const std::string& pluginName, std::shared_ptr<DataSource> dataSource)
     if (bufData && dataSource->ReadAt(0, bufferInfo, bufferSize) == Status::OK) {
         AVProbeData probeData{"", buff.data(), static_cast<int>(bufferInfo->GetMemory()->GetSize()), ""};
         confidence = plugin->read_probe(&probeData);
+        MEDIA_LOG_I("Sniff: plugin size = "  PUBLIC_LOG_U64 , bufferInfo->GetMemory()->GetSize());
     }
+    MEDIA_LOG_I("Sniff: plugin write name."  PUBLIC_LOG_S , plugin->name);
+    std::string plugnName = "mov,mp4,m4a,3gp,3g2,mj2";
+    if (plugnName.compare(plugin->name) == 0 && confidence == 0) {
+        MEDIA_LOG_I("Sniff: plugin sniff failed ." );
+        DUMP_BUFFER2LOG("buffer sniff",bufferInfo,bufferInfo->GetMemory()->GetSize());
+       /* std::string filePath = "/data/tmp/testHead.mp3";
+        auto filePtr = fopen(filePath.c_str(), "ab+");
+        if(filePtr != nullptr) {
+            (void) fwrite(reinterpret_cast<const char *>(buff.data()), 1, bufferInfo->GetMemory()->GetSize(), filePtr);
+        } else {
+            MEDIA_LOG_I("Sniff: plugin write failed .");
+        }
+        fclose(filePtr);*/
+    }
+    MEDIA_LOG_I("Sniff: plugin confidence = "  PUBLIC_LOG_D32 , confidence);
     if (confidence > 0) {
         MEDIA_LOG_I("Sniff: plugin pluginName = " PUBLIC_LOG_S ", probability = " PUBLIC_LOG_D32 " / 100 ...",
                     plugin->name, confidence);
