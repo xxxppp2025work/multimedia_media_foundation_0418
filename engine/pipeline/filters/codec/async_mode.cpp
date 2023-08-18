@@ -376,9 +376,7 @@ ErrorCode AsyncMode::CheckBufferValidity(std::shared_ptr<AVBuffer>& buffer)
     }
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
     if (memory->GetMemoryType() == Plugin::MemoryType::SURFACE_BUFFER) {
-        std::shared_ptr<Plugin::SurfaceMemory> surfaceMemory =
-            Plugin::ReinterpretPointerCast<Plugin::SurfaceMemory>(memory);
-
+        auto surfaceMemory = Plugin::ReinterpretPointerCast<Plugin::SurfaceMemory>(memory);
         // trigger surface memory to request surface buffer again when it is surface buffer
         if (surfaceMemory->GetSurfaceBuffer() == nullptr) {
             // Surface often obtain buffer failed, but doesn't cause any problem.

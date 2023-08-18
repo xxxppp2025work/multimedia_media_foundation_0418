@@ -113,6 +113,8 @@ Status CodecBuffer::Rebind(const std::shared_ptr<Plugin::Buffer>& pluginBuffer)
     MEDIA_LOG_DD("Rebind Start");
     omxBuffer_->flag = Translate2omxFlagSet(pluginBuffer->flag);
     omxBuffer_->pts = pluginBuffer->pts;
+    omxBuffer_->offset = 0;
+    omxBuffer_->filledLen = 0;
     MEDIA_LOG_DD("plugin flag: " PUBLIC_LOG_U32 ", pts: " PUBLIC_LOG_D64, omxBuffer_->flag, omxBuffer_->pts);
     memory_ = pluginBuffer->GetMemory();
     FALSE_RETURN_V_MSG_E(memory_ != nullptr, Status::ERROR_NULL_POINTER, "Call pluginBuffer->GetMemory() failed.");
@@ -132,8 +134,6 @@ Status CodecBuffer::Rebind(const std::shared_ptr<Plugin::Buffer>& pluginBuffer)
             omxBuffer_->bufferLen = sizeof(int);
             omxBuffer_->buffer = reinterpret_cast<uint8_t *>(static_cast<long long>(
                 std::static_pointer_cast<Plugin::ShareMemory>(memory_)->GetShareMemoryFd()));
-            omxBuffer_->offset = 0;
-            omxBuffer_->filledLen = 0;
             break;
         case MemoryType::VIRTUAL_ADDR:
             MEDIA_LOG_E("Rebind pluginBuffer failed, MemoryType is VIRTUAL_ADDR");
@@ -159,9 +159,7 @@ Status CodecBuffer::Unbind(std::shared_ptr<Plugin::Buffer>& buffer, const OmxCod
     // 因为Rebind()里面用buffer_保存了PluginBuf，所以这里的buffer_需要主动释放，减少智能指针的引用计数
     // decoder 时，PluginBuf 的真正释放时机应该是在sink节点，该数据送显后才能释放
     FALSE_RETURN_V_MSG_E(memory_ != nullptr, Status::ERROR_NULL_POINTER, "Param memory_ is nullptr");
-    if (memory_->GetMemoryType() == MemoryType::SHARE_MEMORY) {
-        memory_->UpdateDataSize(static_cast<size_t>(omxBuffer->filledLen - omxBuffer->offset), 0);
-    }
+    memory_->UpdateDataSize(static_cast<size_t>(omxBuffer->filledLen - omxBuffer->offset), 0);
     buffer = buffer_;
     buffer->flag = Translate2PluginFlagSet(omxBuffer->flag);
     buffer->pts = omxBuffer->pts;
