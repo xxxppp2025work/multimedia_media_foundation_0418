@@ -54,87 +54,122 @@ PluginParameterTable::PluginParameterTable()
     Init();
 }
 
+
 void PluginParameterTable::Init()
 {
-    table_ = {
-            {FilterType::AUDIO_DECODER, {
-                    {Tag::AUDIO_CHANNELS, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::AUDIO_SAMPLE_RATE, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::MEDIA_BITRATE, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::AUDIO_SAMPLE_FORMAT, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::AUDIO_SAMPLE_PER_FRAME, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::MEDIA_CODEC_CONFIG, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::BITS_PER_CODED_SAMPLE, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::AUDIO_OUTPUT_CHANNELS, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT, {CommonParameterChecker, PARAM_SET}},
-            }},
-            {FilterType::AUDIO_SINK, {
-                    {Tag::AUDIO_SAMPLE_RATE, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::AUDIO_SAMPLE_FORMAT, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::AUDIO_SAMPLE_PER_FRAME, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::BITS_PER_CODED_SAMPLE, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::AUDIO_OUTPUT_CHANNELS, {CommonParameterChecker, PARAM_SET | PARAM_GET}},
-                    {Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT, {CommonParameterChecker, PARAM_SET | PARAM_GET}},
-            }},
-            {FilterType::MUXER, {
-                    {Tag::MIME, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::AUDIO_CHANNELS, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::AUDIO_CHANNEL_LAYOUT, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::AUDIO_SAMPLE_RATE, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::MEDIA_BITRATE, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::AUDIO_SAMPLE_FORMAT, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::AUDIO_SAMPLE_PER_FRAME, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::MEDIA_CODEC_CONFIG, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::AUDIO_AAC_PROFILE, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::AUDIO_AAC_LEVEL, {CommonParameterChecker, PARAM_SET}},
+    InitAudioDecoder();
+    InitAudioSink();
+    InitAudioEncoder();
+
 #ifdef VIDEO_SUPPORT
-                    {Tag::VIDEO_PIXEL_FORMAT, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::VIDEO_WIDTH, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::VIDEO_HEIGHT, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::VIDEO_FRAME_RATE, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::VIDEO_H264_PROFILE, {CommonParameterChecker, PARAM_SET | PARAM_GET}},
-                    {Tag::VIDEO_H264_LEVEL, {CommonParameterChecker, PARAM_SET | PARAM_GET}},
+    InitVideoDecoder();
+    InitVideoSink();
+    InitVideoEncoder();
 #endif
-            }},
-            {FilterType::AUDIO_ENCODER, {
-                    {Tag::AUDIO_CHANNELS, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::AUDIO_SAMPLE_RATE, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::MEDIA_BITRATE, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::AUDIO_SAMPLE_FORMAT, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::AUDIO_SAMPLE_PER_FRAME, {CommonParameterChecker, PARAM_GET}},
-                    {Tag::AUDIO_CHANNEL_LAYOUT, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::MEDIA_CODEC_CONFIG, {CommonParameterChecker, PARAM_GET}},
-                    {Tag::AUDIO_AAC_PROFILE, {CommonParameterChecker, PARAM_SET | PARAM_GET}},
-                    {Tag::AUDIO_AAC_LEVEL, {CommonParameterChecker, PARAM_SET | PARAM_GET}},
-            }},
+
+    InitMuxer();
+}
+
+void PluginParameterTable::InitAudioDecoder()
+{
+table_[FilterType::AUDIO_DECODER] = {{Tag::AUDIO_CHANNELS,              {CommonParameterChecker, PARAM_SET}},
+                                     {Tag::AUDIO_SAMPLE_RATE,           {CommonParameterChecker, PARAM_SET}},
+                                     {Tag::MEDIA_BITRATE,               {CommonParameterChecker, PARAM_SET}},
+                                     {Tag::AUDIO_SAMPLE_FORMAT,         {CommonParameterChecker, PARAM_SET}},
+                                     {Tag::AUDIO_SAMPLE_PER_FRAME,      {CommonParameterChecker, PARAM_SET}},
+                                     {Tag::MEDIA_CODEC_CONFIG,          {CommonParameterChecker, PARAM_SET}},
+                                     {Tag::BITS_PER_CODED_SAMPLE,       {CommonParameterChecker, PARAM_SET}},
+                                     {Tag::AUDIO_OUTPUT_CHANNELS,       {CommonParameterChecker, PARAM_SET}},
+                                     {Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT, {CommonParameterChecker, PARAM_SET}}};
+}
+
+void PluginParameterTable::InitAudioSink()
+{
+table_[FilterType::AUDIO_SINK] = {{Tag::AUDIO_SAMPLE_RATE,           {CommonParameterChecker, PARAM_SET}},
+                                  {Tag::AUDIO_SAMPLE_FORMAT,         {CommonParameterChecker, PARAM_SET}},
+                                  {Tag::AUDIO_SAMPLE_PER_FRAME,      {CommonParameterChecker, PARAM_SET}},
+                                  {Tag::BITS_PER_CODED_SAMPLE,       {CommonParameterChecker, PARAM_SET}},
+                                  {Tag::AUDIO_OUTPUT_CHANNELS,       {CommonParameterChecker, PARAM_SET |
+                                                                                              PARAM_GET}},
+                                  {Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT, {CommonParameterChecker, PARAM_SET |
+                                                                                              PARAM_GET}}};
+}
+
+void PluginParameterTable::InitAudioEncoder()
+{
+table_[FilterType::AUDIO_ENCODER] = {{Tag::AUDIO_CHANNELS,         {CommonParameterChecker, PARAM_SET}},
+                                     {Tag::AUDIO_SAMPLE_RATE,      {CommonParameterChecker, PARAM_SET}},
+                                     {Tag::MEDIA_BITRATE,          {CommonParameterChecker, PARAM_SET}},
+                                     {Tag::AUDIO_SAMPLE_FORMAT,    {CommonParameterChecker, PARAM_SET}},
+                                     {Tag::AUDIO_SAMPLE_PER_FRAME, {CommonParameterChecker, PARAM_GET}},
+                                     {Tag::AUDIO_CHANNEL_LAYOUT,   {CommonParameterChecker, PARAM_SET}},
+                                     {Tag::MEDIA_CODEC_CONFIG,     {CommonParameterChecker, PARAM_GET}},
+                                     {Tag::AUDIO_AAC_PROFILE,      {CommonParameterChecker, PARAM_SET |
+                                                                                            PARAM_GET}},
+                                     {Tag::AUDIO_AAC_LEVEL,        {CommonParameterChecker, PARAM_SET |
+                                                                                            PARAM_GET}}};
+}
+
 #ifdef VIDEO_SUPPORT
-            {FilterType::VIDEO_DECODER, {
-                    {Tag::VIDEO_PIXEL_FORMAT, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::VIDEO_WIDTH, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::VIDEO_HEIGHT, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::MEDIA_CODEC_CONFIG, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::VIDEO_FRAME_RATE, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::VIDEO_H264_PROFILE, {CommonParameterChecker, PARAM_SET | PARAM_GET}},
-                    {Tag::VIDEO_H264_LEVEL, {CommonParameterChecker, PARAM_SET | PARAM_GET}},
-            }},
-            {FilterType::VIDEO_ENCODER, {
-                    {Tag::VIDEO_PIXEL_FORMAT, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::VIDEO_WIDTH, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::VIDEO_HEIGHT, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::MEDIA_BITRATE, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::VIDEO_FRAME_RATE, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::VIDEO_H264_PROFILE, {CommonParameterChecker, PARAM_SET | PARAM_GET}},
-                    {Tag::VIDEO_H264_LEVEL, {CommonParameterChecker, PARAM_SET | PARAM_GET}},
-                    {Tag::MEDIA_CODEC_CONFIG, {CommonParameterChecker, PARAM_GET}},
-            }},
-            {FilterType::VIDEO_SINK, {
-                    {Tag::VIDEO_PIXEL_FORMAT, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::VIDEO_WIDTH, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::VIDEO_HEIGHT, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::VIDEO_FRAME_RATE, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::VIDEO_SURFACE, {CommonParameterChecker, PARAM_SET}},
-                    {Tag::VIDEO_MAX_SURFACE_NUM, {CommonParameterChecker, PARAM_SET}},
-            }},
+
+void PluginParameterTable::InitVideoDecoder()
+{
+    table_[FilterType::VIDEO_DECODER] = {{Tag::VIDEO_PIXEL_FORMAT, {CommonParameterChecker, PARAM_SET}},
+                                         {Tag::VIDEO_WIDTH,        {CommonParameterChecker, PARAM_SET}},
+                                         {Tag::VIDEO_HEIGHT,       {CommonParameterChecker, PARAM_SET}},
+                                         {Tag::MEDIA_CODEC_CONFIG, {CommonParameterChecker, PARAM_SET}},
+                                         {Tag::VIDEO_FRAME_RATE,   {CommonParameterChecker, PARAM_SET}},
+                                         {Tag::VIDEO_H264_PROFILE, {CommonParameterChecker, PARAM_SET |
+                                                                                            PARAM_GET}},
+                                         {Tag::VIDEO_H264_LEVEL,   {CommonParameterChecker, PARAM_SET |
+                                                                                            PARAM_GET}}};
+}
+
+void PluginParameterTable::InitVideoSink()
+{
+    table_[FilterType::VIDEO_SINK] = {{Tag::VIDEO_PIXEL_FORMAT,    {CommonParameterChecker, PARAM_SET}},
+                                      {Tag::VIDEO_WIDTH,           {CommonParameterChecker, PARAM_SET}},
+                                      {Tag::VIDEO_HEIGHT,          {CommonParameterChecker, PARAM_SET}},
+                                      {Tag::VIDEO_FRAME_RATE,      {CommonParameterChecker, PARAM_SET}},
+                                      {Tag::VIDEO_SURFACE,         {CommonParameterChecker, PARAM_SET}},
+                                      {Tag::VIDEO_MAX_SURFACE_NUM, {CommonParameterChecker, PARAM_SET}}};
+}
+
+void PluginParameterTable::InitVideoEncoder()
+{
+    table_[FilterType::VIDEO_ENCODER] = {{Tag::VIDEO_PIXEL_FORMAT, {CommonParameterChecker, PARAM_SET}},
+                                         {Tag::VIDEO_WIDTH,        {CommonParameterChecker, PARAM_SET}},
+                                         {Tag::VIDEO_HEIGHT,       {CommonParameterChecker, PARAM_SET}},
+                                         {Tag::MEDIA_BITRATE,      {CommonParameterChecker, PARAM_SET}},
+                                         {Tag::VIDEO_FRAME_RATE,   {CommonParameterChecker, PARAM_SET}},
+                                         {Tag::VIDEO_H264_PROFILE, {CommonParameterChecker, PARAM_SET |
+                                                                                            PARAM_GET}},
+                                         {Tag::VIDEO_H264_LEVEL,   {CommonParameterChecker, PARAM_SET |
+                                                                                            PARAM_GET}},
+                                         {Tag::MEDIA_CODEC_CONFIG, {CommonParameterChecker, PARAM_GET}}};
+}
+
+#endif
+
+void PluginParameterTable::InitMuxer()
+{
+    table_[FilterType::MUXER] = {{Tag::MIME, {CommonParameterChecker, PARAM_SET}},
+                                 {Tag::AUDIO_CHANNELS, {CommonParameterChecker, PARAM_SET}},
+                                 {Tag::AUDIO_CHANNEL_LAYOUT, {CommonParameterChecker, PARAM_SET}},
+                                 {Tag::AUDIO_SAMPLE_RATE, {CommonParameterChecker, PARAM_SET}},
+                                 {Tag::MEDIA_BITRATE, {CommonParameterChecker, PARAM_SET}},
+                                 {Tag::AUDIO_SAMPLE_FORMAT, {CommonParameterChecker, PARAM_SET}},
+                                 {Tag::AUDIO_SAMPLE_PER_FRAME, {CommonParameterChecker, PARAM_SET}},
+                                 {Tag::MEDIA_CODEC_CONFIG, {CommonParameterChecker, PARAM_SET}},
+                                 {Tag::AUDIO_AAC_PROFILE, {CommonParameterChecker, PARAM_SET}},
+                                 {Tag::AUDIO_AAC_LEVEL, {CommonParameterChecker, PARAM_SET}},
+#ifdef VIDEO_SUPPORT
+                                 {Tag::VIDEO_PIXEL_FORMAT, {CommonParameterChecker, PARAM_SET}},
+                                 {Tag::VIDEO_WIDTH, {CommonParameterChecker, PARAM_SET}},
+                                 {Tag::VIDEO_HEIGHT, {CommonParameterChecker, PARAM_SET}},
+                                 {Tag::VIDEO_FRAME_RATE, {CommonParameterChecker, PARAM_SET}},
+                                 {Tag::VIDEO_H264_PROFILE, {CommonParameterChecker, PARAM_SET | PARAM_GET}},
+                                 {Tag::VIDEO_H264_LEVEL, {CommonParameterChecker, PARAM_SET | PARAM_GET}}
 #endif
     };
 }

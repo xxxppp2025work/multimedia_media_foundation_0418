@@ -39,6 +39,17 @@ public:
 
 private:
     void Init();
+    void InitAudioDecoder();
+    void InitAudioSink();
+    void InitAudioEncoder();
+
+#ifdef VIDEO_SUPPORT
+    void InitVideoDecoder();
+    void InitVideoSink();
+    void InitVideoEncoder();
+#endif
+
+    void InitMuxer();
     std::map<FilterType, PluginParaAllowedMap> table_;
 };
 } // Pipeline
