@@ -21,7 +21,7 @@ declare_args() {
   }
 }
 
-onfig("hst_plugin_intf_config") {
+config("hst_plugin_intf_config") {
   include_dirs = [
     "//foundation/multimedia/histreamer/engine/include",
     "//foundation/multimedia/histreamer/engine/scene/standard",
