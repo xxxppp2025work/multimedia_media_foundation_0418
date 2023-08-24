@@ -190,7 +190,7 @@ template <typename T>
 void VideoFfmpegEncoderPlugin::FindInParameterMapThenAssignLocked(Tag tag, T& assign)
 {
     auto iter = vencParams_.find(tag);
-    if (iter != vencParams_.end() && typeid(T) == iter->second.Type()) {
+    if (iter != vencParams_.end() && Plugin::Any::IsSameTypeWith<T>(iter->second)) {
         assign = Plugin::AnyCast<T>(iter->second);
     } else {
         MEDIA_LOG_W("parameter %d is not found or type mismatch", static_cast<int32_t>(tag));
