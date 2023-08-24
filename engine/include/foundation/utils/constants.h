@@ -17,7 +17,7 @@
 #define HISTREAMER_FOUNDATION_CONSTANTS_H
 
 #include <string>
-
+#include <cstdint>
 namespace OHOS {
 namespace Media {
 constexpr size_t DEFAULT_QUEUE_SIZE = 10;

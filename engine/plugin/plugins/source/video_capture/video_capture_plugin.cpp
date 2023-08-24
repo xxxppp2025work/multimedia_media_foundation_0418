@@ -190,25 +190,25 @@ Status VideoCapturePlugin::SetParameter(Tag tag, const ValueType& value)
 {
     switch (tag) {
         case Tag::VIDEO_HEIGHT: {
-            if (value.SameTypeWith(typeid(uint32_t))) {
+            if (Any::IsSameTypeWith<uint32_t>(value)) {
                 height_ = Plugin::AnyCast<uint32_t>(value);
             }
             break;
         }
         case Tag::VIDEO_WIDTH: {
-            if (value.SameTypeWith(typeid(uint32_t))) {
+            if (Any::IsSameTypeWith<uint32_t>(value)) {
                 width_ = Plugin::AnyCast<uint32_t>(value);
             }
             break;
         }
         case Tag::VIDEO_CAPTURE_RATE: {
-            if (value.SameTypeWith(typeid(double))) {
+            if (Any::IsSameTypeWith<double>(value)) {
                 captureRate_ = Plugin::AnyCast<double>(value);
             }
             break;
         }
         case Tag::VIDEO_PIXEL_FORMAT: {
-            if (value.SameTypeWith(typeid(VideoPixelFormat))) {
+            if (Any::IsSameTypeWith<VideoPixelFormat>(value)) {
                 pixelFormat_ = Plugin::AnyCast<VideoPixelFormat>(value);
             }
             break;
