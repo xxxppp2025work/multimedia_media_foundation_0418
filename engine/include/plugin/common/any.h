@@ -173,15 +173,14 @@ public:
     static constexpr std::string_view GetTypeName() noexcept
     {
         char const* charInfo = __PRETTY_FUNCTION__;
-        int beginIndex = 0, endIndex = 0;
-        int infoLen = strlen(charInfo);
-        for (int i = 0; i < infoLen; ++i) {
-            if (charInfo[i] == '=') {
-                beginIndex = i;
-            }
-            if (charInfo[i] == ';') {
-                endIndex = i;
-                break;
+        std::size_t infoLen = strlen(charInfo);
+        std::size_t beginIndex = 0, endIndex = 0;
+        for (std::size_t i = 0; i < infoLen && !endIndex; ++i) {
+            switch (charInfo[i]) {
+                case '=': beginIndex = i;
+                    break;
+                case ';': endIndex = i;
+                    break;
             }
         }
         std::string_view typeName(charInfo + beginIndex + 2, endIndex - beginIndex - 2);
