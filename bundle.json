@@ -50,7 +50,6 @@
                 "ffmpeg",
                 "minimp3",
                 "minimp4",
-                "bounds_checking_function",
                 "curl"
             ],
             "components": [
