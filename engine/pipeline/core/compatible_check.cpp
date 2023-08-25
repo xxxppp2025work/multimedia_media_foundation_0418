@@ -295,7 +295,6 @@ template <typename T>
 bool FixedNumericalCapabilityCheck(CapabilityID key, const T& value2, const Plugin::ValueType& value1,
                                    uint8_t flags, std::function<int(T, T)> cmpFunc, Plugin::ValueType& outValue)
 {
-
     if (Plugin::Any::IsSameTypeWith<T>(value1)) {
         return FFCapabilityCheck(value2, Plugin::AnyCast<T>(value1), cmpFunc, outValue);
     }

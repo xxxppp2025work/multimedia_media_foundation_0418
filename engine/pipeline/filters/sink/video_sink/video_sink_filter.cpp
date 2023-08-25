@@ -93,7 +93,8 @@ ErrorCode VideoSinkFilter::SetParameter(int32_t key, const Plugin::Any& value)
     switch (tag) {
         case Tag::VIDEO_SCALE_TYPE:
             FALSE_RETURN_V_MSG_E(Plugin::Any::IsSameTypeWith<Plugin::VideoScaleType>(value),
-                                 ErrorCode::ERROR_INVALID_PARAMETER_TYPE, "VIDEO_SCALE_TYPE type should be Plugin::VideoScaleType");
+                                 ErrorCode::ERROR_INVALID_PARAMETER_TYPE,
+                                 "VIDEO_SCALE_TYPE type should be Plugin::VideoScaleType");
             videoScaleType_ = Plugin::AnyCast<Plugin::VideoScaleType>(value);
             if (plugin_) {
                 (void)plugin_->SetParameter(Tag::VIDEO_SCALE_TYPE, videoScaleType_);
