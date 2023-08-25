@@ -172,18 +172,10 @@ public:
     template<typename T>
     static constexpr std::string_view GetTypeName() noexcept
     {
-        char const* charInfo = __PRETTY_FUNCTION__;
-        std::size_t infoLen = strlen(charInfo);
-        std::size_t beginIndex = 0, endIndex = 0;
-        for (std::size_t i = 0; i < infoLen && !endIndex; ++i) {
-            switch (charInfo[i]) {
-                case '=': beginIndex = i;
-                    break;
-                case ';': endIndex = i;
-                    break;
-            }
-        }
-        std::string_view typeName(charInfo + beginIndex + 2, endIndex - beginIndex - 2);
+        std::basic_string charInfo = __PRETTY_FUNCTION__ ;
+        int beginIndex = charInfo.find_first_of('=');
+        int endIndex = charInfo.find_first_of(';');
+        std::string_view typeName(charInfo.c_str() + beginIndex + 2, endIndex -beginIndex - 2);
         return typeName;
     }
 
