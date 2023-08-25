@@ -328,7 +328,7 @@ bool AudioCapturePlugin::AssignChannelNumIfSupported(const ValueType& value)
 bool AudioCapturePlugin::AssignSampleFmtIfSupported(const ValueType& value)
 {
     FALSE_RETURN_V_MSG_E(Plugin::Any::IsSameTypeWith<AudioSampleFormat>(value), false,
-                        "Check sample format value fail.");
+                         "Check sample format value fail.");
     AudioSampleFormat sampleFormat = AnyCast<AudioSampleFormat>(value);
     AudioStandard::AudioSampleFormat aFmt = AudioStandard::AudioSampleFormat::INVALID_WIDTH;
     FALSE_RETURN_V_MSG_E(AuCapturePlugin::PluginFmt2SampleFmt(sampleFormat, aFmt), false,
