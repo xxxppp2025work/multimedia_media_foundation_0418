@@ -16,6 +16,7 @@
 #define HISTREAMER_PLUGIN_TYPE_INFO_EXT_H
 
 #include <cstring>
+#include <string_view>
 #include <memory>
 #include <typeinfo>
 
