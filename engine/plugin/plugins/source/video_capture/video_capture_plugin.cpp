@@ -271,7 +271,7 @@ Status VideoCapturePlugin::AcquireSurfaceBuffer()
 
 void VideoCapturePlugin::SetVideoBufferMeta(std::shared_ptr<BufferMeta>& bufferMeta)
 {
-    std::shared_ptr<VideoBufferMeta> videoMeta = std::dynamic_pointer_cast<VideoBufferMeta>(bufferMeta);
+    std::shared_ptr<VideoBufferMeta> videoMeta = std::reinterpret_pointer_cast<VideoBufferMeta>(bufferMeta);
     videoMeta->width = width_;
     videoMeta->height = height_;
     videoMeta->videoPixelFormat = VideoPixelFormat::NV21;

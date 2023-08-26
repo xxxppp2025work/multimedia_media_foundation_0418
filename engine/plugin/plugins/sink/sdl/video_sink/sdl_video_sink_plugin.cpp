@@ -370,7 +370,7 @@ Status SdlVideoSinkPlugin::VideoImageDisaplay(const std::shared_ptr<Buffer>& inp
         MEDIA_LOG_E("Invalid video buffer");
         return Status::ERROR_INVALID_DATA;
     }
-    std::shared_ptr<VideoBufferMeta> videoMeta = std::dynamic_pointer_cast<VideoBufferMeta>(bufferMeta);
+    std::shared_ptr<VideoBufferMeta> videoMeta = std::reinterpret_pointer_cast<VideoBufferMeta>(bufferMeta);
     uint32_t frameFormat = TranslatePixelFormat(videoMeta->videoPixelFormat);
     if (frameFormat != pixelFormat_) {
         MEDIA_LOG_I("pixel format change from " PUBLIC_LOG_U32 " to " PUBLIC_LOG_U32, pixelFormat_, frameFormat);

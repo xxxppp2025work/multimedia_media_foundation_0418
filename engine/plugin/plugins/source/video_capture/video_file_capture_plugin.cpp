@@ -222,7 +222,7 @@ Status VideoFileCapturePlugin::SetSource(std::shared_ptr<MediaSource> source)
 
 void VideoFileCapturePlugin::SetVideoBufferMeta(std::shared_ptr<BufferMeta>& bufferMeta)
 {
-    std::shared_ptr<VideoBufferMeta> videoMeta = std::dynamic_pointer_cast<VideoBufferMeta>(bufferMeta);
+    std::shared_ptr<VideoBufferMeta> videoMeta = std::reinterpret_pointer_cast<VideoBufferMeta>(bufferMeta);
     videoMeta->width = width_;
     videoMeta->height = height_;
     videoMeta->videoPixelFormat = VideoPixelFormat::YUV420P;
