@@ -195,9 +195,15 @@ HWTEST(AnyTest, testMakeAny, TestSize.Level1)
 HWTEST(AnyTest, testType, TestSize.Level1)
 {
     Any test = "test";
+#ifndef HST_ANY_WITH_NO_RTTI
     ASSERT_TRUE(test.Type() == typeid(const char*));
     ASSERT_NE(test.Type(), typeid(char*));
     ASSERT_NE(test.Type(), typeid(char*));
+#else
+    ASSERT_TRUE(test.Type() == GetTypeName<const char*>());
+    ASSERT_NE(test.Type(), GetTypeName<char*>());
+    ASSERT_NE(test.Type(), GetTypeName<char*>());
+#endif
 }
 
 HWTEST(AnyTest, testSwap, TestSize.Level1)
