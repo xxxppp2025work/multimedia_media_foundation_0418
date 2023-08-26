@@ -17,7 +17,10 @@ config("histreamer_presets") {
     "//foundation/multimedia/histreamer/engine",
     "//base/hiviewdfx/hitrace/interfaces/native/innerkits/include/hitrace_meter",
   ]
-  defines = [ "MEDIA_OHOS", "HST_ANY_WITH_NO_RTTI" ]
+  defines = [
+    "MEDIA_OHOS",
+    "HST_ANY_WITH_NO_RTTI"
+  ]
   cflags = [
     "-O2",
     "-fPIC",
