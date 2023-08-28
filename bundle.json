@@ -48,8 +48,6 @@
         "deps": {
             "third_party": [
                 "ffmpeg",
-                "minimp3",
-                "minimp4",
                 "curl"
             ],
             "components": [
