@@ -184,7 +184,7 @@ void CodecCmdExecutor::HandleEventPortSettingsChanged(OMX_U32 data1, OMX_U32 dat
 {
     MEDIA_LOG_I("HandleEventPortSettingsChanged begin");
     OSAL::ScopedLock lock(mutex_);
-    if (data2 == OMX_IndexParamPortDefinition) {
+/*    if (data2 == OMX_IndexParamPortDefinition) {
         GetPortConfigValue(data1, data2);
         if (data1 == 0) {
             MEDIA_LOG_W("InPort setting change, reconfigure.");
@@ -195,7 +195,7 @@ void CodecCmdExecutor::HandleEventPortSettingsChanged(OMX_U32 data1, OMX_U32 dat
         } else {
             MEDIA_LOG_E("Invalid info->data1.");
         }
-    }
+    }*/
 }
 
 void CodecCmdExecutor::GetPortConfigValue(OMX_U32 data1, OMX_U32 data2)

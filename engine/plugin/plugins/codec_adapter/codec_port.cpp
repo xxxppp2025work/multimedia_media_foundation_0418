@@ -81,11 +81,11 @@ Status CodecPort::Config(Meta& meta)
     MEDIA_LOG_W("Before-set-nStride: " PUBLIC_LOG_U32, portDef_.format.video.nStride);
     MEDIA_LOG_W("Before-set-xFramerate: " PUBLIC_LOG_U32, portDef_.format.video.xFramerate);
     MEDIA_LOG_W("Before-set-nBitrate: " PUBLIC_LOG_U32, portDef_.format.video.nBitrate);
-
+    (void) nativeBufferParams_;
     ret = HdiSetParameter(codecComp_, OMX_IndexParamPortDefinition, portDef_);
     FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, Status::ERROR_INVALID_PARAMETER, "HdiSetParameter failed");
 
-    ConfigPortDefine(width, height, static_cast<int32_t>(AlignUp(width, HDI_VIDEO_ALIGNMENT)), FormatHstToOmx(vdecFormat));
+/*    ConfigPortDefine(width, height, static_cast<int32_t>(AlignUp(width, HDI_VIDEO_ALIGNMENT)), FormatHstToOmx(vdecFormat));
     ConfigPortFormatType(frameRate, CodingTypeHstToHdi(mime));
     CheckAndUseBufferHandle();
     SetFrameRate(frameRate);
@@ -97,7 +97,7 @@ Status CodecPort::Config(Meta& meta)
         ret = HdiSetParameter(codecComp_, OMX_IndexCodecExtEnableNativeBuffer, nativeBufferParams_);
         FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, Status::ERROR_INVALID_PARAMETER,
                            "HdiSetNativeBufferParams fail, portIndex: " PUBLIC_LOG_U32, nativeBufferParams_.portIndex);
-    }
+    }*/
     return Status::OK;
 }
 
@@ -187,8 +187,8 @@ Status CodecPort::QueryParam(HdiPortParam& portInfo)
     FALSE_RETURN_V_MSG(ret == HDF_SUCCESS, Status::ERROR_INVALID_PARAMETER, "HdiGetParameter failed");
     portInfo.bufferCount = portDef_.nBufferCountActual;
     portInfo.bufferSize = portDef_.nBufferSize;
-    portInfo.width = portDef_.format.video.nFrameWidth;
-    portInfo.height = portDef_.format.video.nFrameHeight;
+/*    portInfo.width = portDef_.format.video.nFrameWidth;
+    portInfo.height = portDef_.format.video.nFrameHeight;*/
     portInfo.enabled = portDef_.bEnabled;
     return Status::OK;
 }

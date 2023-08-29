@@ -406,7 +406,7 @@ void AsyncMode::OnEvent(const Plugin::PluginEvent& event)
     MEDIA_LOG_D("Handle event start, eventType:" PUBLIC_LOG_D32, CppExt::to_underlying(event.type));
     switch (event.type) {
         case Plugin::PluginEventType::EVENT_PORT_SETTING_CHANGED: {
-            HandleEventPortSettingsChanged(event);
+            //HandleEventPortSettingsChanged(event);
             break;
         }
         default:
@@ -420,21 +420,21 @@ void AsyncMode::OnEvent(const Plugin::PluginEvent& event)
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
 void AsyncMode::HandleEventPortSettingsChanged(const Plugin::PluginEvent& event)
 {
-    MEDIA_LOG_D("HandleEventPortSettingsChanged start");
+    MEDIA_LOG_I("kaaryachen HandleEventPortSettingsChanged start");
     if (event.description == "Pause thread") {
         MEDIA_LOG_D("First call HandleEventPortSettingsChanged");
         decodeFrameTask_->PauseAsync();
         handleFrameTask_->PauseAsync();
         return;
     } else if (event.description == "Allocate out buffer pool again") {
-        MEDIA_LOG_D("Second call HandleEventPortSettingsChanged");
+        MEDIA_LOG_I("kaaryachen Second call HandleEventPortSettingsChanged");
         auto portParam = Plugin::AnyCast<Plugin::HdiPortParam>(event.param);
         outBufPool_.reset();
         CreateOutBufferPool(allocator_, portParam.bufferCount, portParam.bufferSize, bufferMetaType_);
         FALSE_LOG_MSG_W(QueueAllBufferInPoolToPluginLocked() == ErrorCode::SUCCESS,
                         "Can not configure all output buffers to plugin while HandleEventPortSettingsChanged.");
     } else if (event.description == "Pause thread end") {
-        MEDIA_LOG_D("Third call HandleEventPortSettingsChanged");
+        MEDIA_LOG_I("kaaryachen Third call HandleEventPortSettingsChanged");
         decodeFrameTask_->Start();
         handleFrameTask_->Start();
     } else {
