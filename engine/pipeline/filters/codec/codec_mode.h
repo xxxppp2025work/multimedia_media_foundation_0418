@@ -17,6 +17,7 @@
 #define HISTREAMER_PIPELINE_FILTER_CODEC_MODE_H
 
 #include <iostream>
+#include "avcodec_video_decoder.h"
 #include "pipeline/core/error_code.h"
 #include "pipeline/core/filter.h"
 #include "pipeline/core/type_define.h"
@@ -34,6 +35,8 @@ enum struct FilterCodecMode : uint32_t {
     VIDEO_ASYNC_DECODER,
     VIDEO_SYNC_ENCODER,
     VIDEO_ASYNC_ENCODER,
+    VIDEO_CODEC_DECODER,
+    AUDIO_CODEC_DECODER,
 };
 class CodecMode {
 public:

@@ -19,8 +19,10 @@
 #include "pipeline/filters/codec/async_mode.h"
 #include "pipeline/filters/codec/audio_decoder/audio_decoder_filter.h"
 #include "pipeline/filters/codec/audio_encoder/audio_encoder_filter.h"
+#include "pipeline/filters/codec/audio_decoder/audio_codec_decoder_filter.h"
 #include "pipeline/filters/codec/codec_filter_base.h"
 #include "pipeline/filters/codec/video_decoder/video_decoder_filter.h"
+#include "pipeline/filters/codec/video_decoder/video_codec_decoder_filter.h"
 #include "pipeline/filters/codec/sync_mode.h"
 
 namespace OHOS {
@@ -33,11 +35,15 @@ std::shared_ptr<CodecFilterBase> CreateCodecFilter(const std::string& name, Filt
             return std::make_shared<AudioDecoderFilter>(name, std::make_shared<SyncMode>("audioDec"));
         case FilterCodecMode::AUDIO_ASYNC_DECODER:
             return std::make_shared<AudioDecoderFilter>(name, std::make_shared<AsyncMode>("audioDec"));
+        case FilterCodecMode::AUDIO_CODEC_DECODER:
+            return std::make_shared<AudioCodecDecoderFilter>(name, std::make_shared<AsyncMode>("audioDec"));
 #ifdef VIDEO_SUPPORT
         case FilterCodecMode::VIDEO_SYNC_DECODER:
             return std::make_shared<VideoDecoderFilter>(name, std::make_shared<SyncMode>("videoDec"));
         case FilterCodecMode::VIDEO_ASYNC_DECODER:
             return std::make_shared<VideoDecoderFilter>(name, std::make_shared<AsyncMode>("videoDec"));
+        case FilterCodecMode::VIDEO_CODEC_DECODER:
+            return std::make_shared<VideoCodecDecoderFilter>(name, std::make_shared<AsyncMode>("videoDec"));
 #endif
         default:
             return nullptr;

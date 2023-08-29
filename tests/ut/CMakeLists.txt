@@ -47,7 +47,7 @@ set(SRC
         ${UT_TEST_PLUGINS}
         ${3RDPARTY_SRCS}
         ../main.cpp
-        )
+        ../../engine/pipeline/filters/codec/video_decoder/video_codec_decoder_filter.cpp)
 
 add_executable(HiStreamerUtTests ${SRC})
 

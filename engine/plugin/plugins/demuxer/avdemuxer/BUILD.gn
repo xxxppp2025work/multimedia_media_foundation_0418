@@ -1,0 +1,66 @@
+# Copyright (c) 2023-2023 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+import("//foundation/multimedia/histreamer/config.gni")
+group("plugin_avdemuxer") {
+  deps = [ ":histreamer_plugin_AVDemuxer" ]
+}
+
+config("plugin_avdemuxer_config") {
+  include_dirs = [
+    "//third_party/ohos/foundation/multimedia/multimedia_av_codec/interfaces/inner_api/native",
+    "//foundation/multimedia/histreamer/engine/include",
+  ]
+}
+
+ohos_source_set("AVDemuxer") {
+  subsystem_name = "multimedia"
+  part_name = "histreamer"
+  sources = [
+    "avdemuxer_plugin.cpp",
+    "avdemuxer_track_meta.cpp",
+    "avsharedmemorybase.cpp",
+  ]
+  public_deps = [
+    "//foundation/multimedia/histreamer/engine/foundation:histreamer_foundation",
+    "//foundation/multimedia/histreamer/engine/plugin:histreamer_plugin_base",
+  ]
+  if (!hst_is_lite_sys) {
+    external_deps = [ "av_codec:av_codec_client" ]
+  }
+
+  public_configs = [
+    ":plugin_avdemuxer_config",
+    "//foundation/multimedia/histreamer:histreamer_presets",
+  ]
+}
+
+if (hst_is_lite_sys) {
+  # lite
+  print("avdemuxer plugin is not available on lite systems")
+} else {
+  # standard
+  import("//build/ohos.gni")
+  ohos_shared_library("histreamer_plugin_AVDemuxer") {
+    sanitize = {
+      cfi = true
+      cfi_cross_dso = true
+      debug = false
+      integer_overflow = true
+    }
+    deps = [ ":AVDemuxer" ]
+    relative_install_dir = "media/histreamer_plugins"
+    subsystem_name = "multimedia"
+    part_name = "histreamer"
+  }
+}

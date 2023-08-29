@@ -47,9 +47,13 @@ public:
 
     Status SetDataSource(const std::shared_ptr<DataSourceHelper> &source);
 
+    Status SetUri(const std::string &uri);
+
     Status GetMediaInfo(MediaInfoHelper &mediaInfo);
 
     Status ReadFrame(Buffer &info, int32_t timeOutMs);
+
+    Status ReadTrackFrame(uint32_t trackIndex, Buffer &info, int32_t timeOutMs);
 
 private:
     friend class PluginManager;

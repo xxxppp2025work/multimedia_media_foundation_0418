@@ -107,6 +107,17 @@ struct DemuxerPlugin : public PluginBase {
     virtual Status SetDataSource(const std::shared_ptr<DataSource>& source) = 0;
 
     /**
+     * @brief Set the uri to demuxer component.
+     *
+     * The function is valid only in the CREATED state.
+     *
+     * @param uri uri where data read from.
+     * @return  Execution status return
+     *  @retval OK: Plugin SetUri succeeded.
+     */
+    virtual Status SetUri(const std::string &uri);
+
+    /**
      * @brief Get the attributes of a media file.
      *
      * The attributes contain file and stream attributes.

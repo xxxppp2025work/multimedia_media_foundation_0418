@@ -34,6 +34,10 @@ Status Demuxer::SetDataSource(const std::shared_ptr<DataSourceHelper>& source)
     return demuxer_->SetDataSource(std::make_shared<DataSourceWrapper>(pkgVersion_, source));
 }
 
+Status Demuxer::SetUri(const std::string &uri) {
+    return demuxer_->SetUri(uri);
+}
+
 Status Demuxer::GetMediaInfo(MediaInfoHelper& mediaInfo)
 {
     MediaInfo info;

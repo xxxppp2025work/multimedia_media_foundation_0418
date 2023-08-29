@@ -93,6 +93,7 @@ file(GLOB_RECURSE COMMON_PLUGIN_SRCS
         ${TOP_DIR}/engine/plugin/plugins/codec_adapter/*.cpp
         ${TOP_DIR}/engine/plugin/plugins/demuxer/wav_demuxer/*.cpp
         ${TOP_DIR}/engine/plugin/plugins/demuxer/aac_demuxer/*.cpp
+        ${TOP_DIR}/engine/plugin/plugins/demuxer/avdemuxer/*.cpp
         ${TOP_DIR}/engine/plugin/plugins/ffmpeg_adapter/*.cpp
         ${TOP_DIR}/engine/plugin/plugins/sink/sdl/*.cpp
         ${TOP_DIR}/engine/plugin/plugins/sink/file_sink/*.cpp

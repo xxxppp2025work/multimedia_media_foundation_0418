@@ -35,6 +35,7 @@
 #include "pipeline/filters/source/media_source/media_source_filter.h"
 #ifdef VIDEO_SUPPORT
 #include "pipeline/filters/codec/video_decoder/video_decoder_filter.h"
+#include "pipeline/filters/codec/video_decoder/video_codec_decoder_filter.h"
 #include "pipeline/filters/sink/video_sink/video_sink_filter.h"
 #endif
 #include "scene/common/media_stat_stub.h"
@@ -143,8 +144,8 @@ private:
     std::shared_ptr<Pipeline::AudioDecoderFilter> audioDecoder_;
     std::shared_ptr<Pipeline::AudioSinkFilter> audioSink_;
 #ifdef VIDEO_SUPPORT
-    std::shared_ptr<Pipeline::VideoDecoderFilter> videoDecoder_;
-    std::shared_ptr<Pipeline::VideoSinkFilter> videoSink_;
+    std::shared_ptr<Pipeline::VideoCodecDecoderFilter> videoDecoder_;
+    //std::shared_ptr<Pipeline::VideoSinkFilter> videoSink_;
 #endif
     std::unordered_map<std::string, std::shared_ptr<Pipeline::AudioDecoderFilter>> audioDecoderMap_;
     std::shared_ptr<Pipeline::MediaSyncManager> syncManager_;

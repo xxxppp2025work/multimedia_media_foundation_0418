@@ -28,6 +28,7 @@ print("histreamer plugin: file_fd_source =",
 print("histreamer plugin: std_stream_source =",
       histreamer_enable_plugin_std_stream_source)
 print("histreamer plugin: http_source =", histreamer_enable_plugin_http_source)
+print("histreamer plugin: http_source =", histreamer_enable_plugin_avdemuxer)
 print("histreamer plugin: stream_source =",
       histreamer_enable_plugin_stream_source)
 print("histreamer plugin: audio_server_sink =",
@@ -117,6 +118,10 @@ group("histreamer_plugin_store") {
     deps += [ "demuxer/wav_demuxer:plugin_wav_demuxer" ]
   }
 
+  if (histreamer_enable_plugin_avdemuxer) {
+    deps += [ "demuxer/avdemuxer:plugin_avdemuxer" ]
+  }
+
   if (histreamer_enable_plugin_avs3_audio_decoder) {
     deps += [ "//foundation/multimedia/histreamer_ext/codec/avs3_audio_decoder:plugin_avs3_audio_decoder" ]
   }
@@ -180,6 +185,10 @@ action("gen_plugin_static_header") {
 
     if (histreamer_enable_plugin_http_source) {
       args += [ "HttpSource" ]
+    }
+
+    if (histreamer_enable_plugin_avdemuxer) {
+      args += [ "AVDemuxer" ]
     }
 
     if (histreamer_enable_plugin_hdi_adapter) {

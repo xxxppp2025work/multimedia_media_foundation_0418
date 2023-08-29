@@ -24,6 +24,7 @@ declare_args() {
 
   # only tested on std device
   histreamer_enable_plugin_http_source = true
+  histreamer_enable_plugin_avdemuxer = true
 
   # depends on lite audio hdi interface (small device)
   histreamer_enable_plugin_hdi_adapter = false

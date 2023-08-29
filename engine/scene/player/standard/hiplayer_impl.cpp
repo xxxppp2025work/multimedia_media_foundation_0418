@@ -26,6 +26,7 @@
 #include "foundation/utils/steady_clock.h"
 #include "media_utils.h"
 #include "pipeline/factory/filter_factory.h"
+#include "pipeline/filters/codec/video_decoder/video_codec_decoder_filter.h"
 #include "plugin/common/media_source.h"
 #include "plugin/common/plugin_time.h"
 
@@ -69,10 +70,10 @@ HiPlayerImpl::HiPlayerImpl(int32_t appUid, int32_t appPid)
     audioSink_->SetParameter(static_cast<int32_t>(Plugin::Tag::APP_PID), appPid_);
     audioSink_->SetParameter(static_cast<int32_t>(Plugin::Tag::APP_UID), appUid_);
 #ifdef VIDEO_SUPPORT
-    videoSink_ =
+    /*videoSink_ =
         FilterFactory::Instance().CreateFilterWithType<VideoSinkFilter>("builtin.player.videosink", "videoSink");
     FALSE_RETURN(videoSink_ != nullptr);
-    videoSink_->SetSyncCenter(syncManager_);
+    videoSink_->SetSyncCenter(syncManager_);*/
 #endif
 #endif
     FALSE_RETURN(audioSource_ != nullptr);
@@ -93,7 +94,7 @@ HiPlayerImpl::~HiPlayerImpl()
     callbackLooper_.Stop();
     audioSink_.reset();
 #ifdef VIDEO_SUPPORT
-    videoSink_.reset();
+    //videoSink_.reset();
 #endif
     syncManager_.reset();
 }
@@ -365,7 +366,9 @@ int32_t HiPlayerImpl::SetVideoSurface(sptr<Surface> surface)
 #ifdef VIDEO_SUPPORT
     FALSE_RETURN_V_MSG_E(surface != nullptr, TransErrorCode(ErrorCode::ERROR_INVALID_PARAMETER_VALUE),
                          "Set video surface failed, surface == nullptr");
-    return TransErrorCode(videoSink_->SetVideoSurface(surface));
+    //return TransErrorCode(videoSink_->SetVideoSurface(surface));
+    surface_ = surface;
+    return TransErrorCode(videoDecoder_->SetVideoSurface(surface));
 #else
     return TransErrorCode(ErrorCode::SUCCESS);
 #endif
@@ -386,7 +389,7 @@ int32_t HiPlayerImpl::GetVideoTrackInfo(std::vector<Format>& videoTrack)
                 uint32_t trackIndex;
                 Format videoTrackInfo {};
                 (void)videoTrackInfo.PutStringValue("codec_mime", mime);
-                (void)videoTrackInfo.PutIntValue("track_type", MediaType::MEDIA_TYPE_VID);
+                (void)videoTrackInfo.PutIntValue("track_type", MediaAVCodec::MediaType::MEDIA_TYPE_VID);
                 if (trackInfo->Get<Plugin::Tag::TRACK_ID>(trackIndex)) {
                     (void)videoTrackInfo.PutIntValue("track_index", static_cast<int32_t>(trackIndex));
                 } else {
@@ -435,7 +438,7 @@ int32_t HiPlayerImpl::GetAudioTrackInfo(std::vector<Format>& audioTrack)
                 uint32_t trackIndex;
                 Format audioTrackInfo {};
                 (void)audioTrackInfo.PutStringValue("codec_mime", mime);
-                (void)audioTrackInfo.PutIntValue("track_type", MediaType::MEDIA_TYPE_AUD);
+                (void)audioTrackInfo.PutIntValue("track_type", MediaAVCodec::MediaType::MEDIA_TYPE_AUD);
                 if (trackInfo->Get<Plugin::Tag::TRACK_ID>(trackIndex)) {
                     (void)audioTrackInfo.PutIntValue("track_index", static_cast<int32_t>(trackIndex));
                 } else {
@@ -943,8 +946,10 @@ ErrorCode HiPlayerImpl::NewVideoPortFound(Filter* filter, const Plugin::Any& par
     for (const auto& portDesc : param.ports) {
         if (portDesc.name.compare(0, 5, "video") == 0) { // 5 is length of "video"
             MEDIA_LOG_I("port name " PUBLIC_LOG_S, portDesc.name.c_str());
-            videoDecoder_ = FilterFactory::Instance().CreateFilterWithType<VideoDecoderFilter>(
-                "builtin.player.videodecoder", "videodecoder-" + portDesc.name);
+            videoDecoder_ = FilterFactory::Instance().CreateFilterWithType<VideoCodecDecoderFilter>(
+                "builtin.player.videocodecdecoder", "videodecoder-" + portDesc.name);
+            videoDecoder_->SetUri(url_);
+            videoDecoder_->SetVideoSurface(surface_);
             if (pipeline_->AddFilters({videoDecoder_.get()}) == ErrorCode::SUCCESS) {
                 // link demuxer and video decoder
                 auto fromPort = filter->GetOutPort(portDesc.name);
@@ -953,13 +958,13 @@ ErrorCode HiPlayerImpl::NewVideoPortFound(Filter* filter, const Plugin::Any& par
                 newFilters.emplace_back(videoDecoder_.get());
 
                 // link video decoder and video sink
-                if (pipeline_->AddFilters({videoSink_.get()}) == ErrorCode::SUCCESS) {
+                /*if (pipeline_->AddFilters({videoSink_.get()}) == ErrorCode::SUCCESS) {
                     fromPort = videoDecoder_->GetOutPort(PORT_NAME_DEFAULT);
                     toPort = videoSink_->GetInPort(PORT_NAME_DEFAULT);
                     FAIL_LOG(pipeline_->LinkPorts(fromPort, toPort));  // link ports
                     newFilters.push_back(videoSink_.get());
                     mediaStats_.Append(videoSink_->GetName());
-                }
+                }*/
             }
             break;
         }
@@ -1042,9 +1047,10 @@ int32_t HiPlayerImpl::SetVideoScaleType(VideoScaleType videoScaleType)
 {
     MEDIA_LOG_I("SetVideoScaleType entered.");
 #ifdef VIDEO_SUPPORT
-    auto ret = videoSink_->SetParameter(static_cast<int32_t>(Tag::VIDEO_SCALE_TYPE),
+    /*auto ret = videoSink_->SetParameter(static_cast<int32_t>(Tag::VIDEO_SCALE_TYPE),
         static_cast<Plugin::VideoScaleType>(static_cast<uint32_t>(videoScaleType)));
-    return TransErrorCode(ret);
+    return TransErrorCode(ret);*/
+    return TransErrorCode(ErrorCode::SUCCESS);
 #else
     return TransErrorCode(ErrorCode::SUCCESS);
 #endif

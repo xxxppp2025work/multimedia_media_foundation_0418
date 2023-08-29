@@ -32,7 +32,7 @@ public:
 #endif
 #ifdef SUPPORT_RECORDER
     std::unique_ptr<IRecorderEngine> CreateRecorderEngine(int32_t appUid, int32_t appPid,
-        uint32_t appTokenId, uint64_t appFullTokenId) override;
+        uint32_t appTokenId, uint64_t appFullTokenId);
 #endif
 #ifdef SUPPORT_METADATA
     std::unique_ptr<IAVMetadataHelperEngine> CreateAVMetadataHelperEngine() override;

@@ -20,6 +20,7 @@
           "histreamer_enable_plugin_file_source",
           "histreamer_enable_plugin_file_fd_source",
           "histreamer_enable_plugin_http_source",
+          "histreamer_enable_plugin_avdemuxer",
           "histreamer_enable_plugin_stream_source",
           "histreamer_enable_plugin_http_lite_source",
           "histreamer_enable_plugin_minimp3_adapter",
@@ -54,6 +55,7 @@
                 "curl"
             ],
             "components": [
+                "av_codec",
                 "hilog",
                 "hilog_lite",
                 "hitrace",
