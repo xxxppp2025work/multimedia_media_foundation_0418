@@ -51,6 +51,8 @@ public:
 
     void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) override;
 
+    void OnEvent(const Plugin::PluginEvent& event) override;
+
 private:
     uint32_t GetOutBufferPoolSize() override;
 

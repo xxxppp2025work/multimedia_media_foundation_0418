@@ -52,6 +52,10 @@ public:
 
     virtual void FlushEnd() = 0;
 
+    virtual void OnEvent(const Plugin::PluginEvent& event) = 0;
+
+    virtual void OnInputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) = 0;
+
     virtual void OnOutputBufferDone(const std::shared_ptr<Plugin::Buffer>& output) = 0;
 
     virtual ErrorCode Prepare();
@@ -63,6 +67,10 @@ public:
     void CreateOutBufferPool(std::shared_ptr<Allocator>& outAllocator,
                              uint32_t bufferCnt, uint32_t bufferSize, Plugin::BufferMetaType bufferMetaType);
 
+    void SetAllocator(std::shared_ptr<Allocator>& outAllocator);
+
+    void SetBufferMetaType(Plugin::BufferMetaType bufferMetaType);
+
 protected:
     uint32_t GetInBufferPoolSize() const;
     uint32_t GetOutBufferPoolSize() const;
@@ -71,6 +79,8 @@ protected:
     std::vector<POutPort> outPorts_ {};
     std::shared_ptr<BufferPool<AVBuffer>> outBufPool_ {nullptr};
     std::string codecName_ {};
+    std::shared_ptr<Allocator> allocator_ {nullptr};
+    Plugin::BufferMetaType bufferMetaType_ = {};
 
 private:
     uint32_t inBufPoolSize_ {0};
