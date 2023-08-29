@@ -14,7 +14,7 @@
  */
 
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
-
+#define DUMP_RAW_DATA
 #define HST_LOG_TAG "SurfaceSinkPlugin"
 
 #include "surface_sink_plugin.h"
@@ -122,7 +122,8 @@ Status SurfaceSinkPlugin::Init()
         surfaceCond_.Wait(lock, [this] { return surface_ != nullptr; });
     }
 #ifdef DUMP_RAW_DATA
-    dumpFd_ = std::fopen("./vsink_out.dat", "wb");
+    MEDIA_LOG_D("TEST-Init dumpFd_");
+    dumpFd_ = std::fopen("/data/local/tmp/vsink_out.yuv", "ab+");
 #endif
     MEDIA_LOG_D("get surface success");
     return Status::OK;
@@ -314,6 +315,7 @@ Status SurfaceSinkPlugin::UpdateSurfaceMemory(std::shared_ptr<SurfaceMemory>& su
     FALSE_RETURN_V_MSG_E(surfaceBuffer != nullptr, Status::ERROR_NULL_POINTER, "surfaceBuffer is NULL");
 #ifdef DUMP_RAW_DATA
     if (dumpFd_ && surfaceBuffer->GetVirAddr()) {
+        MEDIA_LOG_D("TEST-start write data.");
         std::fwrite(reinterpret_cast<const char*>(surfaceBuffer->GetVirAddr()),
                     surfaceBuffer->GetSize(), 1, dumpFd_);
     }

@@ -32,6 +32,8 @@ namespace Plugin {
 namespace CodecAdapter {
 class HdiCodecAdapter : public CodecPlugin {
 public:
+    friend class CodecCmdExecutor;
+
     HdiCodecAdapter(std::string componentName, std::string pluginMime);
     ~HdiCodecAdapter() override;
     Status Init() override;
@@ -56,7 +58,6 @@ private:
     void HandleFrame();
     bool isFirstCall_ = true;
     bool FillAllTheOutBuffer();
-
 private:
     void NotifyInputBufferDone(const std::shared_ptr<Buffer>& input);
     void NotifyOutputBufferDone(const std::shared_ptr<Buffer>& output);
@@ -102,6 +103,7 @@ private:
 
     std::shared_ptr<ShareAllocator> shaAlloc_ {nullptr};
     std::atomic<bool> isFlushing_ {false};
+    std::atomic<bool> isPortSettingChange_ {false};
     uint32_t inPortIndex_{};
     uint32_t outPortIndex_{};
     CompVerInfo verInfo_ {};
@@ -116,6 +118,10 @@ private:
     std::shared_ptr<CodecCmdExecutor> codecCmdExecutor_{};
     OMX_STATETYPE curState_ {OMX_StateInvalid};
     OMX_STATETYPE targetState_ {OMX_StateInvalid};
+
+#ifdef DUMP_RAW_DATA
+    std::FILE* dumpFd_;
+#endif
 };
 } // namespace CodecAdapter
 } // namespace Plugin
