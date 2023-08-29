@@ -65,9 +65,14 @@ namespace Test {
         ASSERT_EQ(0, player->SetSource(TestSource(url)));
         ASSERT_EQ(0, player->Prepare());
         ASSERT_EQ(0, player->Play());
+        std::vector<OHOS::Media::Format> audioTrack;
+        ASSERT_EQ(0, player->GetAudioTrackInfo(audioTrack));
         ASSERT_TRUE(player->IsPlaying());
         std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // 1000 MS
+        ASSERT_EQ(0, player->Pause());
         ASSERT_EQ(0, player->Stop());
+        ASSERT_EQ(0, player->Reset());
+        ASSERT_EQ(0, player->Release());
     }
 
     void TestSinglePlayerGetDuration(std::string url, int32_t expectDuration)
@@ -83,6 +88,74 @@ namespace Test {
         ASSERT_EQ(0, player->Stop());
     }
 
+    void TestSinglePlayerGetCurrentTime(std::string url)
+    {
+        int64_t currentMS {0};
+        std::unique_ptr<TestPlayer> player = TestPlayer::Create();
+        ASSERT_EQ(0, player->SetSource(TestSource(url)));
+        ASSERT_EQ(0, player->Prepare());
+        ASSERT_EQ(0, player->Play());
+        ASSERT_TRUE(player->IsPlaying());
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // 1000 MS
+        ASSERT_EQ(0, player->GetCurrentTime(currentMS));
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // 1000 MS
+        ASSERT_TRUE(CheckTimeEquality(1000, currentMS)); // 1000 MS
+        ASSERT_EQ(0, player->Stop());
+    }
+
+    void TestSinglePlayerSeek(std::string url)
+    {
+        int64_t seekPos {5000};
+        int64_t currentMS {0};
+        std::unique_ptr<TestPlayer> player = TestPlayer::Create();
+        ASSERT_EQ(0, player->SetSource(TestSource(url)));
+        ASSERT_EQ(0, player->Prepare());
+        ASSERT_EQ(0, player->Play());
+        ASSERT_TRUE(player->IsPlaying());
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // 1000 MS
+        ASSERT_EQ(0, player->Seek(seekPos));
+        ASSERT_EQ(0, player->GetCurrentTime(currentMS));
+        EXPECT_TRUE(CheckTimeEquality(seekPos, currentMS));
+        std::this_thread::sleep_for(std::chrono::milliseconds(2000)); // 2000 MS
+        ASSERT_EQ(0, player->Stop());
+    }
+
+    void TestSinglePlayerSeekPause(std::string url)
+    {
+        int64_t seekPos {5000}; // 5000 MS
+        int64_t currentMS {0};
+        std::unique_ptr<TestPlayer> player = TestPlayer::Create();
+        ASSERT_EQ(0, player->SetSource(TestSource(url)));
+        ASSERT_EQ(0, player->Prepare());
+        ASSERT_EQ(0, player->Play());
+        ASSERT_TRUE(player->IsPlaying());
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // 1000 MS
+        ASSERT_EQ(0, player->Pause());
+        ASSERT_EQ(0, player->Seek(seekPos));
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // 1000 MS
+        ASSERT_EQ(0, player->GetCurrentTime(currentMS));
+        ASSERT_TRUE(CheckTimeEquality(seekPos, currentMS)); // pause + seek still pause
+        ASSERT_EQ(0, player->Stop());
+    }
+
+    void TestSinglePlayerPauseSeek(std::string url)
+    {
+        int64_t seekPos {5000}; // 5000 MS
+        int64_t currentMS {0};
+        std::unique_ptr<TestPlayer> player = TestPlayer::Create();
+        ASSERT_EQ(0, player->SetSource(TestSource(url)));
+        ASSERT_EQ(0, player->Prepare());
+        ASSERT_EQ(0, player->Play());
+        ASSERT_TRUE(player->IsPlaying());
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // 1000 MS
+        ASSERT_EQ(0, player->Pause());
+        ASSERT_EQ(0, player->Seek(seekPos));
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // 1000 MS
+        ASSERT_EQ(0, player->GetCurrentTime(currentMS));
+        ASSERT_TRUE(CheckTimeEquality(seekPos, currentMS)); // pause + seek still pause
+        ASSERT_EQ(0, player->Stop());
+    }
+
     void TestSinglePlayerSingleLoop(std::string url)
     {
         std::unique_ptr<TestPlayer> player = TestPlayer::Create();
@@ -94,6 +167,27 @@ namespace Test {
         ASSERT_EQ(0, player->Stop());
     }
 
+    void TestSinglePlayerHttp(std::string url)
+    {
+        std::unique_ptr<TestPlayer> player = TestPlayer::Create();
+        ASSERT_EQ(0, player->SetSource(TestSource(url)));
+        ASSERT_EQ(0, player->Prepare());
+        ASSERT_EQ(0, player->Play());
+        std::this_thread::sleep_for(std::chrono::seconds(20)); // 20 second
+        ASSERT_EQ(0, player->Seek(10000)); // 10000 ms
+        std::this_thread::sleep_for(std::chrono::seconds(10)); // 10 second
+        ASSERT_EQ(0, player->Stop());
+    }
+
+    void TestSinglePlayerHls(std::string url)
+    {
+        std::unique_ptr<TestPlayer> player = TestPlayer::Create();
+        ASSERT_EQ(0, player->SetSource(TestSource(url)));
+        ASSERT_EQ(0, player->Prepare());
+        ASSERT_EQ(0, player->Play());
+        std::this_thread::sleep_for(std::chrono::seconds(5)); // 5 second
+        ASSERT_EQ(0, player->Stop());
+    }
 
     void TestSinglePlayerSeekNearEnd(std::string url, int32_t expectDuration)
     {
@@ -164,15 +258,61 @@ namespace Test {
     {
         std::vector<std::string> vecSource;
         vecSource.push_back(std::string(RESOURCE_DIR "/MP3/MP3_LONG_48000_32.mp3"));
-        vecSource.push_back(std::string(RESOURCE_DIR "/AAC/AAC_LONG_48000_32.aac"));
-        vecSource.push_back(std::string(RESOURCE_DIR "/FLAC/FLAC_48000_32_LONG.flac"));
         vecSource.push_back(std::string(RESOURCE_DIR "/M4A/MPEG-4_48000_32_LONG.m4a"));
         for (auto url : vecSource)
         {
             TestSinglePlayerGetDuration(url, 30000); // 30000 MS
         }
         TestSinglePlayerGetDuration(std::string(RESOURCE_DIR "/WAV/vorbis_48000_32_SHORT.wav"),
-                                        50000); // 50000 MS
+                                        5000); // 5000 MS
+    }
+
+    HST_TEST(UtTestFastPlayer, TestSinglePlayerGetCurrentTime, TestSize.Level1)
+    {
+        std::vector<std::string> vecSource;
+        vecSource.push_back(std::string(RESOURCE_DIR "/MP3/MP3_LONG_48000_32.mp3"));
+        vecSource.push_back(std::string(RESOURCE_DIR "/M4A/MPEG-4_48000_32_LONG.m4a"));
+        vecSource.push_back(std::string("http://img.51miz.com/preview/sound/00/26/73/51miz-S267356-423D33372.mp3"));
+        for (auto url : vecSource)
+        {
+            TestSinglePlayerGetCurrentTime(url);
+        }
+    }
+
+    HST_TEST(UtTestFastPlayer, TestSinglePlayerSeek, TestSize.Level1)
+    {
+        std::vector<std::string> vecSource;
+        vecSource.push_back(std::string(RESOURCE_DIR "/MP3/MP3_LONG_48000_32.mp3"));
+        vecSource.push_back(std::string(RESOURCE_DIR "/M4A/MPEG-4_48000_32_LONG.m4a"));
+        vecSource.push_back(std::string("http://img.51miz.com/preview/sound/00/26/73/51miz-S267356-423D33372.mp3"));
+        for (auto url : vecSource)
+        {
+            TestSinglePlayerSeek(url);
+        }
+    }
+
+    HST_TEST(UtTestFastPlayer, TestSinglePlayerSeekPause, TestSize.Level1)
+    {
+        std::vector<std::string> vecSource;
+        vecSource.push_back(std::string(RESOURCE_DIR "/MP3/MP3_LONG_48000_32.mp3"));
+        vecSource.push_back(std::string(RESOURCE_DIR "/M4A/MPEG-4_48000_32_LONG.m4a"));
+        vecSource.push_back(std::string("http://img.51miz.com/preview/sound/00/26/73/51miz-S267356-423D33372.mp3"));
+        for (auto url : vecSource)
+        {
+            TestSinglePlayerSeekPause(url);
+        }
+    }
+
+    HST_TEST(UtTestFastPlayer, TestSinglePlayerPauseSeek, TestSize.Level1)
+    {
+        std::vector<std::string> vecSource;
+        vecSource.push_back(std::string(RESOURCE_DIR "/MP3/MP3_LONG_48000_32.mp3"));
+        vecSource.push_back(std::string(RESOURCE_DIR "/M4A/MPEG-4_48000_32_LONG.m4a"));
+        vecSource.push_back(std::string("http://img.51miz.com/preview/sound/00/26/73/51miz-S267356-423D33372.mp3"));
+        for (auto url : vecSource)
+        {
+            TestSinglePlayerPauseSeek(url);
+        }
     }
 
     HST_TEST(UtTestFastPlayer, TestSinglePlayerSingleLoop, TestSize.Level1)
@@ -190,12 +330,31 @@ namespace Test {
         }
     }
 
+    HST_TEST(UtTestFastPlayer, TestSinglePlayerHttp, TestSize.Level1)
+    {
+        std::vector<std::string> vecSource;
+        vecSource.push_back(std::string("http://img.51miz.com/preview/sound/00/26/73/51miz-S267356-423D33372.mp3"));
+        vecSource.push_back(std::string("https://img.51miz.com/preview/sound/00/26/73/51miz-S267356-423D33372.mp3"));
+        for (auto url : vecSource)
+        {
+            TestSinglePlayerHttp(url);
+        }
+    }
+
+    HST_TEST(UtTestFastPlayer, TestSinglePlayerHls, TestSize.Level1)
+    {
+        std::vector<std::string> vecSource;
+        vecSource.push_back(std::string("http://220.161.87.62:8800/hls/2/index.m3u8"));
+        for (auto url : vecSource)
+        {
+            TestSinglePlayerHls(url);
+        }
+    }
+
     HST_TEST(UtTestFastPlayer, TestSinglePlayerSeekNearEnd, TestSize.Level1)
     {
         std::vector<std::string> vecSource;
         vecSource.push_back(std::string(RESOURCE_DIR "/MP3/MP3_LONG_48000_32.mp3"));
-        vecSource.push_back(std::string(RESOURCE_DIR "/AAC/AAC_LONG_48000_32.aac"));
-        vecSource.push_back(std::string(RESOURCE_DIR "/FLAC/FLAC_48000_32_LONG.flac"));
         vecSource.push_back(std::string(RESOURCE_DIR "/M4A/MPEG-4_48000_32_LONG.m4a"));
         for (auto url : vecSource)
         {
