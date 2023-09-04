@@ -90,6 +90,7 @@ int32_t HiRecorderImpl::SetAudioSource(AudioSourceType source, int32_t& sourceId
         audioCount_++;
         audioSourceId_ = tempSourceId;
         sourceId = static_cast<int32_t>(audioSourceId_);
+        OnStateChanged(StateId::RECORDING_SETTING);
     }
     PROFILE_END("SetAudioSource end.");
     return TransErrorCode(ret);
@@ -111,6 +112,7 @@ int32_t HiRecorderImpl::SetVideoSource(VideoSourceType source, int32_t& sourceId
         videoCount_++;
         videoSourceId_ = tempSourceId;
         sourceId = videoSourceId_;
+        OnStateChanged(StateId::RECORDING_SETTING);
     }
     PROFILE_END("SetVideoSource end.");
     return TransErrorCode(ret);
@@ -143,6 +145,8 @@ int32_t HiRecorderImpl::SetOutputFormat(OutputFormatType format)
     auto ret = DoSetOutputFormat(outputFormatType_);
     if (ret != ErrorCode::SUCCESS) {
         MEDIA_LOG_E("SetOutputFormat failed with error " PUBLIC_LOG_S, GetErrorName(ret));
+    } else {
+        OnStateChanged(StateId::RECORDING_SETTING);
     }
     return TransErrorCode(ret);
 }
@@ -167,6 +171,8 @@ int32_t HiRecorderImpl::Configure(int32_t sourceId, const RecorderParam& recPara
     auto ret = DoConfigure(hstRecParam);
     if (ret != ErrorCode::SUCCESS) {
         MEDIA_LOG_E("Configure failed with error " PUBLIC_LOG_S, GetErrorName(ret));
+    } else {
+        OnStateChanged(StateId::RECORDING_SETTING);
     }
     return TransErrorCode(ret);
 }
@@ -207,7 +213,9 @@ int32_t HiRecorderImpl::Start()
     } else {
         ret = DoStart();
     }
-    OnStateChanged(StateId::RECORDING);
+    if (ret == ErrorCode::SUCCESS) {
+        OnStateChanged(StateId::RECORDING);
+    }
     PROFILE_END("Start ret = " PUBLIC_LOG_D32, TransErrorCode(ret));
     return TransErrorCode(ret);
 }
@@ -218,7 +226,9 @@ int32_t HiRecorderImpl::Pause()
     MEDIA_LOG_I("Pause enter");
     PROFILE_BEGIN();
     auto ret = TransErrorCode(DoPause());
-    OnStateChanged(StateId::PAUSE);
+    if (ret == TransErrorCode(ErrorCode::SUCCESS)) {
+        OnStateChanged(StateId::PAUSE);   
+    }
     PROFILE_END("Pause ret = " PUBLIC_LOG_D32, ret);
     return ret;
 }
@@ -229,7 +239,9 @@ int32_t HiRecorderImpl::Resume()
     MEDIA_LOG_I("Resume enter");
     PROFILE_BEGIN();
     auto ret = TransErrorCode(DoResume());
-    OnStateChanged(StateId::RECORDING);
+    if (ret == TransErrorCode(ErrorCode::SUCCESS)) {
+        OnStateChanged(StateId::RECORDING);
+    }
     PROFILE_END("Resume ret = " PUBLIC_LOG_D32, ret);
     return ret;
 }
@@ -240,8 +252,15 @@ int32_t HiRecorderImpl::Stop(bool isDrainAll)
     MEDIA_LOG_I("Stop enter");
     PROFILE_BEGIN();
     MEDIA_LOG_D("Stop start, isDrainAll: " PUBLIC_LOG_U32, static_cast<uint32_t>(isDrainAll));
+    if (curPipelineState_ == StateId::INIT || curPipelineState_ == StateId::READY) {
+        return TransErrorCode(ErrorCode::ERROR_INVALID_OPERATION);
+    }
     outputFormatType_ = OutputFormatType::FORMAT_BUTT;
     auto ret = TransErrorCode(DoStop(isDrainAll));
+    if (ret == TransErrorCode(ErrorCode::SUCCESS) &&
+        (curPipelineState_ == StateId::RECORDING_SETTING || curPipelineState_ == StateId::PAUSE)) {
+        OnStateChanged(StateId::INIT);
+    }
     PROFILE_END("Stop ret = " PUBLIC_LOG_D32, ret);
     SYNC_TRACE_END();
     FALSE_RETURN_V_MSG_E(ret == ERR_OK, ret, "send STOP event to fsm fail");
@@ -262,6 +281,9 @@ int32_t HiRecorderImpl::Reset()
         Stop(false); // avoid start then reset the file is not be saved
     }
     auto ret = TransErrorCode(DoReset());
+    if (ret == TransErrorCode(ErrorCode::SUCCESS)) {
+        OnStateChanged(StateId::INIT);   
+    }
     PROFILE_END("Resume ret = " PUBLIC_LOG_D32, ret);
     return ret;
 }
