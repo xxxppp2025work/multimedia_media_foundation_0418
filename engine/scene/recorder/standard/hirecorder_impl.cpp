@@ -227,7 +227,7 @@ int32_t HiRecorderImpl::Pause()
     PROFILE_BEGIN();
     auto ret = TransErrorCode(DoPause());
     if (ret == TransErrorCode(ErrorCode::SUCCESS)) {
-        OnStateChanged(StateId::PAUSE);   
+        OnStateChanged(StateId::PAUSE);
     }
     PROFILE_END("Pause ret = " PUBLIC_LOG_D32, ret);
     return ret;
@@ -282,7 +282,7 @@ int32_t HiRecorderImpl::Reset()
     }
     auto ret = TransErrorCode(DoReset());
     if (ret == TransErrorCode(ErrorCode::SUCCESS)) {
-        OnStateChanged(StateId::INIT);   
+        OnStateChanged(StateId::INIT);
     }
     PROFILE_END("Resume ret = " PUBLIC_LOG_D32, ret);
     return ret;
