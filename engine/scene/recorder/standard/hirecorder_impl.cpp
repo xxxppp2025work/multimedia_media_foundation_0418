@@ -35,7 +35,7 @@ using namespace Pipeline;
 
 HiRecorderImpl::HiRecorderImpl(int32_t appUid, int32_t appPid, uint32_t appTokenId, uint64_t appFullTokenId)
     : appUid_(appUid), appPid_(appPid), appTokenId_(appTokenId), appFullTokenId_(appFullTokenId),
-      fsm_(*this), curFsmState_(StateId::INIT)
+    curPipelineState_(StateId::INIT)
 {
     SYNC_TRACER();
     MEDIA_LOG_I("hiRecorderImpl ctor");
@@ -51,8 +51,6 @@ HiRecorderImpl::HiRecorderImpl(int32_t appUid, int32_t appPid, uint32_t appToken
 
 HiRecorderImpl::~HiRecorderImpl()
 {
-    fsm_.SendEvent(Intent::RESET);
-    fsm_.Stop();
     MEDIA_LOG_D("dtor called.");
 }
 
@@ -69,8 +67,6 @@ ErrorCode HiRecorderImpl::Init()
     }
     FALSE_LOG(ret == ErrorCode::SUCCESS);
     if (ret == ErrorCode::SUCCESS) {
-        fsm_.SetStateCallback(this);
-        fsm_.Start();
         initialized_ = true;
     } else {
         pipeline_->RemoveFilterChain(muxer_.get());
@@ -144,7 +140,7 @@ int32_t HiRecorderImpl::SetOutputFormat(OutputFormatType format)
     FALSE_RETURN_V((audioCount_ + videoCount_) > static_cast<uint32_t>(0),
                    TransErrorCode(ErrorCode::ERROR_INVALID_OPERATION));
     outputFormatType_ = format;
-    auto ret = fsm_.SendEvent(Intent::SET_OUTPUT_FORMAT, outputFormatType_);
+    auto ret = DoSetOutputFormat(outputFormatType_);
     if (ret != ErrorCode::SUCCESS) {
         MEDIA_LOG_E("SetOutputFormat failed with error " PUBLIC_LOG_S, GetErrorName(ret));
     }
@@ -166,9 +162,9 @@ int32_t HiRecorderImpl::Configure(int32_t sourceId, const RecorderParam& recPara
                    TransErrorCode(ErrorCode::ERROR_INVALID_OPERATION));
     FALSE_RETURN_V(CheckParamType(sourceId, recParam), TransErrorCode(ErrorCode::ERROR_INVALID_PARAMETER_VALUE));
     HstRecParam hstRecParam;
-    auto castRet  = CastRecorderParam(sourceId, recParam, hstRecParam);
+    auto castRet = CastRecorderParam(sourceId, recParam, hstRecParam);
     FALSE_RETURN_V(castRet, TransErrorCode(ErrorCode::ERROR_INVALID_PARAMETER_VALUE));
-    auto ret = fsm_.SendEvent(Intent::CONFIGURE, hstRecParam);
+    auto ret = DoConfigure(hstRecParam);
     if (ret != ErrorCode::SUCCESS) {
         MEDIA_LOG_E("Configure failed with error " PUBLIC_LOG_S, GetErrorName(ret));
     }
@@ -178,9 +174,8 @@ int32_t HiRecorderImpl::Configure(int32_t sourceId, const RecorderParam& recPara
 int32_t HiRecorderImpl::Prepare()
 {
     SYNC_TRACER();
-    MEDIA_LOG_D("Prepare entered, current fsm state: " PUBLIC_LOG_S ".", fsm_.GetCurrentState().c_str());
     PROFILE_BEGIN();
-    auto ret = fsm_.SendEvent(Intent::PREPARE);
+    auto ret = DoPrepare();
     if (ret != ErrorCode::SUCCESS) {
         PROFILE_END("Prepare failed,");
         MEDIA_LOG_E("Prepare failed with error " PUBLIC_LOG_S, GetErrorName(ret));
@@ -189,12 +184,11 @@ int32_t HiRecorderImpl::Prepare()
         PROFILE_END("Prepare successfully,");
     }
     OSAL::ScopedLock lock(stateMutex_);
-    if (curFsmState_ == StateId::RECORDING_SETTING) { // Wait state change to ready
-        cond_.Wait(lock, [this] { return curFsmState_ != StateId::RECORDING_SETTING; });
+    if (curPipelineState_ == StateId::RECORDING_SETTING) { // Wait state change to ready
+        cond_.Wait(lock, [this] { return curPipelineState_ != StateId::RECORDING_SETTING; });
     }
-    MEDIA_LOG_D("Prepare finished, current fsm state: " PUBLIC_LOG "s.", fsm_.GetCurrentState().c_str());
-    PROFILE_END("Prepare finished, current fsm state: " PUBLIC_LOG "s.", fsm_.GetCurrentState().c_str());
-    if (curFsmState_ == StateId::READY) {
+    PROFILE_END("Prepare finished");
+    if (curPipelineState_ == StateId::READY) {
         ret = ErrorCode::SUCCESS;
     } else {
         ret = ErrorCode::ERROR_UNKNOWN;
@@ -208,11 +202,12 @@ int32_t HiRecorderImpl::Start()
     MEDIA_LOG_I("Start enter");
     PROFILE_BEGIN();
     ErrorCode ret;
-    if (curFsmState_ == StateId::PAUSE) {
-        ret = fsm_.SendEvent(Intent::RESUME);
+    if (curPipelineState_ == StateId::PAUSE) {
+        ret = DoResume();
     } else {
-        ret = fsm_.SendEvent(Intent::START);
+        ret = DoStart();
     }
+    OnStateChanged(StateId::RECORDING);
     PROFILE_END("Start ret = " PUBLIC_LOG_D32, TransErrorCode(ret));
     return TransErrorCode(ret);
 }
@@ -222,7 +217,8 @@ int32_t HiRecorderImpl::Pause()
     SYNC_TRACER();
     MEDIA_LOG_I("Pause enter");
     PROFILE_BEGIN();
-    auto ret = TransErrorCode(fsm_.SendEvent(Intent::PAUSE));
+    auto ret = TransErrorCode(DoPause());
+    OnStateChanged(StateId::PAUSE);
     PROFILE_END("Pause ret = " PUBLIC_LOG_D32, ret);
     return ret;
 }
@@ -232,7 +228,8 @@ int32_t HiRecorderImpl::Resume()
     SYNC_TRACER();
     MEDIA_LOG_I("Resume enter");
     PROFILE_BEGIN();
-    auto ret = TransErrorCode(fsm_.SendEvent(Intent::RESUME));
+    auto ret = TransErrorCode(DoResume());
+    OnStateChanged(StateId::RECORDING);
     PROFILE_END("Resume ret = " PUBLIC_LOG_D32, ret);
     return ret;
 }
@@ -244,15 +241,15 @@ int32_t HiRecorderImpl::Stop(bool isDrainAll)
     PROFILE_BEGIN();
     MEDIA_LOG_D("Stop start, isDrainAll: " PUBLIC_LOG_U32, static_cast<uint32_t>(isDrainAll));
     outputFormatType_ = OutputFormatType::FORMAT_BUTT;
-    auto ret = TransErrorCode(fsm_.SendEvent(Intent::STOP, isDrainAll));
+    auto ret = TransErrorCode(DoStop(isDrainAll));
     PROFILE_END("Stop ret = " PUBLIC_LOG_D32, ret);
     SYNC_TRACE_END();
     FALSE_RETURN_V_MSG_E(ret == ERR_OK, ret, "send STOP event to fsm fail");
     OSAL::ScopedLock lock(stateMutex_);
     cond_.WaitFor(lock, 3000, [this] { // 3000: time out
-        return curFsmState_ == StateId::ERROR || curFsmState_ == StateId::INIT;
+        return curPipelineState_ == StateId::ERROR || curPipelineState_ == StateId::INIT;
     });
-    FALSE_RETURN_V_MSG_E(curFsmState_ == StateId::INIT, ERR_UNKNOWN_REASON, "stop fail");
+    FALSE_RETURN_V_MSG_E(curPipelineState_ == StateId::INIT, ERR_UNKNOWN_REASON, "stop fail");
     return ERR_OK;
 }
 
@@ -261,10 +258,10 @@ int32_t HiRecorderImpl::Reset()
     SYNC_TRACER();
     MEDIA_LOG_I("Reset enter");
     PROFILE_BEGIN();
-    if (curFsmState_ == StateId::RECORDING) {
+    if (curPipelineState_ == StateId::RECORDING) {
         Stop(false); // avoid start then reset the file is not be saved
     }
-    auto ret = TransErrorCode(fsm_.SendEvent(Intent::RESET));
+    auto ret = TransErrorCode(DoReset());
     PROFILE_END("Resume ret = " PUBLIC_LOG_D32, ret);
     return ret;
 }
@@ -279,7 +276,7 @@ void HiRecorderImpl::OnEvent(const Event& event)
     MEDIA_LOG_D("[HiStreamer] OnEvent (" PUBLIC_LOG_D32 ")", event.type);
     switch (event.type) {
         case EventType::EVENT_ERROR: {
-            fsm_.SendEventAsync(Intent::NOTIFY_ERROR, event.param);
+            OnStateChanged(StateId::ERROR);
             auto ptr = obs_.lock();
             if (ptr != nullptr) {
                 ptr->OnError(IRecorderEngineObs::ErrorType::ERROR_INTERNAL,
@@ -288,13 +285,14 @@ void HiRecorderImpl::OnEvent(const Event& event)
             break;
         }
         case EventType::EVENT_READY: {
-            fsm_.SendEventAsync(Intent::NOTIFY_READY);
+            OnStateChanged(StateId::READY);
             break;
         }
         case EventType::EVENT_COMPLETE:
             mediaStatStub_.ReceiveEvent(event);
             if (mediaStatStub_.IsEventCompleteAllReceived()) {
-                fsm_.SendEventAsync(Intent::NOTIFY_COMPLETE);
+                DoOnComplete();
+                OnStateChanged(StateId::INIT);
             }
             break;
         default:
@@ -304,10 +302,10 @@ void HiRecorderImpl::OnEvent(const Event& event)
 
 void HiRecorderImpl::OnStateChanged(StateId state)
 {
-    MEDIA_LOG_I("OnStateChanged from " PUBLIC_LOG_D32 " to " PUBLIC_LOG_D32, curFsmState_.load(), state);
+    MEDIA_LOG_I("OnStateChanged from " PUBLIC_LOG_D32 " to " PUBLIC_LOG_D32, curPipelineState_.load(), state);
     {
         OSAL::ScopedLock lock(stateMutex_);
-        curFsmState_ = state;
+        curPipelineState_ = state;
         cond_.NotifyOne();
     }
     auto ptr = obs_.lock();
@@ -410,7 +408,7 @@ ErrorCode HiRecorderImpl::DoStart()
 
 ErrorCode HiRecorderImpl::DoPause()
 {
-    return curFsmState_ == StateId::READY ? ErrorCode::SUCCESS: pipeline_->Pause();
+    return curPipelineState_ == StateId::READY ? ErrorCode::SUCCESS: pipeline_->Pause();
 }
 
 ErrorCode HiRecorderImpl::DoResume()
@@ -480,8 +478,7 @@ ErrorCode HiRecorderImpl::SetAudioSourceInternal(AudioSourceType source, int32_t
     audioCapture_->SetParameter(static_cast<int32_t>(Plugin::Tag::APP_FULL_TOKEN_ID), appFullTokenId_);
     audioCapture_->SetParameter(static_cast<int32_t>(Plugin::Tag::APP_UID), appUid_);
     audioCapture_->SetParameter(static_cast<int32_t>(Plugin::Tag::APP_PID), appPid_);
-    return fsm_.SendEvent(Intent::SET_AUDIO_SOURCE,
-                          std::pair<int32_t, Plugin::SrcInputType>(sourceId, TransAudioInputType(source)));
+    return DoSetAudioSource(std::pair<int32_t, Plugin::SrcInputType>(sourceId, TransAudioInputType(source)));
 }
 
 ErrorCode HiRecorderImpl::SetVideoSourceInternal(VideoSourceType source, int32_t sourceId)
@@ -503,8 +500,7 @@ ErrorCode HiRecorderImpl::SetVideoSourceInternal(VideoSourceType source, int32_t
     ret = pipeline_->LinkPorts(videoEncoder_->GetOutPort(PORT_NAME_DEFAULT), muxerInPort);
     FALSE_RETURN_V_MSG_E(ret == ErrorCode::SUCCESS, ret, "LinkPorts videoEncoderOutPort and muxerInPort fail");
     MEDIA_LOG_E("SendEvent: SET_VIDEO_SOURCE");
-    return fsm_.SendEvent(Intent::SET_VIDEO_SOURCE,
-                          std::pair<int32_t, Plugin::SrcInputType>(sourceId, TransVideoInputType(source)));
+    return DoSetVideoSource(std::pair<int32_t, Plugin::SrcInputType>(sourceId, TransVideoInputType(source)));
 #else
     return ErrorCode::ERROR_UNIMPLEMENTED;
 #endif
