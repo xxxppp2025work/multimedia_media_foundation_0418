@@ -19,7 +19,6 @@
 #include "codec_port.h"
 #include "codec_utils.h"
 #include "foundation/log.h"
-#include "hdf_base.h"
 #include "plugin/common/plugin_buffer.h"
 
 namespace {
@@ -31,7 +30,7 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace CodecAdapter {
-CodecPort::CodecPort(CodecComponentType* component, uint32_t portIndex, const CompVerInfo& verInfo)
+CodecPort::CodecPort(sptr<ICodecComponent>& component, uint32_t portIndex, const CompVerInfo& verInfo)
     : codecComp_(component), verInfo_(verInfo)
 {
     InitOmxParam(portDef_, verInfo_);
@@ -63,6 +62,7 @@ Status CodecPort::Config(Meta& meta)
     portDef_.format.video.nFrameWidth = AlignUp(width, HDI_VIDEO_WIDTH_ALIGNMENT);
     portDef_.format.video.nStride = static_cast<int32_t>(AlignUp(width, HDI_VIDEO_ALIGNMENT));
     portDef_.format.video.xFramerate = frameRate << HDI_FRAME_RATE_MOVE;
+    MEDIA_LOG_D("vdecFormat: " PUBLIC_LOG_U32, static_cast<uint32_t>(vdecFormat));
     MEDIA_LOG_D("frame_rate: " PUBLIC_LOG_U32, portDef_.format.video.xFramerate);
     portDef_.format.video.nBitrate = static_cast<uint32_t>(bitRate);
     ret = HdiSetParameter(codecComp_, OMX_IndexParamPortDefinition, portDef_);

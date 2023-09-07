@@ -19,13 +19,12 @@
 #define HISTREAMER_PLUGIN_CODEC_BUFFER_POOL_H
 
 #include "codec_buffer.h"
-#include "codec_component_if.h"
-#include "codec_component_type.h"
 #include "foundation/osal/thread/mutex.h"
 #include "foundation/utils/blocking_queue.h"
 #include "plugin/common/plugin_types.h"
 #include "plugin/common/share_allocator.h"
 #include "plugin/common/share_memory.h"
+#include "v1_0/icodec_component.h"
 
 namespace OHOS {
 namespace Media {
@@ -33,7 +32,7 @@ namespace Plugin {
 namespace CodecAdapter {
 class CodecBufferPool {
 public:
-    CodecBufferPool(CodecComponentType* compType, CompVerInfo& verInfo, uint32_t portIndex, uint32_t bufferCnt);
+    CodecBufferPool(sptr<ICodecComponent>& compType, CompVerInfo& verInfo, uint32_t portIndex, uint32_t bufferCnt);
 
     ~CodecBufferPool() = default;
 
@@ -60,7 +59,7 @@ private:
 
 private:
     OSAL::Mutex mutex_;
-    CodecComponentType* codecComp_ {nullptr};
+    sptr<ICodecComponent> codecComp_{nullptr};
     CompVerInfo verInfo_;
 
     uint32_t portIndex_;

@@ -21,7 +21,8 @@
 #include "display_type.h"
 #include "foundation/log.h"
 #include "hdf_base.h"
-#include "OMX_Core.h"
+#include "codec_omx_ext.h"
+#include "v1_0/codec_types.h"
 
 namespace OHOS {
 namespace Media {
@@ -195,20 +196,19 @@ OMX_COLOR_FORMATTYPE FormatHstToOmx(const VideoPixelFormat format)
     return OMX_COLOR_FormatUnused;
 }
 
-static const std::map<OMX_STATETYPE, std::string> omxStateMap = {
-    {OMX_StateInvalid, "OMX_StateInvalid"},
-    {OMX_StateLoaded, "OMX_StateLoaded"},
-    {OMX_StateLoaded, "OMX_StateLoaded"},
-    {OMX_StateIdle, "OMX_StateIdle"},
-    {OMX_StateExecuting, "OMX_StateExecuting"},
-    {OMX_StatePause, "OMX_StatePause"},
-    {OMX_StateWaitForResources, "OMX_StateWaitForResources"},
-    {OMX_StateKhronosExtensions, "OMX_StateKhronosExtensions"},
-    {OMX_StateVendorStartUnused, "OMX_StateVendorStartUnused"},
-    {OMX_StateMax, "OMX_StateMax"},
+static const std::map<CodecStateType, std::string> omxStateMap = {
+    {CODEC_STATE_INVALID, "CODEC_STATE_INVALID"},
+    {CODEC_STATE_LOADED, "CODEC_STATE_LOADED"},
+    {CODEC_STATE_IDLE, "CODEC_STATE_IDLE"},
+    {CODEC_STATE_EXECUTING, "CODEC_STATE_EXECUTING"},
+    {CODEC_STATE_PAUSE, "CODEC_STATE_PAUSE"},
+    {CODEC_STATE_WAIT_FOR_RESOURCES, "CODEC_STATE_WAIT_FOR_RESOURCES"},
+    {CODEC_STATE_KHRONOS_EXTENSIONS, "CODEC_STATE_KHRONOS_EXTENSIONS"},
+    {CODEC_STATE_VENDOR_START_UNUSED, "CODEC_STATE_VENDOR_START_UNUSED"},
+    {CODEC_STATE_MAX, "CODEC_STATE_MAX"},
 };
 
-std::string OmxStateToString(OMX_STATETYPE state)
+std::string CodecStateToString(CodecStateType state)
 {
     auto iter = omxStateMap.find(state);
     if (iter != omxStateMap.end()) {

@@ -56,12 +56,14 @@
                 "hilog_lite",
                 "hitrace",
                 "audio_framework",
-                "drivers_peripheral_codec",
+                "drivers_interface_codec",
                 "graphic_2d",
                 "hdf_core",
                 "c_utils",
                 "init",
-                "player_framework"
+                "player_framework",
+                "graphic_chipsetsdk",
+                "ipc"
             ]
         },
         "build": {
