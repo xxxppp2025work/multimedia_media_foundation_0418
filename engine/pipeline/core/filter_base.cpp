@@ -51,6 +51,12 @@ std::shared_ptr<InPort> FilterBase::GetInPort(const std::string& name)
 std::shared_ptr<OutPort> FilterBase::GetOutPort(const std::string& name)
 {
     auto port = FindPort(outPorts_, name);
+    if (port == nullptr) {
+        auto outPort = std::make_shared<OutPort>(this);
+        outPorts_.push_back(outPort);
+        MEDIA_LOG_I("Create new out port " PUBLIC_LOG_S, name.c_str());
+        return outPort;
+    }
     FALSE_RETURN_V(port != nullptr, EmptyOutPort::GetInstance());
     return port;
 }
