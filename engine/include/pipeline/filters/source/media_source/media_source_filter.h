@@ -65,6 +65,10 @@ private:
     ErrorCode FindPlugin(const std::shared_ptr<MediaSource>& source);
     void OnEvent(const Plugin::PluginEvent& event) override;
     void ClearData();
+    void SetPluginCallback();
+    // void PortInfoCallback(const OHOS::Media::Pipeline::PortInfo& portInfo);
+    // void SourceDataCallback(const SourceData& sourceData);
+    // void AuthenticationCallback(const CryptoInfo& cryptoInfo);
 
     std::shared_ptr<OSAL::Task> taskPtr_;
     std::string protocol_;
@@ -77,6 +81,7 @@ private:
     std::shared_ptr<Allocator> pluginAllocator_;
     bool isPluginReady_ {false};
     bool isAboveWaterline_ {false};
+    std::map<int, std::shared_ptr<OutPort>> sourceRouteMap_;
 };
 } // namespace Pipeline
 } // namespace Media

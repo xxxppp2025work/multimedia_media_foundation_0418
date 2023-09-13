@@ -385,6 +385,7 @@ ErrorCode MediaSourceFilter::CreatePlugin(const std::shared_ptr<PluginInfo>& inf
         MEDIA_LOG_E("PluginManager CreatePlugin " PUBLIC_LOG_S " fail", name.c_str());
         return ErrorCode::ERROR_UNKNOWN;
     }
+    SetPluginCallback();
     pluginInfo_ = info;
     MEDIA_LOG_I("Create new plugin: \"" PUBLIC_LOG_S "\" success", pluginInfo_->name.c_str());
     return ErrorCode::SUCCESS;
@@ -436,6 +437,63 @@ void MediaSourceFilter::OnEvent(const Plugin::PluginEvent& event)
         FilterBase::OnEvent(Event{name_, EventType::EVENT_PLUGIN_ERROR, event});
     }
 }
+
+void MediaSourceFilter::SetPluginCallback()
+{
+    plugin_->SetPorInfoCallback([this](const OHOS::Media::Pipeline::PortInfo& portInfo) {
+        auto outPort = std::make_shared<OutPort>(this);
+        outPorts_.push_back(outPort);
+
+        for (const auto& portDesc : portInfo.ports)
+        {
+            sourceRouteMap_.insert(std::pair<int, std::shared_ptr<Pipeline::OutPort>>(portDesc.id, outPort));
+        }
+        
+        if (callback_)
+        {
+            callback_->OnCallback(FilterCallbackType::PORT_ADDED, static_cast<Filter*>(this), portInfo);
+        }
+        
+    });
+
+    plugin_->SetDataCallback([this](const SourceData& sourceData) {
+        int id = sourceData.id;
+        // MediaType type = sourceData.type;
+        auto it = sourceRouteMap_.find(id);
+        if (it == sourceRouteMap_.end())
+        {
+            return;
+        } else {
+            auto port = it->second;
+            port->PushData(sourceData.dataBuffer, mediaOffset_);
+        }
+        
+    });
+
+    plugin_->SetAuthenticationCallback([](const CryptoInfo& cryptoInfo) -> Status {
+        CryptoType type = cryptoInfo.type;
+        auto ret = Plugin::Status::ERROR_UNKNOWN;
+        switch (type)
+        {
+        case MD5:
+            // MD5
+            MEDIA_LOG_I("AuthenticationCallback MD5!");
+            break;
+        
+        case BASE64:
+            MEDIA_LOG_I("AuthenticationCallback BASE64!");
+            // BASE64
+            break;
+
+        default:
+            MEDIA_LOG_I("AuthenticationCallback other!");
+            ret = Plugin::Status::NO_ERROR;
+            break;
+        }
+        return ret;
+    });
+}
+
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS

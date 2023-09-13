@@ -32,6 +32,13 @@ enum class PortType { IN, OUT };
 
 struct PortDesc {
     std::string name;
+    int id;
+    OHOS::Media::Plugin::MediaType mediaType;
+<<<<<<< Updated upstream
+    OHOS::Media::Plugin::PluginType ownerFilterPluginType;
+=======
+    OHOS::Media::Plugin::PluginType nextFilterType;
+>>>>>>> Stashed changes
     bool isPcm;
 };
 
