@@ -473,7 +473,13 @@ bool DemuxerFilter::PrepareStreams(const Plugin::MediaInfoHelper& mediaInfo)
         MEDIA_LOG_I("PrepareStreams, trackId: " PUBLIC_LOG_D32 ", portName: " PUBLIC_LOG_S,
                     i, port->GetName().c_str());
         outPorts_.push_back(port);
-        portInfo.ports.push_back({port->GetName(), IsRawAudio(mime)});
+        portInfo.ports.push_back({
+                port->GetName(),
+                0,
+                IsAudioMime(mime) ? Plugin::MediaType::AUDIO : Plugin::MediaType::VIDEO,
+                GetNextFilterType(mime),
+                IsRawAudio(mime)
+        });
         mediaMetaData_.trackInfos.emplace_back(trackId, std::move(port), true);
     }
     if (portInfo.ports.empty()) {
@@ -485,6 +491,19 @@ bool DemuxerFilter::PrepareStreams(const Plugin::MediaInfoHelper& mediaInfo)
         ret = callback_->OnCallback(FilterCallbackType::PORT_ADDED, static_cast<Filter*>(this), portInfo);
     }
     return ret == ErrorCode::SUCCESS;
+}
+
+Plugin::PluginType DemuxerFilter::GetNextFilterType(const std::string& mime)
+{
+    if (mime.find("audio/") == 0) {
+        if (mime == MEDIA_MIME_AUDIO_RAW) {
+            return Plugin::PluginType::AUDIO_SINK;
+        }
+        return Plugin::PluginType::AUDIO_DECODER;
+    } else if (mime.find("video/") == 0) {
+        return Plugin::PluginType::VIDEO_DECODER;
+    }
+    return Plugin::PluginType::INVALID_TYPE;
 }
 
 ErrorCode DemuxerFilter::ReadFrame(AVBuffer& buffer, uint32_t& trackId)
