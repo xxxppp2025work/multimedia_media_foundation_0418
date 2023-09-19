@@ -55,11 +55,7 @@ using PortInfoCallback = std::function<void(const OHOS::Media::Pipeline::PortInf
 /**
  * 数据流信息回调，在音频&视频流数据传出时回调，将数据封装在SourceData对象中传入，执行该回调
  */
-<<<<<<< Updated upstream
-using SourceDataCallback = std::function<void(const SourceData&)>;
-=======
 using SourceDataCallback = std::function<void(const Plugin::SourceData&)>;
->>>>>>> Stashed changes
 
 /**
  * 插件识别到需要用户输入用户名&密码时候回调，插件将期望的加密方式通过CryptoInfo的CryptoType枚举传入，经过被回调方按照CryptoType的方式加密
@@ -107,13 +103,6 @@ struct SourcePlugin : public PluginBase {
      */
     virtual Status Read(std::shared_ptr<Buffer>& buffer, size_t expectedLen) = 0;
 
-<<<<<<< Updated upstream
-    virtual Status SetPorInfoCallback(const PortInfoCallback&) = 0;
-
-    virtual Status SetDataCallback(const SourceDataCallback&) = 0;
-
-    virtual Status SetAuthenticationCallback(const AuthenticationCallback&) = 0;
-=======
     virtual Status SetPorInfoCallback(const PortInfoCallback&) 
     {
         return Plugin::Status::NO_ERROR;
@@ -128,7 +117,6 @@ struct SourcePlugin : public PluginBase {
     {
         return Plugin::Status::NO_ERROR;
     };
->>>>>>> Stashed changes
 
     /**
      * @brief Get data source size.

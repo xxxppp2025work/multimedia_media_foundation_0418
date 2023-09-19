@@ -66,9 +66,6 @@ private:
     void OnEvent(const Plugin::PluginEvent& event) override;
     void ClearData();
     void SetPluginCallback();
-    // void PortInfoCallback(const OHOS::Media::Pipeline::PortInfo& portInfo);
-    // void SourceDataCallback(const SourceData& sourceData);
-    // void AuthenticationCallback(const CryptoInfo& cryptoInfo);
 
     std::shared_ptr<OSAL::Task> taskPtr_;
     std::string protocol_;
