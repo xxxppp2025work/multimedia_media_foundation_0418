@@ -385,6 +385,9 @@ ErrorCode MediaSourceFilter::CreatePlugin(const std::shared_ptr<PluginInfo>& inf
         MEDIA_LOG_E("PluginManager CreatePlugin " PUBLIC_LOG_S " fail", name.c_str());
         return ErrorCode::ERROR_UNKNOWN;
     }
+    SetPortInfoCallback();
+    SetDataCallback();
+    SetAuthenticationCallback();
     pluginInfo_ = info;
     MEDIA_LOG_I("Create new plugin: \"" PUBLIC_LOG_S "\" success", pluginInfo_->name.c_str());
     return ErrorCode::SUCCESS;
@@ -436,6 +439,80 @@ void MediaSourceFilter::OnEvent(const Plugin::PluginEvent& event)
         FilterBase::OnEvent(Event{name_, EventType::EVENT_PLUGIN_ERROR, event});
     }
 }
+
+void MediaSourceFilter::SetPortInfoCallback()
+{
+    auto ret = Status::ERROR_UNKNOWN;
+    ret = plugin_->SetPortInfoCallback([this](const OHOS::Media::Pipeline::PortInfo& portInfo) {
+        MEDIA_LOG_I("plugin support SetPortInfoCallback! ");
+        for (const auto& portDesc : portInfo.ports) {
+            auto outPort = std::make_shared<OutPort>(this);
+            outPorts_.push_back(outPort);
+            sourceRouteMap_.insert(std::pair<int, std::shared_ptr<Pipeline::OutPort>>(portDesc.id, outPort));
+        }
+        
+        if (callback_) {
+            callback_->OnCallback(FilterCallbackType::PORT_ADDED, static_cast<Filter*>(this), portInfo);
+        }
+    });
+    if (ret == Status::ERROR_UNKNOWN) {
+        MEDIA_LOG_I("plugin don't support SetPortInfoCallback! ");
+        if (callback_) {
+            PortInfo portInfo;
+            portInfo.type = PortType::OUT;
+            auto outPort = std::make_shared<OutPort>(this);
+            outPorts_.push_back(outPort);
+            portInfo.ports.push_back({
+                    outPorts_[0]->GetName(),
+                    0,
+                    Plugin::MediaType::DATA, // data
+                    Plugin::PluginType::DEMUXER,
+                    false
+            });
+            callback_->OnCallback(FilterCallbackType::PORT_ADDED, static_cast<Filter*>(this), portInfo);
+        }
+    }
+}
+
+void MediaSourceFilter::SetDataCallback()
+{
+    plugin_->SetDataCallback([this](const SourceData& sourceData) {
+        MEDIA_LOG_I("plugin support SetDataCallback! ");
+        int id = sourceData.id;
+        auto it = sourceRouteMap_.find(id);
+        if (it != sourceRouteMap_.end()) {
+            auto port = it->second;
+            port->PushData(sourceData.dataBuffer, -1);
+        }
+    });
+}
+
+void MediaSourceFilter::SetAuthenticationCallback()
+{
+    plugin_->SetAuthenticationCallback([](const CryptoInfo& cryptoInfo) -> Status {
+        MEDIA_LOG_I("plugin support SetAuthenticationCallback! ");
+        CryptoType type = cryptoInfo.type;
+        auto ret = Plugin::Status::ERROR_UNKNOWN;
+        switch (type) {
+            case MD5: {
+                // MD5
+                MEDIA_LOG_I("AuthenticationCallback MD5!");
+                break;
+            }
+            case BASE64:{
+                // BASE64
+                MEDIA_LOG_I("AuthenticationCallback BASE64!");
+                break;
+            }
+            default:
+                MEDIA_LOG_I("AuthenticationCallback other!");
+                ret = Plugin::Status::NO_ERROR;
+                break;
+        }
+        return ret;
+    });
+}
+
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS

@@ -23,6 +23,7 @@
 #include "plugin/common/media_source.h"
 #include "plugin/common/plugin_types.h"
 #include "plugin/core/base.h"
+#include "plugin/interface/source_plugin.h"
 
 namespace OHOS {
 namespace Media {
@@ -45,6 +46,11 @@ public:
 
     Status SeekTo(uint64_t offset);
 
+    Status SetPortInfoCallback(const PortInfoCallback&);
+
+    Status SetDataCallback(const SourceDataCallback&);
+
+    Status SetAuthenticationCallback(const AuthenticationCallback&);
 private:
     friend class PluginManager;
 
