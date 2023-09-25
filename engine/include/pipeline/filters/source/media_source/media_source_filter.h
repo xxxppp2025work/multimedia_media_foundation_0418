@@ -68,7 +68,7 @@ private:
     void SetPortInfoCallback();
     void SetDataCallback();
     void SetAuthenticationCallback();
-
+    
     std::shared_ptr<OSAL::Task> taskPtr_;
     std::string protocol_;
     std::string uri_;

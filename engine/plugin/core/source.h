@@ -46,11 +46,11 @@ public:
 
     Status SeekTo(uint64_t offset);
 
-    Status SetPortInfoCallback(const PortInfoCallback&);
+    Status SetPortInfoCallback(const PortInfoCallback& portInfoCallbackt);
 
-    Status SetDataCallback(const SourceDataCallback&);
+    Status SetDataCallback(const SourceDataCallback& sourceDataCallback);
 
-    Status SetAuthenticationCallback(const AuthenticationCallback&);
+    Status SetAuthenticationCallback(const AuthenticationCallback& authenticationCallback);
 private:
     friend class PluginManager;
 

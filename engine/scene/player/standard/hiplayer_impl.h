@@ -107,7 +107,6 @@ private:
     Pipeline::PFilter CreateAudioDecoder(const std::string& desc);
     ErrorCode NewPortFound(Pipeline::Filter* filter, const Plugin::Any& parameter);
     ErrorCode NewAudioPortFound(Pipeline::Filter* filter, const Plugin::Any& parameter);
-//#ifdef VIDEO_SUPPORT
     ErrorCode NewVideoPortFound(Pipeline::Filter* filter, const Plugin::Any& parameter);
     ErrorCode LinkDemuxer2VideoDecoder(std::vector<Pipeline::Filter*>& newFilters,
                                   Pipeline::Filter* filter, Pipeline::PortDesc portDesc);
@@ -120,7 +119,6 @@ private:
     ErrorCode LinkSource2VideoDecoder(std::vector<Pipeline::Filter*>& newFilters,
                                  Pipeline::Filter* filter, Pipeline::PortDesc portDesc);
     ErrorCode LinkVideoDecoder2VideoSink(std::vector<Pipeline::Filter*>& newFilters);
-//#endif
     ErrorCode RemoveFilterChains(Pipeline::Filter* filter, const Plugin::Any& parameter);
     void ActiveFilters(const std::vector<Pipeline::Filter*>& filters);
     void HandleErrorEvent(const Event& event);
