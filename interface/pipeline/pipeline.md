@@ -1,0 +1,2 @@
+添加pipeline基础能力相关对外接口定义
+pipeline.h
