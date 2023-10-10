@@ -275,7 +275,9 @@ ErrorCode AsyncMode::FinishFrame()
         auto oPort = outPorts_[0];
         if (oPort->GetWorkMode() == WorkMode::PUSH) {
             DUMP_BUFFER2LOG("AsyncMode PushData to Sink", frameBuffer, -1);
-            oPort->PushData(frameBuffer, -1);
+            for (auto port : outPorts_) {
+                oPort->PushData(frameBuffer, -1);
+            }
         } else {
             MEDIA_LOG_W("decoder out port works in pull mode");
             return ErrorCode::ERROR_INVALID_OPERATION;

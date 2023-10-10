@@ -957,6 +957,7 @@ ErrorCode HiPlayerImpl::NewVideoPortFound(Filter* filter, const Plugin::Any& par
                     fromPort = videoDecoder_->GetOutPort(PORT_NAME_DEFAULT);
                     toPort = videoSink_->GetInPort(PORT_NAME_DEFAULT);
                     FAIL_LOG(pipeline_->LinkPorts(fromPort, toPort));  // link ports
+                    fromPort = videoDecoder_->GetOutPort("video_out_2");
                     newFilters.push_back(videoSink_.get());
                     mediaStats_.Append(videoSink_->GetName());
                 }
