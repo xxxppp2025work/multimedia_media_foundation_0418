@@ -13,37 +13,13 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FOUNDATION_OSAL_SCOPED_LOCK_H
-#define HISTREAMER_FOUNDATION_OSAL_SCOPED_LOCK_H
-
-#include "foundation/osal/thread/mutex.h"
+#define HST_LOG_TAG "JobUtils"
+#include "foundation/osal/thread/jobutils.h"
 
 namespace OHOS {
 namespace Media {
 namespace OSAL {
-class ScopedLock {
-public:
-    ScopedLock();
 
-    explicit ScopedLock(Mutex& mutex);
-
-    ScopedLock(ScopedLock&& other) noexcept;
-
-    ScopedLock& operator=(ScopedLock&& other) noexcept;
-
-    virtual ~ScopedLock();
-
-    void Lock();
-
-    bool TryLock();
-
-    void Unlock();
-
-private:
-    Mutex* mutex_;
-    friend class ConditionVariable;
-};
 } // namespace OSAL
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_FOUNDATION_OSAL_SCOPED_LOCK_H

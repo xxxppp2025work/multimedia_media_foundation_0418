@@ -22,16 +22,27 @@
 
 #include "foundation/osal/thread/condition_variable.h"
 #include "foundation/osal/thread/mutex.h"
-#include "foundation/osal/thread/thread.h"
+
+#ifndef MEDIA_FOUNDATION_FFRT
+    #include "foundation/osal/thread/thread.h"
+#endif
 
 namespace OHOS {
 namespace Media {
 namespace OSAL {
+enum class TaskPriority : int {
+    LOW,
+    NORMAL,
+    MIDDLE,
+    HIGH,
+    HIGHEST,
+};
+
 class Task {
 public:
-    explicit Task(std::string name, ThreadPriority priority = ThreadPriority::HIGH);
+    explicit Task(std::string name, TaskPriority priority = TaskPriority::HIGH);
 
-    explicit Task(std::string name, std::function<void()> handler, ThreadPriority priority = ThreadPriority::HIGH);
+    explicit Task(std::string name, std::function<void()> job, TaskPriority priority = TaskPriority::HIGH);
 
     virtual ~Task();
 
@@ -47,7 +58,9 @@ public:
 
     virtual void DoTask();
 
-    void RegisterHandler(std::function<void()> handler);
+    void RegisterJob(std::function<void()> job);
+
+    bool IsTaskRunning();
 
 private:
     enum class RunningState {
@@ -61,10 +74,14 @@ private:
     void Run();
 
     const std::string name_;
-    const ThreadPriority priority_;
+    const TaskPriority priority_;
     std::atomic<RunningState> runningState_{RunningState::PAUSED};
-    std::function<void()> handler_ = [this] { DoTask(); };
+    std::function<void()> job_ = [this] { DoTask(); };
+#ifdef MEDIA_FOUNDATION_FFRT
+    ffrt::task_handle loop_;
+#else
     std::unique_ptr<OSAL::Thread> loop_;
+#endif
     OSAL::Mutex stateMutex_{};
     OSAL::ConditionVariable syncCond_{};
 };
