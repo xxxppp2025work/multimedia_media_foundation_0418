@@ -105,10 +105,20 @@ private:
     ErrorCode StopAsync();
     ErrorCode SetVolumeToSink(float volume, bool reportUpward = true);
     Pipeline::PFilter CreateAudioDecoder(const std::string& desc);
+    ErrorCode NewPortFound(Pipeline::Filter* filter, const Plugin::Any& parameter);
     ErrorCode NewAudioPortFound(Pipeline::Filter* filter, const Plugin::Any& parameter);
-#ifdef VIDEO_SUPPORT
     ErrorCode NewVideoPortFound(Pipeline::Filter* filter, const Plugin::Any& parameter);
-#endif
+    ErrorCode LinkDemuxer2VideoDecoder(std::vector<Pipeline::Filter*>& newFilters,
+                                  Pipeline::Filter* filter, Pipeline::PortDesc portDesc);
+    ErrorCode LinkDemuxer2AudioDecoder(std::vector<Pipeline::Filter*>& newFilters,
+                                       Pipeline::Filter* filter, Pipeline::PortDesc portDesc);
+    ErrorCode LinkDemuxer2AudioSink(std::vector<Pipeline::Filter*>& newFilters,
+                                       Pipeline::Filter* filter, Pipeline::PortDesc portDesc);
+    ErrorCode LinkSource2Demuxer(std::vector<Pipeline::Filter*>& newFilters,
+                                 Pipeline::Filter* filter, Pipeline::PortDesc portDesc);
+    ErrorCode LinkSource2VideoDecoder(std::vector<Pipeline::Filter*>& newFilters,
+                                 Pipeline::Filter* filter, Pipeline::PortDesc portDesc);
+    ErrorCode LinkVideoDecoder2VideoSink(std::vector<Pipeline::Filter*>& newFilters);
     ErrorCode RemoveFilterChains(Pipeline::Filter* filter, const Plugin::Any& parameter);
     void ActiveFilters(const std::vector<Pipeline::Filter*>& filters);
     void HandleErrorEvent(const Event& event);

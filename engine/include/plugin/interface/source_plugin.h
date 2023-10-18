@@ -23,10 +23,46 @@
 #include "plugin/common/plugin_source_tags.h"
 #include "plugin/interface/plugin_base.h"
 #include "plugin/interface/plugin_definition.h"
+#include "pipeline/core/port.h"
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
+
+struct SourceData {
+    OHOS::Media::Plugin::MediaType type;
+    int id;
+    std::shared_ptr<Buffer> dataBuffer;
+};
+
+enum CryptoType : uint32_t {
+    NONE,
+    MD5,
+    BASE64
+};
+
+struct CryptoInfo {
+    CryptoType type;
+    std::string userName;
+    std::string passWord;
+};
+
+/**
+ * 源数据格式信息探测时回调，只在首次嗅探时回调，采集创建解码器的相关信息后，封装在PortInfo对象中传入，执行该回调
+ */
+using PortInfoCallback = std::function<void(const OHOS::Media::Pipeline::PortInfo&)>;
+
+/**
+ * 数据流信息回调，在音频&视频流数据传出时回调，将数据封装在SourceData对象中传入，执行该回调
+ */
+using SourceDataCallback = std::function<void(const Plugin::SourceData&)>;
+
+/**
+ * 插件识别到需要用户输入用户名&密码时候回调，插件将期望的加密方式通过CryptoInfo的CryptoType枚举传入，经过被回调方按照CryptoType的方式加密
+ * 后，将加密好的用户名和密码回填后返回Status，通过Status状态码反映是否加密成功
+ */
+using AuthenticationCallback = std::function<Status(const CryptoInfo& cryptoInfo)>;
+
 /**
  * @brief Source Plugin Interface.
  *
@@ -66,6 +102,21 @@ struct SourcePlugin : public PluginBase {
      *  @retval END_OF_STREAM: End of stream
      */
     virtual Status Read(std::shared_ptr<Buffer>& buffer, size_t expectedLen) = 0;
+
+    virtual Status SetPortInfoCallback(const PortInfoCallback& portInfoCallback)
+    {
+        return Plugin::Status::ERROR_UNKNOWN;
+    };
+
+    virtual Status SetDataCallback(const SourceDataCallback& sourceDataCallback)
+    {
+        return Plugin::Status::ERROR_UNKNOWN;
+    };
+
+    virtual Status SetAuthenticationCallback(const AuthenticationCallback& authCallback)
+    {
+        return Plugin::Status::ERROR_UNKNOWN;
+    };
 
     /**
      * @brief Get data source size.

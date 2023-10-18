@@ -47,3 +47,18 @@ Status Source::SeekTo(uint64_t offset)
 {
     return source_->SeekTo(offset);
 }
+
+Status Source::SetPortInfoCallback(const PortInfoCallback& portInfoCallback)
+{
+    return source_->SetPortInfoCallback(portInfoCallback);
+}
+
+Status Source::SetDataCallback(const SourceDataCallback& sourceDataCallback)
+{
+    return source_->SetDataCallback(sourceDataCallback);
+}
+
+Status Source::SetAuthenticationCallback(const AuthenticationCallback& authCallback)
+{
+    return source_->SetAuthenticationCallback(authCallback);
+}

@@ -133,10 +133,7 @@ ErrorCode HiPlayerImpl::Init()
         return ErrorCode::SUCCESS;
     }
     pipeline_->Init(this, this);
-    ErrorCode ret = pipeline_->AddFilters({audioSource_.get(), demuxer_.get()});
-    if (ret == ErrorCode::SUCCESS) {
-        ret = pipeline_->LinkFilters({audioSource_.get(), demuxer_.get()});
-    }
+    ErrorCode ret = pipeline_->AddFilters({audioSource_.get()});
     if (ret == ErrorCode::SUCCESS) {
         initialized_ = true;
     } else {
@@ -880,10 +877,7 @@ ErrorCode HiPlayerImpl::OnCallback(const FilterCallbackType& type, Filter* filte
     ErrorCode ret = ErrorCode::SUCCESS;
     switch (type) {
         case FilterCallbackType::PORT_ADDED:
-            ret = NewAudioPortFound(filter, parameter);
-#ifdef VIDEO_SUPPORT
-            ret = NewVideoPortFound(filter, parameter);
-#endif
+            ret = NewPortFound(filter, parameter);
             break;
         case FilterCallbackType::PORT_REMOVE:
             ret = RemoveFilterChains(filter, parameter);
@@ -894,82 +888,153 @@ ErrorCode HiPlayerImpl::OnCallback(const FilterCallbackType& type, Filter* filte
     return ret;
 }
 
-ErrorCode HiPlayerImpl::NewAudioPortFound(Filter* filter, const Plugin::Any& parameter)
-{
-    if (!parameter.SameTypeWith(typeid(PortInfo))) {
-        return ErrorCode::ERROR_INVALID_PARAMETER_TYPE;
-    }
-    ErrorCode rtv = ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
-    auto param = Plugin::AnyCast<PortInfo>(parameter);
-    if (filter == demuxer_.get() && param.type == PortType::OUT) {
-        MEDIA_LOG_I("new port found on demuxer " PUBLIC_LOG_ZU, param.ports.size());
-        for (const auto& portDesc : param.ports) {
-            if (portDesc.name.compare(0, 5, "audio") != 0) { // 5 is length of "audio"
-                continue;
-            }
-            MEDIA_LOG_I("port name " PUBLIC_LOG_S, portDesc.name.c_str());
-            auto fromPort = filter->GetOutPort(portDesc.name);
-            if (portDesc.isPcm) {
-                pipeline_->AddFilters({audioSink_.get()});
-                FAIL_LOG(pipeline_->LinkPorts(fromPort, audioSink_->GetInPort(PORT_NAME_DEFAULT)));
-                ActiveFilters({audioSink_.get()});
-            } else {
-                auto newAudioDecoder = CreateAudioDecoder(portDesc.name);
-                pipeline_->AddFilters({newAudioDecoder.get(), audioSink_.get()});
-                FAIL_LOG(pipeline_->LinkPorts(fromPort, newAudioDecoder->GetInPort(PORT_NAME_DEFAULT)));
-                FAIL_LOG(pipeline_->LinkPorts(newAudioDecoder->GetOutPort(PORT_NAME_DEFAULT),
-                                              audioSink_->GetInPort(PORT_NAME_DEFAULT)));
-                ActiveFilters({newAudioDecoder.get(), audioSink_.get()});
-            }
-            mediaStats_.Append(audioSink_->GetName());
-            rtv = ErrorCode::SUCCESS;
-            break;
-        }
-    }
-    return rtv;
-}
-
-#ifdef VIDEO_SUPPORT
-ErrorCode HiPlayerImpl::NewVideoPortFound(Filter* filter, const Plugin::Any& parameter)
+ErrorCode HiPlayerImpl::NewPortFound(Filter* filter, const Plugin::Any& parameter)
 {
     if (!parameter.SameTypeWith(typeid(PortInfo))) {
         return ErrorCode::ERROR_INVALID_PARAMETER_TYPE;
     }
     auto param = Plugin::AnyCast<PortInfo>(parameter);
-    if (filter != demuxer_.get() || param.type != PortType::OUT) {
+    if (param.type != PortType::OUT) {
         return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
     }
+    ErrorCode ret = ErrorCode::SUCCESS;
     std::vector<Filter*> newFilters;
     for (const auto& portDesc : param.ports) {
-        if (portDesc.name.compare(0, 5, "video") == 0) { // 5 is length of "video"
-            MEDIA_LOG_I("port name " PUBLIC_LOG_S, portDesc.name.c_str());
-            videoDecoder_ = FilterFactory::Instance().CreateFilterWithType<VideoDecoderFilter>(
-                "builtin.player.videodecoder", "videodecoder-" + portDesc.name);
-            if (pipeline_->AddFilters({videoDecoder_.get()}) == ErrorCode::SUCCESS) {
-                // link demuxer and video decoder
-                auto fromPort = filter->GetOutPort(portDesc.name);
-                auto toPort = videoDecoder_->GetInPort(PORT_NAME_DEFAULT);
-                FAIL_LOG(pipeline_->LinkPorts(fromPort, toPort));  // link ports
-                newFilters.emplace_back(videoDecoder_.get());
-
-                // link video decoder and video sink
-                if (pipeline_->AddFilters({videoSink_.get()}) == ErrorCode::SUCCESS) {
-                    fromPort = videoDecoder_->GetOutPort(PORT_NAME_DEFAULT);
-                    toPort = videoSink_->GetInPort(PORT_NAME_DEFAULT);
-                    FAIL_LOG(pipeline_->LinkPorts(fromPort, toPort));  // link ports
-                    newFilters.push_back(videoSink_.get());
-                    mediaStats_.Append(videoSink_->GetName());
-                }
+        auto pluginType = portDesc.nextFilterType;
+        if (filter == demuxer_.get()) {
+            if (pluginType == Plugin::PluginType::VIDEO_DECODER) {
+                ret = LinkDemuxer2VideoDecoder(newFilters, filter, portDesc);
+            } else if (pluginType == Plugin::PluginType::AUDIO_DECODER) {
+                ret = LinkDemuxer2AudioDecoder(newFilters, filter, portDesc);
+            } else if (pluginType == Plugin::PluginType::AUDIO_SINK) {
+                ret = LinkDemuxer2AudioSink(newFilters, filter, portDesc);
             }
-            break;
+            mediaStats_.Append(audioSink_->GetName());
+        } else if (filter == audioSource_.get()) {
+            if (pluginType == Plugin::PluginType::DEMUXER) {
+                ret = LinkSource2Demuxer(newFilters, filter, portDesc);
+            } else if (pluginType == Plugin::PluginType::VIDEO_DECODER) {
+                ret = LinkSource2VideoDecoder(newFilters, filter, portDesc);
+            }
         }
     }
     if (!newFilters.empty()) {
         ActiveFilters(newFilters);
     }
+    return ret;
+}
+
+ErrorCode HiPlayerImpl::LinkDemuxer2VideoDecoder(std::vector<Filter*>& newFilters, Filter* filter, PortDesc portDesc)
+{
+    if (filter != demuxer_.get()) {
+        return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
+    }
+    MEDIA_LOG_I("port name " PUBLIC_LOG_S, portDesc.name.c_str());
+    videoDecoder_ = FilterFactory::Instance().CreateFilterWithType<VideoDecoderFilter>(
+        "builtin.player.videodecoder", "videodecoder-" + portDesc.name);
+    if (pipeline_->AddFilters({videoDecoder_.get()}) == ErrorCode::SUCCESS) {
+        // link demuxer and video decoder
+        auto fromPort = filter->GetOutPort(portDesc.name);
+        auto toPort = videoDecoder_->GetInPort(PORT_NAME_DEFAULT);
+        FAIL_LOG(pipeline_->LinkPorts(fromPort, toPort));
+        newFilters.emplace_back(videoDecoder_.get());
+
+        // link video decoder and video sink
+        LinkVideoDecoder2VideoSink(newFilters);
+    }
     return ErrorCode::SUCCESS;
 }
-#endif
+
+ErrorCode HiPlayerImpl::LinkDemuxer2AudioDecoder(std::vector<Filter*>& newFilters, Filter* filter, PortDesc portDesc)
+{
+    if (filter != demuxer_.get()) {
+        return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
+    }
+    MEDIA_LOG_I("port name " PUBLIC_LOG_S, portDesc.name.c_str());
+    auto newAudioDecoder = CreateAudioDecoder(portDesc.name);
+    if (pipeline_->AddFilters({newAudioDecoder.get(), audioSink_.get()}) == ErrorCode::SUCCESS) {
+        // link demuxer and audio decoder
+        auto fromPort = filter->GetOutPort(portDesc.name);
+        auto toPort = newAudioDecoder->GetInPort(PORT_NAME_DEFAULT);
+        FAIL_LOG(pipeline_->LinkPorts(fromPort, toPort));
+        newFilters.emplace_back(newAudioDecoder.get());
+
+        // link audio decoder and audio sink
+        fromPort = newAudioDecoder->GetOutPort(PORT_NAME_DEFAULT);
+        toPort = audioSink_->GetInPort(PORT_NAME_DEFAULT);
+        FAIL_LOG(pipeline_->LinkPorts(fromPort, toPort));
+        newFilters.emplace_back(audioSink_.get());
+    }
+    return ErrorCode::SUCCESS;
+}
+
+ErrorCode HiPlayerImpl::LinkDemuxer2AudioSink(std::vector<Filter*>& newFilters, Filter* filter, PortDesc portDesc)
+{
+    if (filter != demuxer_.get()) {
+        return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
+    }
+    MEDIA_LOG_I("port name " PUBLIC_LOG_S, portDesc.name.c_str());
+    if (pipeline_->AddFilters({audioSink_.get()}) == ErrorCode::SUCCESS) {
+        // link demuxer and audio sink
+        auto fromPort = filter->GetOutPort(portDesc.name);
+        auto toPort = audioSink_->GetInPort(PORT_NAME_DEFAULT);
+        FAIL_LOG(pipeline_->LinkPorts(fromPort, toPort));
+        newFilters.emplace_back(audioSink_.get());
+    }
+    return ErrorCode::SUCCESS;
+}
+
+ErrorCode HiPlayerImpl::LinkSource2Demuxer(std::vector<Filter*>& newFilters, Filter* filter, PortDesc portDesc)
+{
+    if (filter != audioSource_.get()) {
+        return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
+    }
+    MEDIA_LOG_I("port name " PUBLIC_LOG_S, portDesc.name.c_str());
+    demuxer_ = FilterFactory::Instance().CreateFilterWithType<DemuxerFilter>(
+        "builtin.player.demuxer", "demuxer-" + portDesc.name);
+    if (pipeline_->AddFilters({demuxer_.get()}) == ErrorCode::SUCCESS) {
+        // link source and demuxer
+        auto fromPort = filter->GetOutPort(portDesc.name);
+        auto toPort = demuxer_->GetInPort(PORT_NAME_DEFAULT);
+        FAIL_LOG(pipeline_->LinkPorts(fromPort, toPort));
+        newFilters.emplace_back(demuxer_.get());
+    }
+    return ErrorCode::SUCCESS;
+}
+
+ErrorCode HiPlayerImpl::LinkSource2VideoDecoder(std::vector<Filter*>& newFilters, Filter* filter, PortDesc portDesc)
+{
+    if (filter != audioSource_.get()) {
+        return ErrorCode::ERROR_INVALID_PARAMETER_VALUE;
+    }
+    MEDIA_LOG_I("port name " PUBLIC_LOG_S, portDesc.name.c_str());
+    videoDecoder_ = FilterFactory::Instance().CreateFilterWithType<VideoDecoderFilter>(
+        "builtin.player.videodecoder", "videodecoder-" + portDesc.name);
+    if (pipeline_->AddFilters({videoDecoder_.get()}) == ErrorCode::SUCCESS) {
+        // link demuxer and video decoder
+        auto fromPort = filter->GetOutPort(portDesc.name);
+        auto toPort = videoDecoder_->GetInPort(PORT_NAME_DEFAULT);
+        FAIL_LOG(pipeline_->LinkPorts(fromPort, toPort));  // link ports
+        newFilters.emplace_back(videoDecoder_.get());
+
+        // link video decoder and video sink
+        LinkVideoDecoder2VideoSink(newFilters);
+    }
+    return ErrorCode::SUCCESS;
+}
+
+ErrorCode HiPlayerImpl::LinkVideoDecoder2VideoSink(std::vector<Filter*>& newFilters)
+{
+    // link video decoder and video sink
+    if (pipeline_->AddFilters({videoSink_.get()}) == ErrorCode::SUCCESS) {
+        auto fromPort = videoDecoder_->GetOutPort(PORT_NAME_DEFAULT);
+        auto toPort = videoSink_->GetInPort(PORT_NAME_DEFAULT);
+        FAIL_LOG(pipeline_->LinkPorts(fromPort, toPort));  // link ports
+        newFilters.push_back(videoSink_.get());
+        mediaStats_.Append(videoSink_->GetName());
+    }
+    return ErrorCode::SUCCESS;
+}
 
 ErrorCode HiPlayerImpl::RemoveFilterChains(Filter* filter, const Plugin::Any& parameter)
 {

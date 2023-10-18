@@ -124,6 +124,8 @@ private:
 
     ErrorCode ReadFrame(AVBuffer& buffer, uint32_t& trackId);
 
+    Plugin::PluginType GetNextFilterType(const std::string& mime);
+
     std::shared_ptr<Plugin::Meta> GetTrackMeta(uint32_t trackId);
 
     void SendEventEos();
