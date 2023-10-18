@@ -16,9 +16,12 @@
 #ifndef HISTREAMER_FOUNDATION_OSAL_MUTEX_H
 #define HISTREAMER_FOUNDATION_OSAL_MUTEX_H
 
-#include <pthread.h>
-#include <semaphore.h>
-
+#ifdef MEDIA_FOUNDATION_FFRT
+    #include "ffrt.h"
+#else
+    #include <pthread.h>
+    #include <semaphore.h>
+#endif
 namespace OHOS {
 namespace Media {
 namespace OSAL {
@@ -39,7 +42,11 @@ public:
     void Unlock();
 
 private:
+#ifdef MEDIA_FOUNDATION_FFRT
+    ffrt::mutex nativeHandle_ {};
+#else
     pthread_mutex_t nativeHandle_ {};
+#endif
     bool created_;
 
     friend class ConditionVariable;
