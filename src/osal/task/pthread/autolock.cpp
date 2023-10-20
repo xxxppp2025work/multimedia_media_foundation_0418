@@ -13,24 +13,21 @@
  * limitations under the License.
  */
 
-#define HST_LOG_TAG "ScopedLock"
+#define HST_LOG_TAG "AutoLock"
 
-#include "foundation/osal/thread/scoped_lock.h"
-#include <utility>
+#include "osal/task/autolock.h"
+#include "mutex_native.h"
 
 namespace OHOS {
 namespace Media {
 namespace OSAL {
-ScopedLock::ScopedLock() : mutex_(nullptr)
-{
-}
 
-ScopedLock::ScopedLock(Mutex& mutex) : mutex_(&mutex)
+AutoLock::AutoLock(Mutex& mutex) : mutex_(&mutex)
 {
     mutex_->Lock();
 }
 
-ScopedLock::~ScopedLock()
+AutoLock::~AutoLock()
 {
     if (mutex_ != nullptr) {
         mutex_->Unlock();
@@ -38,13 +35,14 @@ ScopedLock::~ScopedLock()
     }
 }
 
-ScopedLock::ScopedLock(ScopedLock&& other) noexcept
+AutoLock::AutoLock(AutoLock&& other) noexcept
 {
     mutex_ = nullptr;
     *this = std::move(other);
 }
 
-ScopedLock& ScopedLock::operator=(ScopedLock&& other) noexcept
+
+AutoLock& AutoLock::operator=(AutoLock&& other) noexcept
 {
     if (this != &other) {
         if (mutex_) {
@@ -56,28 +54,6 @@ ScopedLock& ScopedLock::operator=(ScopedLock&& other) noexcept
     return *this;
 }
 
-void ScopedLock::Lock()
-{
-    if (mutex_ != nullptr) {
-        mutex_->Lock();
-    }
-}
-
-bool ScopedLock::TryLock()
-{
-    bool ret = false;
-    if (mutex_ != nullptr) {
-        ret = mutex_->TryLock();
-    }
-    return ret;
-}
-
-void ScopedLock::Unlock()
-{
-    if (mutex_ != nullptr) {
-        mutex_->Unlock();
-    }
-}
 } // namespace OSAL
 } // namespace Media
 } // namespace OHOS
