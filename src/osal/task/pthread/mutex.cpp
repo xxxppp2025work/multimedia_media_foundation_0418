@@ -15,15 +15,18 @@
 
 #define HST_LOG_TAG "Mutex"
 
-#include "foundation/osal/thread/mutex.h"
+#include "osal/task/mutex.h"
+#include "mutex_native.h"
 #include "foundation/log.h"
 
 namespace OHOS {
 namespace Media {
 namespace OSAL {
+
 Mutex::Mutex() : created_(true)
 {
-    int rtv = pthread_mutex_init(&nativeHandle_, nullptr);
+    native_ = new MutexNative();
+    int rtv = pthread_mutex_init(&(native_->nativeHandle_), nullptr);
     if (rtv != 0) {
         created_ = false;
         MEDIA_LOG_E("failed to init pthread mutex");
@@ -33,7 +36,11 @@ Mutex::Mutex() : created_(true)
 Mutex::~Mutex()
 {
     if (created_) {
-        pthread_mutex_destroy(&nativeHandle_);
+        pthread_mutex_destroy(&(native_->nativeHandle_));
+    }
+    if (native_ != nullptr) {
+        delete native_;
+        native_ = nullptr;
     }
 }
 
@@ -43,7 +50,7 @@ void Mutex::Lock()
         MEDIA_LOG_E("Lock uninitialized pthread mutex!");
         return;
     }
-    pthread_mutex_lock(&nativeHandle_);
+    pthread_mutex_lock(&(native_->nativeHandle_));
 }
 
 bool Mutex::TryLock()
@@ -52,7 +59,7 @@ bool Mutex::TryLock()
         MEDIA_LOG_E("TryLock uninitialized pthread mutex.");
         return false;
     }
-    int ret = pthread_mutex_trylock(&nativeHandle_);
+    int ret = pthread_mutex_trylock(&(native_->nativeHandle_));
     if (ret != 0) {
         MEDIA_LOG_E("TryLock failed with ret = " PUBLIC_LOG_D32, ret);
     }
@@ -65,8 +72,9 @@ void Mutex::Unlock()
         MEDIA_LOG_E("Unlock uninitialized pthread mutex!");
         return;
     }
-    pthread_mutex_unlock(&nativeHandle_);
+    pthread_mutex_unlock(&(native_->nativeHandle_));
 }
+
 } // namespace OSAL
 } // namespace Media
 } // namespace OHOS
