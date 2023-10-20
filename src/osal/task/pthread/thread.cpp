@@ -15,7 +15,7 @@
 
 #define HST_LOG_TAG "Thread"
 
-#include "foundation/osal/thread/thread.h"
+#include "osal/task/thread.h"
 #include "foundation/log.h"
 
 namespace OHOS {

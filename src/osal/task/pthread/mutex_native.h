@@ -13,38 +13,21 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FOUNDATION_OSAL_MUTEX_H
-#define HISTREAMER_FOUNDATION_OSAL_MUTEX_H
+#ifndef HISTREAMER_FOUNDATION_OSAL_MUTEX_NATIVE_H
+#define HISTREAMER_FOUNDATION_OSAL_MUTEX_NATIVE_H
 
 #include <pthread.h>
-#include <semaphore.h>
 
 namespace OHOS {
 namespace Media {
 namespace OSAL {
-class Mutex {
+
+class MutexNative {
 public:
-    Mutex();
-
-    virtual ~Mutex();
-
-    Mutex(const Mutex&) = delete;
-
-    Mutex operator=(const Mutex&) = delete;
-
-    void Lock();
-
-    bool TryLock();
-
-    void Unlock();
-
-private:
-    pthread_mutex_t nativeHandle_ {};
-    bool created_;
-
-    friend class ConditionVariable;
+    pthread_mutex_t nativeHandle_;
 };
+
 } // namespace OSAL
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_FOUNDATION_OSAL_MUTEX_H
+#endif // HISTREAMER_FOUNDATION_OSAL_MUTEX_NATIVE_H
