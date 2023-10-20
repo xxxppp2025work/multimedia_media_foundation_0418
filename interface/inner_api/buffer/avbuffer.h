@@ -55,11 +55,12 @@ public:
     /**
      * @brief Create the AVBuffer by MessageParcel.
      * @param parcel The MessageParcel that wirtten by remote buffer, refer to {@link MessageParcel}.
+     * @param isSurfaceBuffer Whether the parcel was obtained from SurfaceBuffer, {@link SurfaceBuffer}.
      * @return The shared pointer of AVBuffer.
      * @since 4.1
      * @version 1.0
      */
-    static std::shared_ptr<AVBuffer> CreateAVBuffer(MessageParcel &parcel);
+    static std::shared_ptr<AVBuffer> CreateAVBuffer(MessageParcel &parcel, bool isSurfaceBuffer = false);
 
     /**
      * @brief Create the AVBuffer.
@@ -86,7 +87,6 @@ public:
      */
     bool WriteToMessageParcel(MessageParcel &parcel);
 
-    uint64_t uid_;
     int64_t pts_;
     int64_t dts_;
     int64_t duration_;
@@ -98,7 +98,9 @@ private:
     explicit AVBuffer();
     int32_t Init(std::shared_ptr<AVAllocator> allocator, int32_t capacity = 0, int32_t align = 0);
     int32_t Init(uint8_t *ptr, int32_t capacity, int32_t size = 0);
-    int32_t Init(MessageParcel &parcel);
+    int32_t Init(MessageParcel &parcel, bool isSurfaceBuffer = false);
+
+    uint64_t uid_;
 };
 
 constexpr int32_t INVALID_POSITION = -1;
@@ -258,7 +260,7 @@ private:
     static std::shared_ptr<AVMemory> CreateAVMemory(const std::string &name, std::shared_ptr<AVAllocator> allocator,
                                                     int32_t capacity = 0, int32_t align = 0);
     static std::shared_ptr<AVMemory> CreateAVMemory(uint8_t *ptr, int32_t capacity, int32_t size);
-    static std::shared_ptr<AVMemory> CreateAVMemory(MessageParcel &parcel);
+    static std::shared_ptr<AVMemory> CreateAVMemory(MessageParcel &parcel, bool isSurfaceBuffer = false);
 };
 } // namespace MediaAVCodec
 } // namespace OHOS
