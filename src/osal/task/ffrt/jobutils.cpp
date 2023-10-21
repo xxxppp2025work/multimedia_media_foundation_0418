@@ -16,10 +16,38 @@
 #define HST_LOG_TAG "JobUtils"
 
 #include "osal/task/jobutils.h"
+#include <unistd.h>
 
 namespace OHOS {
 namespace Media {
 namespace OSAL {
+
+void SleepInJob(unsigned ms)
+{
+    constexpr int factor = 1000; // to us
+    usleep(ms * factor);
+}
+
+void WaitForFinish(JobHandle, handle)
+{
+    if (handle){
+        ffrt::wait({handle});
+        handle = nullptr;
+    }
+}
+
+void SubmitJobOnce(std::function<void()> job)
+{
+    JobHandle handle = ffrt::submit_h(job);
+    ffrt::wait({handle});
+}
+
+
+JobHandle SubmitJobOnceAsync(std::function<void()> job)
+{
+    JobHandle handle = ffrt::submit_h(job);
+    return handle;
+}
 
 } // namespace OSAL
 } // namespace Media

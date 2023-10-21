@@ -24,15 +24,15 @@ namespace Media {
 namespace OSAL {
 
 #ifdef MEDIA_FOUNDATION_FFRT
-    using JobHandle = frt::task_handle;
+    using JobHandle = ffrt::task_handle;
 #else
     using JobHandle = pthread_t;
 #endif
 
 void SleepInJob(unsigned ms);
-void WaitForFinish(JobHandle& handle);
+void WaitForFinish(JobHandle handle);
 void SubmitJobOnce(std::function<void()> job);
-JobHandle& SubmitJobOnceAsync(std::function<void()> job);
+JobHandle SubmitJobOnceAsync(std::function<void()> job);
 
 } // namespace OSAL
 } // namespace Media
