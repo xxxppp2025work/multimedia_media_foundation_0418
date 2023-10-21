@@ -26,9 +26,8 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-
 typedef struct OH_AVBuffer OH_AVBuffer;
-typedef struct OH_AVBufferQueue OH_AVBufferQueue;
+// typedef struct OH_AVBufferQueue OH_AVBufferQueue;
 
 /**
  * @brief Create an OH_AVBuffer instance
@@ -39,14 +38,14 @@ typedef struct OH_AVBufferQueue OH_AVBufferQueue;
  */
 OH_AVBuffer *OH_AVBuffer_Create(int32_t capacity);
 
-/**
- * @brief Create an OH_AVBuffer instance
- * @syscap SystemCapability.Multimedia.Media.Core
- * @param bufferQueue Encapsulate OH_AVBufferQueue structure instance pointer
- * @return Returns a pointer to an OH_AVBuffer instance, needs to be freed by OH_AVBuffer_Destroy.
- * @since 10
- */
-OH_AVBuffer *OH_AVBuffer_CreateFromBufferQueue(OH_AVBufferQueue *bufferQueue);
+// /**
+//  * @brief Create an OH_AVBuffer instance
+//  * @syscap SystemCapability.Multimedia.Media.Core
+//  * @param bufferQueue Encapsulate OH_AVBufferQueue structure instance pointer
+//  * @return Returns a pointer to an OH_AVBuffer instance, needs to be freed by OH_AVBuffer_Destroy.
+//  * @since 10
+//  */
+// OH_AVBuffer *OH_AVBuffer_CreateFromBufferQueue(OH_AVBufferQueue *bufferQueue);
 
 /**
  * @brief Get the buffer's virtual address
@@ -134,42 +133,42 @@ OH_NativeBuffer *OH_AVBuffer_GetNativeBuffer(OH_AVBuffer *buf);
  */
 OH_AVErrCode OH_AVBuffer_Destroy(struct OH_AVBuffer *buf);
 
-/**
- * @brief Get the nativeBuffer
- * @syscap SystemCapability.Multimedia.Media.Core
- * @param bufferQueue Encapsulate OH_AVBufferQueue structure instance pointer
- * @param callback  A collection of all callback functions, see {@link OH_AVBufferQueueCallback}
- * @param userData specified data
- * @return Returns AV_ERR_OK if the execution is successful, otherwise returns a specific error code, refer to {@link
- * OH_AVErrCode}
- * @since 10
- * @version 1.0
- */
-OH_AVErrCode OH_AVBufferQueue_SetProducerCallback(OH_AVBufferQueue *bufferQueue, OH_AVBufferQueueCallback callback,
-                                                  void *userData);
+// /**
+//  * @brief Get the nativeBuffer
+//  * @syscap SystemCapability.Multimedia.Media.Core
+//  * @param bufferQueue Encapsulate OH_AVBufferQueue structure instance pointer
+//  * @param callback  A collection of all callback functions, see {@link OH_AVBufferQueueCallback}
+//  * @param userData specified data
+//  * @return Returns AV_ERR_OK if the execution is successful, otherwise returns a specific error code, refer to {@link
+//  * OH_AVErrCode}
+//  * @since 10
+//  * @version 1.0
+//  */
+// OH_AVErrCode OH_AVBufferQueue_SetProducerCallback(OH_AVBufferQueue *bufferQueue, OH_AVBufferQueueCallback callback,
+//                                                   void *userData);
 
-/**
- * @brief Request the buffer from buffer queue.
- * @syscap SystemCapability.Multimedia.Media.Core
- * @param bufferQueue Encapsulate OH_AVBufferQueue structure instance pointer
- * @param capacity the buffer's capacity, bytes.
- * @return Returns a pointer to an OH_AVBuffer instance, needs to be freed by OH_AVBufferQueue_PushBuffer.
- * @since 10
- * @version 1.0
- */
-OH_AVBuffer *OH_AVBufferQueue_RequestBuffer(OH_AVBufferQueue *bufferQueue, int32_t capacity);
+// /**
+//  * @brief Request the buffer from buffer queue.
+//  * @syscap SystemCapability.Multimedia.Media.Core
+//  * @param bufferQueue Encapsulate OH_AVBufferQueue structure instance pointer
+//  * @param capacity the buffer's capacity, bytes.
+//  * @return Returns a pointer to an OH_AVBuffer instance, needs to be freed by OH_AVBufferQueue_PushBuffer.
+//  * @since 10
+//  * @version 1.0
+//  */
+// OH_AVBuffer *OH_AVBufferQueue_RequestBuffer(OH_AVBufferQueue *bufferQueue, int32_t capacity);
 
-/**
- * @brief Push and clear the internal resources of the buffer that request from buffer queue.
- * @syscap SystemCapability.Multimedia.Media.Core
- * @param bufferQueue Encapsulate OH_AVBufferQueue structure instance pointer
- * @param buf Encapsulate OH_AVBuffer structure instance pointer
- * @return Returns AV_ERR_OK if the execution is successful, otherwise returns a specific error code, refer to {@link
- * OH_AVErrCode}
- * @since 10
- * @version 1.0
- */
-OH_AVErrCode OH_AVBufferQueue_PushBuffer(OH_AVBufferQueue *bufferQueue, OH_AVBuffer *buf);
+// /**
+//  * @brief Push and clear the internal resources of the buffer that request from buffer queue.
+//  * @syscap SystemCapability.Multimedia.Media.Core
+//  * @param bufferQueue Encapsulate OH_AVBufferQueue structure instance pointer
+//  * @param buf Encapsulate OH_AVBuffer structure instance pointer
+//  * @return Returns AV_ERR_OK if the execution is successful, otherwise returns a specific error code, refer to {@link
+//  * OH_AVErrCode}
+//  * @since 10
+//  * @version 1.0
+//  */
+// OH_AVErrCode OH_AVBufferQueue_PushBuffer(OH_AVBufferQueue *bufferQueue, OH_AVBuffer *buf);
 
 #ifdef __cplusplus
 }
