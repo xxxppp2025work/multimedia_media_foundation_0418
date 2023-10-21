@@ -17,6 +17,9 @@
 #include <atomic>
 #include <iomanip>
 #include <sstream>
+#include "av_common.h"
+#include "av_hardware_memory.h"
+#include "av_shared_memory_ext.h"
 #include "avbuffer_utils.h"
 #include "common/log.h"
 #include "common/status.h"
