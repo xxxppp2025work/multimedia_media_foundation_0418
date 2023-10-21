@@ -47,7 +47,7 @@ void Mutex::lock()
     pthread_mutex_lock(&nativeHandle_);
 }
 
-bool Mutex::tryLock()
+bool Mutex::try_lock()
 {
     if (!created_) {
         MEDIA_LOG_E("trylock uninitialized pthread mutex.");

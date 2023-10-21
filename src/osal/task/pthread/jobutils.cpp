@@ -28,7 +28,7 @@ void SleepInJob(unsigned ms)
     usleep(ms * factor);
 }
 
-void WaitForFinish(JobHandle&)
+void WaitForFinish(JobHandle)
 {
     MEDIA_LOG_E("JobHandle WaitForFinish has not been implemented.");
 }
@@ -39,7 +39,7 @@ void SubmitJobOnce(std::function<void()> job)
 }
 
 
-JobHandle& SubmitJobOnceAsync(std::function<void()> job)
+JobHandle SubmitJobOnceAsync(std::function<void()> job)
 {
     // pthread async submit has not been implemented
     job();
