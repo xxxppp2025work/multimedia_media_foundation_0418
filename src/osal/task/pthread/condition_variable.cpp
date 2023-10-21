@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,7 +16,6 @@
 #define HST_LOG_TAG "ConditionVariable"
 
 #include "osal/task/condition_variable.h"
-#include "mutex_native.h"
 #include "foundation/log.h"
 #include <ratio>
 
@@ -36,11 +35,6 @@ namespace OHOS {
 namespace Media {
 namespace OSAL {
 
-class ConditionVariableNative {
-public:
-    pthread_cond_t nativeHandle_;
-};
-
 ConditionVariable::ConditionVariable() noexcept : condInited_(true)
 {
     pthread_condattr_t attr;
@@ -52,8 +46,7 @@ ConditionVariable::ConditionVariable() noexcept : condInited_(true)
     pthread_condattr_setclock(&attr, CLOCK_MONOTONIC);
 #endif
 #endif
-    cvNative_ = new ConditionVariableNative();
-    int rtv = pthread_cond_init(&(cvNative_->nativeHandle_), &attr);
+    int rtv = pthread_cond_init(&cond_, &attr);
     if (rtv != 0) {
         condInited_ = false;
         MEDIA_LOG_E("failed to init pthread cond variable");
@@ -64,11 +57,7 @@ ConditionVariable::ConditionVariable() noexcept : condInited_(true)
 ConditionVariable::~ConditionVariable() noexcept
 {
     if (condInited_) {
-        pthread_cond_destroy(&(cvNative_->nativeHandle_));
-    }
-    if (cvNative_ != nullptr) {
-        delete cvNative_;
-        cvNative_ = nullptr;
+        pthread_cond_destroy(&cond_);
     }
 }
 
@@ -78,7 +67,7 @@ void ConditionVariable::NotifyOne() noexcept
         MEDIA_LOG_E("NotifyOne uninitialized pthread cond");
         return;
     }
-    int ret = pthread_cond_signal(&(cvNative_->nativeHandle_));
+    int ret = pthread_cond_signal(&cond_);
     if (ret != 0) {
         MEDIA_LOG_E("NotifyOne failed with errno = " PUBLIC_LOG_D32, ret);
     }
@@ -90,7 +79,7 @@ void ConditionVariable::NotifyAll() noexcept
         MEDIA_LOG_E("NotifyAll uninitialized pthread cond");
         return;
     }
-    int ret = pthread_cond_broadcast(&(cvNative_->nativeHandle_));
+    int ret = pthread_cond_broadcast(&cond_);
     if (ret != 0) {
         MEDIA_LOG_E("NotifyAll failed with errno = " PUBLIC_LOG_D32, ret);
     }
@@ -102,7 +91,7 @@ void ConditionVariable::Wait(AutoLock& lock) noexcept
         MEDIA_LOG_E("Wait uninitialized pthread cond");
         return;
     }
-    pthread_cond_wait(&(cvNative_->nativeHandle_), &(lock.mutex_->native_->nativeHandle_));
+    pthread_cond_wait(&cond_, &(lock.mutex_->nativeHandle_));
 }
 
 void ConditionVariable::Wait(AutoLock& lock, std::function<bool()> pred) noexcept
@@ -133,8 +122,7 @@ bool ConditionVariable::WaitFor(AutoLock& lock, int timeoutMs)
     clock_gettime(CLOCK_MONOTONIC, &timeout);
 #endif
     timeout = NsToTm(TmToNs(timeout) + timeoutMs * std::mega::num);
-    return pthread_cond_timedwait(&(cvNative_->nativeHandle_), &(lock.mutex_->native_->nativeHandle_),
-        &timeout) == 0;
+    return pthread_cond_timedwait(&cond_, &(lock.mutex_->nativeHandle_), &timeout) == 0;
 }
 
 bool ConditionVariable::WaitFor(AutoLock& lock, int timeoutMs, std::function<bool()> pred)
@@ -157,8 +145,7 @@ bool ConditionVariable::WaitFor(AutoLock& lock, int timeoutMs, std::function<boo
     timeout.tv_nsec += (timeoutMs % 1000) * 1000000; // 1000 1000000
     int status = 0;
     while (!pred() && (status == 0)) {
-        status = pthread_cond_timedwait(&(cvNative_->nativeHandle_) &(lock.mutex_->native_->nativeHandle_),
-                                        &timeout);
+        status = pthread_cond_timedwait(&cond_, &(lock.mutex_->nativeHandle_), &timeout);
         if (status == ETIMEDOUT) {
             return pred();
         }

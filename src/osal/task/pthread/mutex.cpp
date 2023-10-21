@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,7 +16,6 @@
 #define HST_LOG_TAG "Mutex"
 
 #include "osal/task/mutex.h"
-#include "mutex_native.h"
 #include "foundation/log.h"
 
 namespace OHOS {
@@ -25,8 +24,7 @@ namespace OSAL {
 
 Mutex::Mutex() : created_(true)
 {
-    native_ = new MutexNative();
-    int rtv = pthread_mutex_init(&(native_->nativeHandle_), nullptr);
+    int rtv = pthread_mutex_init(&nativeHandle_, nullptr);
     if (rtv != 0) {
         created_ = false;
         MEDIA_LOG_E("failed to init pthread mutex");
@@ -36,43 +34,39 @@ Mutex::Mutex() : created_(true)
 Mutex::~Mutex()
 {
     if (created_) {
-        pthread_mutex_destroy(&(native_->nativeHandle_));
-    }
-    if (native_ != nullptr) {
-        delete native_;
-        native_ = nullptr;
+        pthread_mutex_destroy(&nativeHandle_);
     }
 }
 
-void Mutex::Lock()
+void Mutex::lock()
 {
     if (!created_) {
-        MEDIA_LOG_E("Lock uninitialized pthread mutex!");
+        MEDIA_LOG_E("lock uninitialized pthread mutex!");
         return;
     }
-    pthread_mutex_lock(&(native_->nativeHandle_));
+    pthread_mutex_lock(&nativeHandle_);
 }
 
-bool Mutex::TryLock()
+bool Mutex::tryLock()
 {
     if (!created_) {
-        MEDIA_LOG_E("TryLock uninitialized pthread mutex.");
+        MEDIA_LOG_E("trylock uninitialized pthread mutex.");
         return false;
     }
-    int ret = pthread_mutex_trylock(&(native_->nativeHandle_));
+    int ret = pthread_mutex_trylock(&nativeHandle_);
     if (ret != 0) {
-        MEDIA_LOG_E("TryLock failed with ret = " PUBLIC_LOG_D32, ret);
+        MEDIA_LOG_E("trylock failed with ret = " PUBLIC_LOG_D32, ret);
     }
     return ret == 0;
 }
 
-void Mutex::Unlock()
+void Mutex::unlock()
 {
     if (!created_) {
-        MEDIA_LOG_E("Unlock uninitialized pthread mutex!");
+        MEDIA_LOG_E("unlock uninitialized pthread mutex!");
         return;
     }
-    pthread_mutex_unlock(&(native_->nativeHandle_));
+    pthread_mutex_unlock(&nativeHandle_);
 }
 
 } // namespace OSAL
