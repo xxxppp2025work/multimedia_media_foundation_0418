@@ -20,7 +20,7 @@
 #include <stdlib.h>
 #include <string>
 #include "refbase.h"
-#include "surface_type.h"
+#include "surface_type.h" // foundation/graphic/graphic_2d/interfaces/inner_api/surface/surface_type.h
 
 namespace OHOS {
 class SurfaceBuffer;
@@ -73,18 +73,18 @@ enum MemoryFlag : uint32_t {
      * permission on the shared memory. For platforms that do not support multi-processes, the memory read and write
      * permission control capability may not be available. In this case, this flag is invalid.
      */
-    MEMORY_READ_ONLY = 0x1,
+    MEMORY_READ_ONLY = 0x1 << 0,
     /**
      * For platforms that support multiple processes, this flag bit indicates that the remote process can only write
      * data in the shared memory.
      */
-    MEMORY_WRITE_ONLY = 0x2,
+    MEMORY_WRITE_ONLY = 0x1 << 1,
     /**
      * This flag bit indicates that the remote process is allowed to read and write the shared memory. If no flags are
      * specified, this is the default memory sharing policy. If the FLAGS_READ_ONLY bit is set, this flag bit is
      * ignored.
      */
-    MEMORY_READ_WRITE = 0x3,
+    MEMORY_READ_WRITE = MEMORY_READ_ONLY | MEMORY_WRITE_ONLY,
 };
 
 /**
@@ -137,7 +137,7 @@ public:
 
     /**
      * @brief Create the allocator of shared memory.
-     * @param memFlag Set the memory's flags, refer to {@link Flags}.
+     * @param memFlag Set the memory's flags, refer to {@link MemoryFlag}.
      * @return The allocator that allocate shared memory.
      * @since 4.1
      * @version 1.0
@@ -157,12 +157,12 @@ public:
      * @brief Create the allocator of DMA buffer.
      * @param fd The file descriptor obtained from allocated DMA buffer.
      * @param capacity The capacity obtained from allocated DMA buffer.
-     * @param memFlag Set the memory's flags, refer to {@link DmabufHeapBufferSyncType}.
+     * @param memFlag Set the memory's flags, refer to {@link MemoryFlag}.
      * @return The allocator that allocate DMA buffer.
      * @since 4.1
      * @version 1.0
      */
-    static std::shared_ptr<AVAllocator> CreateHardwareAllocator(int32_t fd, int32_t capacity, uint32_t memFlag);
+    static std::shared_ptr<AVAllocator> CreateHardwareAllocator(int32_t fd, int32_t capacity, MemoryFlag memFlag);
 
 private:
     AVAllocatorFactory() = default;
