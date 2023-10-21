@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,14 +16,19 @@
 #ifndef HISTREAMER_FOUNDATION_OSAL_MUTEX_H
 #define HISTREAMER_FOUNDATION_OSAL_MUTEX_H
 
-#include <memory>
+#ifdef MEDIA_FOUNDATION_FFRT
+    #include "ffrt.h"
+#else
+    #include <pthread.h>
+#endif
 
 namespace OHOS {
 namespace Media {
 namespace OSAL {
 
-class MutexNative;
-
+#ifdef MEDIA_FOUNDATION_FFRT
+using Mutex = ffrt::mutex;
+#else
 class Mutex {
 public:
     Mutex();
@@ -34,17 +39,18 @@ public:
 
     Mutex operator=(const Mutex&) = delete;
 
-    void Lock();
+    void lock();
 
-    bool TryLock();
+    bool tryLock();
 
-    void Unlock();
+    void unlock();
 
 private:
-    MutexNative* native_ {nullptr};
+    pthread_mutex_t nativeHandle_;
     bool created_;
     friend class ConditionVariable;
 };
+#endif
 } // namespace OSAL
 } // namespace Media
 } // namespace OHOS

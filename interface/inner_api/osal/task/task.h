@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -22,6 +22,10 @@
 
 #include "osal/task/condition_variable.h"
 #include "osal/task/mutex.h"
+
+#ifndef MEDIA_FOUNDATION_FFRT
+    #include "osal/task/thread.h"
+#endif
 
 namespace OHOS {
 namespace Media {
@@ -76,7 +80,11 @@ private:
     const TaskPriority priority_;
     std::atomic<RunningState> runningState_{RunningState::PAUSED};
     std::function<void()> job_ = [this] { DoTask(); };
-    std::unique_ptr<TaskNative> loop_;
+#ifdef MEDIA_FOUNDATION_FFRT
+    ffrt::task_handle loop_;
+#else
+    std::unique_ptr<Thread> loop_;
+#endif
     Mutex stateMutex_{};
     ConditionVariable syncCond_{};
 };

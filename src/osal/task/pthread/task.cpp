@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,7 +15,6 @@
 #define HST_LOG_TAG "Task"
 #include "osal/task/task.h"
 #include "../../../common/cpp_ext/memory_ext.h"
-#include "task_native.h"
 #include "foundation/log.h"
 
 namespace OHOS {
@@ -42,9 +41,8 @@ Task::Task(std::string name, TaskPriority priority)
     : name_(std::move(name)), priority_(priority), runningState_(RunningState::STOPPED)
 {
     MEDIA_LOG_D("task " PUBLIC_LOG_S " ctor called", name_.c_str());
-    loop_ = CppExt::make_unique<TaskNative>();
-    loop_->nativeHandle_ = CppExt::make_unique<Thread>(ConvertPriorityType(priority));
-    loop_->nativeHandle_->SetName(name_);
+    loop_ = CppExt::make_unique<Thread>(ConvertPriorityType(priority));
+    loop_->SetName(name_);
 }
 
 Task::Task(std::string name, std::function<void()> job, TaskPriority priority)
@@ -64,16 +62,12 @@ Task::~Task()
 void Task::Start()
 {
     MEDIA_LOG_I("task " PUBLIC_LOG_S " start called", name_.c_str());
-    OSAL::AutoLock lock(stateMutex_);
+    AutoLock lock(stateMutex_);
     runningState_ = RunningState::STARTED;
     if (!loop_) { // thread not exist
-        loop_ = CppExt::make_unique<TaskNative>();
+        loop_ = CppExt::make_unique<Thread>(ConvertPriorityType(priority));
     }
-    if (!loop_->nativeHandle_) {
-        loop_->nativeHandle_ = CppExt::make_unique<Thread>(ConvertPriorityType(priority));
-    }
-    if (!loop_->nativeHandle_->HasThread() &&
-        !loop_->nativeHandle_->CreateThread([this] { Run(); })) {
+    if (!loop_->HasThread() && !loop_->CreateThread([this] { Run(); })) {
         MEDIA_LOG_E("task " PUBLIC_LOG_S " create failed", name_.c_str());
     } else {
         syncCond_.NotifyAll();
@@ -84,13 +78,12 @@ void Task::Stop()
 {
     MEDIA_LOG_W("task " PUBLIC_LOG_S " stop entered, current state: " PUBLIC_LOG_D32,
                 name_.c_str(), runningState_.load());
-    OSAL::AutoLock lock(stateMutex_);
+    AutoLock lock(stateMutex_);
     if (runningState_.load() != RunningState::STOPPED) {
         runningState_ = RunningState::STOPPING;
         syncCond_.NotifyAll();
         syncCond_.Wait(lock, [this] { return runningState_.load() == RunningState::STOPPED; });
-        if (loop_ && loop_->nativeHandle_ && loop_->nativeHandle_->HasThread()) {
-            loop_->nativeHandle_ = nullptr;
+        if (loop_ && loop_->HasThread()) {
             loop_ = nullptr
         }
     }
@@ -100,7 +93,7 @@ void Task::Stop()
 void Task::StopAsync()
 {
     MEDIA_LOG_D("task " PUBLIC_LOG_S " StopAsync called", name_.c_str());
-    OSAL::AutoLock lock(stateMutex_);
+    AutoLock lock(stateMutex_);
     if (runningState_.load() != RunningState::STOPPED) {
         runningState_ = RunningState::STOPPING;
     }
@@ -136,7 +129,7 @@ void Task::Pause()
 void Task::PauseAsync()
 {
     MEDIA_LOG_I("task " PUBLIC_LOG_S " PauseAsync called", name_.c_str());
-    OSAL::AutoLock lock(stateMutex_);
+    AutoLock lock(stateMutex_);
     if (runningState_.load() == RunningState::STARTED) {
         runningState_ = RunningState::PAUSING;
     }
@@ -161,7 +154,7 @@ void Task::Run()
         if (runningState_.load() == RunningState::STARTED) {
             job_();
         }
-        OSAL::AutoLock lock(stateMutex_);
+        AutoLock lock(stateMutex_);
         if (runningState_.load() == RunningState::PAUSING || runningState_.load() == RunningState::PAUSED) {
             runningState_ = RunningState::PAUSED;
             syncCond_.NotifyAll();

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,7 +16,6 @@
 #define HST_LOG_TAG "AutoLock"
 
 #include "osal/task/autolock.h"
-#include "mutex_native.h"
 
 namespace OHOS {
 namespace Media {
@@ -24,13 +23,13 @@ namespace OSAL {
 
 AutoLock::AutoLock(Mutex& mutex) : mutex_(&mutex)
 {
-    mutex_->Lock();
+    mutex_->lock();
 }
 
 AutoLock::~AutoLock()
 {
     if (mutex_ != nullptr) {
-        mutex_->Unlock();
+        mutex_->unlock();
         mutex_ = nullptr;
     }
 }
@@ -46,7 +45,7 @@ AutoLock& AutoLock::operator=(AutoLock&& other) noexcept
 {
     if (this != &other) {
         if (mutex_) {
-            mutex_->Unlock();
+            mutex_->unlock();
         }
         mutex_ = other.mutex_;
         other.mutex_ = nullptr;
