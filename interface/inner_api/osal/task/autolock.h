@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,15 +15,16 @@
 
 #ifndef HISTREAMER_FOUNDATION_OSAL_AUTO_LOCK_H
 #define HISTREAMER_FOUNDATION_OSAL_AUTO_LOCK_H
-#ifndef MEDIA_FOUNDATION_FFRT
-    #include "osal/task/mutex.h"
-#endif
+
+#include "osal/task/mutex.h"
+
 namespace OHOS {
 namespace Media {
 namespace OSAL {
+
 #ifdef MEDIA_FOUNDATION_FFRT
-    using AutoLock = std::unique_lock;
-#else 
+    using AutoLock = std::unique_lock<Mutex>;
+#else
     class AutoLock {
     public:
         AutoLock() = delete;
