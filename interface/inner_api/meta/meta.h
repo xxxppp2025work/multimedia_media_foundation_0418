@@ -18,9 +18,10 @@
 
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/common/plugin_source_tags.h"
-#include "plugin/common/plugin_tags.h"
+#include "tag.h"
 #include "plugin/common/plugin_types.h"
 #include "plugin/common/plugin_video_tags.h"
+#include "any.h" // NOLINT
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
 #include "plugin/common/surface_allocator.h"
 #endif
@@ -28,10 +29,10 @@
 namespace OHOS {
 namespace Media {
 namespace Plugin {
-#define DEFINE_INSERT_GET_FUNC(condition, ValueType)             \
-        template<Tag tag>                                        \
+#define DEFINE_INSERT_GET_FUNC(condition, Any)             \
+        template<TagType tag>                                        \
         inline typename std::enable_if<(condition), bool>::type  \
-        Set(ValueType value)                                     \
+        Set(Any value)                                     \
         {                                                        \
             auto iter = map_.find(tag);                          \
             if (iter != map_.end()) {                            \
@@ -40,88 +41,88 @@ namespace Plugin {
             map_.insert(std::make_pair(tag, value));             \
             return true;                                         \
         }                                                        \
-        template<Tag tag>                                        \
+        template<TagType tag>                                        \
         inline typename std::enable_if<(condition), bool>::type  \
-        Get(ValueType& value) const                              \
+        Get(Any& value) const                              \
         {                                                        \
             if (map_.count(tag) == 0) {                          \
                 return false;                                    \
             }                                                    \
-            return AnyCast<ValueType>(&map_.at(tag), value);     \
+            return AnyCast<Any>(&map_.at(tag), value);     \
         }
 
 
-using MapIt = std::map<Tag, Any>::const_iterator;
+using MapIt = std::map<TagType, Any>::const_iterator;
 class Meta {
 public:
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
-    DEFINE_INSERT_GET_FUNC(tag == Key::BUFFER_ALLOCATOR or tag == Key::VIDEO_SURFACE,
+    DEFINE_INSERT_GET_FUNC(tag == Tag::BUFFER_ALLOCATOR or tag == Tag::VIDEO_SURFACE,
                            std::shared_ptr<SurfaceAllocator>);
 #endif
-    DEFINE_INSERT_GET_FUNC(tag == Key::SRC_INPUT_TYPE, SrcInputType);
-    DEFINE_INSERT_GET_FUNC(tag == Key::MEDIA_CODEC_CONFIG, std::vector<uint8_t>);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::SRC_INPUT_TYPE, SrcInputType);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_CODEC_CONFIG, std::vector<uint8_t>);
     DEFINE_INSERT_GET_FUNC(
-        tag == Key::AUDIO_CHANNEL_LAYOUT or
-        tag == Key::AUDIO_OUTPUT_CHANNEL_LAYOUT, AudioChannelLayout);
-    DEFINE_INSERT_GET_FUNC(tag == Key::AUDIO_SAMPLE_FORMAT, AudioSampleFormat);
-    DEFINE_INSERT_GET_FUNC(tag == Key::AUDIO_AAC_PROFILE, AudioAacProfile);
-    DEFINE_INSERT_GET_FUNC(tag == Key::AUDIO_AAC_STREAM_FORMAT, AudioAacStreamFormat);
-    DEFINE_INSERT_GET_FUNC(tag == Key::VIDEO_PIXEL_FORMAT, VideoPixelFormat);
-    DEFINE_INSERT_GET_FUNC(tag == Key::MEDIA_SEEKABLE, Seekable);
-    DEFINE_INSERT_GET_FUNC(tag == Key::MEDIA_TYPE, MediaType);
-    DEFINE_INSERT_GET_FUNC(tag == Key::VIDEO_BIT_STREAM_FORMAT, std::vector<VideoBitStreamFormat>);
-    DEFINE_INSERT_GET_FUNC(tag == Key::VIDEO_H264_PROFILE, VideoH264Profile);
+        tag == Tag::AUDIO_CHANNEL_LAYOUT or
+        tag == Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT, AudioChannelLayout);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_SAMPLE_FORMAT, AudioSampleFormat);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_AAC_PROFILE, AudioAacProfile);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_AAC_STREAM_FORMAT, AudioAacStreamFormat);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_PIXEL_FORMAT, VideoPixelFormat);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_SEEKABLE, Seekable);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_TYPE, MediaType);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_BIT_STREAM_FORMAT, std::vector<VideoBitStreamFormat>);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_H264_PROFILE, VideoH264Profile);
     DEFINE_INSERT_GET_FUNC(
-        tag == Key::TRACK_ID or
-        tag == Key::REQUIRED_OUT_BUFFER_CNT or
-        tag == Key::BUFFERING_SIZE or
-        tag == Key::WATERLINE_HIGH or
-        tag == Key::WATERLINE_LOW or
-//        tag == Key::AUDIO_CHANNELS or
-        tag == Key::AUDIO_SAMPLE_RATE or
-        tag == Key::AUDIO_SAMPLE_PER_FRAME or
-        tag == Key::AUDIO_OUTPUT_CHANNELS or
-        tag == Key::AUDIO_MPEG_VERSION or
-        tag == Key::AUDIO_MPEG_LAYER or
-        tag == Key::AUDIO_AAC_LEVEL or
-//        tag == Key::VIDEO_WIDTH or
-        tag == Key::VIDEO_HEIGHT or
-        tag == Key::VIDEO_FRAME_RATE or
-        tag == Key::VIDEO_MAX_SURFACE_NUM or
-        tag == Key::VIDEO_H264_LEVEL or
-        tag == Key::BITS_PER_CODED_SAMPLE, uint32_t);
-//        tag == Key::USER_FRAME_NUMBER
+        tag == Tag::TRACK_ID or
+        tag == Tag::REQUIRED_OUT_BUFFER_CNT or
+        tag == Tag::BUFFERING_SIZE or
+        tag == Tag::WATERLINE_HIGH or
+        tag == Tag::WATERLINE_LOW or
+//        tag == Tag::AUDIO_CHANNELS or
+        tag == Tag::AUDIO_SAMPLE_RATE or
+        tag == Tag::AUDIO_SAMPLE_PER_FRAME or
+        tag == Tag::AUDIO_OUTPUT_CHANNELS or
+        tag == Tag::AUDIO_MPEG_VERSION or
+        tag == Tag::AUDIO_MPEG_LAYER or
+        tag == Tag::AUDIO_AAC_LEVEL or
+//        tag == Tag::VIDEO_WIDTH or
+        tag == Tag::VIDEO_HEIGHT or
+        tag == Tag::VIDEO_FRAME_RATE or
+        tag == Tag::VIDEO_MAX_SURFACE_NUM or
+        tag == Tag::VIDEO_H264_LEVEL or
+        tag == Tag::BITS_PER_CODED_SAMPLE, uint32_t);
+//        tag == Tag::USER_FRAME_NUMBER
 
     DEFINE_INSERT_GET_FUNC(
-        tag == Key::MEDIA_DURATION or
-        tag == Key::MEDIA_BITRATE or
-        tag == Key::MEDIA_START_TIME or
-        tag == Key::USER_FRAME_PTS or
-        tag == Key::USER_PUSH_DATA_TIME, int64_t);
+        tag == Tag::MEDIA_DURATION or
+        tag == Tag::MEDIA_BITRATE or
+        tag == Tag::MEDIA_START_TIME or
+        tag == Tag::USER_FRAME_PTS or
+        tag == Tag::USER_PUSH_DATA_TIME, int64_t);
 
     DEFINE_INSERT_GET_FUNC(
-        tag == Key::MEDIA_FILE_SIZE or
-        tag == Key::MEDIA_POSITION, uint64_t);
+        tag == Tag::MEDIA_FILE_SIZE or
+        tag == Tag::MEDIA_POSITION, uint64_t);
     DEFINE_INSERT_GET_FUNC(
-        tag == Key::VIDEO_CAPTURE_RATE, double);
+        tag == Tag::VIDEO_CAPTURE_RATE, double);
     DEFINE_INSERT_GET_FUNC(
-//        tag == Key::MIME or
-        tag == Key::MEDIA_FILE_URI or
-//        tag == Key::MEDIA_TITLE or
-        tag == Key::MEDIA_ARTIST or
-        tag == Key::MEDIA_LYRICIST or
-        tag == Key::MEDIA_ALBUM or
-        tag == Key::MEDIA_ALBUM_ARTIST or
-        tag == Key::MEDIA_DATE or
-        tag == Key::MEDIA_COMMENT or
-        tag == Key::MEDIA_GENRE or
-        tag == Key::MEDIA_COPYRIGHT or
-        tag == Key::MEDIA_LANGUAGE or
-        tag == Key::MEDIA_DESCRIPTION or
-        tag == Key::USER_TIME_SYNC_RESULT or
-        tag == Key::USER_AV_SYNC_GROUP_INFO or
-        tag == Key::USER_SHARED_MEMORY_FD or
-        tag == Key::MEDIA_LYRICS, std::string);
+//        tag == Tag::MIME or
+        tag == Tag::MEDIA_FILE_URI or
+//        tag == Tag::MEDIA_TITLE or
+        tag == Tag::MEDIA_ARTIST or
+        tag == Tag::MEDIA_LYRICIST or
+        tag == Tag::MEDIA_ALBUM or
+        tag == Tag::MEDIA_ALBUM_ARTIST or
+        tag == Tag::MEDIA_DATE or
+        tag == Tag::MEDIA_COMMENT or
+        tag == Tag::MEDIA_GENRE or
+        tag == Tag::MEDIA_COPYRIGHT or
+        tag == Tag::MEDIA_LANGUAGE or
+        tag == Tag::MEDIA_DESCRIPTION or
+        tag == Tag::USER_TIME_SYNC_RESULT or
+        tag == Tag::USER_AV_SYNC_GROUP_INFO or
+        tag == Tag::USER_SHARED_MEMORY_FD or
+        tag == Tag::MEDIA_LYRICS, std::string);
     Meta& operator=(const Meta& other)
     {
         map_ = other.map_;
@@ -136,7 +137,7 @@ public:
         map_ = other.map_;
     }
 
-    ValueType& operator[](const Tag &tag)
+    Any& operator[](const Tag &tag)
     {
         return map_[tag];
     }
@@ -183,7 +184,7 @@ public:
         return true;
     }
 
-    bool GetData(Plugin::Tag id, Plugin::ValueType& value) const
+    bool GetData(Plugin::Tag id, Any& value) const
     {
         auto ite = map_.find(id);
         if (ite == map_.end()) {
