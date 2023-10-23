@@ -16,36 +16,13 @@
 #ifndef HISTREAMER_PLUGIN_COMMON_TAGS_H
 #define HISTREAMER_PLUGIN_COMMON_TAGS_H
 
-#include <map> // NOLINT
-#include <string>
 #include <vector> // NOLINT
-#include "plugin/common/any.h" // NOLINT
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
 
-enum struct AudioFormat : uint8_t {
-    MPEG = 1,
-    AAC,
-};
-
-enum struct VideoFormat : uint8_t {
-    UNKNOWN = 0,
-    H264 = 1,
-    MPEG4 = 2,
-};
-
-enum class MediaType : uint32_t {
-    UNKNOWN = 0,    ///< Usually treated as DATA
-    AUDIO,
-    VIDEO,
-    SUBTITLE,
-    ATTACHMENT,     ///< Opaque data information usually sparse
-    DATA            ///< Opaque data information usually continuous
-};
-
-class Key {
+class Tag {
 public:
     /* -------------------- regular tag -------------------- */
     static constexpr const char REGULAR_TRACK_ID[] = "regular.trace.id";                           ///< track id
@@ -126,6 +103,28 @@ public:
     static constexpr const char USER_SHARED_MEMORY_FD[] = "user.shared.memory.fd";       ///< std::string : The shared memory fd
     static constexpr const char USER_PUSH_DATA_TIME[] = "user.push.data.time";           ///< The user push data time
 };
+
+using TagType = const char*;
+
+enum struct AudioFormat : uint8_t {
+    MPEG = 1,
+    AAC,
+};
+
+enum struct VideoFormat : uint8_t {
+   UNKNOWN = 0,
+   H264 = 1,
+   MPEG4 = 2,
+};
+
+enum class MediaType : uint32_t {
+    UNKNOWN = 0,    ///< Usually treated as DATA
+    AUDIO,
+    VIDEO,
+    SUBTITLE,
+    ATTACHMENT,     ///< Opaque data information usually sparse
+    DATA            ///< Opaque data information usually continuous
+};
 /**
  * @enum Media protocol type.
  *
@@ -148,15 +147,11 @@ enum struct ProtocolType : uint32_t {
     UDP,     ///< User datagram protocol, uri prefix: "udp://"
 };
 
-using ValueType = Any;
-
-
 /**
  * The tag content is stored in key-value format.
  */
 using CodecConfig = std::vector<uint8_t>;
 
-using Tag = const char*;
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
