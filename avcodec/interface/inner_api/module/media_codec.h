@@ -1,4 +1,3 @@
-
 /*
  * Copyright (c) 2023-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -53,17 +52,23 @@ public:
 
 class MediaCodec : public DataCallback {
 public:
-    std::shared_ptr<AVBufferQueueProducer> GetInputBufferQueue() override;
-
-    void SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer> bufferQueueProducer) override;
-
     Status Init(const std::string &mime, bool isEncoder) override;
 
     Status Init(const std::string &name) override;
 
     Status Configure(const std::shared_ptr<Meta> meta) override;
 
+    Status SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer> bufferQueueProducer) override;
+
+    Status SetCodecCallback(CodecCallback* codecCallback) override;
+
+    Status SetOutputSurface(sptr<Surface> surface) override;
+
     Status Prepare() override;
+
+    std::shared_ptr<AVBufferQueueProducer> GetInputBufferQueue() override;
+
+    sptr<Surface> GetInputSurface() override;
 
     Status Start() override;
 
@@ -80,8 +85,6 @@ public:
     Status SetParameter(const std::shared_ptr<Meta> parameter) override;
 
     std::shared_ptr<Meta> GetOutputFormat() override;
-
-    Status SetCodecCallback(CodecCallback* codecCallback) override;
 
 private:
     Status PrepareInputBufferQueue() override;
@@ -102,10 +105,12 @@ private:
     std::shared_ptr<AVBufferQueueConsumer> inputBufferQueueConsumer_;
     std::shared_ptr<AVBufferQueueProducer> outputBufferQueueProducer_;
     CodecCallback* codecCallback_;
+    AVBufferConfig outputBufferConfig;
     bool isEncoder_;
+    bool isSurfaceMode_ = false;
+    bool isBufferMode_ = false;
 
     std::atomic<CodecState> state_ = CodecState::UNINITIALIZED;
-
 };
 
 } //namespace MEDIA
