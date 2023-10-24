@@ -16,7 +16,7 @@
 #define HST_LOG_TAG "JobUtils"
 
 #include "osal/task/jobutils.h"
-#include <unistd.h>
+#include "ffrt_inner.h"
 
 namespace OHOS {
 namespace Media {
@@ -25,12 +25,12 @@ namespace OSAL {
 void SleepInJob(unsigned ms)
 {
     constexpr int factor = 1000; // to us
-    usleep(ms * factor);
+    ffrt_usleep(ms * factor);
 }
 
-void WaitForFinish(JobHandle, handle)
+void WaitForFinish(JobHandle handle)
 {
-    if (handle){
+    if(handle) {
         ffrt::wait({handle});
         handle = nullptr;
     }
