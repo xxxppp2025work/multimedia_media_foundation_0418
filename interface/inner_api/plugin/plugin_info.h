@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,9 +16,10 @@
 #ifndef HISTREAMER_PLUGIN_INFO_H
 #define HISTREAMER_PLUGIN_INFO_H
 
-#include "plugin/common/plugin_tags.h"
-#include "plugin/common/plugin_caps.h"
-#include "plugin/interface/plugin_definition.h"
+#include "inner_api/plugin/plugin_tags.h"
+#include "plugin_caps.h"
+#include "plugin_definition.h"
+#include "inner_api/buffer/avbuffer.h"
 
 namespace OHOS {
 namespace Media {
@@ -47,6 +48,13 @@ struct PluginInfo {
     CapabilitySet inCaps;
     CapabilitySet outCaps;
     std::map<std::string, ValueType> extra;
+};
+
+struct DataSourceHelper {
+    virtual ~DataSourceHelper() = default;
+    virtual Status ReadAt(int64_t offset, std::shared_ptr<MediaAVCodec::AVBuffer> &buffer, size_t expectedLen) = 0;
+    virtual Status GetSize(uint64_t& size) = 0;
+    virtual Seekable GetSeekable() = 0;
 };
 
 /**

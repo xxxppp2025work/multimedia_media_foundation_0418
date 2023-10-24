@@ -18,7 +18,7 @@
 
 #include <string>
 
-#include "codec_plugin.h"
+#include "plugin/codec_plugin.h"
 
 namespace OHOS {
 namespace Media {

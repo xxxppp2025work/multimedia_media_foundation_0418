@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "plugin/common/media_source.h"
+#include "inner_api/common/media_source.h"
 #include <type_traits>
 
 namespace OHOS {

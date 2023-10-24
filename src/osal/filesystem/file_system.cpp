@@ -14,7 +14,7 @@
  */
 #define HST_LOG_TAG "FileSystem"
 
-#include "foundation/osal/filesystem/file_system.h"
+#include "file_system.h"
 #ifdef _WIN32
 #include <direct.h>
 #include <fcntl.h>
@@ -28,7 +28,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <dirent.h>
-#include "foundation/log.h"
+#include "inner_api/common/log.h"
 
 #ifndef _WIN32
 mode_t umask(mode_t __mask);

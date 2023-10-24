@@ -20,8 +20,8 @@
 #include <map>
 #include <vector>
 
-#include "plugin/common/plugin_memory.h"
-#include "plugin/common/plugin_meta.h"
+#include "plugin_memory.h"
+#include "inner_api/meta/meta.h"
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
 #include "refbase.h"
 #include "surface/surface.h"

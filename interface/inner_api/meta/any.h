@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -27,7 +27,7 @@
 #include <array>
 #include <cstring>
 #include <type_traits>
-#include "plugin/common/type_cast_ext.h"
+#include "../../src/meta/type_cast_ext.h"
 #include "securec.h"
 
 namespace {
@@ -56,7 +56,7 @@ struct IsTrivialStackStorable {
 template <typename T>
 struct IsStackStorable {
     static constexpr bool value = alignof(T) <= alignof(max_align_t) && std::is_nothrow_move_constructible<T>::value &&
-                                  sizeof(T) <= STACK_STORAGE_SIZE;
+        sizeof(T) <= STACK_STORAGE_SIZE;
 };
 
 template <typename T>
@@ -115,8 +115,8 @@ public:
      * @param value content
      */
     template <typename ValueType, enable_if_t<!std::is_same<decay_t<ValueType>, Any>::value &&
-                                                  std::is_copy_constructible<decay_t<ValueType>>::value,
-                                              bool> = true>
+        std::is_copy_constructible<decay_t<ValueType>>::value,
+        bool> = true>
     Any(ValueType&& value) // NOLINT: explicit
     {
         DoEmplace<decay_t<ValueType>>(std::forward<ValueType>(value));
@@ -144,8 +144,8 @@ public:
      * @return
      */
     template <typename ValueType, enable_if_t<!std::is_same<decay_t<ValueType>, Any>::value &&
-                                                  std::is_copy_constructible<decay_t<ValueType>>::value,
-                                              bool> = true>
+        std::is_copy_constructible<decay_t<ValueType>>::value,
+        bool> = true>
     Any& operator=(ValueType&& value)
     {
         *this = Any(std::forward<ValueType>(value));
@@ -166,9 +166,9 @@ public:
      * @return content with type of decay ValueType
      */
     template <typename ValueType, typename... Args,
-              enable_if_t<std::is_constructible<decay_t<ValueType>, Args...>::value &&
-                              std::is_copy_constructible<decay_t<ValueType>>::value,
-                          bool> = true>
+        enable_if_t<std::is_constructible<decay_t<ValueType>, Args...>::value &&
+        std::is_copy_constructible<decay_t<ValueType>>::value,
+        bool> = true>
     decay_t<ValueType>& Emplace(Args&&... args)
     {
         Reset();
@@ -187,9 +187,9 @@ public:
      * @return content with type of decay ValueType
      */
     template <typename ValueType, typename U, typename... Args,
-              enable_if_t<std::is_constructible<decay_t<ValueType>, std::initializer_list<U>&, Args...>::value &&
-                              std::is_copy_constructible<decay_t<ValueType>>::value,
-                          bool> = true>
+        enable_if_t<std::is_constructible<decay_t<ValueType>, std::initializer_list<U>&, Args...>::value &&
+        std::is_copy_constructible<decay_t<ValueType>>::value,
+        bool> = true>
     decay_t<ValueType>& Emplace(std::initializer_list<U> il, Args&&... args)
     {
         Reset();
@@ -390,9 +390,9 @@ private:
         using DecayedValueType = decay_t<ValueType>;
         using DetailFunctionTable =
             conditional_t<IsTrivialStackStorable<DecayedValueType>::value,
-                          TrivialStackFunctionTable<DecayedValueType>,
-                          conditional_t<IsStackStorable<DecayedValueType>::value,
-                                        StackFunctionTable<DecayedValueType>, HeapFunctionTable<DecayedValueType>>>;
+            TrivialStackFunctionTable<DecayedValueType>,
+            conditional_t<IsStackStorable<DecayedValueType>::value,
+            StackFunctionTable<DecayedValueType>, HeapFunctionTable<DecayedValueType>>>;
         static FunctionTable table = {
             .type = DetailFunctionTable::Type,
             .destroy = DetailFunctionTable::Destroy,
@@ -441,10 +441,10 @@ private:
             return nullptr;
         }
         return IsTrivialStackStorable<DecayedValueType>::value
-                   ? reinterpret_cast<DecayedValueType*>(storage_.trivialStack_.data())
-                   : (IsStackStorable<DecayedValueType>::value
-                          ? reinterpret_cast<DecayedValueType*>(&storage_.nonTrivialStack_)
-                          : reinterpret_cast<DecayedValueType*>(storage_.heap_));
+            ? reinterpret_cast<DecayedValueType*>(storage_.trivialStack_.data())
+            : (IsStackStorable<DecayedValueType>::value
+            ? reinterpret_cast<DecayedValueType*>(&storage_.nonTrivialStack_)
+            : reinterpret_cast<DecayedValueType*>(storage_.heap_));
     }
     template <typename ValueType>
     const ValueType* Cast() const noexcept
@@ -454,10 +454,10 @@ private:
             return nullptr;
         }
         return IsTrivialStackStorable<DecayedValueType>::value
-                   ? reinterpret_cast<const DecayedValueType*>(storage_.trivialStack_.data())
-                   : (IsStackStorable<DecayedValueType>::value
-                          ? reinterpret_cast<const DecayedValueType*>(&storage_.nonTrivialStack_)
-                          : reinterpret_cast<const DecayedValueType*>(storage_.heap_));
+            ? reinterpret_cast<const DecayedValueType*>(storage_.trivialStack_.data())
+            : (IsStackStorable<DecayedValueType>::value
+            ? reinterpret_cast<const DecayedValueType*>(&storage_.nonTrivialStack_)
+            : reinterpret_cast<const DecayedValueType*>(storage_.heap_));
     }
 
 private:

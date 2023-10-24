@@ -21,8 +21,8 @@
 #include <string>
 #include <unordered_map>
 
-#include "pipeline/core/filter.h"
-#include "plugin/common/type_cast_ext.h"
+#include "filter.h"
+#include "src/meta/type_cast_ext.h"
 
 namespace OHOS {
 namespace Media {

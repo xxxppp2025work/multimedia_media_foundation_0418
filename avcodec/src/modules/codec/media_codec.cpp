@@ -13,21 +13,22 @@
  * limitations under the License.
  */
 
-#include "media_codec.h"
+#include "inner_api/module/media_codec.h"
+#include "inner_api/plugin/plugin_types.h"
 
 #define INPUT_BUFFER_QUEUE_NAME "MediaCodecInputBufferQueue"
 
 namespace OHOS {
 namespace Media {
 
-    Status MediaCodec::Init(const std::string &mime, bool isEncoder) {
+    Plugin::Status MediaCodec::Init(const std::string &mime, bool isEncoder) {
         if (state_ != CodecState::UNINITIALIZED) {
-            return Status::INVALID_STATE;
+            return Plugin::Status::ERROR_INVALID_OPERATION;
         }
         isEncoder_ = isEncoder;
         codecPlugin_ = std::make_shared<CodecPlugin>();
         state_ = CodecState::INITIALIZED;
-        return Status::OK;
+        return Plugin::Status::OK;
     }
 
     Status MediaCodec::Init(const std::string &name) {
