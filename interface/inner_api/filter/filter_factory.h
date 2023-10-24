@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -38,28 +38,26 @@ public:
 
     static FilterFactory& Instance();
 
-    void Init();
-
-    void RegisterGenerator(const std::string& name, const InstanceGenerator& generator);
-
-    std::shared_ptr<Pipeline::Filter> CreateFilter(const std::string& filterName, const std::string& aliasName);
-
     template <typename T>
-    std::shared_ptr<T> CreateFilterWithType(const std::string& filterName, const std::string& aliasName)
+    std::shared_ptr<T> CreateFilter(const std::string& filterName, const FilterType type)
     {
-        auto filter = CreateFilter(filterName, aliasName);
+        auto filter = CreateFilterPriv(filterName, type);
         auto typedFilter = Plugin::ReinterpretPointerCast<T>(filter);
         return typedFilter;
     }
 
     template <typename T>
-    void RegisterFilter(const std::string& name)
+    void RegisterFilter(const std::string& name, const FilterType type, const InstanceGenerator& generator = nullptr)
     {
-        RegisterGenerator(name, [](const std::string& aliaName) { return std::make_shared<T>(aliaName); });
+        RegisterFilterPriv(name, type, generator);
     }
 
 private:
     FilterFactory() = default;
+
+    std::shared_ptr<Pipeline::Filter> CreateFilterPriv(const std::string& filterName, const FilterType type);
+
+    void RegisterFilterPriv(const std::string& name, const FilterType type, const InstanceGenerator& generator);
 
     std::unordered_map<std::string, InstanceGenerator> generators;
 };
@@ -67,14 +65,14 @@ private:
 template <typename T>
 class AutoRegisterFilter {
 public:
-    explicit AutoRegisterFilter(const std::string& name)
+    explicit AutoRegisterFilter(const std::string& name, const FilterType type)
     {
-        FilterFactory::Instance().RegisterFilter<T>(name);
+        FilterFactory::Instance().RegisterFilter<T>(name, type);
     }
 
-    AutoRegisterFilter(const std::string& name, const InstanceGenerator& generator)
+    AutoRegisterFilter(const std::string& name, const FilterType type, const InstanceGenerator& generator)
     {
-        FilterFactory::Instance().RegisterGenerator(name, generator);
+        FilterFactory::Instance().RegisterFilter(name, type, generator);
     }
 
     ~AutoRegisterFilter() = default;
