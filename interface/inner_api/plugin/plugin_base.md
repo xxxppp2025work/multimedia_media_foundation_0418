@@ -1,0 +1,2 @@
+添加plugin顶层接口定义
+plugin_base.h

@@ -17,13 +17,16 @@ config("histreamer_presets") {
     "//foundation/multimedia/histreamer/engine",
     "//base/hiviewdfx/hitrace/interfaces/native/innerkits/include/hitrace_meter",
   ]
-  defines = [ "MEDIA_OHOS" ]
+  defines = [
+    "HST_ANY_WITH_NO_RTTI",
+    "MEDIA_OHOS",
+  ]
   cflags = [
     "-O2",
     "-fPIC",
     "-Wall",
     "-fexceptions",
-    "-frtti",
+    "-fno-rtti",
     "-Wno-unused-but-set-variable",
     "-Wno-format",
   ]
@@ -72,7 +75,10 @@ if (!hst_is_mini_sys) {
       part_name = "histreamer"
       sources = []
       deps = [ "engine/scene:std_engine_factory" ]
-      external_deps = [ "hitrace:hitrace_meter" ]
+      external_deps = [
+        "hilog:libhilog",
+        "hitrace:hitrace_meter",
+      ]
       sanitize = {
         cfi = true
         cfi_cross_dso = true
