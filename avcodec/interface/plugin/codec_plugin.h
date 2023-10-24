@@ -17,6 +17,14 @@
 #define PLUGINS_CODEC_PLUGIN_H
 
 #include <vector>
+#include <memory>
+#include "plugin_types.h"
+#include "av_buffer.h"
+#include "pluginEvent.h"
+#include "meta.h"
+#include "plugin.h"
+#include "plugin_types.h"
+
 
 namespace OHOS {
 namespace Media {
@@ -30,7 +38,7 @@ public:
     virtual void OnOutputBufferDone(const std::shared_ptr<AVBuffer> &outputBuffer) = 0;
 
     virtual void OnEvent(const std::shared_ptr<PluginEvent> event) = 0;
-}
+};
 
 class CodecPlugin {
 public:
@@ -38,9 +46,9 @@ public:
 
     virtual Status GetOutputBuffers(std::vector<std::shared_ptr<AVBuffer>> &outputBuffers) = 0;
 
-    virtual Status QueueInputBuffer(const std::shared_ptr<AVBuffer>> &inputBuffer) = 0;
+    virtual Status QueueInputBuffer(const std::shared_ptr<AVBuffer> &inputBuffer) = 0;
 
-    virtual Status QueueOutputBuffer(std::shared_ptr<AVBuffer>> &outputBuffer) = 0;
+    virtual Status QueueOutputBuffGetAllocatorer(std::shared_ptr<AVBuffer> &outputBuffer) = 0;
 
     virtual Status SetParameter(const std::shared_ptr<Meta> parameter) = 0;
 
@@ -58,6 +66,7 @@ public:
 
     virtual Status SetDataCallback(DataCallback* dataCallback) = 0;
 };
+
 } //namespace MEDIA
 } //namespace OHOS
 #endif // PLUGINS_MEDIA_CODEC_PLUGIN_H
