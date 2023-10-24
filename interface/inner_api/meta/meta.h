@@ -18,9 +18,10 @@
 
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/common/plugin_source_tags.h"
-#include "plugin/common/plugin_tags.h"
+#include "tag.h"
 #include "plugin/common/plugin_types.h"
 #include "plugin/common/plugin_video_tags.h"
+#include "any.h" // NOLINT
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
 #include "plugin/common/surface_allocator.h"
 #endif
@@ -28,10 +29,10 @@
 namespace OHOS {
 namespace Media {
 namespace Plugin {
-#define DEFINE_INSERT_GET_FUNC(condition, ValueType)             \
-        template<Tag tag>                                        \
+#define DEFINE_INSERT_GET_FUNC(condition, Any)             \
+        template<TagType tag>                                        \
         inline typename std::enable_if<(condition), bool>::type  \
-        Set(ValueType value)                                     \
+        Set(Any value)                                     \
         {                                                        \
             auto iter = map_.find(tag);                          \
             if (iter != map_.end()) {                            \
@@ -40,18 +41,18 @@ namespace Plugin {
             map_.insert(std::make_pair(tag, value));             \
             return true;                                         \
         }                                                        \
-        template<Tag tag>                                        \
+        template<TagType tag>                                        \
         inline typename std::enable_if<(condition), bool>::type  \
-        Get(ValueType& value) const                              \
+        Get(Any& value) const                              \
         {                                                        \
             if (map_.count(tag) == 0) {                          \
                 return false;                                    \
             }                                                    \
-            return AnyCast<ValueType>(&map_.at(tag), value);     \
+            return AnyCast<Any>(&map_.at(tag), value);     \
         }
 
 
-using MapIt = std::map<Tag, Any>::const_iterator;
+using MapIt = std::map<TagType, Any>::const_iterator;
 class Meta {
 public:
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
@@ -77,20 +78,21 @@ public:
         tag == Tag::BUFFERING_SIZE or
         tag == Tag::WATERLINE_HIGH or
         tag == Tag::WATERLINE_LOW or
-        tag == Tag::AUDIO_CHANNELS or
+//        tag == Tag::AUDIO_CHANNELS or
         tag == Tag::AUDIO_SAMPLE_RATE or
         tag == Tag::AUDIO_SAMPLE_PER_FRAME or
         tag == Tag::AUDIO_OUTPUT_CHANNELS or
         tag == Tag::AUDIO_MPEG_VERSION or
         tag == Tag::AUDIO_MPEG_LAYER or
         tag == Tag::AUDIO_AAC_LEVEL or
-        tag == Tag::VIDEO_WIDTH or
+//        tag == Tag::VIDEO_WIDTH or
         tag == Tag::VIDEO_HEIGHT or
         tag == Tag::VIDEO_FRAME_RATE or
         tag == Tag::VIDEO_MAX_SURFACE_NUM or
         tag == Tag::VIDEO_H264_LEVEL or
-        tag == Tag::BITS_PER_CODED_SAMPLE or
-        tag == Tag::USER_FRAME_NUMBER, uint32_t);
+        tag == Tag::BITS_PER_CODED_SAMPLE, uint32_t);
+//        tag == Tag::USER_FRAME_NUMBER
+
     DEFINE_INSERT_GET_FUNC(
         tag == Tag::MEDIA_DURATION or
         tag == Tag::MEDIA_BITRATE or
@@ -104,9 +106,9 @@ public:
     DEFINE_INSERT_GET_FUNC(
         tag == Tag::VIDEO_CAPTURE_RATE, double);
     DEFINE_INSERT_GET_FUNC(
-        tag == Tag::MIME or
+//        tag == Tag::MIME or
         tag == Tag::MEDIA_FILE_URI or
-        tag == Tag::MEDIA_TITLE or
+//        tag == Tag::MEDIA_TITLE or
         tag == Tag::MEDIA_ARTIST or
         tag == Tag::MEDIA_LYRICIST or
         tag == Tag::MEDIA_ALBUM or
@@ -135,7 +137,7 @@ public:
         map_ = other.map_;
     }
 
-    ValueType& operator[](const Tag &tag)
+    Any& operator[](const Tag &tag)
     {
         return map_[tag];
     }
@@ -182,7 +184,7 @@ public:
         return true;
     }
 
-    bool GetData(Plugin::Tag id, Plugin::ValueType& value) const
+    bool GetData(Plugin::Tag id, Any& value) const
     {
         auto ite = map_.find(id);
         if (ite == map_.end()) {
