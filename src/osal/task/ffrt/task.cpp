@@ -22,13 +22,20 @@ namespace OHOS {
 namespace Media {
 namespace OSAL {
 
+// ffrt::qos priority sorting:qos_utility < qos_default < qos_user_initiated < qos_deadline_request < qos_user_interactive 
 ffrt::qos ConvertPriorityType(TaskPriority priority)
 {
     switch (priority) {
         case TaskPriority::LOW:
             return ffrt::qos_utility;
-        default:
+        case TaskPriority::NORMAL:
             return ffrt::qos_default;
+        case TaskPriority::MIDDLE:
+            return ffrt::qos_user_initiated;
+        case TaskPriority::HIGHEST:
+            return ffrt::qos_user_interactive;
+        default:
+            return ffrt::qos_deadline_request;
     }
 }
 
@@ -57,10 +64,9 @@ void Task::Start()
     MEDIA_LOG_I("task " PUBLIC_LOG_S " start called", name_.c_str());
     AutoLock lock(stateMutex_);
     runningState_ = RunningState::STARTED;
-    auto attr = ffrt::task_attr();
-    attr.qos(ConvertPriorityType(priority_));
-    attr.name(name_.c_str());
-    loop_ = ffrt::submit_h([this] { Run(); }, {}, {}, attr);
+    if (!loop_) {
+        loop_ = std::make_unique<ffrt::thread>(name_.c_str(), ConvertPriorityType(priority_), [this]{ Run(); });
+    }
     if (!loop_) {
         MEDIA_LOG_E("task " PUBLIC_LOG_S " create failed", name_.c_str());
     } else {
@@ -78,7 +84,9 @@ void Task::Stop()
         syncCond_.NotifyAll();
         syncCond_.Wait(lock, [this] { return runningState_.load() == RunningState::STOPPED; });
         if (loop_) {
-            ffrt::wait({loop_});
+            if (loop_->joinable()) {
+                loop_->join();
+            }
             loop_ = nullptr;
         }
     }

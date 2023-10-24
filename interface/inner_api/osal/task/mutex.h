@@ -17,7 +17,7 @@
 #define HISTREAMER_FOUNDATION_OSAL_MUTEX_H
 
 #ifdef MEDIA_FOUNDATION_FFRT
-    #include "ffrt.h"
+    #include "ffrt_inner.h"
 #else
     #include <pthread.h>
 #endif
