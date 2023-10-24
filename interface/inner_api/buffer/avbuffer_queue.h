@@ -20,7 +20,7 @@
 #include <functional>
 #include <string>
 #include "surface.h"
-#include "av_buffer.h"
+#include "avbuffer.h"
 
 namespace OHOS::Media {
 using AVBufferConfig = struct {
@@ -31,7 +31,7 @@ using AVBufferConfig = struct {
     int timeoutMs;
 };
 
-using AVBufferFilledListener = std::function<void(std::shared_ptr<AVBuffer>&, void*)>;
+using AVBufferFilledListener = std::function<void(std::shared_ptr<MediaAVCodec::AVBuffer>&, void*)>;
 using AVBufferAvailableListener = std::function<void(void*)>;
 
 // 当前调试版本，错误码统一用int32_t表示，0表示返回正确，非0表示返回错误。
@@ -51,15 +51,15 @@ public:
     int32_t GetSize();
     int32_t SetSize(int32_t size);
 
-    int32_t RequestBuffer(std::shared_ptr<AVBuffer>& buffer, const AVBufferConfig& config);
-    int32_t CancelBuffer(std::shared_ptr<AVBuffer>& buffer);
-    int32_t PushBuffer(std::shared_ptr<AVBuffer>& buffer, bool notifyToUser=false);
+    int32_t RequestBuffer(std::shared_ptr<MediaAVCodec::AVBuffer>& buffer, const AVBufferConfig& config);
+    int32_t CancelBuffer(std::shared_ptr<MediaAVCodec::AVBuffer>& buffer);
+    int32_t PushBuffer(std::shared_ptr<MediaAVCodec::AVBuffer>& buffer, bool notifyToUser=false);
 
-    int32_t AttachBuffer(std::shared_ptr<AVBuffer>& buffer);
-    int32_t DetachBuffer(std::shared_ptr<AVBuffer>& buffer);
+    int32_t AttachBuffer(std::shared_ptr<MediaAVCodec::AVBuffer>& buffer);
+    int32_t DetachBuffer(std::shared_ptr<MediaAVCodec::AVBuffer>& buffer);
 
-    int32_t AcquireBuffer(std::shared_ptr<AVBuffer>& buffer);
-    int32_t ReleaseBuffer(std::shared_ptr<AVBuffer>& buffer);
+    int32_t AcquireBuffer(std::shared_ptr<MediaAVCodec::AVBuffer>& buffer);
+    int32_t ReleaseBuffer(std::shared_ptr<MediaAVCodec::AVBuffer>& buffer);
 
     int32_t SetBufferFilledListener(std::shared_ptr<AVBufferFilledListener>& listener);
     int32_t SetProducerListener(std::shared_ptr<AVBufferAvailableListener>& listener);

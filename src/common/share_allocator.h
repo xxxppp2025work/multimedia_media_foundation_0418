@@ -18,7 +18,7 @@
 
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
 
-#include "plugin/common/plugin_memory.h"
+#include "src/common/plugin_memory.h"
 
 namespace OHOS {
 namespace Media {

@@ -15,8 +15,8 @@
 #ifndef HISTREAMER_PLUGIN_FACTORY_H
 #define HISTREAMER_PLUGIN_FACTORY_H
 
-#include "plugin/core/plugin_manager.h"
-#include "plugin/interface/generic_plugin.h"
+#include "inner_api/plugin/plugin_manager.h"
+#include "inner_api/plugin/generic_plugin.h"
 
 namespace OHOS {
 namespace Media {

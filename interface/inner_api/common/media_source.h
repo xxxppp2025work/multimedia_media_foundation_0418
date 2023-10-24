@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -21,9 +21,8 @@
 #ifndef OHOS_LITE
 #include "media_data_source.h"
 #endif
-#include "plugin/common/plugin_buffer.h"
-#include "plugin/common/plugin_types.h" // NOLINT: used it
-#include "data_stream.h"
+#include "inner_api/plugin/plugin_types.h"
+#include "../../../../../../../../3rdparty/ohos/foundation/multimedia/utils/lite/interfaces/kits/data_stream.h"
 
 namespace OHOS {
 namespace Media {

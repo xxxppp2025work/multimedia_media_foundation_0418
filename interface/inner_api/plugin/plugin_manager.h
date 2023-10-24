@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,17 +16,11 @@
 #ifndef HISTREAMER_PLUGIN_MANAGER_H
 #define HISTREAMER_PLUGIN_MANAGER_H
 
-#include "plugin/common/type_cast_ext.h"
-#include "plugin/core/audio_sink.h"
-#include "plugin/core/codec.h"
-#include "plugin/core/demuxer.h"
-#include "plugin/core/muxer.h"
-#include "plugin/core/output_sink.h"
-#include "plugin/core/plugin_info.h"
-#include "plugin/core/plugin_register.h"
-#include "plugin/core/source.h"
-#include "plugin/core/video_sink.h"
-#include "plugin/interface/generic_plugin.h"
+#include "src/meta/type_cast_ext.h"
+#include "plugin_info.h"
+#include "src/plugin/plugin_register.h"
+#include "src/plugin/plugin_register.h"
+#include "generic_plugin.h"
 
 namespace OHOS {
 namespace Media {
@@ -46,19 +40,7 @@ public:
 
     std::shared_ptr<PluginInfo> GetPluginInfo(PluginType type, const std::string& name);
 
-    std::shared_ptr<Source> CreateSourcePlugin(const std::string& name);
-
-    std::shared_ptr<Demuxer> CreateDemuxerPlugin(const std::string& name);
-
-    std::shared_ptr<Muxer> CreateMuxerPlugin(const std::string& name);
-
-    std::shared_ptr<Codec> CreateCodecPlugin(const std::string& name, PluginType type);
-
-    std::shared_ptr<AudioSink> CreateAudioSinkPlugin(const std::string& name);
-
-    std::shared_ptr<VideoSink> CreateVideoSinkPlugin(const std::string& name);
-
-    std::shared_ptr<OutputSink> CreateOutputSinkPlugin(const std::string& name);
+    std::shared_ptr<PluginBase> CreatePlugin(const std::string& name, PluginType& type);
 
     template<typename T, typename U>
     std::shared_ptr<T> CreateGenericPlugin(const std::string& name)
@@ -83,12 +65,11 @@ private:
         if (!regInfo) {
             return {};
         }
-        auto plugin = ReinterpretPointerCast<U>(regInfo->creator(name));
+        auto plugin = regInfo->creator(name);
         if (!plugin) {
             return {};
         }
-        return std::shared_ptr<T>(
-                new T(regInfo->packageDef->pkgVersion, regInfo->info->apiVersion, plugin));
+        return std::shared_ptr<T>(plugin);
     }
 
 private:

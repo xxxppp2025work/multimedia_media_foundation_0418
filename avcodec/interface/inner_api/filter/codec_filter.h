@@ -16,7 +16,7 @@
 #ifndef FILTERS_CODEC_FILTER_H
 #define FILTERS_CODEC_FILTER_H
 
-#include "media_codec.h"
+#include "inner_api/module/media_codec.h"
 
 namespace OHOS {
 namespace Media {

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,18 +13,14 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FOUNDATION_OSAL_UTILS_UTIL_H
-#define HISTREAMER_FOUNDATION_OSAL_UTILS_UTIL_H
+#ifndef HISTREAMER_FOUNDATION_PRE_DEFINES_H
+#define HISTREAMER_FOUNDATION_PRE_DEFINES_H
 
-#include <string>
+#define UNUSED_VARIABLE(v) ((void)(v))
 
-namespace OHOS {
-namespace Media {
-namespace OSAL {
-void SleepFor(unsigned ms);
-bool ConvertFullPath(const std::string& partialPath, std::string& fullPath);
-} // namespace OSAL
-} // namespace Media
-} // namespace OHOS
-
-#endif // HISTREAMER_FOUNDATION_OSAL_UTILS_UTIL_H
+#if (defined(__GNUC__) || defined(__clang__)) && (!defined(WIN32))
+#define MEDIA_UNUSED __attribute__((unused))
+#else
+#define MEDIA_UNUSED
+#endif
+#endif // HISTREAMER_FOUNDATION_PRE_DEFINES_H

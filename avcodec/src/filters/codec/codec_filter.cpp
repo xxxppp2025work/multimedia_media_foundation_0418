@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "codec_filter.h"
+#include "inner_api/filter/codec_filter.h"
 
 namespace OHOS {
 namespace Media {
