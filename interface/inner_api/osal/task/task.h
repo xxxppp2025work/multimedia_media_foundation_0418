@@ -81,7 +81,7 @@ private:
     std::atomic<RunningState> runningState_{RunningState::PAUSED};
     std::function<void()> job_ = [this] { DoTask(); };
 #ifdef MEDIA_FOUNDATION_FFRT
-    ffrt::task_handle loop_;
+    std::unique_ptr<ffrt::thread> loop_;
 #else
     std::unique_ptr<Thread> loop_;
 #endif

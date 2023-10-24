@@ -46,27 +46,26 @@ void ConditionVariable::Wait(AutoLock& lock) noexcept
 
 void ConditionVariable::Wait(AutoLock& lock, std::function<bool()> pred) noexcept
 {
-    while(!pred()) {
+    while (!pred()) {
         Wait(lock);
     }
 }
 
-bool ConditionVariable::WaitFor(AutoLock& lock, int timeoutMs) noexcept
+bool ConditionVariable::WaitFor(AutoLock& lock, int timeoutMs)
 {
     auto status = cond_.wait_for(lock, std::chrono::milliseconds(timeoutMs));
-    if (status == ffrt::cv_status::no_timeout){
+    if (status == ffrt::cv_status::no_timeout) {
         return true;
     }
-    else{
+    else {
         return false;
     }
 }
 
-bool ConditionVariable::WaitFor(AutoLock& lock, int timeoutMs, std::function<bool()> pred) noexcept
+bool ConditionVariable::WaitFor(AutoLock& lock, int timeoutMs, std::function<bool()> pred)
 {
     return cond_.wait_for(lock, std::chrono::milliseconds(timeoutMs), pred);
 }
-
 
 } // namespace OSAL
 } // namespace Media
