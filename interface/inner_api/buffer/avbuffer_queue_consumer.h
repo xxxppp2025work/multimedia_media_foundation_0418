@@ -16,7 +16,7 @@
 #ifndef HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_CONSUMER_H
 #define HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_CONSUMER_H
 
-#include <>
+#include "avbuffer.h"
 #include "avbuffer_queue.h"
 
 namespace OHOS::Media {
@@ -27,11 +27,11 @@ public:
     AVBufferQueueConsumer(const AVBufferQueueConsumer&) = delete;
     AVBufferQueueConsumer operator=(const AVBufferQueueConsumer&) = delete;
 
-    int32_t AcquireBuffer(std::shared_ptr<AVBuffer>& buffer);
-    int32_t ReleaseBuffer(std::shared_ptr<AVBuffer>& buffer);
+    int32_t AcquireBuffer(std::shared_ptr<MediaAVCodec::AVBuffer>& buffer);
+    int32_t ReleaseBuffer(std::shared_ptr<MediaAVCodec::AVBuffer>& buffer);
 
-    int32_t AttachBuffer(std::shared_ptr<AVBuffer>& buffer);
-    int32_t DetachBuffer(std::shared_ptr<AVBuffer>& buffer);
+    int32_t AttachBuffer(std::shared_ptr<MediaAVCodec::AVBuffer>& buffer);
+    int32_t DetachBuffer(std::shared_ptr<MediaAVCodec::AVBuffer>& buffer);
 
     int32_t SetBufferAvailableListener(std::shared_ptr<AVBufferAvailableListener>& listener);
 

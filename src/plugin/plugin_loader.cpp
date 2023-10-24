@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,7 +15,7 @@
 
 #define HST_LOG_TAG "PluginLoader"
 
-#include "plugin/core/plugin_loader.h"
+#include "plugin_loader.h"
 
 #if defined(WIN32) || defined(_WIN32) || defined(__WIN32__)
 #include <windows.h>
@@ -25,7 +25,7 @@
 #include <dlfcn.h>
 #endif
 
-#include "foundation/log.h"
+#include "inner_api/common/log.h"
 
 using namespace OHOS::Media::Plugin;
 

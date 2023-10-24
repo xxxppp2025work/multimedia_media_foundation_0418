@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -12,21 +12,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "plugin/core/plugin_register.h"
+#include "plugin_register.h"
 
 #include <algorithm>
 #include <dirent.h>
 
 #include "all_plugin_static.h"
-#include "foundation/log.h"
-#include "plugin/interface/audio_sink_plugin.h"
-#include "plugin/interface/codec_plugin.h"
-#include "plugin/interface/demuxer_plugin.h"
-#include "plugin/interface/generic_plugin.h"
-#include "plugin/interface/muxer_plugin.h"
-#include "plugin/interface/source_plugin.h"
-#include "plugin/interface/video_sink_plugin.h"
-#include "plugin/interface/output_sink_plugin.h"
+#include "inner_api/common/log.h"
+#include "inner_api/common/status.h"
 
 using namespace OHOS::Media::Plugin;
 
@@ -125,29 +118,9 @@ bool PluginRegister::RegisterImpl::Verification(const PluginDefBase& definition)
     return (definition.pluginType != PluginType::INVALID_TYPE);
 }
 
-bool PluginRegister::RegisterImpl::VersionMatched(const PluginDefBase& definition)
+bool PluginRegister::RegisterImpl::VersionMatched(const PluginDefBase& /* definition */)
 {
-    static std::map<PluginType, int> g_apiVersionMap = {
-        {PluginType::SOURCE,      SOURCE_API_VERSION},
-        {PluginType::DEMUXER,     DEMUXER_API_VERSION},
-        {PluginType::AUDIO_DECODER, CODEC_API_VERSION},
-        {PluginType::VIDEO_DECODER, CODEC_API_VERSION},
-        {PluginType::AUDIO_ENCODER, CODEC_API_VERSION},
-        {PluginType::VIDEO_ENCODER, CODEC_API_VERSION},
-        {PluginType::AUDIO_SINK,  AUDIO_SINK_API_VERSION},
-        {PluginType::VIDEO_SINK,  VIDEO_SINK_API_VERSION},
-        {PluginType::MUXER,       MUXER_API_VERSION},
-        {PluginType::OUTPUT_SINK, OUTPUT_SINK_API_VERSION},
-    };
-    if (definition.pluginType  == PluginType::GENERIC_PLUGIN) {
-        return true;
-    }
-    int major = (definition.apiVersion >> 16) & 0xFFFF; // 16
-    int minor = definition.apiVersion & 0xFFFF;
-    uint32_t version = g_apiVersionMap[definition.pluginType];
-    int coreMajor = (version >> 16) & 0xFFFF; // 16
-    int coreMinor = version & 0xFFFF;
-    return (major == coreMajor) && (minor <= coreMinor);
+    return true;
 }
 
 // NOLINTNEXTLINE: should be static or anonymous namespace

@@ -15,9 +15,9 @@
 
 #define HST_LOG_TAG "ConditionVariable"
 
-#include "osal/task/condition_variable.h"
-#include "foundation/log.h"
+#include "inner_api/osal/task/condition_variable.h"
 #include <ratio>
+#include "inner_api/common/log.h"
 
 namespace {
 inline long long TmToNs(struct timespec tm)

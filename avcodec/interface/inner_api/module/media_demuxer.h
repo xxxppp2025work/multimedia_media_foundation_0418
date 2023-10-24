@@ -18,9 +18,15 @@
 
 #include <atomic>
 #include <string>
-#include "foundation/osal/thread/mutex.h"
-#include "foundation/osal/thread/task.h"
-#include "plugin/common/plugin_types.h"
+#include "inner_api/osal/task/task.h"
+#include "inner_api/plugin/plugin_types.h"
+#include "inner_api/common/media_source.h"
+#include "inner_api/buffer/avbuffer_queue_producer.h"
+#include "inner_api/buffer/avbuffer.h"
+#include "inner_api/plugin/plugin_base.h"
+#include "modules/demuxer/data_packer.h"
+#include "modules/demuxer/type_finder.h"
+#include "modules/source/source.h"
 
 namespace OHOS {
 namespace Media {
@@ -30,25 +36,27 @@ class MediaDemuxer {
 public:
     explicit MediaDemuxer();
 
-    ~MediaDemuxer() override;
+    ~MediaDemuxer();
 
-    Plugin::Status SetDataSource(const std::shared_ptr<MediaSource> &source);
+    Status SetDataSource(const std::shared_ptr<MediaSource> &source);
+
+    Status SetOutputBufferQueue(int32_t trackId, AVBufferQueueProducer* producer);
 
     std::shared_ptr<Plugin::Meta> GetGlobalMetaInfo() const;
 
     std::vector<std::shared_ptr<Plugin::Meta>> GetStreamMetaInfo() const;
 
-    Plugin::Status SelectTrack(int32_t trackId);
+    Status SelectTrack(int32_t trackId);
 
-    Plugin::Status UnselectTrack(int32_t trackId);
+    Status UnselectTrack(int32_t trackId);
 
-    Plugin::Status SeekTo(int64_t seekTime, Plugin::SeekMode mode, int64_t& realSeekTime);
+    Status SeekTo(int64_t seekTime, Plugin::SeekMode mode, int64_t& realSeekTime);
 
-    Plugin::Status Reset();
+    Status Reset();
 
-    Plugin::Status Start();
+    Status Start();
 
-    Plugin::Status Stop();
+    Status Stop();
 
 private:
     class DataSourceImpl;
@@ -80,7 +88,9 @@ private:
 
     std::shared_ptr<Plugin::Meta> GetTrackMeta(uint32_t trackId);
 
-    void HandleFrame(const AVBufferPtr& bufferPtr, uint32_t trackId);
+    void HandleFrame(const MediaAVCodec::AVBuffer& bufferPtr, uint32_t trackId);
+
+    Status Flush();
 
     Plugin::Seekable seekable_;
     std::string uri_;
@@ -89,16 +99,16 @@ private:
     std::shared_ptr<DataPacker> dataPacker_;
 
     std::string pluginName_;
-    std::shared_ptr<PluginBase> plugin_;
+    std::shared_ptr<Plugin::PluginBase> plugin_;
     std::atomic<DemuxerState> pluginState_;
     std::shared_ptr<DataSourceImpl> dataSource_;
-    std::shared_ptr<MediaSource> dataSource_;
+    std::shared_ptr<MediaSource> mediaSource_;
     std::shared_ptr<Source> source_;
     MediaMetaData mediaMetaData_;
 
     std::function<bool(uint64_t, size_t)> checkRange_;
-    std::function<bool(uint64_t, size_t, AVBufferPtr&)> peekRange_;
-    std::function<bool(uint64_t, size_t, AVBufferPtr&)> getRange_;
+    std::function<bool(uint64_t, size_t, MediaAVCodec::AVBuffer&)> peekRange_;
+    std::function<bool(uint64_t, size_t, MediaAVCodec::AVBuffer&)> getRange_;
 };
 } // namespace Media
 } // namespace OHOS

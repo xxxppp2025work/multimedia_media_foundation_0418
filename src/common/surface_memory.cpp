@@ -14,10 +14,11 @@
  */
 
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
-#include "plugin/common/surface_memory.h"
+#include "src/common/surface_memory.h"
+#include "src/common/plugin_memory.h"
 #include <utility>
-#include "foundation/log.h"
-#include "plugin/common/surface_allocator.h"
+#include "inner_api/common/log.h"
+#include "surface_allocator.h"
 
 namespace OHOS {
 namespace Media {
