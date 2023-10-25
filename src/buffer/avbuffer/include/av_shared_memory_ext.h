@@ -18,6 +18,7 @@
 
 #include "inner_api/buffer/avallocator.h"
 #include "inner_api/buffer/avbuffer.h"
+#include "inner_api/common/status.h"
 
 namespace OHOS {
 namespace Media {

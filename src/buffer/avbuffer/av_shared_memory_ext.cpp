@@ -16,12 +16,15 @@
 #include "include/av_shared_memory_ext.h"
 #include <unistd.h>
 #include "ashmem.h"
+#include "inner_api/buffer/avallocator.h"
 #include "include/av_shared_allocator.h"
 #include "inner_api/common/status.h"
 #include "inner_api/common/log.h"
 #include "message_parcel.h"
 #include "scope_guard.h"
-//#include "sys/mman.h"
+#ifdef MEDIA_OHOS
+#include "sys/mman.h"
+#endif
 #include "include/avbuffer_utils.h"
 
 namespace {
@@ -29,7 +32,7 @@ constexpr uint8_t LOGD_FREQUENCY = 5;
 } // namespace
 
 namespace OHOS {
-namespace MediaAVCodec {
+namespace Media {
 std::shared_ptr<AVAllocator> AVAllocatorFactory::CreateSharedAllocator(MemoryFlag memFlag)
 {
     auto allocator = std::shared_ptr<AVSharedAllocator>(new AVSharedAllocator());
@@ -88,14 +91,14 @@ int32_t AVSharedMemoryExt::Init()
 
     int32_t allocSize = align_ ? (capacity_ + align_ - 1) : capacity_;
     fd_ = reinterpret_cast<intptr_t>(allocator_->Alloc(allocSize));
-    FALSE_RETURN_V_MSG_E(fd_ > 0, AVCS_ERR_NO_MEMORY, "Alloc AVSharedMemoryExt failed");
+    FALSE_RETURN_V_MSG_E(fd_ > 0, (int32_t)Status::ERROR_NO_MEMORY, "Alloc AVSharedMemoryExt failed");
 
     uintptr_t addrBase = reinterpret_cast<uintptr_t>(base_);
     offset_ = static_cast<size_t>(AlignUp(addrBase, static_cast<uintptr_t>(offset_)) - addrBase);
 
 //    AVCODEC_LOGD_LIMIT(LOGD_FREQUENCY, "enter init, instance: 0x%{public}06" PRIXPTR ", name = %{public}s",
 //                       FAKE_POINTER(this), name_.c_str());
-    return AVCS_ERR_OK;
+    return (int32_t)Status::OK;
 }
 
 int32_t AVSharedMemoryExt::Init(MessageParcel &parcel)
@@ -104,7 +107,7 @@ int32_t AVSharedMemoryExt::Init(MessageParcel &parcel)
     memFlag_ = static_cast<MemoryFlag>(parcel.ReadUint32());
 //    AVCODEC_LOGD_LIMIT(LOGD_FREQUENCY, "enter init, instance: 0x%{public}06" PRIXPTR ", name = %{public}s",
 //                       FAKE_POINTER(this), name_.c_str());
-    return AVCS_ERR_OK;
+    return (int32_t)Status::OK;
 }
 
 bool AVSharedMemoryExt::WriteToMessageParcel(MessageParcel &parcel)
@@ -122,7 +125,7 @@ uint8_t *AVSharedMemoryExt::GetAddr()
 {
     if (isFirstFlag_) {
         int32_t ret = MapMemoryAddr();
-        FALSE_RETURN_V_MSG_E(ret == AVCS_ERR_OK, nullptr, "MapMemory failed");
+        FALSE_RETURN_V_MSG_E(ret == (int32_t)Status::OK, nullptr, "MapMemory failed");
         isFirstFlag_ = false;
     }
     return base_;
@@ -145,24 +148,27 @@ MemoryFlag AVSharedMemoryExt::GetMemFlag()
 
 void AVSharedMemoryExt::Close() noexcept
 {
+#ifdef MEDIA_OHOS
     if (base_ != nullptr) {
         (void)::munmap(base_, static_cast<size_t>(capacity_));
         base_ = nullptr;
         size_ = 0;
     }
+#endif
 }
 
 int32_t AVSharedMemoryExt::MapMemoryAddr()
 {
+#ifdef MEDIA_OHOS
     ON_SCOPE_EXIT(0)
     {
         MEDIA_LOG_E("create avsharedmemory failed, name = %{public}s, size = %{public}d, "
                      "flags = 0x%{public}x, fd = %{public}d",
                      name_.c_str(), capacity_, static_cast<int32_t>(memFlag_), fd_);
         Close();
-        return AVCS_ERR_NO_MEMORY;
+        return (int32_t)Status::ERROR_NO_MEMORY;
     };
-    FALSE_RETURN_V_MSG_E(capacity_ > 0, AVCS_ERR_INVALID_VAL, "size is invalid, size = %{public}d", capacity_);
+    FALSE_RETURN_V_MSG_E(capacity_ > 0, (int32_t)Status::ERROR_INVALID_DATA, "size is invalid, size = %{public}d", capacity_);
     unsigned int prot = PROT_READ | PROT_WRITE;
     if (memFlag_ == MemoryFlag::MEMORY_READ_ONLY) {
         prot &= ~PROT_WRITE;
@@ -170,15 +176,16 @@ int32_t AVSharedMemoryExt::MapMemoryAddr()
         prot &= ~PROT_READ;
     }
     int result = AshmemSetProt(fd_, static_cast<int>(prot));
-    FALSE_RETURN_V_MSG_E(result >= 0, AVCS_ERR_INVALID_OPERATION, "AshmemSetProt failed, result = %{public}d",
+    FALSE_RETURN_V_MSG_E(result >= 0, (int32_t)Status::ERROR_INVALID_OPERATION, "AshmemSetProt failed, result = %{public}d",
                              result);
 
     void *addr = ::mmap(nullptr, static_cast<size_t>(capacity_), static_cast<int>(prot), MAP_SHARED, fd_, 0);
-    FALSE_RETURN_V_MSG_E(addr != MAP_FAILED, AVCS_ERR_INVALID_OPERATION, "mmap failed, please check params");
+    FALSE_RETURN_V_MSG_E(addr != MAP_FAILED, (int32_t)Status::ERROR_INVALID_OPERATION, "mmap failed, please check params");
 
     base_ = static_cast<uint8_t *>(addr);
     CANCEL_SCOPE_EXIT_GUARD(0);
-    return AVCS_ERR_OK;
+#endif
+    return (int32_t)Status::OK;
 }
 } // namespace MediaAVCodec
 } // namespace OHOS

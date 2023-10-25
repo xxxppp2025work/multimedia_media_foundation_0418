@@ -45,9 +45,9 @@ public:
 
     Status SetOutputBufferQueue(int32_t trackId, AVBufferQueueProducer* producer);
 
-    std::shared_ptr<Plugin::Meta> GetGlobalMetaInfo() const;
+    std::shared_ptr<Meta> GetGlobalMetaInfo() const;
 
-    std::vector<std::shared_ptr<Plugin::Meta>> GetStreamMetaInfo() const;
+    std::vector<std::shared_ptr<Meta>> GetStreamMetaInfo() const;
 
     Status SelectTrack(int32_t trackId);
 
@@ -69,8 +69,8 @@ private:
     enum class DemuxerState { DEMUXER_STATE_NULL, DEMUXER_STATE_PARSE_HEADER, DEMUXER_STATE_PARSE_FRAME };
 
     struct MediaMetaData {
-        std::vector<std::shared_ptr<Plugin::Meta>> trackMetas;
-        std::shared_ptr<Plugin::Meta> globalMeta;
+        std::vector<std::shared_ptr<Meta>> trackMetas;
+        std::shared_ptr<Meta> globalMeta;
     };
 
     void InitTypeFinder();
@@ -85,17 +85,17 @@ private:
 
     void MediaTypeFound(std::string pluginName);
 
-    void InitMediaMetaData(const Plugin::MediaInfoHelper& mediaInfo);
+//    void InitMediaMetaData(const MediaInfoHelper& mediaInfo);
 
     bool IsOffsetValid(int64_t offset) const;
 
-    std::shared_ptr<Plugin::Meta> GetTrackMeta(uint32_t trackId);
+    std::shared_ptr<Meta> GetTrackMeta(uint32_t trackId);
 
     void HandleFrame(const AVBuffer& bufferPtr, uint32_t trackId);
 
     Status Flush();
 
-    Seekable seekable_;
+    Plugin::Seekable seekable_;
     std::string uri_;
     uint64_t mediaDataSize_;
     std::shared_ptr<TypeFinder> typeFinder_;
@@ -110,8 +110,8 @@ private:
     MediaMetaData mediaMetaData_;
 
     std::function<bool(uint64_t, size_t)> checkRange_;
-    std::function<bool(uint64_t, size_t, MediaAVCodec::AVBuffer&)> peekRange_;
-    std::function<bool(uint64_t, size_t, MediaAVCodec::AVBuffer&)> getRange_;
+    std::function<bool(uint64_t, size_t, AVBuffer&)> peekRange_;
+    std::function<bool(uint64_t, size_t, AVBuffer&)> getRange_;
 };
 } // namespace Media
 } // namespace OHOS
