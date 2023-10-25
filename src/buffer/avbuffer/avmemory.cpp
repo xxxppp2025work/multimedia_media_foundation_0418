@@ -13,12 +13,12 @@
  * limitations under the License.
  */
 
-#include "av_hardware_memory.h"
-#include "av_shared_memory_ext.h"
-#include "av_surface_memory.h"
-#include "av_virtual_memory.h"
-#include "avallocator.h"
-#include "avbuffer.h"
+#include "include/av_hardware_memory.h"
+#include "include/av_shared_memory_ext.h"
+#include "include/av_surface_memory.h"
+#include "include/av_virtual_memory.h"
+#include "inner_api/buffer/avallocator.h"
+#include "inner_api/buffer/avbuffer.h"
 #include "avcodec_errors.h"
 #include "avcodec_log.h"
 #include "message_parcel.h"

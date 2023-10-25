@@ -17,9 +17,9 @@
 #define AV_HARDWARE_MEMORY_H
 
 #include <mutex>
-#include "avallocator.h"
-#include "avbuffer.h"
-#include "dmabuf_alloc.h"
+#include "inner_api/buffer/avallocator.h"
+#include "inner_api/buffer/avbuffer.h"
+//#include "dmabuf_alloc.h"
 
 namespace OHOS {
 namespace Media {

@@ -13,9 +13,9 @@
  * limitations under the License.
  */
 
-#include "av_virtual_memory.h"
-#include "av_virtual_allocator.h"
-#include "avbuffer_utils.h"
+#include "include/av_virtual_memory.h"
+#include "include/av_virtual_allocator.h"
+#include "include/avbuffer_utils.h"
 #include "avcodec_errors.h"
 #include "avcodec_log.h"
 #include "message_parcel.h"

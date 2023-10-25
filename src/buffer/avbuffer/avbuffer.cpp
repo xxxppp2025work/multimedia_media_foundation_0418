@@ -13,14 +13,14 @@
  * limitations under the License.
  */
 
-#include "avbuffer.h"
+#include "inner_api/buffer/avbuffer.h"
 #include <atomic>
 #include <iomanip>
 #include <sstream>
 #include "av_common.h"
-#include "av_hardware_memory.h"
-#include "av_shared_memory_ext.h"
-#include "avbuffer_utils.h"
+#include "include/av_hardware_memory.h"
+#include "include/av_shared_memory_ext.h"
+#include "include/avbuffer_utils.h"
 #include "avcodec_errors.h"
 #include "avcodec_log.h"
 #include "surface_buffer.h"

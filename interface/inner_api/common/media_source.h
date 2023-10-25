@@ -21,7 +21,7 @@
 #ifndef OHOS_LITE
 #include "media_data_source.h"
 #endif
-#include "inner_api/plugin/plugin_types.h"
+#include "inner_api/meta/plugin_types.h"
 #include "../../../../../../../../3rdparty/ohos/foundation/multimedia/utils/lite/interfaces/kits/data_stream.h"
 
 namespace OHOS {

@@ -16,8 +16,8 @@
 #ifndef AV_SHARED_MEMORY_EXT_H
 #define AV_SHARED_MEMORY_EXT_H
 
-#include "avallocator.h"
-#include "avbuffer.h"
+#include "inner_api/buffer/avallocator.h"
+#include "inner_api/buffer/avbuffer.h"
 
 namespace OHOS {
 namespace Media {

@@ -18,13 +18,11 @@
 
 #include <vector>
 #include <memory>
-#include "plugin_types.h"
-#include "av_buffer.h"
-#include "pluginEvent.h"
-#include "meta.h"
-#include "plugin.h"
-#include "plugin_types.h"
-
+#include "inner_api/meta/plugin_types.h"
+#include "inner_api/buffer/avbuffer.h"
+#include "inner_api/plugin/plugin_event.h"
+#include "inner_api/meta/meta.h"
+#include "inner_api/common/status.h"
 
 namespace OHOS {
 namespace Media {
@@ -37,7 +35,7 @@ public:
 
     virtual void OnOutputBufferDone(const std::shared_ptr<AVBuffer> &outputBuffer) = 0;
 
-    virtual void OnEvent(const std::shared_ptr<PluginEvent> event) = 0;
+    virtual void OnEvent(const std::shared_ptr<Plugin::PluginEvent> event) = 0;
 };
 
 class CodecPlugin {

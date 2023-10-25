@@ -13,14 +13,14 @@
 * limitations under the License.
 */
 
-#include "audio_sink.h"
+#include "inner_api/module/audio_sink.h"
 
 #define INPUT_BUFFER_QUEUE_NAME "AudioSinkInputBufferQueue"
 
 namespace OHOS {
 namespace Media {
 
-Status AudioSink::Init(std::shared_ptr<Plugin::Meta>& meta) {
+Status AudioSink::Init(std::shared_ptr<Meta>& meta) {
     plugin_ = std::make_shared<AudioSinkPlugin>();
     state_ = FilterState::INITIALIZED;
     return Status::OK;
