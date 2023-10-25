@@ -52,6 +52,7 @@ enum struct Status : int32_t {
     ERROR_CLIENT = -18,             ///< Http client error
     ERROR_SERVER = -19,             ///< Http server error
     ERROR_DELAY_READY = -20,        ///< Delay ready event
+    ERROR_INVALID_STATE = -21,
 };
 } // namespace Media
 } // namespace OHOS

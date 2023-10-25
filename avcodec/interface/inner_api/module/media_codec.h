@@ -17,12 +17,20 @@
 #define MODULES_MEDIA_CODEC_H
 
 #include <string>
-#include "surface.h"
+#include <surface.h>
+#include <meta/meta.h>
+#include <buffer/avbuffer.h>
+#include <buffer/avallocator.h>
+#include <buffer/avbuffer_queue.h>
+#include <buffer/avbuffer_queue_producer.h>
+#include <buffer/avbuffer_queue_consumer.h>
+#include <common/status.h>
+#include <plugin/plugin_event.h>
 #include "plugin/codec_plugin.h"
 
 namespace OHOS {
 namespace Media {
-enum CodecState: int32_t {
+enum CodecState : int32_t {
     UNINITIALIZED,
     INITIALIZING,
     INITIALIZED,
@@ -34,12 +42,12 @@ enum CodecState: int32_t {
     FLUSHED,
     STOPPING,
     RELEASING,
-}
+};
 
-enum CodecErrorType: int32_t {
+enum CodecErrorType : int32_t {
     CODEC_ERROR_INTERNAL,
     CODEC_ERROR_EXTEND_START = 0X10000,
-}
+};
 
 class CodecCallback {
 public:
@@ -48,63 +56,63 @@ public:
     virtual void OnError(CodecErrorType errorType, int32_t errorCode) = 0;
 
     virtual void OnOutputFormatChanged(const std::shared_ptr<Meta> format) = 0;
-}
+};
 
-class MediaCodec : public DataCallback {
+class MediaCodec : public DataCallback, public IAVBufferAvailableListener {
 public:
-    Status Init(const std::string &mime, bool isEncoder) override;
+    Status Init(const std::string &mime, bool isEncoder);
 
-    Status Init(const std::string &name) override;
+    Status Init(const std::string &name);
 
-    Status Configure(const std::shared_ptr<Meta> meta) override;
+    Status Configure(const std::shared_ptr<Meta> meta);
 
-    Status SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer> bufferQueueProducer) override;
+    Status SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer> bufferQueueProducer);
 
-    Status SetCodecCallback(CodecCallback* codecCallback) override;
+    Status SetCodecCallback(CodecCallback *codecCallback);
 
-    Status SetOutputSurface(sptr<Surface> surface) override;
+    Status SetOutputSurface(sptr <Surface> surface);
 
-    Status Prepare() override;
+    Status Prepare();
 
-    std::shared_ptr<AVBufferQueueProducer> GetInputBufferQueue() override;
+    std::shared_ptr<AVBufferQueueProducer> GetInputBufferQueue();
 
-    sptr<Surface> GetInputSurface() override;
+    sptr <Surface> GetInputSurface();
 
-    Status Start() override;
+    Status Start();
 
-    Status Stop() override;
+    Status Stop();
 
-    Status Flush() override;
+    Status Flush();
 
-    Status Reset() override;
+    Status Reset();
 
-    Status Release() override;
+    Status Release();
 
-    Status NotifyEOS() override;
+    Status NotifyEOS();
 
-    Status SetParameter(const std::shared_ptr<Meta> parameter) override;
+    Status SetParameter(const std::shared_ptr<Meta> parameter);
 
-    std::shared_ptr<Meta> GetOutputFormat() override;
+    std::shared_ptr<Meta> GetOutputFormat();
 
 private:
-    Status PrepareInputBufferQueue() override;
+    Status PrepareInputBufferQueue();
 
-    Status PrepareOutputBufferQueue() override;
+    Status PrepareOutputBufferQueue();
 
-    void ProcessInputBuffer() override;
+    void ProcessInputBuffer();
 
-    void OnInputBufferDone(const std::shared_ptr<AVBuffer> &inputBuffer) override;
+    void OnInputBufferDone(const std::shared_ptr<AVBuffer> &inputBuffer);
 
-    void OnOutputBufferDone(const std::shared_ptr<AVBuffer> &outputBuffer) override;
+    void OnOutputBufferDone(const std::shared_ptr<AVBuffer> &outputBuffer);
 
-    void OnEvent(const std::shared_ptr<PluginEvent> event) override;
+    void OnEvent(const std::shared_ptr<Plugin::PluginEvent> &event);
 
     std::shared_ptr<CodecPlugin> codecPlugin_;
     std::shared_ptr<AVBufferQueue> inputBufferQueue_;
     std::shared_ptr<AVBufferQueueProducer> inputBufferQueueProducer_;
     std::shared_ptr<AVBufferQueueConsumer> inputBufferQueueConsumer_;
     std::shared_ptr<AVBufferQueueProducer> outputBufferQueueProducer_;
-    CodecCallback* codecCallback_;
+    CodecCallback *codecCallback_;
     AVBufferConfig outputBufferConfig;
     bool isEncoder_;
     bool isSurfaceMode_ = false;
@@ -112,7 +120,6 @@ private:
 
     std::atomic<CodecState> state_ = CodecState::UNINITIALIZED;
 };
-
-} //namespace MEDIA
+} //namespace Media
 } //namespace OHOS
 #endif // MODULES_MEDIA_CODEC_H
