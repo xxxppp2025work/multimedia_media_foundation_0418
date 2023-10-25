@@ -21,11 +21,7 @@
 #include "inner_api/cpp_ext/type_traits_ext.h"
 #include "inner_api/common/log.h"
 #include "inner_api/osal/utils/dump_buffer.h"
-#include "foundation/utils/steady_clock.h"
-#include "pipeline/core/compatible_check.h"
-#include "pipeline/factory/filter_factory.h"
-#include "pipeline/filters/common/plugin_utils.h"
-#include "plugin/common/plugin_time.h"
+#include "common/plugin_time.h"
 
 namespace OHOS {
 namespace Media {

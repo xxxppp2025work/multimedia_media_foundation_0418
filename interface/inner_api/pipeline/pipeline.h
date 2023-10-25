@@ -19,6 +19,8 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include "inner_api/common/status.h"
+#include "inner_api/filter/filter.h"
 
 namespace OHOS {
 namespace Media {

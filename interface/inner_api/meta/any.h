@@ -27,7 +27,7 @@
 #include <array>
 #include <cstring>
 #include <type_traits>
-#include "src/common/cpp_ext/type_cast_ext.h"
+#include "inner_api/cpp_ext/type_cast_ext.h"
 #include "securec.h"
 
 namespace {
