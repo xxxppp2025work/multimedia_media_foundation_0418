@@ -17,7 +17,7 @@
 #define MODULES_MEDIA_CODEC_H
 
 #include <string>
-
+#include "surface.h"
 #include "plugin/codec_plugin.h"
 
 namespace OHOS {

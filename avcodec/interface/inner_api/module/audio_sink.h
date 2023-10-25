@@ -36,11 +36,11 @@ public:
     Status Pause();
     Status Release();
 
-    ErrorCode SetVolume(float volume);
+    Status SetVolume(float volume);
 protected:
-    std::atomic<FilterState> state_;
+    //std::atomic<FilterState> state_;
 private:
-    std::shared_ptr<Plugin::AudioSinkPlugin> plugin_ {};
+    //std::shared_ptr<Plugin::AudioSinkPlugin> plugin_ {};
     std::shared_ptr<AVBufferQueueProducer> inputBufferQueueProducer_;
     std::shared_ptr<AVBufferQueueConsumer> inputBufferQueueConsumer_;
 };
