@@ -15,18 +15,18 @@
 
 #define HST_LOG_TAG "Pipeline"
 
-#include "pipeline/pipeline.h"
 #include <queue>
 #include <stack>
-#include "foundation/log.h"
-#include "foundation/osal/thread/scoped_lock.h"
-#include "foundation/utils/hitrace_utils.h"
-#include "foundation/utils/steady_clock.h"
+#include "pipeline/pipeline.h"
+#include "osal/task/autolock.h"
+#include "osal/task/jobutils.h"
+#include "common/log.h"
+#include "osal/utils/hitrace_utils.h"
 
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
-void Pipeline::Init(EventReceiver* receiver, FilterCallback* callback)
+void Pipeline::Init(std::shared_ptr<EventReceiver> receiver, std::shared_ptr<FilterCallback> callback)
 {
     state_ = FilterState::INITIALIZED;
     eventReceiver_ = receiver;
@@ -36,8 +36,8 @@ void Pipeline::Init(EventReceiver* receiver, FilterCallback* callback)
 Status Pipeline::Prepare()
 {
     state_ = FilterState::PREPARING;
-    JobUtils::SubmitJobOnce([&] {
-        OSAL::AutoLock lock(mutex_);
+    SubmitJobOnce([&] {
+        AutoLock lock(mutex_);
         for (auto it = filters_.begin(); it != filters_.end(); ++it) {
             auto rtv = (*it)->Prepare();
             FALSE_RETURN_V(rtv == Status::OK, rtv);
@@ -50,13 +50,14 @@ Status Pipeline::Prepare()
 Status Pipeline::Start()
 {
     state_ = FilterState::RUNNING;
-    JobUtils::SubmitJobOnce([&] {
-        OSAL::AutoLock lock(mutex_);
+    SubmitJobOnce([&] {
+        AutoLock lock(mutex_);
         for (auto it = filters_.begin(); it != filters_.end(); ++it) {
-            FALSE_RETURN_V((*it)->Start() == Status::OK, rtv);
+            auto rtv = (*it)->Start();
+            // FALSE_RETURN_V((*it)->Start() == Status::OK, rtv);
         }
         return Status::OK;
-    })
+    });
     return Status::OK;
 }
 
@@ -69,25 +70,26 @@ Status Pipeline::Pause()
         return Status::ERROR_UNKNOWN;
     }
     state_ = FilterState::PAUSED;
-    JobUtils::SubmitJobOnce([&] {
-        OSAL::AutoLock lock(mutex_);
+    SubmitJobOnce([&] {
+        AutoLock lock(mutex_);
         for (auto it = filters_.begin(); it != filters_.end(); ++it) {
             if ((*it)->Pause() != Status::OK) {
-                MEDIA_LOG_I("pause filter: " PUBLIC_LOG_S, (*it)->GetName().c_str());
+                // MEDIA_LOG_I("pause filter: " PUBLIC_LOG_S, (*it)->GetName().c_str());
             }
         }
         return Status::OK;
-    })
+    });
     return Status::OK;
 }
 
 Status Pipeline::Resume()
 {
-    JobUtils::SubmitJobOnce([&] {
-        OSAL::AutoLock lock(mutex_);
+    SubmitJobOnce([&] {
+        AutoLock lock(mutex_);
         for (auto it = filters_.begin(); it != filters_.end(); ++it) {
-            MEDIA_LOG_I("Resume filter: " PUBLIC_LOG_S, (*it)->GetName().c_str());
-            FALSE_RETURN_V((*it)->Resume() == Status::OK, rtv);
+            // MEDIA_LOG_I("Resume filter: " PUBLIC_LOG_S, (*it)->GetName().c_str());
+            auto rtv = (*it)->Resume();
+            // FALSE_RETURN_V((*it)->Resume() == Status::OK, rtv);
         }
         state_ = FilterState::RUNNING;
         return Status::OK;
@@ -97,21 +99,18 @@ Status Pipeline::Resume()
 
 Status Pipeline::Stop()
 {
-    readyEventCnt_ = 0;
     state_ = FilterState::INITIALIZED;
-    filtersToRemove_.clear();
-    filtersToRemove_.reserve(filters_.size());
-    JobUtils::SubmitJobOnce([&] {
-        OSAL::AutoLock lock(mutex_);
+    SubmitJobOnce([&] {
+        AutoLock lock(mutex_);
         for (auto it = filters_.begin(); it != filters_.end(); ++it) {
             if (*it == nullptr) {
                 MEDIA_LOG_E("Pipeline error: " PUBLIC_LOG_ZU, filters_.size());
                 continue;
             }
-            MEDIA_LOG_I("Stop filter: " PUBLIC_LOG_S, (*it)->GetName().c_str());
-            PROFILE_BEGIN();
+            // MEDIA_LOG_I("Stop filter: " PUBLIC_LOG_S, (*it)->GetName().c_str());
+            // PROFILE_BEGIN();
             auto rtv = (*it)->Stop();
-            PROFILE_END("Stop finished for %s", (*it)->GetName().c_str());
+            // PROFILE_END("Stop finished for %s", (*it)->GetName().c_str());
             FALSE_RETURN_V(rtv == Status::OK, rtv);
         }
         MEDIA_LOG_I("Stop finished, filter number: " PUBLIC_LOG_ZU, filters_.size());
@@ -123,10 +122,10 @@ Status Pipeline::Stop()
 Status Pipeline::Flush()
 {
     SYNC_TRACER();
-    JobUtils::SubmitJobOnce([&] {
-        OSAL::AutoLock lock(mutex_);
+    SubmitJobOnce([&] {
+        AutoLock lock(mutex_);
         for (auto it = filters_.begin(); it != filters_.end(); ++it) {
-            MEDIA_LOG_I("Flush for filter: " PUBLIC_LOG_S, (*it)->GetName().c_str());
+            // MEDIA_LOG_I("Flush for filter: " PUBLIC_LOG_S, (*it)->GetName().c_str());
             (*it)->Flush();
         }
         return Status::OK;
@@ -137,14 +136,13 @@ Status Pipeline::Flush()
 Status Pipeline::Release()
 {
     state_ = FilterState::CREATED;
-    JobUtils::SubmitJobOnce([&] {
-        OSAL::AutoLock lock(mutex_);
+    SubmitJobOnce([&] {
+        AutoLock lock(mutex_);
         for (auto it = filters_.begin(); it != filters_.end(); ++it) {
-            MEDIA_LOG_I("Release for filter: " PUBLIC_LOG_S, (*it)->GetName().c_str());
+            // MEDIA_LOG_I("Release for filter: " PUBLIC_LOG_S, (*it)->GetName().c_str());
             (*it)->Release();
         }
         filters_.clear();
-        filtersToRemove_.clear();
         return Status::OK;
     });
     return Status::OK;
@@ -152,7 +150,7 @@ Status Pipeline::Release()
 
 Status Pipeline::AddHeadFilters(std::vector<std::shared_ptr<Filter>> filtersIn)
 {
-    std::vector<Filter*> filtersToAdd;
+    std::vector<std::shared_ptr<Filter>> filtersToAdd;
     for (auto& filterIn : filtersIn) {
         bool matched = false;
         for (const auto& filter : filters_) {
@@ -169,25 +167,24 @@ Status Pipeline::AddHeadFilters(std::vector<std::shared_ptr<Filter>> filtersIn)
         MEDIA_LOG_I("filter already exists");
         return Status::OK;
     }
-    JobUtils::SubmitJobOnce([&] {
-        OSAL::AutoLock lock(mutex_);
+    SubmitJobOnce([&] {
+        AutoLock lock(mutex_);
         this->filters_.insert(this->filters_.end(), filtersToAdd.begin(), filtersToAdd.end());
     });
-    InitFilters(filtersToAdd);
     return Status::OK;
 }
 
-Status Pipeline::RemoveFilter(std::shared_ptr<Filter> filter)
+Status Pipeline::RemoveHeadFilter(std::shared_ptr<Filter> filter)
 {
-    JobUtils::SubmitJobOnce([&] {
-        OSAL::AutoLock lock(mutex_);
+    SubmitJobOnce([&] {
+        AutoLock lock(mutex_);
         auto it = std::find_if(filters_.begin(), filters_.end(),
-                               [&filter](const Filter* filterPtr) { return filterPtr == filter; });
+                               [&filter](const std::shared_ptr<Filter> filterPtr) { return filterPtr == filter; });
         if (it != filters_.end()) {
-            MEDIA_LOG_I("RemoveFilter " PUBLIC_LOG_S, (*it)->GetName().c_str());
+            // MEDIA_LOG_I("RemoveFilter " PUBLIC_LOG_S, (*it)->GetName().c_str());
             filters_.erase(it);
         }
-        filter->Release()
+        filter->Release();
         return Status::OK;
     });
     return Status::OK;
@@ -201,7 +198,7 @@ Status Pipeline::LinkFilters(std::shared_ptr<Filter> preFilter, std::vector<std:
     return Status::OK;
 }
 
-Status Pipeline::UpdateFilters(std::shared_ptr<Filter> preFilter, std::vector<std::shared_ptr<Filter>> filters, StreamType type)
+Status Pipeline::UpdateFilters(std::shared_ptr<Filter> preFilter, std::vector<std::shared_ptr<Filter>> nextFilters, StreamType type)
 {
     for(auto nextFilter : nextFilters) {
         preFilter->UpdateNext(nextFilter, type);
@@ -209,13 +206,18 @@ Status Pipeline::UpdateFilters(std::shared_ptr<Filter> preFilter, std::vector<st
     return Status::OK;
 }
 
-Status Pipeline::UnLinkFilters(std::shared_ptr<Filter> preFilter, std::vector<std::shared_ptr<Filter>> filters, StreamType type)
+Status Pipeline::UnLinkFilters(std::shared_ptr<Filter> preFilter, std::vector<std::shared_ptr<Filter>> nextFilters, StreamType type)
 {
     for(auto nextFilter : nextFilters) {
         preFilter->UnLinkNext(nextFilter, type);
     }
     return Status::OK;
 }
+
+void OnEvent(const Event& event)
+{
+}
+
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS

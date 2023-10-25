@@ -21,10 +21,14 @@
 #include <memory>
 #include "inner_api/meta/meta.h"
 #include "inner_api/buffer/avbuffer_queue_producer.h"
+#include "inner_api/common/event.h"
 
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
+
+class Filter;
+
 enum class FilterType {
     FILTERTYPE_SOURCE,
     FILTERTYPE_DEMUXER,
@@ -46,6 +50,15 @@ enum class StreamType {
     STREAMTYPE_RAW_VIDEO,
     STREAMTYPE_SUBTITLE,
     STREAMTYPE_MAX,
+};
+
+enum class FilterState {
+    CREATED,     // Filter created
+    INITIALIZED, // Init called
+    PREPARING,   // Prepare called
+    READY,       // Ready Event reported
+    RUNNING,     // Start called
+    PAUSED,      // Pause called
 };
 
 enum class FilterCallBackCommand {
@@ -70,16 +83,16 @@ public:
 class FilterLinkCallback {
 public:
     virtual ~FilterLinkCallback() = default;
-    virtual void OnLinkedResult(std::shared_ptr<BufferQueueProducer> queue, std::shared_ptr<Meta> meta) = 0;
+    virtual void OnLinkedResult(std::shared_ptr<AVBufferQueueProducer> queue, std::shared_ptr<Meta> meta) = 0;
     virtual void OnUnlinkedResult(std::shared_ptr<Meta> meta) = 0;
     virtual void OnUpdatedResult(std::shared_ptr<Meta> meta) = 0;
-}
+};
 
-class Filter : public FilterLinkedCallback, public FilterUnLinkedCallback, public FilterUpdatedCallback {
+class Filter : public FilterLinkCallback {
 public:
     explicit Filter(std::string name, FilterType type);
     virtual ~Filter() = default;
-    virtual void Init(EventReceiver* receiver, FilterCallback* callback);
+    virtual void Init(std::shared_ptr<EventReceiver> receiver, std::shared_ptr<FilterCallback> callback);
 
     virtual Status Prepare();
 
@@ -115,14 +128,14 @@ protected:
 
     virtual Status OnUnLinked(StreamType inType, FilterLinkCallback* callback);
 
-    virtual void SetOutputBufferQueue(std::shared_ptr<BufferQueueProducer> bufferQue);
+    virtual void SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer> bufferQue);
 
 protected:
-    std::shared_ptr<BufferQueueProducer> bufferQue_;
+    std::shared_ptr<AVBufferQueueProducer> bufferQue_;
 
     std::shared_ptr<Meta> meta_;
 
-    FilterType filterType_ {FilterType::NONE};
+    FilterType filterType_;
 
     std::vector<StreamType> supportedInStreams_;
     std::vector<StreamType> supportedOutStreams_;
@@ -131,9 +144,9 @@ protected:
 
     std::map<StreamType, std::shared_ptr<Filter>> nextFiltersMap_;
 
-    EventReceiver* receiver_;
+    std::shared_ptr<EventReceiver> receiver_;
 
-    FilterCallback* callback_;
+    std::shared_ptr<FilterCallback> callback_;
 
     std::map<StreamType, std::shared_ptr<FilterLinkCallback>> linkCallbackMaps_;
 
@@ -143,7 +156,7 @@ protected:
         STATE_UPDATED,
         STATE_UNLINKED,
         STATE_MAX,
-    }
+    };
 
     std::atomic<FilterLinkState> linkState_ {FilterLinkState::STATE_DEFAULT};
 };
