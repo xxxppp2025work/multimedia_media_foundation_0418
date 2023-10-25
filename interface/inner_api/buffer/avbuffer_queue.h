@@ -16,59 +16,32 @@
 #ifndef HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_H
 #define HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_H
 
-#include <memory>
 #include <functional>
+#include <list>
+#include <map>
+#include <memory>
 #include <string>
-#include "surface.h"
-#include "avbuffer.h"
+#include "avbuffer_queue_define.h"
+#include "avbuffer_queue_producer.h"
+#include "avbuffer_queue_consumer.h"
 
 namespace OHOS::Media {
-using AVBufferConfig = struct {
-    int bufferSize;
-    MemoryType bufferType;
-    // BufferRequestConfig在surface_type.h中定义
-    BufferRequestConfig surfaceBufferConfig;
-    int timeoutMs;
-};
+    // 当前调试版本，错误码统一用int32_t表示，0表示返回正确，非0表示返回错误。
+    class AVBufferQueue {
+    public:
+        static std::shared_ptr<AVBufferQueue> Create(int32_t size, MemoryType type=MemoryType::UNKNOWN_MEMORY,
+                                                     const std::string& name="");
 
-using AVBufferFilledListener = std::function<void(std::shared_ptr<MediaAVCodec::AVBuffer>&, void*)>;
-using AVBufferAvailableListener = std::function<void(void*)>;
+        AVBufferQueue() = default;
+        virtual ~AVBufferQueue() = default;
+        AVBufferQueue(const AVBufferQueue&) = delete;
 
-// 当前调试版本，错误码统一用int32_t表示，0表示返回正确，非0表示返回错误。
-class AVBufferQueue {
-public:
-    static std::shared_ptr<AVBufferQueue> Create(
-            const std::string& name, int32_t size, MemoryType type=MemoryType::UNKNOWN);
-    static std::shared_ptr<AVBufferQueue> Create(
-            const std::string& name, sptr<Surface>& surface);
-    static std::shared_ptr<AVBufferQueue> CreateSurfaceWrapper(
-            const std::string& name, sptr<Surface>& surface);
+        virtual std::shared_ptr<AVBufferQueueProducer> GetProducer() = 0;
+        virtual std::shared_ptr<AVBufferQueueConsumer> GetConsumer() = 0;
 
-    virtual ~AVBufferQueue() = default;
-    AVBufferQueue(const AVBufferQueue&) = delete;
-    AVBufferQueue operator=(const AVBufferQueue&) = delete;
-
-    int32_t GetSize();
-    int32_t SetSize(int32_t size);
-
-    int32_t RequestBuffer(std::shared_ptr<MediaAVCodec::AVBuffer>& buffer, const AVBufferConfig& config);
-    int32_t CancelBuffer(std::shared_ptr<MediaAVCodec::AVBuffer>& buffer);
-    int32_t PushBuffer(std::shared_ptr<MediaAVCodec::AVBuffer>& buffer, bool notifyToUser=false);
-
-    int32_t AttachBuffer(std::shared_ptr<MediaAVCodec::AVBuffer>& buffer);
-    int32_t DetachBuffer(std::shared_ptr<MediaAVCodec::AVBuffer>& buffer);
-
-    int32_t AcquireBuffer(std::shared_ptr<MediaAVCodec::AVBuffer>& buffer);
-    int32_t ReleaseBuffer(std::shared_ptr<MediaAVCodec::AVBuffer>& buffer);
-
-    int32_t SetBufferFilledListener(std::shared_ptr<AVBufferFilledListener>& listener);
-    int32_t SetProducerListener(std::shared_ptr<AVBufferAvailableListener>& listener);
-    int32_t SetConsumerListener(std::shared_ptr<AVBufferAvailableListener>& listener);
-
-private:
-    std::string name_;
-    int32_t size_;
-};
+        virtual uint32_t GetQueueSize() const = 0;
+        virtual int32_t SetQueueSize(uint32_t size) = 0;
+    };
 }
 
 #endif // HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_H
