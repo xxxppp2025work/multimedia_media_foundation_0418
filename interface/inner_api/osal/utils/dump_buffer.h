@@ -29,7 +29,6 @@
 
 namespace OHOS {
 namespace Media {
-namespace Pipeline {
 // Modify DUMP_BUFFER2FILE_ENABLE to 1 to dump buffer to file.
 #ifndef DUMP_BUFFER2FILE_ENABLE
 #define DUMP_BUFFER2FILE_ENABLE 0
@@ -62,7 +61,6 @@ void DumpBufferToFile(const std::string& fileName, const std::shared_ptr<Plugin:
 void PrepareDumpDir();
 void EndDumpFile();
 void DumpBufferToLog(const char* desc, const std::shared_ptr<Plugin::Buffer>& buffer, uint64_t offset, size_t dumpSize);
-} // Pipeline
 } // Media
 } // OHOS
 #endif // HISTREAMER_PIPELINE_DUMP_BUFFER_H

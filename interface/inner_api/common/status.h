@@ -20,6 +20,8 @@
 
 namespace OHOS {
 namespace Media {
+// 需要参考OH的错误码编码规范来写，模块+错误码,常见具体错误是有固定定义
+// 后续再定义北向接口 MfErrCode，那么它应该是Status的子集。
 /**
 * @enum Api Return Status.
 *

@@ -31,7 +31,7 @@ const std::string INVALID_MEMORY_NAME = "";
 } // namespace
 
 namespace OHOS {
-namespace MediaAVCodec {
+namespace Media {
 std::shared_ptr<AVMemory> AVMemory::CreateAVMemory(const std::string &name, std::shared_ptr<AVAllocator> allocator,
                                                    int32_t capacity, int32_t align)
 {

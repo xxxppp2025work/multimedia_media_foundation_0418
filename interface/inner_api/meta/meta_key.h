@@ -20,7 +20,6 @@
 
 namespace OHOS {
 namespace Media {
-namespace Plugin {
 
 class Tag {
 public:
@@ -106,53 +105,6 @@ public:
 
 using TagType = const char*;
 
-enum struct AudioFormat : uint8_t {
-    MPEG = 1,
-    AAC,
-};
-
-enum struct VideoFormat : uint8_t {
-   UNKNOWN = 0,
-   H264 = 1,
-   MPEG4 = 2,
-};
-
-enum class MediaType : uint32_t {
-    UNKNOWN = 0,    ///< Usually treated as DATA
-    AUDIO,
-    VIDEO,
-    SUBTITLE,
-    ATTACHMENT,     ///< Opaque data information usually sparse
-    DATA            ///< Opaque data information usually continuous
-};
-/**
- * @enum Media protocol type.
- *
- * @since 1.0
- * @version 1.0
- */
-enum struct ProtocolType : uint32_t {
-    UNKNOWN, ///< Unknown protocol
-    FILE,    ///< File protocol, uri prefix: "file://"
-    FD,      ///< File descriptor protocol, uri prefix: "fd://"
-    STREAM,  ///< Stream protocol, uri prefix: "stream://"
-    HTTP,    ///< Http protocol, uri prefix: "http://"
-    HTTPS,   ///< Https protocol, uri prefix: "https://"
-    HLS,     ///< Http live streaming protocol, uri prefix: "https://" or "https://" or "file://", suffix: ".m3u8"
-    DASH,    ///< Dynamic adaptive streaming over Http protocol, uri prefix: "https://" or "https://", suffix: ".mpd"
-    RTSP,    ///< Real time streaming protocol, uri prefix: "rtsp://"
-    RTP,     ///< Real-time transport protocol, uri prefix: "rtp://"
-    RTMP,    ///< RTMP protocol, uri prefix: "rtmp://"
-    FTP,     ///< FTP protocol, uri prefix: "ftp://"
-    UDP,     ///< User datagram protocol, uri prefix: "udp://"
-};
-
-/**
- * The tag content is stored in key-value format.
- */
-using CodecConfig = std::vector<uint8_t>;
-
-} // namespace Plugin
 } // namespace Media
 } // namespace OHOS
 #endif // HISTREAMER_PLUGIN_COMMON_TAGS_H

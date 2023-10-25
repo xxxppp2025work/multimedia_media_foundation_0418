@@ -18,29 +18,19 @@
 
 #include "avbuffer.h"
 
-#define LOG_D(fmt, ...)
-#define LOG_I(fmt, ...)
-#define LOG_W(fmt, ...)
-#define LOG_E(fmt, ...)
-
 namespace OHOS::Media {
 #define AVBUFFER_QUEUE_MAX_QUEUE_SIZE 32
-    using AVBuffer = MediaAVCodec::AVBuffer;
-    using MemoryType = MediaAVCodec::MemoryType;
-    using AVBufferConfig = MediaAVCodec::AVBufferConfig;
-    using AVAllocatorFactory = MediaAVCodec::AVAllocatorFactory;
+class AVBufferQueue;
 
-    class AVBufferQueue;
+class IAVBufferFilledListener {
+public:
+    virtual void OnBufferFilled(std::shared_ptr<AVBuffer>&) = 0;
+};
 
-    class IAVBufferFilledListener {
-    public:
-        virtual void OnBufferFilled(std::shared_ptr<AVBuffer>&) = 0;
-    };
-
-    class IAVBufferAvailableListener {
-    public:
-        virtual void OnBufferAvailable(std::shared_ptr<AVBufferQueue>& outBuffer) = 0;
-    };
+class IAVBufferAvailableListener {
+public:
+    virtual void OnBufferAvailable(std::shared_ptr<AVBufferQueue>& outBuffer) = 0;
+};
 }
 
 #endif // HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_DEFINE_H

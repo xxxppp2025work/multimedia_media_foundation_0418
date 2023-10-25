@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,14 +13,13 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_TYPES_H
-#define HISTREAMER_PLUGIN_TYPES_H
+#ifndef HISTREAMER_PLUGIN_COMMON_TAGS_H
+#define HISTREAMER_PLUGIN_COMMON_TAGS_H
 
-#include <cstdint> // NOLINT: using int32_t in this file
+#include <vector> // NOLINT
 
 namespace OHOS {
 namespace Media {
-namespace Plugin {
 /**
  * @enum Plugin running state.
  *
@@ -29,7 +28,7 @@ namespace Plugin {
  */
 enum struct State : int32_t {
     CREATED = 0,     ///< Indicates the status of the plugin when it is constructed.
-                     ///< The plug-in will not be restored in the entire life cycle.
+    ///< The plug-in will not be restored in the entire life cycle.
     INITIALIZED = 1, ///< Plugin global resource initialization completion status.
     PREPARED = 2,    ///< Status of parameters required for plugin running.
     RUNNING = 3,     ///< The system enters the running state after call start().
@@ -91,26 +90,41 @@ enum struct PluginType : int32_t {
     GENERIC_PLUGIN,    ///< generic plugin can be used to represent any user extended plugin
 };
 
-/*
- * @brief Audio RenderInfo, default ContentType::CONTENT_TYPE_UNKNOWN(0) and StreamUsage::STREAM_USAGE_UNKNOWN(0)
- * combined into AudioStreamType::STREAM_MUSIC.
+enum class MediaType : uint32_t {
+    UNKNOWN = 0,    ///< Usually treated as DATA
+    AUDIO,
+    VIDEO,
+    SUBTITLE,
+    ATTACHMENT,     ///< Opaque data information usually sparse
+    DATA            ///< Opaque data information usually continuous
+};
+/**
+ * @enum Media protocol type.
+ *
+ * @since 1.0
+ * @version 1.0
  */
-struct AudioRenderInfo {
-    int32_t contentType {0};
-    int32_t streamUsage {0};
-    int32_t rendererFlags {0};
+enum struct ProtocolType : uint32_t {
+    UNKNOWN, ///< Unknown protocol
+    FILE,    ///< File protocol, uri prefix: "file://"
+    FD,      ///< File descriptor protocol, uri prefix: "fd://"
+    STREAM,  ///< Stream protocol, uri prefix: "stream://"
+    HTTP,    ///< Http protocol, uri prefix: "http://"
+    HTTPS,   ///< Https protocol, uri prefix: "https://"
+    HLS,     ///< Http live streaming protocol, uri prefix: "https://" or "https://" or "file://", suffix: ".m3u8"
+    DASH,    ///< Dynamic adaptive streaming over Http protocol, uri prefix: "https://" or "https://", suffix: ".mpd"
+    RTSP,    ///< Real time streaming protocol, uri prefix: "rtsp://"
+    RTP,     ///< Real-time transport protocol, uri prefix: "rtp://"
+    RTMP,    ///< RTMP protocol, uri prefix: "rtmp://"
+    FTP,     ///< FTP protocol, uri prefix: "ftp://"
+    UDP,     ///< User datagram protocol, uri prefix: "udp://"
 };
 
-enum class AudioInterruptMode {
-    SHARE_MODE,
-    INDEPENDENT_MODE
-};
+/**
+ * The tag content is stored in key-value format.
+ */
+using CodecConfig = std::vector<uint8_t>;
 
-enum class VideoScaleType {
-    VIDEO_SCALE_TYPE_FIT,
-    VIDEO_SCALE_TYPE_FIT_CROP,
-};
-} // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_TYPES_H
+#endif // HISTREAMER_PLUGIN_COMMON_TAGS_H

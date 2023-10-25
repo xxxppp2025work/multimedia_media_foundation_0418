@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-#include "av_hardware_memory.h"
+#include "include/av_hardware_memory.h"
 #include <unistd.h>
 #include "ashmem.h"
-#include "av_hardware_allocator.h"
+#include "include/av_hardware_allocator.h"
 #include "avcodec_errors.h"
 #include "avcodec_log.h"
 #include "message_parcel.h"
@@ -28,9 +28,9 @@ namespace {
 constexpr OHOS::HiviewDFX::HiLogLabel LABEL = {LOG_CORE, LOG_DOMAIN, "AVHardWareMemory"};
 constexpr uint8_t LOGD_FREQUENCY = 5;
 const std::unordered_map<OHOS::MediaAVCodec::MemoryFlag, DmabufHeapBufferSyncType> FLAG_ADAPTER_MAP = {
-    {OHOS::MediaAVCodec::MemoryFlag::MEMORY_WRITE_ONLY, DmabufHeapBufferSyncType::DMA_BUF_HEAP_BUF_SYNC_WRITE},
-    {OHOS::MediaAVCodec::MemoryFlag::MEMORY_READ_ONLY, DmabufHeapBufferSyncType::DMA_BUF_HEAP_BUF_SYNC_READ},
-    {OHOS::MediaAVCodec::MemoryFlag::MEMORY_READ_WRITE, DmabufHeapBufferSyncType::DMA_BUF_HEAP_BUF_SYNC_RW}};
+    {OHOS::Media::MemoryFlag::MEMORY_WRITE_ONLY, DmabufHeapBufferSyncType::DMA_BUF_HEAP_BUF_SYNC_WRITE},
+    {OHOS::Media::MemoryFlag::MEMORY_READ_ONLY, DmabufHeapBufferSyncType::DMA_BUF_HEAP_BUF_SYNC_READ},
+    {OHOS::Media::MemoryFlag::MEMORY_READ_WRITE, DmabufHeapBufferSyncType::DMA_BUF_HEAP_BUF_SYNC_RW}};
 } // namespace
 
 namespace OHOS {

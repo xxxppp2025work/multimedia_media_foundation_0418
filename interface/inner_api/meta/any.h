@@ -27,7 +27,7 @@
 #include <array>
 #include <cstring>
 #include <type_traits>
-#include "../../src/meta/type_cast_ext.h"
+#include "src/common/cpp_ext/type_cast_ext.h"
 #include "securec.h"
 
 namespace {
@@ -66,7 +66,6 @@ struct IsValidCast {
 } // namespace
 namespace OHOS {
 namespace Media {
-namespace Plugin {
 /**
  * @brief BadAnyCast exception, which is thrown when error occurs in AnyCast
  *
@@ -631,12 +630,11 @@ Any MakeAny(std::initializer_list<U> il, Args&&... args)
     tmp.Emplace<T, U, Args...>(il, std::forward<Args>(args)...);
     return tmp;
 }
-} // namespace Plugin
 } // namespace Media
 } // namespace OHOS
 #endif
 namespace std {
-inline void swap(OHOS::Media::Plugin::Any& lhs, OHOS::Media::Plugin::Any& rhs) noexcept
+inline void swap(OHOS::Media::Any& lhs, OHOS::Media::Any& rhs) noexcept
 {
     lhs.Swap(rhs);
 }

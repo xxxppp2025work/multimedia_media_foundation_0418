@@ -24,7 +24,6 @@
 
 namespace OHOS {
 namespace Media {
-namespace OSAL {
 
 #ifdef MEDIA_FOUNDATION_FFRT
 using Mutex = ffrt::mutex;
@@ -51,7 +50,6 @@ private:
     friend class ConditionVariable;
 };
 #endif
-} // namespace OSAL
 } // namespace Media
 } // namespace OHOS
 #endif // HISTREAMER_FOUNDATION_OSAL_MUTEX_H

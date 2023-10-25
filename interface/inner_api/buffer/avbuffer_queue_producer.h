@@ -19,23 +19,23 @@
 #include "avbuffer_queue_define.h"
 
 namespace OHOS::Media {
-    class AVBufferQueueProducer {
-    public:
-        AVBufferQueueProducer() = default;
-        virtual ~AVBufferQueueProducer() = default;
-        AVBufferQueueProducer(const AVBufferQueueProducer&) = delete;
+class AVBufferQueueProducer {
+public:
+    AVBufferQueueProducer() = default;
+    virtual ~AVBufferQueueProducer() = default;
+    AVBufferQueueProducer(const AVBufferQueueProducer&) = delete;
 
-        virtual int32_t RequestBuffer(std::shared_ptr<AVBuffer>& outBuffer,
-                                      const AVBufferConfig& config, int32_t timeoutMs) = 0;
-        virtual int32_t PushBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool cancel) = 0;
-        virtual int32_t ReturnBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool cancel) = 0;
+    virtual int32_t RequestBuffer(std::shared_ptr<AVBuffer>& outBuffer,
+                                  const AVBufferConfig& config, int32_t timeoutMs) = 0;
+    virtual int32_t PushBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool cancel) = 0;
+    virtual int32_t ReturnBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool cancel) = 0;
 
-        virtual int32_t AttachBuffer(std::shared_ptr<AVBuffer>& inBuffer) = 0;
-        virtual int32_t DetachBuffer(const std::shared_ptr<AVBuffer>& outBuffer) = 0;
+    virtual int32_t AttachBuffer(std::shared_ptr<AVBuffer>& inBuffer) = 0;
+    virtual int32_t DetachBuffer(const std::shared_ptr<AVBuffer>& outBuffer) = 0;
 
-        virtual int32_t SetBufferFilledListener(std::shared_ptr<IAVBufferFilledListener>& listener) = 0;
-        virtual int32_t SetBufferAvailableListener(std::shared_ptr<IAVBufferAvailableListener>& listener) = 0;
-    };
+    virtual int32_t SetBufferFilledListener(std::shared_ptr<IAVBufferFilledListener>& listener) = 0;
+    virtual int32_t SetBufferAvailableListener(std::shared_ptr<IAVBufferAvailableListener>& listener) = 0;
+};
 }
 
 #endif // HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_PRODUCER_H

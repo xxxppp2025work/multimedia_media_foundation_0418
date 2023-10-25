@@ -34,7 +34,7 @@ std::atomic<uint64_t> g_bufferId = 0;
 } // namespace
 
 namespace OHOS {
-namespace MediaAVCodec {
+namespace Media {
 AVBuffer::AVBuffer() : uid_(0) {}
 std::shared_ptr<AVBuffer> AVBuffer::CreateAVBuffer(const AVBufferConfig &config)
 {
