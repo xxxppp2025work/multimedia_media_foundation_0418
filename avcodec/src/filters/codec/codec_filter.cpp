@@ -17,7 +17,14 @@
 
 namespace OHOS {
 namespace Media {
+    CodecFilter::CodecFilter()
+        supportedInStreams_({STREAMTYPE_ENCODED_AUDIO, STREAMTYPE_ENCODED_VIDEO}),
+        supportedOutStreams_({STREAMTYPE_RAW_AUDIO, STREAMTYPE_RAW_VIDEO})
+    {
+    }
+
     Status CodecFilter::Init(EventReceiver *receiver, FilterCallback *callback) {
+        Filter::Init(receiver, callback);
         return Status::OK;
     }
 
