@@ -19,16 +19,8 @@
 #include <functional>
 #include <list>
 #include <memory>
-
-#include "foundation/pre_defines.h"
-#include "foundation/utils/constants.h"
-#include "pipeline/core/error_code.h"
-#include "pipeline/core/event.h"
-#include "pipeline/core/filter.h"
-#include "pipeline/core/filter_type.h"
-#include "pipeline/core/port.h"
-#include "plugin/core/plugin_info.h"
-#include "plugin/core/base.h"
+#include "inner_api/meta/meta.h"
+#include "inner_api/buffer/avbuffer_queue_producer.h"
 
 namespace OHOS {
 namespace Media {

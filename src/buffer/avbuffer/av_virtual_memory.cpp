@@ -16,8 +16,8 @@
 #include "include/av_virtual_memory.h"
 #include "include/av_virtual_allocator.h"
 #include "include/avbuffer_utils.h"
-#include "avcodec_errors.h"
-#include "avcodec_log.h"
+#include "inner_api/common/status.h"
+#include "inner_api/common/log.h"
 #include "message_parcel.h"
 
 namespace {

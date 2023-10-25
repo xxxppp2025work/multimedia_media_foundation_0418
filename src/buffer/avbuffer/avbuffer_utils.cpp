@@ -16,9 +16,6 @@
 #include "include/avbuffer_utils.h"
 #include "inner_api/common/log.h"
 
-namespace {
-constexpr OHOS::HiviewDFX::HiLogLabel LABEL = {LOG_CORE, LOG_DOMAIN, "AVBufferUtils"};
-} // namespace
 namespace OHOS {
 namespace Media {
 bool Marshalling(MessageParcel &parcel, const Format &format)
@@ -49,10 +46,10 @@ bool Marshalling(MessageParcel &parcel, const Format &format)
                 (void)parcel.WriteUnpadBuffer(reinterpret_cast<const void *>(it->second.addr), it->second.size);
                 break;
             default:
-                AVCODEC_LOGE("fail to Marshalling Key: %{public}s", it->first.c_str());
+                MEDIA_LOG_E("fail to Marshalling Key: " PUBLIC_LOG_S, it->first.c_str());
                 return false;
         }
-        AVCODEC_LOGD("success to Marshalling Key: %{public}s", it->first.c_str());
+        MEDIA_LOG_D("success to Marshalling Key: " PUBLIC_LOG_S, it->first.c_str());
     }
 
     return true;
@@ -84,17 +81,17 @@ bool Unmarshalling(MessageParcel &parcel, Format &format)
                 auto addrSize = parcel.ReadInt32();
                 auto addr = parcel.ReadUnpadBuffer(static_cast<size_t>(addrSize));
                 if (addr == nullptr) {
-                    AVCODEC_LOGE("fail to ReadBuffer Key: %{public}s", key.c_str());
+                    MEDIA_LOG_E("fail to ReadBuffer Key: %{public}s", key.c_str());
                     return false;
                 }
                 (void)format.PutBuffer(key, addr, static_cast<size_t>(addrSize));
                 break;
             }
             default:
-                AVCODEC_LOGE("fail to Unmarshalling Key: %{public}s", key.c_str());
+                MEDIA_LOG_E("fail to Unmarshalling Key: %{public}s", key.c_str());
                 return false;
         }
-        AVCODEC_LOGD("success to Unmarshalling Key: %{public}s", key.c_str());
+        MEDIA_LOG_D("success to Unmarshalling Key: %{public}s", key.c_str());
     }
 
     return true;

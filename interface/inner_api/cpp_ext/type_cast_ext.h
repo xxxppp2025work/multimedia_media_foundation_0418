@@ -21,7 +21,6 @@
 
 namespace OHOS {
 namespace Media {
-namespace Plugin {
 /**
  * This function is used to compare two type_info. Besides the basic compare using operator == of type_info,
  * we also consider types with the same names are the same types.
@@ -53,7 +52,6 @@ inline std::shared_ptr<T> ReinterpretPointerCast(const std::shared_ptr<U>& ptr) 
 {
     return std::shared_ptr<T>(ptr, reinterpret_cast<T*>(ptr.get()));
 }
-} // Plugin
 } // Media
 } // OHOS
 

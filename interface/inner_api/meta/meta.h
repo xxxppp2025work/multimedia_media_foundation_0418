@@ -68,8 +68,8 @@ public:
     DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_AAC_PROFILE, Plugin::AudioAacProfile);
     DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_AAC_STREAM_FORMAT, Plugin::AudioAacStreamFormat);
     DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_PIXEL_FORMAT, Plugin::VideoPixelFormat);
-    DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_SEEKABLE, Plugin::Seekable);
-    DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_TYPE, Plugin::MediaType);
+//    DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_SEEKABLE, Plugin::Seekable);
+//    DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_TYPE, Plugin::MediaType);
     DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_BIT_STREAM_FORMAT, std::vector<Plugin::VideoBitStreamFormat>);
     DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_H264_PROFILE, Plugin::VideoH264Profile);
     DEFINE_INSERT_GET_FUNC(
@@ -211,7 +211,7 @@ public:
         }
     }
 private:
-    std::map<Tag, Any> map_;
+    std::map<TagType, Any> map_;
 };
 } // namespace Media
 } // namespace OHOS
