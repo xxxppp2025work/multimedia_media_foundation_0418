@@ -16,7 +16,7 @@
 #ifndef AV_VIRTUAL_ALLOCATOR_H
 #define AV_VIRTUAL_ALLOCATOR_H
 
-#include "avallocator.h"
+#include "inner_api/buffer/avallocator.h"
 
 namespace OHOS {
 namespace Media {

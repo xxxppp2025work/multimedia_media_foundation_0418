@@ -67,7 +67,7 @@ public:
     DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_SAMPLE_FORMAT, Plugin::AudioSampleFormat);
     DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_AAC_PROFILE, Plugin::AudioAacProfile);
     DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_AAC_STREAM_FORMAT, Plugin::AudioAacStreamFormat);
-    DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_PIXEL_FORMAT, VideoPixelFormat);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_PIXEL_FORMAT, Plugin::VideoPixelFormat);
     DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_SEEKABLE, Plugin::Seekable);
     DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_TYPE, Plugin::MediaType);
     DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_BIT_STREAM_FORMAT, std::vector<Plugin::VideoBitStreamFormat>);
