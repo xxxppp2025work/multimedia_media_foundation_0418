@@ -21,8 +21,6 @@
 
 namespace OHOS {
 namespace Media {
-namespace OSAL {
-
 #ifdef MEDIA_FOUNDATION_FFRT
     using JobHandle = ffrt::task_handle;
 #else
@@ -34,7 +32,6 @@ void WaitForFinish(JobHandle handle);
 void SubmitJobOnce(std::function<void()> job);
 JobHandle SubmitJobOnceAsync(std::function<void()> job);
 
-} // namespace OSAL
 } // namespace Media
 } // namespace OHOS
 #endif // HISTREAMER_FOUNDATION_OSAL_JOB_UTILS_H

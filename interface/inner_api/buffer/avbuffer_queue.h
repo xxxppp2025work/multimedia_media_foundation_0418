@@ -26,22 +26,22 @@
 #include "avbuffer_queue_consumer.h"
 
 namespace OHOS::Media {
-    // 当前调试版本，错误码统一用int32_t表示，0表示返回正确，非0表示返回错误。
-    class AVBufferQueue {
-    public:
-        static std::shared_ptr<AVBufferQueue> Create(int32_t size, MemoryType type=MemoryType::UNKNOWN_MEMORY,
-                                                     const std::string& name="");
+// 当前调试版本，错误码统一用int32_t表示，0表示返回正确，非0表示返回错误。
+class AVBufferQueue {
+public:
+    static std::shared_ptr<AVBufferQueue> Create(int32_t size, MemoryType type=MemoryType::UNKNOWN_MEMORY,
+                                                 const std::string& name="");
 
-        AVBufferQueue() = default;
-        virtual ~AVBufferQueue() = default;
-        AVBufferQueue(const AVBufferQueue&) = delete;
+    AVBufferQueue() = default;
+    virtual ~AVBufferQueue() = default;
+    AVBufferQueue(const AVBufferQueue&) = delete;
 
-        virtual std::shared_ptr<AVBufferQueueProducer> GetProducer() = 0;
-        virtual std::shared_ptr<AVBufferQueueConsumer> GetConsumer() = 0;
+    virtual std::shared_ptr<AVBufferQueueProducer> GetProducer() = 0;
+    virtual std::shared_ptr<AVBufferQueueConsumer> GetConsumer() = 0;
 
-        virtual uint32_t GetQueueSize() const = 0;
-        virtual int32_t SetQueueSize(uint32_t size) = 0;
-    };
+    virtual uint32_t GetQueueSize() const = 0;
+    virtual int32_t SetQueueSize(uint32_t size) = 0;
+};
 }
 
 #endif // HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_H

@@ -20,7 +20,6 @@
 
 namespace OHOS {
 namespace Media {
-namespace OSAL {
 
 #ifdef MEDIA_FOUNDATION_FFRT
     using AutoLock = std::unique_lock<Mutex>;
@@ -42,7 +41,6 @@ namespace OSAL {
         friend class ConditionVariable;
     };
 #endif
-} // namespace OSAL
 } // namespace Media
 } // namespace OHOS
 #endif // HISTREAMER_FOUNDATION_OSAL_AUTO_LOCK_H

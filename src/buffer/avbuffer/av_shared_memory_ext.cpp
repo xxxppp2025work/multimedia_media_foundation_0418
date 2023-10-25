@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "av_shared_memory_ext.h"
+#include "include/av_shared_memory_ext.h"
 #include <unistd.h>
 #include "ashmem.h"
 #include "av_shared_allocator.h"
