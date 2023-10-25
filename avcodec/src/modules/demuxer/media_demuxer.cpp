@@ -16,12 +16,11 @@
 #define HST_LOG_TAG "MediaDemuxer"
 
 #include "inner_api/module/media_demuxer.h"
-#include "pipeline/filters/source/media_source/source.h"
+//#include "pipeline/filters/source/media_source/source.h"
 #include <algorithm>
-#include "foundation/cpp_ext/type_traits_ext.h"
-#include "foundation/log.h"
-#include "foundation/utils/constants.h"
-#include "foundation/utils/dump_buffer.h"
+#include "inner_api/cpp_ext/type_traits_ext.h"
+#include "inner_api/common/log.h"
+#include "inner_api/osal/utils/dump_buffer.h"
 #include "foundation/utils/steady_clock.h"
 #include "pipeline/core/compatible_check.h"
 #include "pipeline/factory/filter_factory.h"
@@ -61,7 +60,7 @@ Status MediaDemuxer::DataSourceImpl::ReadAt(int64_t offset, std::shared_ptr<Plug
                             ", offset: " PUBLIC_LOG_D64, !buffer, static_cast<int>(expectedLen), offset);
         return Status::ERROR_UNKNOWN;
     }
-    Status rtv = Plugin::Status::OK;
+    Status rtv = Status::OK;
     switch (filter.pluginState_.load()) {
         case DemuxerState::DEMUXER_STATE_NULL:
             rtv = Status::ERROR_WRONG_STATE;

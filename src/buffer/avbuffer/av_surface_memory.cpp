@@ -16,13 +16,13 @@
 #include "include/av_surface_memory.h"
 #include <unistd.h>
 #include "include/av_surface_allocator.h"
-#include "avcodec_errors.h"
-#include "avcodec_log.h"
+#include "inner_api/common/status.h"
+#include "inner_api/common/log.h"
 #include "message_parcel.h"
 #include "scope_guard.h"
 #include "surface_buffer.h"
 #include "surface_type.h"
-#include "sys/mman.h"
+//#include "sys/mman.h"
 
 namespace {
 constexpr OHOS::HiviewDFX::HiLogLabel LABEL = {LOG_CORE, LOG_DOMAIN, "AVSurfaceMemory"};
