@@ -21,8 +21,6 @@
 
 namespace OHOS {
 namespace Media {
-namespace OSAL {
-
 class ConditionVariable {
 public:
     ConditionVariable() noexcept;
@@ -53,7 +51,6 @@ private:
 #endif
     bool condInited_;
 };
-} // namespace OSAL
 } // namespace Media
 } // namespace OHOS
 

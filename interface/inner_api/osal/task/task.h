@@ -29,7 +29,6 @@
 
 namespace OHOS {
 namespace Media {
-namespace OSAL {
 
 enum class TaskPriority : int {
     LOW,
@@ -88,7 +87,6 @@ private:
     Mutex stateMutex_{};
     ConditionVariable syncCond_{};
 };
-} // namespace OSAL
 } // namespace Media
 } // namespace OHOS
 #endif // HISTREAMER_FOUNDATION_OSAL_TASK_H

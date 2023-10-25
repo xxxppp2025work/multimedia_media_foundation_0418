@@ -20,7 +20,7 @@
 #include "avbuffer.h"
 
 namespace OHOS {
-namespace MediaAVCodec {
+namespace Media {
 class AVSharedMemoryExt : public AVMemory {
 public:
     explicit AVSharedMemoryExt();

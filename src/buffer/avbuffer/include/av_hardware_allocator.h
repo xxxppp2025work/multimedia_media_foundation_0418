@@ -20,7 +20,7 @@
 #include "dmabuf_alloc.h"
 
 namespace OHOS {
-namespace MediaAVCodec {
+namespace Media {
 class AVHardwareAllocator : public AVAllocator {
 public:
     friend class AVAllocatorFactory;

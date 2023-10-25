@@ -22,7 +22,7 @@
 #include "dmabuf_alloc.h"
 
 namespace OHOS {
-namespace MediaAVCodec {
+namespace Media {
 class AVHardwareMemory : public AVMemory {
 public:
     explicit AVHardwareMemory();

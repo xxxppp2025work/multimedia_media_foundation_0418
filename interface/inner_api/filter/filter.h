@@ -109,6 +109,7 @@ public:
     FilterType GetFilterType();
 
 protected:
+    // meta include stream id, used in multiple audio track muxer.
     Status OnLinked(std::shared_ptr<Filter> preFilter, StreamType inType, std::shared_ptr<Meta> meta);
 
     Status OnUpdated(std::shared_ptr<Meta> meta);
@@ -124,9 +125,9 @@ protected:
 
     FilterType filterType_ {FilterType::NONE};
 
-    std::map<StreamType, std::vector<std::shared_ptr<Filter>>> preFiltersMap_;
+    std::map<StreamType, std::shared_ptr<Filter>> preFiltersMap_;
 
-    std::map<StreamType, std::vector<std::shared_ptr<Filter>>> nextFiltersMap_;
+    std::map<StreamType, std::shared_ptr<Filter>> nextFiltersMap_;
 };
 } // namespace Pipeline
 } // namespace Media

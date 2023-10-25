@@ -23,7 +23,6 @@
 
 namespace OHOS {
 namespace Media {
-namespace OSAL {
 enum class ThreadPriority : int {
     LOW = 9,
     NORMAL = 16,
@@ -67,7 +66,6 @@ private:
     ThreadPriority priority_;
     std::unique_ptr<State> state_{};
 };
-} // namespace OSAL
 } // namespace Media
 } // namespace OHOS
 #endif // HISTREAMER_FOUNDATION_OSAL_THREAD_H

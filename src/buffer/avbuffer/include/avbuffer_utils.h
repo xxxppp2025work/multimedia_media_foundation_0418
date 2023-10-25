@@ -21,7 +21,7 @@
 #include "message_parcel.h"
 
 namespace OHOS {
-namespace MediaAVCodec {
+namespace Media {
 [[maybe_unused]] bool Marshalling(MessageParcel &parcel, const Format &format);
 [[maybe_unused]] bool Unmarshalling(MessageParcel &parcel, Format &format);
 

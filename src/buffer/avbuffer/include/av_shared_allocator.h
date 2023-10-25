@@ -19,7 +19,7 @@
 #include "avallocator.h"
 
 namespace OHOS {
-namespace MediaAVCodec {
+namespace Media {
 /**
  * @brief The allocator that allocate shared memory.
  */

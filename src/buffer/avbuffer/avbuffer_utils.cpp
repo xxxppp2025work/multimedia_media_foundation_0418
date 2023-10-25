@@ -20,7 +20,7 @@ namespace {
 constexpr OHOS::HiviewDFX::HiLogLabel LABEL = {LOG_CORE, LOG_DOMAIN, "AVBufferUtils"};
 } // namespace
 namespace OHOS {
-namespace MediaAVCodec {
+namespace Media {
 bool Marshalling(MessageParcel &parcel, const Format &format)
 {
     auto dataMap = format.GetFormatMap();

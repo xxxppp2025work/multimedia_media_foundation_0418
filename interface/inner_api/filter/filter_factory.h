@@ -22,12 +22,13 @@
 #include <unordered_map>
 
 #include "filter.h"
-#include "src/meta/type_cast_ext.h"
+#include "src/common/cpp_ext/type_cast_ext.h"
 
 namespace OHOS {
 namespace Media {
 using InstanceGenerator = std::function<std::shared_ptr<Pipeline::Filter>(const std::string&)>;
 
+// TODO: name 有可能可以去掉，FilterType 作为key即可
 class FilterFactory {
 public:
     ~FilterFactory() = default;

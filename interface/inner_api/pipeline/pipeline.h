@@ -42,9 +42,9 @@ public:
 
     Status Release();
 
-    Status AddFilters(std::vector<std::shared_ptr<Filter>> filters);
+    Status AddHeadFilters(std::vector<std::shared_ptr<Filter>> filters);
 
-    Status RemoveFilter(std::shared_ptr<Filter> filter);
+    Status RemoveHeadFilter(std::shared_ptr<Filter> filter);
 
     Status LinkFilters(std::shared_ptr<Filter> preFilter, std::vector<std::shared_ptr<Filter>> filters, StreamType type);
 

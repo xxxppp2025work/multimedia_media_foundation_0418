@@ -27,7 +27,7 @@ class SurfaceBuffer;
 class MessageParcel;
 } // namespace OHOS
 namespace OHOS {
-namespace MediaAVCodec {
+namespace Media {
 class AVMemory;
 /**
  * @enum MemoryType
@@ -168,6 +168,6 @@ private:
     AVAllocatorFactory() = default;
     ~AVAllocatorFactory() = default;
 };
-} // namespace MediaAVCodec
+} // namespace Media
 } // namespace OHOS
 #endif // AV_ALLOCATOR_H

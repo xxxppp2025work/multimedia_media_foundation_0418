@@ -22,7 +22,7 @@
 #include "format.h"
 
 namespace OHOS {
-namespace MediaAVCodec {
+namespace Media {
 /**
  * @brief Struct that encapsulates some info of media buffer.
  */
@@ -149,8 +149,9 @@ public:
     int64_t dts_;
     int64_t duration_;
     uint32_t flag_;
-    std::shared_ptr<Format> meta_;
+    std::shared_ptr<Format> meta_;  // TODO: 应该使用 meta，而不是 format， format只是对外提供接口才会涉及到，而且它的内部实现应该是直接操作Meta
     std::shared_ptr<AVMemory> memory_;
+    // TODO: 包装SurfaceBuffer的时候，需要 保存 fence 等参数
 
 private:
     explicit AVBuffer();
@@ -321,6 +322,6 @@ private:
     static std::shared_ptr<AVMemory> CreateAVMemory(uint8_t *ptr, int32_t capacity, int32_t size);
     static std::shared_ptr<AVMemory> CreateAVMemory(MessageParcel &parcel, bool isSurfaceBuffer = false);
 };
-} // namespace MediaAVCodec
+} // namespace Media
 } // namespace OHOS
 #endif // AVBUFFER_H
