@@ -16,8 +16,8 @@
 #ifndef AV_HARDWARE_ALLOCATOR_H
 #define AV_HARDWARE_ALLOCATOR_H
 
-#include "avallocator.h"
-#include "dmabuf_alloc.h"
+#include "inner_api/buffer/avallocator.h"
+//#include "dmabuf_alloc.h"
 
 namespace OHOS {
 namespace Media {

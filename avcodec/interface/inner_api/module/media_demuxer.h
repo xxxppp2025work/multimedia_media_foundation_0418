@@ -19,18 +19,21 @@
 #include <atomic>
 #include <string>
 #include "inner_api/osal/task/task.h"
-#include "inner_api/plugin/plugin_types.h"
+#include "inner_api/meta/plugin_types.h"
 #include "inner_api/common/media_source.h"
 #include "inner_api/buffer/avbuffer_queue_producer.h"
 #include "inner_api/buffer/avbuffer.h"
 #include "inner_api/plugin/plugin_base.h"
-#include "modules/demuxer/data_packer.h"
-#include "modules/demuxer/type_finder.h"
-#include "modules/source/source.h"
+//#include "modules/demuxer/data_packer.h"
+//#include "modules/demuxer/type_finder.h"
+//#include "modules/source/source.h"
 
 namespace OHOS {
 namespace Media {
 using MediaSource = OHOS::Media::Plugin::MediaSource;
+class DataPacker;
+class TypeFinder;
+class Source;
 
 class MediaDemuxer {
 public:
@@ -88,11 +91,11 @@ private:
 
     std::shared_ptr<Plugin::Meta> GetTrackMeta(uint32_t trackId);
 
-    void HandleFrame(const MediaAVCodec::AVBuffer& bufferPtr, uint32_t trackId);
+    void HandleFrame(const AVBuffer& bufferPtr, uint32_t trackId);
 
     Status Flush();
 
-    Plugin::Seekable seekable_;
+    Seekable seekable_;
     std::string uri_;
     uint64_t mediaDataSize_;
     std::shared_ptr<TypeFinder> typeFinder_;

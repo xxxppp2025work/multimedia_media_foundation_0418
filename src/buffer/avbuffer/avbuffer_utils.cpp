@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#include "avbuffer_utils.h"
-#include "avcodec_log.h"
+#include "include/avbuffer_utils.h"
+#include "inner_api/common/log.h"
 
 namespace {
 constexpr OHOS::HiviewDFX::HiLogLabel LABEL = {LOG_CORE, LOG_DOMAIN, "AVBufferUtils"};

@@ -16,8 +16,8 @@
 #ifndef AV_SURFACE_MEMORY_H
 #define AV_SURFACE_MEMORY_H
 
-#include "avallocator.h"
-#include "avbuffer.h"
+#include "inner_api/buffer/avallocator.h"
+#include "inner_api/buffer/avbuffer.h"
 
 namespace OHOS {
 namespace Media {

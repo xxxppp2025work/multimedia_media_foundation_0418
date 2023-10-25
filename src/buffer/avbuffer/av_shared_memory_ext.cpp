@@ -17,12 +17,12 @@
 #include <unistd.h>
 #include "ashmem.h"
 #include "include/av_shared_allocator.h"
-#include "avcodec_errors.h"  // TODO: 应该改成 status.h
-#include "avcodec_log.h"     // TODO: 应该改成 log.h
+#include "inner_api/common/status.h"
+#include "inner_api/common/log.h"
 #include "message_parcel.h"
 #include "scope_guard.h"
-#include "sys/mman.h"
-#include "avbuffer_utils.h"
+//#include "sys/mman.h"
+#include "include/avbuffer_utils.h"
 
 namespace {
 constexpr OHOS::HiviewDFX::HiLogLabel LABEL = {LOG_CORE, LOG_DOMAIN, "AVSharedMemoryExt"};

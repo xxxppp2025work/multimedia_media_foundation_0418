@@ -18,13 +18,17 @@
 
 #include <string>
 #include <vector>
+#include <memory>
 
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
+class EventReceiver;
+class FilterCallback;
+
 class Pipeline {
 public:
-    ~Pipeline() override = default;
+    ~Pipeline() = default;
 
     void Init(EventReceiver* receiver, FilterCallback* callback);
 

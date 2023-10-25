@@ -14,7 +14,7 @@
  */
 
 #include "inner_api/module/media_codec.h"
-#include "inner_api/plugin/plugin_types.h"
+#include "inner_api/meta/plugin_types.h"
 
 #define INPUT_BUFFER_QUEUE_NAME "MediaCodecInputBufferQueue"
 

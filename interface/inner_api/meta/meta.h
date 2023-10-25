@@ -16,19 +16,19 @@
 #ifndef HISTREAMER_PLUGIN_TAG_VALUE_MAP_H
 #define HISTREAMER_PLUGIN_TAG_VALUE_MAP_H
 
-#include "plugin/common/plugin_audio_tags.h"
-#include "plugin/common/plugin_source_tags.h"
+#include <map>
 #include "meta_key.h"
-#include "plugin/common/plugin_types.h"
-#include "plugin/common/plugin_video_tags.h"
+#include "audio_types.h"
+#include "plugin_types.h"
+#include "video_types.h"
+#include "source_types.h"
 #include "any.h" // NOLINT
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
-#include "plugin/common/surface_allocator.h"
+//#include "plugin/common/surface_allocator.h"
 #endif
 
 namespace OHOS {
 namespace Media {
-namespace Plugin {
 #define DEFINE_INSERT_GET_FUNC(condition, Any)             \
         template<TagType tag>                                        \
         inline typename std::enable_if<(condition), bool>::type  \
@@ -56,24 +56,24 @@ using MapIt = std::map<TagType, Any>::const_iterator;
 class Meta {
 public:
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
-    DEFINE_INSERT_GET_FUNC(tag == Tag::BUFFER_ALLOCATOR or tag == Tag::VIDEO_SURFACE,
-                           std::shared_ptr<SurfaceAllocator>);
+//    DEFINE_INSERT_GET_FUNC(tag == Tag::BUFFER_ALLOCATOR or tag == Tag::VIDEO_SURFACE,
+//                           std::shared_ptr<SurfaceAllocator>);
 #endif
-    DEFINE_INSERT_GET_FUNC(tag == Tag::SRC_INPUT_TYPE, SrcInputType);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::SRC_INPUT_TYPE, Plugin::SrcInputType);
     DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_CODEC_CONFIG, std::vector<uint8_t>);
     DEFINE_INSERT_GET_FUNC(
         tag == Tag::AUDIO_CHANNEL_LAYOUT or
-        tag == Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT, AudioChannelLayout);
-    DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_SAMPLE_FORMAT, AudioSampleFormat);
-    DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_AAC_PROFILE, AudioAacProfile);
-    DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_AAC_STREAM_FORMAT, AudioAacStreamFormat);
+        tag == Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT, Plugin::AudioChannelLayout);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_SAMPLE_FORMAT, Plugin::AudioSampleFormat);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_AAC_PROFILE, Plugin::AudioAacProfile);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_AAC_STREAM_FORMAT, Plugin::AudioAacStreamFormat);
     DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_PIXEL_FORMAT, VideoPixelFormat);
-    DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_SEEKABLE, Seekable);
-    DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_TYPE, MediaType);
-    DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_BIT_STREAM_FORMAT, std::vector<VideoBitStreamFormat>);
-    DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_H264_PROFILE, VideoH264Profile);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_SEEKABLE, Plugin::Seekable);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_TYPE, Plugin::MediaType);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_BIT_STREAM_FORMAT, std::vector<Plugin::VideoBitStreamFormat>);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_H264_PROFILE, Plugin::VideoH264Profile);
     DEFINE_INSERT_GET_FUNC(
-        tag == Tag::TRACK_ID or
+        //tag == Tag::TRACK_ID or
         tag == Tag::REQUIRED_OUT_BUFFER_CNT or
         tag == Tag::BUFFERING_SIZE or
         tag == Tag::WATERLINE_HIGH or
@@ -168,23 +168,23 @@ public:
     }
 
     template <typename T>
-    void SetData(Plugin::Tag id, const T& value)
+    void SetData(Tag id, const T& value)
     {
         map_[id] = value;
     }
 
     template <typename T>
-    bool GetData(Plugin::Tag id, T& value) const
+    bool GetData(Tag id, T& value) const
     {
         auto ite = map_.find(id);
         if (ite == map_.end() || !ite->second.SameTypeWith(typeid(T))) {
             return false;
         }
-        value = Plugin::AnyCast<T>(ite->second);
+        value = AnyCast<T>(ite->second);
         return true;
     }
 
-    bool GetData(Plugin::Tag id, Any& value) const
+    bool GetData(Tag id, Any& value) const
     {
         auto ite = map_.find(id);
         if (ite == map_.end()) {
@@ -194,7 +194,7 @@ public:
         return true;
     }
 
-    void Remove(Plugin::Tag id)
+    void Remove(Tag id)
     {
         auto ite = map_.find(id);
         if (ite != map_.end()) {
@@ -213,7 +213,6 @@ public:
 private:
     std::map<Tag, Any> map_;
 };
-} // namespace Plugin
 } // namespace Media
 } // namespace OHOS
 #endif // HISTREAMER_PLUGIN_TAG_VALUE_MAP_H
