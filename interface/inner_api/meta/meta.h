@@ -19,7 +19,7 @@
 #include <map>
 #include "meta_key.h"
 #include "audio_types.h"
-#include "plugin_types.h"
+#include "media_types.h"
 #include "video_types.h"
 #include "source_types.h"
 #include "any.h" // NOLINT
