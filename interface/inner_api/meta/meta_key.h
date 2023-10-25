@@ -13,14 +13,12 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_COMMON_TAGS_H
-#define HISTREAMER_PLUGIN_COMMON_TAGS_H
-
-#include <vector> // NOLINT
+#ifndef META_TAGS_H
+#define META_TAGS_H
 
 namespace OHOS {
 namespace Media {
-
+namespace Plugin {
 class Tag {
 public:
     /* -------------------- regular tag -------------------- */
@@ -104,7 +102,7 @@ public:
 };
 
 using TagType = const char*;
-
+} // namespace Plugin
 } // namespace Media
 } // namespace OHOS
 #endif // HISTREAMER_PLUGIN_COMMON_TAGS_H
