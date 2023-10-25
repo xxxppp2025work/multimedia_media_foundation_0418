@@ -65,7 +65,7 @@ public:
         tag == Tag::AUDIO_CHANNEL_LAYOUT or
         tag == Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT, Plugin::AudioChannelLayout);
     DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_SAMPLE_FORMAT, Plugin::AudioSampleFormat);
-    DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_AAC_PROFILE, Plugin::AudioAacProfile);
+//    DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_AAC_PROFILE, Plugin::AudioAacProfile);
     DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_AAC_STREAM_FORMAT, Plugin::AudioAacStreamFormat);
     DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_PIXEL_FORMAT, Plugin::VideoPixelFormat);
 //    DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_SEEKABLE, Plugin::Seekable);
@@ -137,7 +137,7 @@ public:
         map_ = other.map_;
     }
 
-    Any& operator[](const Tag &tag)
+    Any& operator[](const TagType &tag)
     {
         return map_[tag];
     }
@@ -157,7 +157,7 @@ public:
         map_.clear();
     }
 
-    MapIt Find(Tag tag) const
+    MapIt Find(TagType tag) const
     {
         return map_.find(tag);
     }
@@ -168,13 +168,13 @@ public:
     }
 
     template <typename T>
-    void SetData(Tag id, const T& value)
+    void SetData(TagType id, const T& value)
     {
         map_[id] = value;
     }
 
     template <typename T>
-    bool GetData(Tag id, T& value) const
+    bool GetData(TagType id, T& value) const
     {
         auto ite = map_.find(id);
         if (ite == map_.end() || !ite->second.SameTypeWith(typeid(T))) {
@@ -184,7 +184,7 @@ public:
         return true;
     }
 
-    bool GetData(Tag id, Any& value) const
+    bool GetData(TagType id, Any& value) const
     {
         auto ite = map_.find(id);
         if (ite == map_.end()) {
@@ -194,7 +194,7 @@ public:
         return true;
     }
 
-    void Remove(Tag id)
+    void Remove(TagType id)
     {
         auto ite = map_.find(id);
         if (ite != map_.end()) {
@@ -202,7 +202,7 @@ public:
         }
     }
 
-    void GetKeys(std::vector<Tag>& keys) const
+    void GetKeys(std::vector<TagType>& keys) const
     {
         int cnt = 0;
         keys.resize(map_.size());

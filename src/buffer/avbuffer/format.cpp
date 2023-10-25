@@ -15,12 +15,8 @@
 
 #include "format.h"
 #include "securec.h"
-#include "avcodec_log.h"
-#include "avcodec_errors.h"
-
-namespace {
-constexpr OHOS::HiviewDFX::HiLogLabel LABEL = {LOG_CORE, LOG_DOMAIN, "Format"};
-}
+#include "inner_api/common/log.h"
+#include "inner_api/common/status.h"
 
 namespace OHOS {
 namespace Media {
@@ -43,7 +39,7 @@ void CopyFormatDataMap(const Format::FormatDataMap &from, Format::FormatDataMap 
 
         it->second.addr = reinterpret_cast<uint8_t *>(malloc(it->second.size));
         if (it->second.addr == nullptr) {
-            AVCODEC_LOGE("malloc addr failed. Key: %{public}s", it->first.c_str());
+            MEDIA_LOG_E("malloc addr failed. Key: %{public}s", it->first.c_str());
             it = to.erase(it);
             continue;
         }
@@ -51,7 +47,7 @@ void CopyFormatDataMap(const Format::FormatDataMap &from, Format::FormatDataMap 
         errno_t err = memcpy_s(reinterpret_cast<void *>(it->second.addr),
             it->second.size, reinterpret_cast<const void *>(from.at(it->first).addr), it->second.size);
         if (err != EOK) {
-            AVCODEC_LOGE("memcpy addr failed. Key: %{public}s", it->first.c_str());
+            MEDIA_LOG_E("memcpy addr failed. Key: %{public}s", it->first.c_str());
             free(it->second.addr);
             it->second.addr = nullptr;
             it = to.erase(it);
@@ -159,7 +155,7 @@ bool Format::GetStringValue(const std::string_view &key, std::string &value) con
 {
     auto iter = formatMap_.find(key);
     if (iter == formatMap_.end() || iter->second.type != FORMAT_TYPE_STRING) {
-        AVCODEC_LOGE("Format::GetFormat failed. Key: %{public}s", key.data());
+        MEDIA_LOG_E("Format::GetFormat failed. Key: %{public}s", key.data());
         return false;
     }
     value = iter->second.stringVal;
@@ -170,7 +166,7 @@ bool Format::GetIntValue(const std::string_view &key, int32_t &value) const
 {
     auto iter = formatMap_.find(key);
     if (iter == formatMap_.end() || iter->second.type != FORMAT_TYPE_INT32) {
-        AVCODEC_LOGE("Format::GetFormat failed. Key: %{public}s", key.data());
+        MEDIA_LOG_E("Format::GetFormat failed. Key: %{public}s", key.data());
         return false;
     }
     value = iter->second.val.int32Val;
@@ -181,7 +177,7 @@ bool Format::GetLongValue(const std::string_view &key, int64_t &value) const
 {
     auto iter = formatMap_.find(key);
     if (iter == formatMap_.end() || iter->second.type != FORMAT_TYPE_INT64) {
-        AVCODEC_LOGE("Format::GetFormat failed. Key: %{public}s", key.data());
+        MEDIA_LOG_E("Format::GetFormat failed. Key: %{public}s", key.data());
         return false;
     }
     value = iter->second.val.int64Val;
@@ -192,7 +188,7 @@ bool Format::GetFloatValue(const std::string_view &key, float &value) const
 {
     auto iter = formatMap_.find(key);
     if (iter == formatMap_.end() || iter->second.type != FORMAT_TYPE_FLOAT) {
-        AVCODEC_LOGE("Format::GetFormat failed. Key: %{public}s", key.data());
+        MEDIA_LOG_E("Format::GetFormat failed. Key: %{public}s", key.data());
         return false;
     }
     value = iter->second.val.floatVal;
@@ -203,7 +199,7 @@ bool Format::GetDoubleValue(const std::string_view &key, double &value) const
 {
     auto iter = formatMap_.find(key);
     if (iter == formatMap_.end() || iter->second.type != FORMAT_TYPE_DOUBLE) {
-        AVCODEC_LOGE("Format::GetFormat failed. Key: %{public}s", key.data());
+        MEDIA_LOG_E("Format::GetFormat failed. Key: %{public}s", key.data());
         return false;
     }
     value = iter->second.val.doubleVal;
@@ -213,13 +209,13 @@ bool Format::GetDoubleValue(const std::string_view &key, double &value) const
 bool Format::PutBuffer(const std::string_view &key, const uint8_t *addr, size_t size)
 {
     if (addr == nullptr) {
-        AVCODEC_LOGE("put buffer error, addr is nullptr");
+        MEDIA_LOG_E("put buffer error, addr is nullptr");
         return false;
     }
 
     constexpr size_t sizeMax = 1 * 1024 * 1024;
     if (size > sizeMax) {
-        AVCODEC_LOGE("PutBuffer input size failed. Key: %{public}s", key.data());
+        MEDIA_LOG_E("PutBuffer input size failed. Key: %{public}s", key.data());
         return false;
     }
 
@@ -227,13 +223,13 @@ bool Format::PutBuffer(const std::string_view &key, const uint8_t *addr, size_t 
     data.type = FORMAT_TYPE_ADDR;
     data.addr = reinterpret_cast<uint8_t *>(malloc(size));
     if (data.addr == nullptr) {
-        AVCODEC_LOGE("malloc addr failed. Key: %{public}s", key.data());
+        MEDIA_LOG_E("malloc addr failed. Key: %{public}s", key.data());
         return false;
     }
 
     errno_t err = memcpy_s(reinterpret_cast<void *>(data.addr), size, reinterpret_cast<const void *>(addr), size);
     if (err != EOK) {
-        AVCODEC_LOGE("PutBuffer memcpy addr failed. Key: %{public}s", key.data());
+        MEDIA_LOG_E("PutBuffer memcpy addr failed. Key: %{public}s", key.data());
         free(data.addr);
         return false;
     }
@@ -249,7 +245,7 @@ bool Format::GetBuffer(const std::string_view &key, uint8_t **addr, size_t &size
 {
     auto iter = formatMap_.find(key);
     if (iter == formatMap_.end() || iter->second.type != FORMAT_TYPE_ADDR) {
-        AVCODEC_LOGE("Format::GetBuffer failed. Key: %{public}s", key.data());
+        MEDIA_LOG_E("Format::GetBuffer failed. Key: %{public}s", key.data());
         return false;
     }
     *addr = iter->second.addr;
@@ -317,7 +313,7 @@ std::string Format::Stringify() const
             case FORMAT_TYPE_ADDR:
                 break;
             default:
-                AVCODEC_LOGE("Format::Stringify failed. Key: %{public}s", iter->first.c_str());
+                MEDIA_LOG_E("Format::Stringify failed. Key: %{public}s", iter->first.c_str());
         }
     }
     return outString;
