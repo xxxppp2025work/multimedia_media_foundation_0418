@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "av_surface_memory.h"
+#include "include/av_surface_memory.h"
 #include <unistd.h>
 #include "av_surface_allocator.h"
 #include "common/log.h"

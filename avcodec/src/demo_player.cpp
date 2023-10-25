@@ -14,9 +14,9 @@
  */
 #define LOG_TAG "demoPlayer"
 
-#include "media_demuxer.h"
-#include "media_codec.h"
-#include "audio_sink.h"
+#include "inner_api/module/media_demuxer.h"
+#include "inner_api/module/media_codec.h"
+#include "inner_api/module/audio_sink.h"
 
 using namespace OHOS::Media;
 enum class MusicClass { MP3, AAC_LC, AAC_HE, AAC_HE2, AAC_LOAS, M4A, WAV, APE, FLAC, OGG, AVS3DA, AVS3GP, TS };

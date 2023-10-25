@@ -15,7 +15,7 @@
 
 #define HST_LOG_TAG "MediaDemuxer"
 
-#include "pipeline/filters/demux/media_demuxer.h"
+#include "inner_api/module/media_demuxer.h"
 #include "pipeline/filters/source/media_source/source.h"
 #include <algorithm>
 #include "foundation/cpp_ext/type_traits_ext.h"
@@ -30,13 +30,13 @@
 
 namespace OHOS {
 namespace Media {
-class MediaDemuxer::DataSourceImpl : public Plugin::DataSourceHelper {
+class MediaDemuxer::DataSourceImpl : public DataSourceHelper {
 public:
     explicit DataSourceImpl(const MediaDemuxer& filter);
     ~DataSourceImpl() override = default;
-    Plugin::Status ReadAt(int64_t offset, std::shared_ptr<Plugin::Buffer>& buffer, size_t expectedLen) override;
-    Plugin::Status GetSize(uint64_t& size) override;
-    Plugin::Seekable GetSeekable() override;
+    Status ReadAt(int64_t offset, std::shared_ptr<AVBuffer>& buffer, size_t expectedLen) override;
+    Status GetSize(uint64_t& size) override;
+    Seekable GetSeekable() override;
 
 private:
     const MediaDemuxer& filter;
@@ -53,25 +53,25 @@ MediaDemuxer::DataSourceImpl::DataSourceImpl(const MediaDemuxer& filter) : filte
 * @param expectedLen buffer size wanted to read.
 * @return read result.
 */
-Plugin::Status MediaDemuxer::DataSourceImpl::ReadAt(int64_t offset, std::shared_ptr<Plugin::Buffer>& buffer,
+Status MediaDemuxer::DataSourceImpl::ReadAt(int64_t offset, std::shared_ptr<Plugin::Buffer>& buffer,
     size_t expectedLen)
 {
     if (!buffer || buffer->IsEmpty() || expectedLen == 0 || !filter.IsOffsetValid(offset)) {
         MEDIA_LOG_E("ReadAt failed, buffer empty: " PUBLIC_LOG_D32 ", expectedLen: " PUBLIC_LOG_D32
                             ", offset: " PUBLIC_LOG_D64, !buffer, static_cast<int>(expectedLen), offset);
-        return Plugin::Status::ERROR_UNKNOWN;
+        return Status::ERROR_UNKNOWN;
     }
-    Plugin::Status rtv = Plugin::Status::OK;
+    Status rtv = Plugin::Status::OK;
     switch (filter.pluginState_.load()) {
         case DemuxerState::DEMUXER_STATE_NULL:
-            rtv = Plugin::Status::ERROR_WRONG_STATE;
+            rtv = Status::ERROR_WRONG_STATE;
             MEDIA_LOG_E("ReadAt error due to DEMUXER_STATE_NULL");
             break;
         case DemuxerState::DEMUXER_STATE_PARSE_HEADER: {
             if (filter.getRange_(static_cast<uint64_t>(offset), expectedLen, buffer)) {
                 DUMP_BUFFER2FILE(DEMUXER_INPUT_PEEK, buffer);
             } else {
-                rtv = Plugin::Status::ERROR_NOT_ENOUGH_DATA;
+                rtv = Status::ERROR_NOT_ENOUGH_DATA;
             }
             break;
         }
@@ -80,7 +80,7 @@ Plugin::Status MediaDemuxer::DataSourceImpl::ReadAt(int64_t offset, std::shared_
                 DUMP_BUFFER2LOG("Demuxer GetRange", buffer, offset);
                 DUMP_BUFFER2FILE(DEMUXER_INPUT_GET, buffer);
             } else {
-                rtv = Plugin::Status::END_OF_STREAM;
+                rtv = Status::END_OF_STREAM;
             }
             break;
         }
@@ -90,10 +90,10 @@ Plugin::Status MediaDemuxer::DataSourceImpl::ReadAt(int64_t offset, std::shared_
     return rtv;
 }
 
-Plugin::Status MediaDemuxer::DataSourceImpl::GetSize(uint64_t& size)
+Status MediaDemuxer::DataSourceImpl::GetSize(uint64_t& size)
 {
     size = filter.mediaDataSize_;
-    return (filter.mediaDataSize_ > 0) ? Plugin::Status::OK : Plugin::Status::ERROR_WRONG_STATE;
+    return (filter.mediaDataSize_ > 0) ? Status::OK : Status::ERROR_WRONG_STATE;
 }
 
 Plugin::Seekable MediaDemuxer::DataSourceImpl::GetSeekable()
