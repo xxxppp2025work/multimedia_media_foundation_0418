@@ -21,18 +21,18 @@
 #include <memory>
 #include "inner_api/common/status.h"
 #include "inner_api/filter/filter.h"
+#include "inner_api/osal/task/mutex.h"
 
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
-class EventReceiver;
 class FilterCallback;
 
-class Pipeline {
+class Pipeline : public EventReceiver {
 public:
     ~Pipeline() = default;
 
-    void Init(EventReceiver* receiver, FilterCallback* callback);
+    void Init(std::shared_ptr<EventReceiver> receiver, std::shared_ptr<FilterCallback> callback);
 
     Status Prepare();
 
@@ -57,11 +57,12 @@ public:
     Status UpdateFilters(std::shared_ptr<Filter> preFilter, std::vector<std::shared_ptr<Filter>> filters, StreamType type);
 
     Status UnLinkFilters(std::shared_ptr<Filter> preFilter, std::vector<std::shared_ptr<Filter>> filters, StreamType type);
+
+    void OnEvent(const Event& event) override;
 private:
     FilterState state_ {FilterState::CREATED};
-    OSAL::Mutex mutex_ {};
-    std::vector<Filter*> filters_ {};
-    std::vector<Filter*> filtersToRemove_ {};
+    Mutex mutex_ {};
+    std::vector<std::shared_ptr<Filter>> filters_ {};
     std::shared_ptr<EventReceiver> eventReceiver_ {nullptr};
     std::shared_ptr<FilterCallback> filterCallback_ {nullptr};
 };

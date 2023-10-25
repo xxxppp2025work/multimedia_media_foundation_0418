@@ -25,7 +25,7 @@ Filter::Filter(std::string name, FilterType type)
 {
 }
 
-void Filter::Init(EventReceiver* receiver, FilterCallback* callback)
+void Filter::Init(std::shared_ptr<EventReceiver> receiver, std::shared_ptr<FilterCallback> callback)
 {
     receiver_ = receiver;
     callback_ = callback;
