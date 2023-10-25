@@ -15,12 +15,13 @@
 
 #define HST_LOG_TAG "Pipeline"
 
-#include "inner_api/pipeline/pipeline.h"
+#include "pipeline/pipeline.h"
 #include <queue>
 #include <stack>
-#include "inner_api/common/log.h"
-#include "inner_api/osal/task/autolock.h"
-#include "inner_api/osal/utils/hitrace_utils.h"
+#include "foundation/log.h"
+#include "foundation/osal/thread/scoped_lock.h"
+#include "foundation/utils/hitrace_utils.h"
+#include "foundation/utils/steady_clock.h"
 
 namespace OHOS {
 namespace Media {
@@ -149,7 +150,7 @@ Status Pipeline::Release()
     return Status::OK;
 }
 
-Status Pipeline::AddFilters(std::vector<std::shared_ptr<Filter>> filtersIn)
+Status Pipeline::AddHeadFilters(std::vector<std::shared_ptr<Filter>> filtersIn)
 {
     std::vector<Filter*> filtersToAdd;
     for (auto& filterIn : filtersIn) {
@@ -200,7 +201,7 @@ Status Pipeline::LinkFilters(std::shared_ptr<Filter> preFilter, std::vector<std:
     return Status::OK;
 }
 
-Status UpdateFilters(std::shared_ptr<Filter> preFilter, std::vector<std::shared_ptr<Filter>> filters, StreamType type)
+Status Pipeline::UpdateFilters(std::shared_ptr<Filter> preFilter, std::vector<std::shared_ptr<Filter>> filters, StreamType type)
 {
     for(auto nextFilter : nextFilters) {
         preFilter->UpdateNext(nextFilter, type);
@@ -208,7 +209,7 @@ Status UpdateFilters(std::shared_ptr<Filter> preFilter, std::vector<std::shared_
     return Status::OK;
 }
 
-Status UnLinkFilters(std::shared_ptr<Filter> preFilter, std::vector<std::shared_ptr<Filter>> filters, StreamType type)
+Status Pipeline::UnLinkFilters(std::shared_ptr<Filter> preFilter, std::vector<std::shared_ptr<Filter>> filters, StreamType type)
 {
     for(auto nextFilter : nextFilters) {
         preFilter->UnLinkNext(nextFilter, type);

@@ -13,49 +13,55 @@
  * limitations under the License.
  */
 
-#define HST_LOG_TAG "FilterBase"
+#define HST_LOG_TAG "Filter"
 
-#include "pipeline/core/filter_base.h"
+#include "filter/filter.h"
 
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
-FilterBase::FilterBase(std::string name, FilterType type)
+Filter::Filter(std::string name, FilterType type)
     : name_(std::move(name)), filterType_(std::move(type))
 {
 }
 
-Status FilterBase::Prepare()
+void Filter::Init(EventReceiver* receiver, FilterCallback* callback)
+{
+    receiver_ = receiver;
+    callback_ = callback;
+}
+
+Status Filter::Prepare()
 {
     return Status::OK;
 }
 
-Status FilterBase::Start()
+Status Filter::Start()
 {
     return Status::OK;
 }
 
-Status FilterBase::Pause()
+Status Filter::Pause()
 {
     return Status::OK;
 }
 
-Status FilterBase::Resume()
+Status Filter::Resume()
 {
     return Status::OK;
 }
 
-Status FilterBase::Stop()
+Status Filter::Stop()
 {
     return Status::OK;
 }
 
-Status FilterBase::Flush()
+Status Filter::Flush()
 {
     return Status::OK;
 }
 
-Status FilterBase::Release()
+Status Filter::Release()
 {
     preFiltersMap_.clear();
     for (auto iter : nextFiltersMap_) {
@@ -66,60 +72,48 @@ Status FilterBase::Release()
     return Status::OK;
 }
 
-void FilterBase::SetParameter(std::shared_ptr<Meta>& meta)
+void Filter::SetParameter(std::shared_ptr<Meta>& meta)
 {
     meta_ = meta;
 }
 
-void FilterBase::GetParameter(std::shared_ptr<Meta>& meta)
+void Filter::GetParameter(std::shared_ptr<Meta>& meta)
 {
     meta = meta_;
 }
 
-Status FilterBase::LinkNext(std::shared_ptr<Filter> nextFilter, StreamType outType)
+Status Filter::LinkNext(std::shared_ptr<Filter> nextFilter, StreamType outType)
 {
-    auto bufferQueueProducer = nextFilter.GetInputBufferQueue();
-    SetOutputBufferQueue(bufferQueueProducer);
-    nextFilter->OnLinked(this, outType, meta_);
-    auto iter = nextFiltersMap_.find(outType);
-    if (iter != nextFiltersMap_.end()) {
-        std::vector<std::shared_ptr<Filter>> filters = iter->second;
-        filters.emplace_back(nextFilter);
-    } else {
-        std::vector<std::shared_ptr<Filter>> filters { nextFilter };
-        nextFiltersMap_.emplace_back(outType, filters);
-    }
+    nextFilter->OnLinked(outType, meta_, this);
     return Status::OK;
 }
 
-Status UpdateNext(std::shared_ptr<Filter> nextFilter, StreamType outType)
+Status Filter::UpdateNext(std::shared_ptr<Filter> nextFilter, StreamType outType)
 {
-    nextFilter->OnUpdated(this, outType, meta_);
+    nextFilter->OnUpdated(outType, meta_, this);
     return Status::OK;
 }
 
-Status FilterBase::UnLinkNext(std::shared_ptr<Filter> nextFilter, StreamType outType)
+Status Filter::UnLinkNext(std::shared_ptr<Filter> nextFilter, StreamType outType)
 {
     nextFilter->OnUnLinked(this, outType);
-    auto iter = nextFiltersMap_.find(outType);
-    if (iter != nextFiltersMap_.end()) {
-        std::vector<std::shared_ptr<Filter>> filters = iter->second;
-        filters.erase(nextFilter);
-    }
+    /*
+    Codes below may be implemented in [this->OnUnlinkedResult]
+        auto iter = nextFiltersMap_.find(outType);
+        if (iter != nextFiltersMap_.end()) {
+            std::vector<std::shared_ptr<Filter>> filters = iter->second;
+            filters.erase(nextFilter);
+        }
+    */
     return Status::OK;
 }
 
-std::shared_ptr<BufferQueueProducer> FilterBase::GetInputBufferQueue(StreamType type)
-{
-    return bufferQue_;
-};
-
-FilterType FilterBase::GetFilterType()
+FilterType Filter::GetFilterType()
 {
     return filterType_;
 };
 
-Status FilterBase::OnLinked(std::shared_ptr<Filter> preFilter, StreamType inType, std::shared_ptr<Meta> meta)
+Status Filter::OnLinked(StreamType inType, std::shared_ptr<Meta> meta, FilterLinkedCallback* callback)
 {
     auto iter = preFiltersMap_.find(inType);
     if (iter != preFiltersMap_.end()) {
@@ -130,26 +124,38 @@ Status FilterBase::OnLinked(std::shared_ptr<Filter> preFilter, StreamType inType
         preFiltersMap_.emplace_back(inType, filters);
     }
     meta_ = meta;
+
+    linkCallbackMaps_[inType] = callback;
+    linkState_ = FilterLinkState::STATE_LINKED;
+
     return Status::OK;
 };
 
-Status OnUpdated(std::shared_ptr<Meta> meta)
+Status Filter::OnUpdated(StreamType inType, std::shared_ptr<Meta> meta, FilterUpdatedCallback* callback)
 {
     meta_ = meta;
+
+    linkCallbackMaps_[inType] = callback;
+    linkState_ = FilterLinkState::STATE_UPDATED;
+
     return Status::OK;
 }
 
-Status FilterBase::OnUnLinked(std::shared_ptr<Filter> preFilter, StreamType inType)
+Status Filter::OnUnLinked(StreamType inType, FilterUnLinkedCallback* callback)
 {
     auto iter = preFiltersMap_.find(inType);
     if (iter != preFiltersMap_.end()) {
         std::vector<std::shared_ptr<Filter>> filters = iter->second;
         filters.erase(preFilter);
     }
+
+    linkCallbackMaps_[inType] = callback;
+    linkState_ = FilterLinkState::STATE_UNLINKED;
+
     return Status::OK;
 }
 
-void FilterBase::SetOutputBufferQueue(std::shared_ptr<BufferQueueProducer> bufferQue)
+void Filter::SetOutputBufferQueue(std::shared_ptr<BufferQueueProducer> bufferQue)
 {
     bufferQue_ = bufferQue
 }

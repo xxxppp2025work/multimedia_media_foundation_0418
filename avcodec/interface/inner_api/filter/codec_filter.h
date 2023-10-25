@@ -17,12 +17,15 @@
 #define FILTERS_CODEC_FILTER_H
 
 #include "inner_api/module/media_codec.h"
+#include "inner_api/filter/filter.h"
 
 namespace OHOS {
 namespace Media {
 
-class CodecFilter : public FilterBase {
+class CodecFilter : public Filter {
 public:
+    CodecFilter();
+    
     Status Init(EventReceiver *receiver, FilterCallback *callback) override;
 
     Status SetParameter(const std::shared_ptr<Meta> parameter) override;
@@ -30,10 +33,6 @@ public:
     Status SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer> bufferQueueProducer) override;
 
     Status GetParameter(std::shared_ptr<Meta> parameter) override;
-
-    std::shared_ptr<AVBufferQueueProducer> GetInputBufferQueue() override;
-
-    sptr<Surface> GetInputSurface() override;
 
     Status Prepare() override;
 
@@ -48,6 +47,8 @@ public:
     Status Flush() override;
 
     Status Release() override;
+
+    sptr<Surface> GetInputSurface();
 
 private:
     std::shared_ptr<MediaCodec> mediaCodec_;
