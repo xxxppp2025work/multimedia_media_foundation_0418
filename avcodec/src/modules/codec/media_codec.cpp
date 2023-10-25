@@ -14,21 +14,21 @@
  */
 
 #include "inner_api/module/media_codec.h"
-#include "inner_api/meta/plugin_types.h"
+#include "inner_api/meta/media_types.h"
 
 #define INPUT_BUFFER_QUEUE_NAME "MediaCodecInputBufferQueue"
 
 namespace OHOS {
 namespace Media {
 
-    Plugin::Status MediaCodec::Init(const std::string &mime, bool isEncoder) {
+    Status MediaCodec::Init(const std::string &mime, bool isEncoder) {
         if (state_ != CodecState::UNINITIALIZED) {
-            return Plugin::Status::ERROR_INVALID_OPERATION;
+            return Status::ERROR_INVALID_OPERATION;
         }
         isEncoder_ = isEncoder;
         codecPlugin_ = std::make_shared<CodecPlugin>();
         state_ = CodecState::INITIALIZED;
-        return Plugin::Status::OK;
+        return Status::OK;
     }
 
     Status MediaCodec::Init(const std::string &name) {

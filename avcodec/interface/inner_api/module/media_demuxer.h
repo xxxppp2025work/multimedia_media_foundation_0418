@@ -19,7 +19,7 @@
 #include <atomic>
 #include <string>
 #include "inner_api/osal/task/task.h"
-#include "inner_api/meta/plugin_types.h"
+#include "inner_api/meta/media_types.h"
 #include "inner_api/common/media_source.h"
 #include "inner_api/buffer/avbuffer_queue_producer.h"
 #include "inner_api/buffer/avbuffer.h"

@@ -20,7 +20,7 @@
 #include "avcodec_common.h"
 #include "avcodec_info.h"
 #include "avsharedmemory.h"
-#include "avbuffer.h"
+#include "inner_api/buffer/avbuffer.h"
 // #include "avbufferqueue.h"
 #include "format.h"
 
