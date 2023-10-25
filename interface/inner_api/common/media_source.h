@@ -21,8 +21,8 @@
 #ifndef OHOS_LITE
 #include "media_data_source.h"
 #endif
-#include "inner_api/meta/plugin_types.h"
-#include "../../../../../../../../3rdparty/ohos/foundation/multimedia/utils/lite/interfaces/kits/data_stream.h"
+#include "inner_api/meta/media_types.h"
+//#include "../../../../../../../../3rdparty/ohos/foundation/multimedia/utils/lite/interfaces/kits/data_stream.h"
 
 namespace OHOS {
 namespace Media {
@@ -47,7 +47,7 @@ public:
     /// Construct an a specified URI.
     explicit MediaSource(std::string uri);
 
-    explicit MediaSource(std::shared_ptr<DataConsumer> dataStream);
+    //explicit MediaSource(std::shared_ptr<DataConsumer> dataStream);
 
 #ifndef OHOS_LITE
     explicit MediaSource(std::shared_ptr<IMediaDataSource> dataSrc);
@@ -66,7 +66,7 @@ public:
 
     const std::map<std::string, std::string> &GetSourceHeader() const;
 
-    std::shared_ptr<DataConsumer> GetDataConsumer() const;
+    //std::shared_ptr<DataConsumer> GetDataConsumer() const;
 #ifndef OHOS_LITE
     std::shared_ptr<IMediaDataSource> GetDataSrc() const;
 #endif
@@ -74,7 +74,7 @@ private:
     std::string uri_ {};
     SourceType type_ {};
     std::map<std::string, std::string> header_ {};
-    std::shared_ptr<DataConsumer> dataConsumer_ {};
+    //std::shared_ptr<DataConsumer> dataConsumer_ {};
 #ifndef OHOS_LITE
     std::shared_ptr<IMediaDataSource> dataSrc_ {};
 #endif

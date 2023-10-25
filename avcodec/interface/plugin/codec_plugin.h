@@ -18,7 +18,7 @@
 
 #include <vector>
 #include <memory>
-#include "inner_api/meta/plugin_types.h"
+#include "inner_api/meta/media_types.h"
 #include "inner_api/buffer/avbuffer.h"
 #include "inner_api/plugin/plugin_event.h"
 #include "inner_api/meta/meta.h"
