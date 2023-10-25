@@ -21,7 +21,7 @@ namespace OHOS {
 namespace Media {
 
 Status AudioSink::Init(std::shared_ptr<Meta>& meta) {
-    plugin_ = std::make_shared<AudioSinkPlugin>();
+    plugin_ = std::make_shared<Plugin::AudioSinkPlugin>();
     state_ = FilterState::INITIALIZED;
     return Status::OK;
 }

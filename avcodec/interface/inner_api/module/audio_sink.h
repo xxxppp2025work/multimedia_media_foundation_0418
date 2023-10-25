@@ -17,6 +17,7 @@
 #define HISTREAMER_AUDIO_SINK_H
 #include "inner_api/common/status.h"
 #include "inner_api/meta/meta.h"
+#include "inner_api/buffer/avbuffer_queue.h"
 
 namespace OHOS {
 namespace Media {
@@ -26,8 +27,8 @@ public:
     ~AudioSink();
     Status Init(std::shared_ptr<Meta>& meta);
     std::shared_ptr<AVBufferQueue> GetInputBufferQueue();
-    Status SetParameter(std::shared_ptr<Plugin::Meta>& meta);
-    Status GetParameter(std::shared_ptr<Plugin::Meta>& meta);
+    Status SetParameter(std::shared_ptr<Meta>& meta);
+    Status GetParameter(std::shared_ptr<Meta>& meta);
     Status Prepare();
     Status Start();
     Status Stop();
@@ -39,7 +40,7 @@ public:
 protected:
     std::atomic<FilterState> state_;
 private:
-    std::shared_ptr<Plugin::AudioSink> plugin_ {};
+    std::shared_ptr<Plugin::AudioSinkPlugin> plugin_ {};
     std::shared_ptr<AVBufferQueueProducer> inputBufferQueueProducer_;
     std::shared_ptr<AVBufferQueueConsumer> inputBufferQueueConsumer_;
 };
