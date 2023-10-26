@@ -16,11 +16,10 @@
 #define HST_LOG_TAG "Thread"
 
 #include "osal/task/thread.h"
-#include "foundation/log.h"
+#include "inner_api/common/log.h"
 
 namespace OHOS {
 namespace Media {
-namespace OSAL {
 Thread::Thread(ThreadPriority priority) noexcept : id_(), name_(), priority_(priority), state_()
 {
 }
@@ -113,6 +112,5 @@ void* Thread::Run(void* arg) // NOLINT: void*
     }
     return nullptr;
 }
-} // namespace OSAL
 } // namespace Media
 } // namespace OHOS

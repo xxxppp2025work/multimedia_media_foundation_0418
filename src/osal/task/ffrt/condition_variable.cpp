@@ -19,8 +19,6 @@
 
 namespace OHOS {
 namespace Media {
-namespace OSAL {
-
 ConditionVariable::ConditionVariable() noexcept : condInited_(true)
 {
 }
@@ -66,7 +64,5 @@ bool ConditionVariable::WaitFor(AutoLock& lock, int timeoutMs, std::function<boo
 {
     return cond_.wait_for(lock, std::chrono::milliseconds(timeoutMs), pred);
 }
-
-} // namespace OSAL
 } // namespace Media
 } // namespace OHOS

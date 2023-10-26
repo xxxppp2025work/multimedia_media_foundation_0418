@@ -16,13 +16,11 @@
 #define HST_LOG_TAG "Task"
 
 #include "osal/task/task.h"
-#include "foundation/log.h"
+#include "inner_api/common/log.h"
 
 namespace OHOS {
 namespace Media {
-namespace OSAL {
-
-// ffrt::qos priority sorting:qos_utility < qos_default < qos_user_initiated < qos_deadline_request < qos_user_interactive 
+// ffrt::qos priority sorting:qos_utility < qos_default < qos_user_initiated < qos_deadline_request < qos_user_interactive
 ffrt::qos ConvertPriorityType(TaskPriority priority)
 {
     switch (priority) {
@@ -104,7 +102,7 @@ void Task::StopAsync()
 
 void Task::Pause()
 {
-    OSAL::AutoLock lock(stateMutex_);
+    AutoLock lock(stateMutex_);
     RunningState state = runningState_.load();
     MEDIA_LOG_I("task " PUBLIC_LOG_S " Pause called, running state = " PUBLIC_LOG_D32, name_.c_str(), state);
     switch (state) {
@@ -172,7 +170,5 @@ void Task::Run()
         }
     }
 }
-
-} // namespace OSAL
 } // namespace Media
 } // namespace OHOS

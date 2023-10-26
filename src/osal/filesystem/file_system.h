@@ -21,7 +21,6 @@
 
 namespace OHOS {
 namespace Media {
-namespace OSAL {
 class FileSystem {
 public:
     static bool IsRegularFile(const std::string& path);
@@ -37,7 +36,6 @@ public:
     static void ClearFileContent(const std::string& fullPath);
     static std::string GetTmpFileName();
 };
-} // namespace OSAL
 } // namespace Media
 } // namespace OHOS
 #endif // HISTREAMER_FOUNDATION_OSAL_FILESYSTEM_FILE_SYSTEM_H

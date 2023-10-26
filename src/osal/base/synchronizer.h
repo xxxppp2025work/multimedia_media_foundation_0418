@@ -27,7 +27,6 @@
 
 namespace OHOS {
 namespace Media {
-namespace OSAL {
 template <typename SyncIdType, typename ResultType = void>
 class Synchronizer {
 public:
@@ -131,7 +130,6 @@ private:
     std::map<SyncIdType, ResultType> syncMap_;
     std::set<SyncIdType> waitSet_;
 };
-} // namespace OSAL
 } // namespace Media
 } // namespace OHOS
 #endif // HISTREAMER_FOUNDATION_OSAL_BASE_SYNCHRONIZER_H
