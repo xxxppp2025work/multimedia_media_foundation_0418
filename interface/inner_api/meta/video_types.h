@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef VIDEO_TYPES_H
-#define VIDEO_TYPES_H
+#ifndef MEDIA_FOUNDATION_VIDEO_TYPES_H
+#define MEDIA_FOUNDATION_VIDEO_TYPES_H
 
 #include <cstdint>  // NOLINT: used it
 
@@ -279,7 +279,15 @@ enum MPEG4Level : int32_t {
     MPEG4_LEVEL_4A = 6,
     MPEG4_LEVEL_5 = 7,
 };
+
+enum class VideoHdrType : int32_t {
+    HDR_HDR10 = 0,
+    HDR_HLG = 1,
+    HDR_PQ = 2,
+    HDR_DolyVision = 3,
+    HDR_VIVID = 4,
+};
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // VIDEO_TYPES_H
+#endif // MEDIA_FOUNDATION_VIDEO_TYPES_H

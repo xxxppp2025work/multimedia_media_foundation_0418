@@ -13,22 +13,30 @@
  * limitations under the License.
  */
 
-#ifndef DATA_SINK_H
-#define DATA_SINK_H
+#ifndef AVCODEC_DATA_SINK_FD_H
+#define AVCODEC_DATA_SINK_FD_H
 
-#include <cstdint>  // NOLINT: used it
+#include "data_sink.h"
 
 namespace OHOS {
-namespace Media { 
-namespace Plugin { 
-class DataSink {
+namespace Media {
+class DataSinkFd : public Plugin::DataSink {
 public:
-    virtual int32_t Read(uint8_t *buf, int32_t bufSize) = 0;
-    virtual int32_t Write(const uint8_t *buf, int32_t bufSize) = 0;
-    virtual int64_t Seek(int64_t offset, int whence) = 0;
-    virtual int64_t GetCurrentPosition() const = 0;
+    explicit DataSinkFd(int32_t fd);
+    DataSinkFd(const DataSinkFd &other) = delete;
+    DataSinkFd& operator=(const DataSinkFd&) = delete;
+    virtual ~DataSinkFd();
+
+    int32_t Read(uint8_t *buf, int32_t bufSize) override;
+    int32_t Write(uint8_t *buf, int32_t bufSize) override;
+    int64_t Seek(int64_t offset, int whence) override;
+    int64_t GetCurrentPosition() const override;
+
+private:
+    int32_t fd_;
+    int64_t pos_;
+    int64_t end_;
 };
-} // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif
+#endif // AVCODEC_DATA_SINK_FD_H
