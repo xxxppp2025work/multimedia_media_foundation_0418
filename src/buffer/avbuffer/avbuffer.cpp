@@ -113,8 +113,12 @@ std::shared_ptr<AVBuffer> AVBuffer::CreateAVBuffer(std::shared_ptr<AVAllocator> 
     FALSE_RETURN_V_MSG_E(allocator != nullptr, nullptr, "allocator is nullptr");
     FALSE_RETURN_V_MSG_E(capacity >= 0, nullptr, "capacity is invalid");
     FALSE_RETURN_V_MSG_E(align >= 0, nullptr, "align is invalid");
+    FALSE_RETURN_V_MSG_E(allocator != nullptr, nullptr, "allocator is nullptr");
+    FALSE_RETURN_V_MSG_E(capacity >= 0, nullptr, "capacity is invalid");
+    FALSE_RETURN_V_MSG_E(align >= 0, nullptr, "align is invalid");
 
     auto buffer = std::shared_ptr<AVBuffer>(new AVBuffer());
+    FALSE_RETURN_V_MSG_E(buffer != nullptr, nullptr, "Create AVBuffer failed, no memory");
     FALSE_RETURN_V_MSG_E(buffer != nullptr, nullptr, "Create AVBuffer failed, no memory");
 
     int32_t ret = buffer->Init(allocator, capacity, align);
@@ -130,8 +134,12 @@ std::shared_ptr<AVBuffer> AVBuffer::CreateAVBuffer(uint8_t *ptr, int32_t capacit
     FALSE_RETURN_V_MSG_E(ptr != nullptr, nullptr, "ptr is nullptr");
     FALSE_RETURN_V_MSG_E(capacity >= 0, nullptr, "capacity is invalid");
     FALSE_RETURN_V_MSG_E((0 <= size) && (size <= capacity), nullptr, "size is invalid");
+    FALSE_RETURN_V_MSG_E(ptr != nullptr, nullptr, "ptr is nullptr");
+    FALSE_RETURN_V_MSG_E(capacity >= 0, nullptr, "capacity is invalid");
+    FALSE_RETURN_V_MSG_E((0 <= size) && (size <= capacity), nullptr, "size is invalid");
 
     auto buffer = std::shared_ptr<AVBuffer>(new AVBuffer());
+    FALSE_RETURN_V_MSG_E(buffer != nullptr, nullptr, "Create AVBuffer failed, no memory");
     FALSE_RETURN_V_MSG_E(buffer != nullptr, nullptr, "Create AVBuffer failed, no memory");
 
     buffer->meta_ = std::make_shared<Meta>();
@@ -145,6 +153,7 @@ std::shared_ptr<AVBuffer> AVBuffer::CreateAVBuffer(uint8_t *ptr, int32_t capacit
 std::shared_ptr<AVBuffer> AVBuffer::CreateAVBuffer()
 {
     auto buffer = std::shared_ptr<AVBuffer>(new AVBuffer());
+    FALSE_RETURN_V_MSG_E(buffer != nullptr, nullptr, "Create AVBuffer failed, no memory");
     FALSE_RETURN_V_MSG_E(buffer != nullptr, nullptr, "Create AVBuffer failed, no memory");
 
     buffer->meta_ = std::make_shared<Meta>();
@@ -209,6 +218,7 @@ bool AVBuffer::WriteToMessageParcel(MessageParcel &parcel)
 
     if (memory_ != nullptr) {
         MemoryType type = memory_->GetMemoryType();
+        FALSE_RETURN_V_MSG_E(type != MemoryType::VIRTUAL_MEMORY, false, "Virtual memory not support");
         FALSE_RETURN_V_MSG_E(type != MemoryType::VIRTUAL_MEMORY, false, "Virtual memory not support");
 
         ret = ret && bufferParcel.WriteUint8(static_cast<uint8_t>(type)) &&
