@@ -13,13 +13,13 @@
  * limitations under the License.
  */
 
-#ifndef CODEC_MIME_TYPE_H
-#define CODEC_MIME_TYPE_H
+#ifndef MEDIA_FOUNDATION_MIME_TYPE_H
+#define MEDIA_FOUNDATION_MIME_TYPE_H
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
-class CodecMimeType {
+class MimeType {
 public:
     static constexpr const char VIDEO_H263[] = "video/h263";
     static constexpr const char VIDEO_AVC[] = "video/avc";
@@ -28,6 +28,7 @@ public:
     static constexpr const char VIDEO_MPEG4[] = "video/mp4v-es";
     static constexpr const char VIDEO_VP8[] = "video/x-vnd.on2.vp8";
     static constexpr const char VIDEO_VP9[] = "video/x-vnd.on2.vp9";
+
     static constexpr const char AUDIO_AMR_NB[] = "audio/3gpp";
     static constexpr const char AUDIO_AMR_WB[] = "audio/amr-wb";
     static constexpr const char AUDIO_MPEG[] = "audio/mpeg";
@@ -37,11 +38,15 @@ public:
     static constexpr const char AUDIO_FLAC[] = "audio/flac";
     static constexpr const char AUDIO_RAW[] = "audio/raw";
     static constexpr const char AUDIO_AVS3DA[] = "audio/avs-3da";
+
     static constexpr const char IMAGE_JPG[] = "image/jpeg";
     static constexpr const char IMAGE_PNG[] = "image/png";
     static constexpr const char IMAGE_BMP[] = "image/bmp";
+
+    static constexpr const char CONTAINER_MP4[] = "container/mp4";
+    static constexpr const char CONTAINER_M4A[] = "container/m4a";
 };
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif
+#endif // MEDIA_FOUNDATION_MIME_TYPE_H

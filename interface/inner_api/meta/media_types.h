@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef MEIDA_TYPES_H
-#define MEIDA_TYPES_H
+#ifndef MEDIA_FOUNDATION_MEDIA_TYPES_H
+#define MEDIA_FOUNDATION_MEDIA_TYPES_H
 
 #include <cstdint>  // NOLINT: used it
 #include <vector>
@@ -67,9 +67,9 @@ enum struct CodecMode {
  * @version 1.0
  */
 enum class OutputFormat : uint32_t {
-    OUTPUT_FORMAT_DEFAULT = 0,
-    OUTPUT_FORMAT_MPEG_4 = 2,
-    OUTPUT_FORMAT_M4A = 6,
+    DEFAULT = 0,
+    MPEG_4 = 2,
+    M4A = 6,
 };
 
 struct Location {
@@ -98,16 +98,16 @@ enum struct SeekMode : uint32_t {
  * @since 1.0
  * @version 1.0
  */
-enum AVBufferFlag : uint32_t {
-    BUFFER_FLAG_NONE = 0,
+enum class AVBufferFlag : uint32_t {
+    NONE = 0,
     /* This signals the end of stream */
-    BUFFER_FLAG_EOS = 1 << 0,
+    EOS = 1 << 0,
     /* This indicates that the buffer contains the data for a sync frame */
-    BUFFER_FLAG_SYNC_FRAME = 1 << 1,
+    SYNC_FRAME = 1 << 1,
     /* This indicates that the buffer only contains part of a frame */
-    BUFFER_FLAG_PARTIAL_FRAME = 1 << 2,
+    PARTIAL_FRAME = 1 << 2,
     /* This indicated that the buffer contains codec specific data */
-    BUFFER_FLAG_CODEC_DATA = 1 << 3,
+    CODEC_DATA = 1 << 3,
 };
 
 /**
@@ -116,18 +116,18 @@ enum AVBufferFlag : uint32_t {
  * @since 1.0
  * @version 1.0
  */
-enum FileType : int32_t {
-    FILE_TYPE_UNKNOW = 0,
-    FILE_TYPE_MP4 = 101,
-    FILE_TYPE_MPEGTS = 102,
-    FILE_TYPE_MKV = 103,
-    FILE_TYPE_AMR = 201,
-    FILE_TYPE_AAC = 202,
-    FILE_TYPE_MP3 = 203,
-    FILE_TYPE_FLAC = 204,
-    FILE_TYPE_OGG = 205,
-    FILE_TYPE_M4A = 206,
-    FILE_TYPE_WAV = 207,
+enum class FileType : int32_t {
+    UNKNOW = 0,
+    MP4 = 101,
+    MPEGTS = 102,
+    MKV = 103,
+    AMR = 201,
+    AAC = 202,
+    MP3 = 203,
+    FLAC = 204,
+    OGG = 205,
+    M4A = 206,
+    WAV = 207,
 };
 
 /**
@@ -197,4 +197,4 @@ using CodecConfig = std::vector<uint8_t>;
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif
+#endif // MEDIA_FOUNDATION_MEDIA_TYPES_H

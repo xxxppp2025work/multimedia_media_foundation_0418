@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef META_TAGS_H
-#define META_TAGS_H
+#ifndef MEDIA_FOUNDATION_META_KEY_H
+#define MEDIA_FOUNDATION_META_KEY_H
 
 namespace OHOS {
 namespace Media {
@@ -39,6 +39,7 @@ public:
     static constexpr const char VIDEO_SCALE_TYPE[] = "regular.video.scale.type";                   ///< VideoScaleType, video scale type
     static constexpr const char INPUT_MEMORY_TYPE[] = "regular.input.memory.type";                 ///< MemoryType
     static constexpr const char OUTPUT_MEMORY_TYPE[] = "regular.output.memory.type";               ///< MemoryType
+    static constexpr const char MIME_TYPE[] = "mime.type";                                         ///< @see MimeType
 
     /* -------------------- media tag -------------------- */
     static constexpr const char MEDIA_ARTIST[] = "media.artist";                     ///< artist
@@ -64,6 +65,7 @@ public:
     static constexpr const char MEDIA_TYPE[] = "media.type";                         ///< enum MediaType: Audio Video Subtitle...
 
     /* -------------------- audio universal tag -------------------- */
+    static constexpr const char AUDIO_CHANNEL_COUNT[] = "audio.channel.count";                  ///< audio channel count
     static constexpr const char AUDIO_CHANNEL_LAYOUT[] = "audio.channel.layout";                ///< @see AudioChannelLayout, stream channel layout
     static constexpr const char AUDIO_SAMPLE_RATE[] = "audio.sample.rate";                      ///< sample rate
     static constexpr const char AUDIO_SAMPLE_FORMAT[] = "audio.sample.format";                  ///< @see AudioSampleFormat
@@ -80,6 +82,7 @@ public:
     static constexpr const char AUDIO_AAC_STREAM_FORMAT[] = "audio.aac.stream.format";   ///< @see AudioAacStreamFormat
 
     /* -------------------- video universal tag -------------------- */
+    static constexpr const char VIDEO_WIDTH[] = "video.width";                          ///< video width
     static constexpr const char VIDEO_HEIGHT[] = "video.height";                        ///< video height
     static constexpr const char VIDEO_PIXEL_FORMAT[] = "video.pixel.format";            ///< @see VideoPixelFormat
     static constexpr const char VIDEO_FRAME_RATE[] = "video.frame.rate";                ///< video frame rate
@@ -87,6 +90,13 @@ public:
     static constexpr const char VIDEO_MAX_SURFACE_NUM[] = "video.max.surface_num";      ///< max video surface num
     static constexpr const char VIDEO_CAPTURE_RATE[] = "video.capture.rate";            ///< double, video capture rate
     static constexpr const char VIDEO_BIT_STREAM_FORMAT[] = "video.bit.stream.format";  ///< @see VideoBitStreamFormat
+    static constexpr const char VIDEO_ROTATION[] = "video.rotation";                    ///< @see VideoRotation
+    static constexpr const char VIDEO_COLOR_PRIMARIES[] = "video.color.primaries";      ///< @see ColorPrimary
+    static constexpr const char VIDEO_COLOR_TRC[] = "video.color.transfer.characteristics";    ///< @see TransferCharacteristic
+    static constexpr const char VIDEO_COLOR_MATRIX_COEFF[] = "video.color.matrix.coefficient"; ///< @see MatrixCoefficient
+    static constexpr const char VIDEO_COLOR_RANGE[] = "video.color.range";              ///< bool, video color range
+    static constexpr const char VIDEO_HDR_TYPE[] = "video.hdr.type";                    ///< @see VideoHdrType
+    static constexpr const char VIDEO_DELAY[] = "video.delay";                          ///< video delay
 
     /* -------------------- video specific tag -------------------- */
     static constexpr const char VIDEO_H264_PROFILE[] = "video.h264.profile";   ///< @see VideoH264Profile
@@ -103,4 +113,4 @@ public:
 using TagType = const char*;
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_COMMON_TAGS_H
+#endif // MEDIA_FOUNDATION_META_KEY_H

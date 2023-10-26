@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_TAG_VALUE_MAP_H
-#define HISTREAMER_PLUGIN_TAG_VALUE_MAP_H
+#ifndef MEDIA_FOUNDATION_META_H
+#define MEDIA_FOUNDATION_META_H
 
 #include <map>
 #include "meta_key.h"
@@ -72,22 +72,29 @@ public:
 //    DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_TYPE, Plugin::MediaType);
     DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_BIT_STREAM_FORMAT, std::vector<Plugin::VideoBitStreamFormat>);
     DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_H264_PROFILE, Plugin::VideoH264Profile);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_ROTATION, Plugin::VideoRotation);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_COLOR_PRIMARIES, Plugin::ColorPrimary);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_COLOR_TRC, Plugin::TransferCharacteristic);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_COLOR_MATRIX_COEFF, Plugin::MatrixCoefficient);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_COLOR_RANGE, bool);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_HDR_TYPE, Plugin::VideoHdrType);
     DEFINE_INSERT_GET_FUNC(
         //tag == Tag::TRACK_ID or
         tag == Tag::REQUIRED_OUT_BUFFER_CNT or
         tag == Tag::BUFFERING_SIZE or
         tag == Tag::WATERLINE_HIGH or
         tag == Tag::WATERLINE_LOW or
-//        tag == Tag::AUDIO_CHANNELS or
+        tag == Tag::AUDIO_CHANNEL_COUNT or
         tag == Tag::AUDIO_SAMPLE_RATE or
         tag == Tag::AUDIO_SAMPLE_PER_FRAME or
         tag == Tag::AUDIO_OUTPUT_CHANNELS or
         tag == Tag::AUDIO_MPEG_VERSION or
         tag == Tag::AUDIO_MPEG_LAYER or
         tag == Tag::AUDIO_AAC_LEVEL or
-//        tag == Tag::VIDEO_WIDTH or
+        tag == Tag::VIDEO_WIDTH or
         tag == Tag::VIDEO_HEIGHT or
         tag == Tag::VIDEO_FRAME_RATE or
+        tag == Tag::VIDEO_DELAY or
         tag == Tag::VIDEO_MAX_SURFACE_NUM or
         tag == Tag::VIDEO_H264_LEVEL or
         tag == Tag::BITS_PER_CODED_SAMPLE, uint32_t);
@@ -106,7 +113,7 @@ public:
     DEFINE_INSERT_GET_FUNC(
         tag == Tag::VIDEO_CAPTURE_RATE, double);
     DEFINE_INSERT_GET_FUNC(
-//        tag == Tag::MIME or
+        tag == Tag::MIME_TYPE or
         tag == Tag::MEDIA_FILE_URI or
 //        tag == Tag::MEDIA_TITLE or
         tag == Tag::MEDIA_ARTIST or
@@ -215,4 +222,4 @@ private:
 };
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_TAG_VALUE_MAP_H
+#endif // MEDIA_FOUNDATION_META_H
