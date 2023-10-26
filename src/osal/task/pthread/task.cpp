@@ -14,13 +14,11 @@
  */
 #define HST_LOG_TAG "Task"
 #include "osal/task/task.h"
-#include "../../../common/cpp_ext/memory_ext.h"
-#include "foundation/log.h"
+#include "inner_api/cpp_ext/memory_ext.h"
+#include "inner_api/common/log.h"
 
 namespace OHOS {
 namespace Media {
-namespace OSAL {
-
 ThreadPriority ConvertPriorityType(TaskPriority priority)
 {
     switch (priority) {
@@ -101,7 +99,7 @@ void Task::StopAsync()
 
 void Task::Pause()
 {
-    OSAL::AutoLock lock(stateMutex_);
+    AutoLock lock(stateMutex_);
     RunningState state = runningState_.load();
     MEDIA_LOG_I("task " PUBLIC_LOG_S " Pause called, running state = " PUBLIC_LOG_D32, name_.c_str(), state);
     switch (state) {
@@ -169,7 +167,5 @@ void Task::Run()
         }
     }
 }
-
-} // namespace OSAL
 } // namespace Media
 } // namespace OHOS

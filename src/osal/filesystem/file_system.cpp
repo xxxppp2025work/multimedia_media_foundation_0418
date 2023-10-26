@@ -36,7 +36,6 @@ mode_t umask(mode_t __mask);
 
 namespace OHOS {
 namespace Media {
-namespace OSAL {
 constexpr uint32_t MAX_FILE_PATH = 50;
 bool FileSystem::IsRegularFile(const std::string& path)
 {
@@ -160,6 +159,5 @@ std::string FileSystem::GetTmpFileName()
 #endif
     return tempFileName;
 }
-} // namespace OSAL
 } // namespace Media
 } // namespace OHOS

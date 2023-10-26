@@ -16,12 +16,10 @@
 #define HST_LOG_TAG "Mutex"
 
 #include "osal/task/mutex.h"
-#include "foundation/log.h"
+#include "inner_api/common/log.h"
 
 namespace OHOS {
 namespace Media {
-namespace OSAL {
-
 Mutex::Mutex() : created_(true)
 {
     int rtv = pthread_mutex_init(&nativeHandle_, nullptr);
@@ -68,7 +66,5 @@ void Mutex::unlock()
     }
     pthread_mutex_unlock(&nativeHandle_);
 }
-
-} // namespace OSAL
 } // namespace Media
 } // namespace OHOS

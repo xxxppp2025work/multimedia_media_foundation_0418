@@ -33,8 +33,6 @@ inline struct timespec NsToTm(long long ns)
 
 namespace OHOS {
 namespace Media {
-namespace OSAL {
-
 ConditionVariable::ConditionVariable() noexcept : condInited_(true)
 {
     pthread_condattr_t attr;
@@ -152,7 +150,5 @@ bool ConditionVariable::WaitFor(AutoLock& lock, int timeoutMs, std::function<boo
     }
     return status == 0;
 }
-
-} // namespace OSAL
 } // namespace Media
 } // namespace OHOS
