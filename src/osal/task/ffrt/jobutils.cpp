@@ -20,8 +20,6 @@
 
 namespace OHOS {
 namespace Media {
-namespace OSAL {
-
 void SleepInJob(unsigned ms)
 {
     constexpr int factor = 1000; // to us
@@ -48,7 +46,5 @@ JobHandle SubmitJobOnceAsync(std::function<void()> job)
     JobHandle handle = ffrt::submit_h(job);
     return handle;
 }
-
-} // namespace OSAL
 } // namespace Media
 } // namespace OHOS

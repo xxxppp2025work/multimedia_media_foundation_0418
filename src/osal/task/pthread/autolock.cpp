@@ -19,8 +19,6 @@
 
 namespace OHOS {
 namespace Media {
-namespace OSAL {
-
 AutoLock::AutoLock(Mutex& mutex) : mutex_(&mutex)
 {
     mutex_->lock();
@@ -52,7 +50,5 @@ AutoLock& AutoLock::operator=(AutoLock&& other) noexcept
     }
     return *this;
 }
-
-} // namespace OSAL
 } // namespace Media
 } // namespace OHOS
