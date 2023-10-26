@@ -19,7 +19,7 @@
 #include <atomic>
 
 #include "pipeline/filters/sink/media_synchronous_sink.h"
-#include "plugin/core/plugin_info.h"
+#include "inner_api/plugin/plugin_info.h"
 
 namespace OHOS {
 namespace Media {

@@ -18,8 +18,8 @@
 
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
 
-#include "plugin/common/plugin_memory.h"
-#include "plugin/common/plugin_types.h"
+#include "common/plugin_memory.h"
+#include "plugins/codec/ffmpeg_adapter/utils/plugin_types.h"
 #include "refbase.h"
 #include "surface/surface.h"
 

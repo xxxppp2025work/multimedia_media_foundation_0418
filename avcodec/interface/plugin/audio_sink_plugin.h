@@ -16,10 +16,10 @@
 #ifndef HISTREAMER_PLUGIN_INTF_AUDIO_SINK_PLUGIN_H
 #define HISTREAMER_PLUGIN_INTF_AUDIO_SINK_PLUGIN_H
 
-#include "avbuffer.h"
-#include "plugin/common/plugin_caps.h"
-#include "plugin_base.h"
-#include "plugin_definition.h"
+#include "inner_api/buffer/avbuffer.h"
+#include "inner_api/plugin/plugin_caps.h"
+#include "inner_api/plugin/plugin_base.h"
+#include "inner_api/plugin/plugin_definition.h"
 
 namespace OHOS {
 namespace Media {

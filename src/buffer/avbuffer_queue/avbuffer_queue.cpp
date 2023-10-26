@@ -64,13 +64,13 @@ namespace OHOS::Media {
     int32_t AVBufferQueueImpl::SetQueueSize(uint32_t size)
     {
         if (size <= 0) {
-            LOG_E("queue size (%{public}d) <= 0", size)
+            MEDIA_LOG_E("queue size (%{public}d) <= 0", size);
             return -1;
         }
 
         if (size > AVBUFFER_QUEUE_MAX_QUEUE_SIZE) {
-            LOG_E("invalid queueSize[%{public}d] > AVBUFFER_QUEUE_MAX_QUEUE_SIZE[%{public}d]",
-                          size, AVBUFFER_QUEUE_MAX_QUEUE_SIZE)
+            MEDIA_LOG_E("invalid queueSize[%{public}d] > AVBUFFER_QUEUE_MAX_QUEUE_SIZE[%{public}d]",
+                          size, AVBUFFER_QUEUE_MAX_QUEUE_SIZE);
             return -1;
         }
 
@@ -129,7 +129,7 @@ namespace OHOS::Media {
     {
         auto bufferImpl = AVBuffer::CreateAVBuffer(config);
         if (bufferImpl == nullptr) {
-            LOG_E("CreateAVBuffer failed")
+            MEDIA_LOG_E("CreateAVBuffer failed");
             return -1;
         }
 
@@ -150,13 +150,13 @@ namespace OHOS::Media {
     int32_t AVBufferQueueImpl::RequestReuseBuffer(std::shared_ptr<AVBuffer>& buffer, const AVBufferConfig& config)
     {
         if (buffer == nullptr) {
-            LOG_E("buffer is null")
+            MEDIA_LOG_E("buffer is null");
             return -1;
         }
 
         auto uniqueId = buffer->GetUniqueId();
         if (cachedBufferMap_.find(uniqueId) == cachedBufferMap_.end()) {
-            LOG_E("can not find uniqueId in cachedBufferMap_")
+            MEDIA_LOG_E("can not find uniqueId in cachedBufferMap_");
             return -1;
         }
 
@@ -167,7 +167,7 @@ namespace OHOS::Media {
             // 重新分配
             DeleteCachedBufferById(uniqueId);
             if (AllocBuffer(buffer, config) != 0) {
-                LOG_E("realloc buffer failed")
+                MEDIA_LOG_E("realloc buffer failed");
                 return -1;
             }
         }
@@ -225,18 +225,18 @@ namespace OHOS::Media {
     int32_t AVBufferQueueImpl::CheckConfig(const AVBufferConfig& config)
     {
         if (config.size <= 0) {
-            LOG_E("config bufferSize <= 0")
+            MEDIA_LOG_E("config bufferSize <= 0");
             return -1;
         }
 
         if (config.memoryType == MemoryType::UNKNOWN_MEMORY) {
-            LOG_E("unknown memory type not support")
+            MEDIA_LOG_E("unknown memory type not support");
             return -1;
         }
 
         // memoryType_初始化之后将无法改变。
         if (memoryType_ != MemoryType::UNKNOWN_MEMORY && config.memoryType != memoryType_) {
-            LOG_E("config memory type (%s) != buffer queue memory type (%s)", config.memoryType, memoryType_)
+            MEDIA_LOG_E("config memory type (%s) != buffer queue memory type (%s)", config.memoryType, memoryType_);
             return -1;
         }
 
@@ -268,7 +268,7 @@ namespace OHOS::Media {
             std::lock_guard<std::mutex> lockGuard(consumerListenerMutex_);
             // 在消费者注册监听之前不允许请求生产者buffer，否则会出现丢数据
             if (consumerListener_ == nullptr) {
-                LOG_E("consumerListener is null")
+                MEDIA_LOG_E("consumerListener is null");
                 return -1;
             }
         }
@@ -277,7 +277,7 @@ namespace OHOS::Media {
         std::unique_lock<std::mutex> lock(queueMutex_);
         int32_t ret = CheckConfig(config);
         if (ret != 0) {
-            LOG_E("Request CheckConfig failed")
+            MEDIA_LOG_E("Request CheckConfig failed");
             return ret;
         }
 
@@ -300,7 +300,7 @@ namespace OHOS::Media {
                 return RequestReuseBuffer(buffer, config);
             } else if (GetCachedBufferCount() >= GetQueueSize()) {
                 // 这个分支是否能走到？
-                LOG_E("all buffer are using, Queue id: %{public}" PRIu64, uniqueId_)
+                MEDIA_LOG_E("all buffer are using, Queue id: %{public}" PRIu64, uniqueId_);
                 return -1;
             }
         }
@@ -311,8 +311,8 @@ namespace OHOS::Media {
             LOG_I("Success alloc Buffer[%{public}d %{public}d] id: %{public}d id: %{public}" PRIu64, config.width,
                     config.height, retval.sequence, uniqueId_)
         } else {
-            LOG_E("Fail to alloc or map Buffer[%{public}d %{public}d] ret: %{public}d, id: %{public}" PRIu64,
-                    config.width, config.height, ret, uniqueId_)
+            MEDIA_LOG_E("Fail to alloc or map Buffer[%{public}d %{public}d] ret: %{public}d, id: %{public}" PRIu64,
+                    config.width, config.height, ret, uniqueId_);
         }
 
         return ret;
@@ -321,13 +321,13 @@ namespace OHOS::Media {
     int32_t AVBufferQueueImpl::CancelBuffer(uint64_t uniqueId)
     {
         if (cachedBufferMap_.find(uniqueId) == cachedBufferMap_.end()) {
-            LOG_E("uniqueId(%u) not found in cache", uniqueId)
+            MEDIA_LOG_E("uniqueId(%u) not found in cache", uniqueId);
             return -1;
         }
 
         if (cachedBufferMap_[uniqueId].state != AVBUFFER_STATE_REQUESTED &&
             cachedBufferMap_[uniqueId].state != AVBUFFER_STATE_PUSHED) {
-            LOG_E("uniqueId(%u) state is not AVBUFFER_STATE_REQUESTED or AVBUFFER_STATE_PUSHED", uniqueId)
+            MEDIA_LOG_E("uniqueId(%u) state is not AVBUFFER_STATE_REQUESTED or AVBUFFER_STATE_PUSHED", uniqueId);
             return -1;
         }
 
@@ -351,7 +351,7 @@ namespace OHOS::Media {
     int32_t AVBufferQueueImpl::PushBuffer(const std::shared_ptr<AVBuffer>& buffer, bool cancel)
     {
         if (buffer == nullptr) {
-            LOG_E("buffer is null")
+            MEDIA_LOG_E("buffer is null");
             return -1;
         }
 
@@ -359,7 +359,7 @@ namespace OHOS::Media {
         {
             std::lock_guard<std::mutex> lockGuard(queueMutex_);
             if (cachedBufferMap_.find(uniqueId) == cachedBufferMap_.end()) {
-                LOG_E("uniqueId(%u) not found in cache", uniqueId)
+                MEDIA_LOG_E("uniqueId(%u) not found in cache", uniqueId);
                 return -1;
             }
 
@@ -372,7 +372,7 @@ namespace OHOS::Media {
 
             if (ele.state != AVBUFFER_STATE_REQUESTED &&
                 ele.state != AVBUFFER_STATE_ATTACHED) {
-                LOG_E("push buffer(%u) on error state(%d)", uniqueId, ele.state)
+                MEDIA_LOG_E("push buffer(%u) on error state(%d)", uniqueId, ele.state);
                 return -1;
             }
 
@@ -399,13 +399,13 @@ namespace OHOS::Media {
         {
             std::lock_guard<std::mutex> lockGurad(consumerCreatorMutex_);
             if (consumer_.expired()) {
-                LOG_E("has no consumer")
+                MEDIA_LOG_E("has no consumer");
                 return -1;
             }
         }
 
         if (buffer == nullptr) {
-            LOG_E("buffer is null")
+            MEDIA_LOG_E("buffer is null");
             return -1;
         }
 
@@ -414,7 +414,7 @@ namespace OHOS::Media {
         {
             std::lock_guard<std::mutex> lockGuard(queueMutex_);
             if (cachedBufferMap_.find(uniqueId) == cachedBufferMap_.end()) {
-                LOG_E("uniqueId(%u) not found in cache", uniqueId)
+                MEDIA_LOG_E("uniqueId(%u) not found in cache", uniqueId);
                 return -1;
             }
 
@@ -425,7 +425,7 @@ namespace OHOS::Media {
             }
 
             if (cachedBufferMap_[uniqueId].state != AVBUFFER_STATE_PUSHED) {
-                LOG_E("return on error state(%u)", cachedBufferMap_[uniqueId].state)
+                MEDIA_LOG_E("return on error state(%u)", cachedBufferMap_[uniqueId].state);
                 return -1;
             }
 
@@ -436,7 +436,7 @@ namespace OHOS::Media {
             {
                 std::lock_guard<std::mutex> innerLockGuard(consumerListenerMutex_);
                 if (consumerListener_ == nullptr) {
-                    LOG_E("has no consumer listener")
+                    MEDIA_LOG_E("has no consumer listener");
                     return -1;
                 }
             }
@@ -454,7 +454,7 @@ namespace OHOS::Media {
     int32_t AVBufferQueueImpl::AttachBuffer(std::shared_ptr<AVBuffer>& buffer)
     {
         if (buffer == nullptr) {
-            LOG_E("buffer is null")
+            MEDIA_LOG_E("buffer is null");
             return -1;
         }
 
@@ -486,7 +486,7 @@ namespace OHOS::Media {
                 cachedBufferMap_[uniqueId] = ele;
                 LOG_I("uniqueId(%u) attached with delete", uniqueId)
             } else {
-                LOG_E("attach failed, out of range")
+                MEDIA_LOG_E("attach failed, out of range");
                 return -1;
             }
         } else {
@@ -500,7 +500,7 @@ namespace OHOS::Media {
     int32_t AVBufferQueueImpl::DetachBuffer(const std::shared_ptr<AVBuffer>& buffer)
     {
         if (buffer == nullptr) {
-            LOG_E("buffer is null")
+            MEDIA_LOG_E("buffer is null");
             return -1;
         }
 
@@ -534,7 +534,7 @@ namespace OHOS::Media {
         std::lock_guard<std::mutex> lockGuard(queueMutex_);
         auto ret = PopFromDirtyBufferList(buffer);
         if (ret != 0) {
-            LOG_E("acquire buffer failed")
+            MEDIA_LOG_E("acquire buffer failed");
             return ret;
         }
 
@@ -545,7 +545,7 @@ namespace OHOS::Media {
     int32_t AVBufferQueueImpl::ReleaseBuffer(const std::shared_ptr<AVBuffer>& buffer)
     {
         if (buffer == nullptr) {
-            LOG_E("buffer is null")
+            MEDIA_LOG_E("buffer is null");
             return -1;
         }
 
@@ -553,7 +553,7 @@ namespace OHOS::Media {
         {
             std::lock_guard<std::mutex> lockGuard(queueMutex_);
             if (cachedBufferMap_.find(uniqueId) == cachedBufferMap_.end()) {
-                LOG_E("release buffer(%u) not in cache", uniqueId)
+                MEDIA_LOG_E("release buffer(%u) not in cache", uniqueId);
                 return -1;
             }
 

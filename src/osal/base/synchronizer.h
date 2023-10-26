@@ -21,9 +21,9 @@
 #include <set>
 #include <string>
 
-#include "foundation/log.h"
-#include "foundation/osal/thread/condition_variable.h"
-#include "foundation/osal/thread/mutex.h"
+#include "inner_api/common/log.h"
+#include "inner_api/osal/task/condition_variable.h"
+#include "inner_api/osal/task/mutex.h"
 
 namespace OHOS {
 namespace Media {

@@ -17,7 +17,7 @@
 #define PLUGIN_H
 
 #include "plugin_types.h"
-#include "codec_plugin.h"
+#include "interface/plugin/codec_plugin.h"
 
 
 /// Codec plugin api major number.
