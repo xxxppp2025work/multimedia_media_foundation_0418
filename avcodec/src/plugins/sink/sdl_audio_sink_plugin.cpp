@@ -16,11 +16,12 @@
 #define HST_LOG_TAG "SdlAudioSinkPlugin"
 
 #include "sdl_audio_sink_plugin.h"
-#include "plugin/common/plugin_attr_desc.h"
-#include "plugin/common/plugin_audio_tags.h"
-#include "plugin/common/plugin_buffer.h"
-#include "plugin/common/plugin_time.h"
-#include "plugins/ffmpeg_adapter/utils/ffmpeg_utils.h"
+#include "common/plugin_attr_desc.h"
+#include "common/plugin_audio_tags.h"
+#include "common/plugin_buffer.h"
+#include "common/plugin_time.h"
+#include "plugins/codec/ffmpeg_adapter/utils/ffmpeg_utils.h"
+#include "inner_api/common/log.h"
 
 namespace {
 using namespace OHOS::Media::Plugin;

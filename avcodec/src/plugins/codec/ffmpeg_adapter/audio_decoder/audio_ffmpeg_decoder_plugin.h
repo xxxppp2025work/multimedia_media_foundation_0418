@@ -19,14 +19,14 @@
 #include <functional>
 #include <map>
 #include <mutex>
-#include "ffmpeg_utils.h"
-#include "codec_plugin.h"
-#include "plugin_types.h"
+#include "plugins/codec/ffmpeg_adapter/utils/ffmpeg_utils.h"
+#include "interface/plugin/codec_plugin.h"
+#include "plugins/codec/ffmpeg_adapter/utils/plugin_types.h"
 #include <vector>
 #include <memory>
-#include "av_buffer.h"
-#include "pluginEvent.h"
-#include "meta.h"
+#include "plugins/codec/ffmpeg_adapter/utils/av_buffer.h"
+#include "plugins/codec/ffmpeg_adapter/utils/pluginEvent.h"
+#include "inner_api/meta/meta.h"
 
 #ifdef __cplusplus
 extern "C" {

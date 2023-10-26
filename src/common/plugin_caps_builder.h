@@ -18,7 +18,7 @@
 #include <string>
 #include <vector>
 #include "plugin_audio_tags.h"
-#include "../../interface/inner_api/plugin/plugin_caps.h"
+#include "inner_api/plugin/plugin_caps.h"
 #include "plugin_video_tags.h"
 namespace OHOS {
 namespace Media {

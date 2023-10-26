@@ -17,9 +17,9 @@
 
 #define HST_LOG_TAG "SurfaceAllocator"
 
-#include "plugin/common/surface_allocator.h"
+#include "common/surface_allocator.h"
 #include "display_type.h"
-#include "foundation/log.h"
+#include "inner_api/common/log.h"
 #include "sync_fence.h"
 
 namespace OHOS {
