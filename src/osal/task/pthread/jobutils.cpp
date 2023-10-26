@@ -16,7 +16,7 @@
 #define HST_LOG_TAG "JobUtils"
 #include "osal/task/jobutils.h"
 #include <unistd.h>
-#include "foundation/log.h"
+#include "inner_api/common/log.h"
 
 namespace OHOS {
 namespace Media {

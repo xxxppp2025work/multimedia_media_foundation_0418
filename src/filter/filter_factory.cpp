@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "pipeline/factory/filter_factory.h"
+#include "inner_api/filter/filter_factory.h"
 
 namespace OHOS {
 namespace Media {

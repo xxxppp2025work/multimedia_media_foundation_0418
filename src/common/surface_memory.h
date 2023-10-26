@@ -18,9 +18,9 @@
 
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
 
-#include "foundation/osal/thread/task.h"
-#include "plugin/common/plugin_buffer.h"
-#include "plugin/common/surface_allocator.h"
+#include "inner_api/osal/task/task.h"
+#include "common/plugin_buffer.h"
+#include "common/surface_allocator.h"
 #include "refbase.h"
 #include "surface/surface.h"
 

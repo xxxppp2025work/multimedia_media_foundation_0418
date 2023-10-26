@@ -908,7 +908,7 @@ inline typename std::enable_if<std::is_enum<T>::value, bool>::type MakeAnyFromPa
 } // namespace OHOS
 #endif
 namespace std {
-inline void swap(OHOS::Media::Any& lhs, OHOS::Media::Any& rhs) noexcept
+    inline void swap(OHOS::Media::Any& lhs, OHOS::Media::Any& rhs) noexcept
 {
     lhs.Swap(rhs);
 }
