@@ -16,17 +16,12 @@
 #include "include/av_surface_memory.h"
 #include <unistd.h>
 #include "include/av_surface_allocator.h"
-#include "inner_api/common/status.h"
 #include "inner_api/common/log.h"
+#include "inner_api/common/status.h"
 #include "message_parcel.h"
 #include "scope_guard.h"
 #include "surface_buffer.h"
 #include "surface_type.h"
-//#include "sys/mman.h"
-
-namespace {
-constexpr uint8_t LOGD_FREQUENCY = 5;
-} // namespace
 
 namespace OHOS {
 namespace Media {
@@ -47,7 +42,7 @@ void *AVSurfaceAllocator::Alloc(int32_t capacity)
     FALSE_RETURN_V_MSG_E(surfaceBuffer != nullptr, nullptr, "No memory for new SurfaceBuffer!");
     GSError ret = surfaceBuffer->Alloc(config_);
     FALSE_RETURN_V_MSG_E(ret == GSERROR_OK, nullptr, "Surface Buffer Alloc failed, %{public}s",
-                             GSErrorStr(ret).c_str());
+                         GSErrorStr(ret).c_str());
     surfaceBuffer->IncStrongRef(surfaceBuffer.GetRefPtr());
     return static_cast<void *>(surfaceBuffer.GetRefPtr());
 }
@@ -59,7 +54,7 @@ bool AVSurfaceAllocator::Free(void *ptr)
     sptr<SurfaceBuffer> surfaceBuffer = sptr<SurfaceBuffer>(static_cast<SurfaceBuffer *>(ptr));
     surfaceBuffer->DecStrongRef(surfaceBuffer.GetRefPtr());
 
-    MEDIA_LOG_D("GetSptrRefCount %{public}d", surfaceBuffer->GetSptrRefCount());
+    MEDIA_LOG_D("GetSptrRefCount " PUBLIC_LOG_D32, surfaceBuffer->GetSptrRefCount());
     surfaceBuffer = nullptr;
     return true;
 }
@@ -73,8 +68,8 @@ AVSurfaceMemory::AVSurfaceMemory() : isFirstFlag_(true) {}
 
 AVSurfaceMemory::~AVSurfaceMemory()
 {
-//    AVCODEC_LOGD_LIMIT(LOGD_FREQUENCY, "enter dtor, instance: 0x%{public}06" PRIXPTR ", name = %{public}s",
-//                       FAKE_POINTER(this), name_.c_str());
+    MEDIA_LOG_DD("enter dtor, instance: 0x%{public}06" PRIXPTR ", name = %{public}s", FAKE_POINTER(this),
+                 name_.c_str());
     if (base_ != nullptr) {
         surfaceBuffer_->Unmap();
         base_ = nullptr;
@@ -91,23 +86,24 @@ int32_t AVSurfaceMemory::Init()
     FALSE_RETURN_V_MSG_E(surfaceBuffer_ != nullptr, (int32_t)Status::ERROR_NO_MEMORY, "surfaceBuffer_ alloc failed");
     capacity_ = surfaceBuffer_->GetSize();
 
-//    AVCODEC_LOGD_LIMIT(LOGD_FREQUENCY, "enter init, instance: 0x%{public}06" PRIXPTR ", name = %{public}s",
-//                       FAKE_POINTER(this), name_.c_str());
+    MEDIA_LOG_DD("enter init, instance: 0x%{public}06" PRIXPTR ", name = %{public}s", FAKE_POINTER(this),
+                 name_.c_str());
     return (int32_t)Status::OK;
 }
 
 int32_t AVSurfaceMemory::Init(MessageParcel &parcel)
 {
     surfaceBuffer_ = SurfaceBuffer::Create();
-    FALSE_RETURN_V_MSG_E(surfaceBuffer_ != nullptr, (int32_t)Status::ERROR_NO_MEMORY, "No memory for new SurfaceBuffer!");
+    FALSE_RETURN_V_MSG_E(surfaceBuffer_ != nullptr, (int32_t)Status::ERROR_NO_MEMORY,
+                         "No memory for new SurfaceBuffer!");
 
     GSError ret = surfaceBuffer_->ReadFromMessageParcel(parcel);
     FALSE_RETURN_V_MSG_E(ret == GSERROR_OK, (int32_t)Status::ERROR_INVALID_OPERATION,
-                             "Read surface message parcel failed!, %{public}s", GSErrorStr(ret).c_str());
+                         "Read surface message parcel failed!, %{public}s", GSErrorStr(ret).c_str());
     capacity_ = surfaceBuffer_->GetSize();
 
-//    AVCODEC_LOGD_LIMIT(LOGD_FREQUENCY, "enter init, instance: 0x%{public}06" PRIXPTR ", name = %{public}s",
-//                       FAKE_POINTER(this), name_.c_str());
+    MEDIA_LOG_DD("enter init, instance: 0x%{public}06" PRIXPTR ", name = %{public}s", FAKE_POINTER(this),
+                 name_.c_str());
     return (int32_t)Status::OK;
 }
 
@@ -116,7 +112,7 @@ bool AVSurfaceMemory::WriteToMessageParcel(MessageParcel &parcel)
     MessageParcel bufferParcel;
     GSError gsRet = surfaceBuffer_->WriteToMessageParcel(bufferParcel);
     FALSE_RETURN_V_MSG_E(gsRet == GSERROR_OK, false, "Write message parcel failed!, %{public}s",
-                             GSErrorStr(gsRet).c_str());
+                         GSErrorStr(gsRet).c_str());
     parcel.Append(bufferParcel);
     return true;
 }
@@ -158,16 +154,17 @@ int32_t AVSurfaceMemory::MapMemoryAddr()
 {
     ON_SCOPE_EXIT(0)
     {
-        MEDIA_LOG_E("create avsurfacememory failed, name = %{public}s, size = %{public}d", name_.c_str(), capacity_);
+        MEDIA_LOG_E("create avsurfacememory failed, name = %{public}s, size = " PUBLIC_LOG_D32, name_.c_str(),
+                    capacity_);
         Close();
         return (int32_t)Status::ERROR_NO_MEMORY;
     };
     GSError ret = surfaceBuffer_->Map();
     FALSE_RETURN_V_MSG_E(ret == GSERROR_OK, (int32_t)Status::ERROR_INVALID_OPERATION,
-                             "mmap failed, please check params, %{public}s", GSErrorStr(ret).c_str());
+                         "mmap failed, please check params, %{public}s", GSErrorStr(ret).c_str());
     base_ = reinterpret_cast<uint8_t *>(surfaceBuffer_->GetVirAddr());
     CANCEL_SCOPE_EXIT_GUARD(0);
     return (int32_t)Status::OK;
 }
-} // namespace MediaAVCodec
+} // namespace Media
 } // namespace OHOS

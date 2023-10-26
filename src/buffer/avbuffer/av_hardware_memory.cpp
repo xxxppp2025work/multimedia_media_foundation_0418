@@ -17,15 +17,16 @@
 #include <unistd.h>
 #include "ashmem.h"
 #include "include/av_hardware_allocator.h"
-#include "inner_api/common/status.h"
 #include "inner_api/common/log.h"
+#include "inner_api/common/status.h"
 #include "message_parcel.h"
 #include "scope_guard.h"
-//#include "sys/mman.h"
 #include <unordered_map>
+#ifdef MEDIA_OHOS
+#include "sys/mman.h"
+#endif
 
 namespace {
-constexpr uint8_t LOGD_FREQUENCY = 5;
 const std::unordered_map<OHOS::Media::MemoryFlag, DmabufHeapBufferSyncType> FLAG_ADAPTER_MAP = {
     {OHOS::Media::MemoryFlag::MEMORY_WRITE_ONLY, DmabufHeapBufferSyncType::DMA_BUF_HEAP_BUF_SYNC_WRITE},
     {OHOS::Media::MemoryFlag::MEMORY_READ_ONLY, DmabufHeapBufferSyncType::DMA_BUF_HEAP_BUF_SYNC_READ},
@@ -87,26 +88,27 @@ int32_t AVHardwareAllocator::MapMemoryAddr()
 {
     ON_SCOPE_EXIT(0)
     {
-        MEDIA_LOG_E("MapMemoryAddr failed, size = %{public}d, "
-                     "flags = 0x%{public}x, fd = %{public}d",
-                     capacity_, static_cast<int32_t>(memFlag_), fd_);
+        MEDIA_LOG_E("MapMemoryAddr failed, size = " PUBLIC_LOG_D32 ", "
+                    "flags = 0x%{public}x, fd = " PUBLIC_LOG_D32,
+                    capacity_, static_cast<int32_t>(memFlag_), fd_);
         if (allocBase_ != nullptr) {
             (void)::munmap(allocBase_, static_cast<size_t>(capacity_));
             allocBase_ = nullptr;
         }
         return (int32_t)Status::ERROR_NO_MEMORY;
     };
-    FALSE_RETURN_V_MSG_E(capacity_ > 0, (int32_t)Status::ERROR_INVALID_DATA, "capacity is invalid, capacity = %{public}d",
-                             capacity_);
+    FALSE_RETURN_V_MSG_E(capacity_ > 0, (int32_t)Status::ERROR_INVALID_DATA,
+                         "capacity is invalid, capacity = " PUBLIC_LOG_D32, capacity_);
     unsigned int prot = PROT_READ | PROT_WRITE;
-    FALSE_RETURN_V_MSG_E(fd_ > 0, (int32_t)Status::ERROR_INVALID_OPERATION, "fd is invalid, fd = %{public}d", fd_);
+    FALSE_RETURN_V_MSG_E(fd_ > 0, (int32_t)Status::ERROR_INVALID_OPERATION, "fd is invalid, fd = " PUBLIC_LOG_D32, fd_);
     if (memFlag_ == MemoryFlag::MEMORY_READ_ONLY) {
         prot &= ~PROT_WRITE;
     } else if (memFlag_ == MemoryFlag::MEMORY_WRITE_ONLY) {
         prot &= ~PROT_READ;
     }
     void *addr = ::mmap(nullptr, static_cast<size_t>(capacity_), static_cast<int>(prot), MAP_SHARED, fd_, 0);
-    FALSE_RETURN_V_MSG_E(addr != MAP_FAILED, (int32_t)Status::ERROR_INVALID_OPERATION, "mmap failed, please check params");
+    FALSE_RETURN_V_MSG_E(addr != MAP_FAILED, (int32_t)Status::ERROR_INVALID_OPERATION,
+                         "mmap failed, please check params");
     allocBase_ = reinterpret_cast<uint8_t *>(addr);
     CANCEL_SCOPE_EXIT_GUARD(0);
     return (int32_t)Status::OK;
@@ -116,8 +118,8 @@ AVHardwareMemory::AVHardwareMemory() : isStartSync_(false), memFlag_(MemoryFlag:
 
 AVHardwareMemory::~AVHardwareMemory()
 {
-//    AVCODEC_LOGD_LIMIT(LOGD_FREQUENCY, "enter dtor, instance: 0x%{public}06" PRIXPTR ", name = %{public}s",
-//                       FAKE_POINTER(this), name_.c_str());
+    MEDIA_LOG_DD("enter dtor, instance: 0x%{public}06" PRIXPTR ", name = %{public}s", FAKE_POINTER(this),
+                 name_.c_str());
     if (allocator_ == nullptr) {
         if (base_ != nullptr) {
             (void)::munmap(base_, static_cast<size_t>(capacity_));
@@ -134,8 +136,8 @@ int32_t AVHardwareMemory::Init()
     base_ = static_cast<uint8_t *>(allocator_->Alloc(0));
 
     FALSE_RETURN_V_MSG_E(base_ != nullptr, (int32_t)Status::ERROR_NO_MEMORY, "dma memory alloc failed");
-//    AVCODEC_LOGD_LIMIT(LOGD_FREQUENCY, "enter init, instance: 0x%{public}06" PRIXPTR ", name = %{public}s",
-//                       FAKE_POINTER(this), name_.c_str());
+    MEDIA_LOG_DD("enter init, instance: 0x%{public}06" PRIXPTR ", name = %{public}s", FAKE_POINTER(this),
+                 name_.c_str());
     return (int32_t)Status::OK;
 }
 
@@ -151,8 +153,8 @@ int32_t AVHardwareMemory::Init(MessageParcel &parcel)
     allocator_ = nullptr;
 
     FALSE_RETURN_V_MSG_E(base_ != nullptr, (int32_t)Status::ERROR_NO_MEMORY, "dma memory alloc failed");
-//    AVCODEC_LOGD_LIMIT(LOGD_FREQUENCY, "enter init, instance: 0x%{public}06" PRIXPTR ", name = %{public}s",
-//                       FAKE_POINTER(this), name_.c_str());
+    MEDIA_LOG_DD("enter init, instance: 0x%{public}06" PRIXPTR ", name = %{public}s", FAKE_POINTER(this),
+                 name_.c_str());
     return (int32_t)Status::OK;
 }
 
@@ -196,5 +198,5 @@ MemoryFlag AVHardwareMemory::GetMemFlag()
 {
     return memFlag_;
 }
-} // namespace MediaAVCodec
+} // namespace Media
 } // namespace OHOS

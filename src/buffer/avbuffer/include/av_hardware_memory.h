@@ -19,7 +19,6 @@
 #include <mutex>
 #include "inner_api/buffer/avallocator.h"
 #include "inner_api/buffer/avbuffer.h"
-//#include "dmabuf_alloc.h"
 
 namespace OHOS {
 namespace Media {
@@ -45,6 +44,6 @@ private:
     bool isStartSync_;
     MemoryFlag memFlag_;
 };
-} // namespace MediaAVCodec
+} // namespace Media
 } // namespace OHOS
 #endif // AV_HARDWARE_MEMORY_H
