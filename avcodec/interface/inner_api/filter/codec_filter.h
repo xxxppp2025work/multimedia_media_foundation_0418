@@ -16,44 +16,85 @@
 #ifndef FILTERS_CODEC_FILTER_H
 #define FILTERS_CODEC_FILTER_H
 
-#include "inner_api/module/media_codec.h"
-#include "inner_api/filter/filter.h"
+#include <cstring>
+#include <inner_api/module/media_codec.h>
+#include <filter/filter.h>
+
+#define TIME_NONE ((int64_t) -1)
 
 namespace OHOS {
 namespace Media {
-
-class CodecFilter : public Filter {
+namespace Pipeline {
+class CodecFilter : public Filter, public std::enable_shared_from_this<CodecFilter> {
 public:
-    CodecFilter();
-    
-    Status Init(EventReceiver *receiver, FilterCallback *callback) override;
-
-    Status SetParameter(const std::shared_ptr<Meta> parameter) override;
-
-    Status SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer> bufferQueueProducer) override;
-
-    Status GetParameter(std::shared_ptr<Meta> parameter) override;
-
-    Status Prepare() override;
-
-    Status Start() override;
-
-    Status Pause() override;
-
-    Status Resume() override;
-
-    Status Stop() override;
-
-    Status Flush() override;
-
-    Status Release() override;
+    void Init(std::shared_ptr<EventReceiver> receiver, std::shared_ptr<FilterCallback> callback);
 
     sptr<Surface> GetInputSurface();
 
-private:
-    std::shared_ptr<MediaCodec> mediaCodec_;
-};
+    Status Prepare();
 
+    Status Start();
+
+    Status Pause();
+
+    Status Resume();
+
+    Status Stop();
+
+    Status Flush();
+
+    Status Release();
+
+    void SetParameter(std::shared_ptr<Meta> &parameter);
+
+    void GetParameter(std::shared_ptr<Meta> &parameter);
+
+    Status LinkNext(std::shared_ptr<Filter> nextFilter, StreamType outType);
+
+    Status UpdateNext(std::shared_ptr<Filter> nextFilter, StreamType outType);
+
+    Status UnLinkNext(std::shared_ptr<Filter> nextFilter, StreamType outType);
+
+    FilterType GetFilterType();
+
+    void OnLinkedResult(std::shared_ptr<AVBufferQueueProducer> outputBufferQueue, std::shared_ptr<Meta> meta);
+
+    void OnUpdatedResult(std::shared_ptr<Meta> meta);
+
+    void OnUnlinkedResult(std::shared_ptr<Meta> meta);
+
+    void OnBufferFilled(std::shared_ptr<AVBuffer> &inputBuffer);
+
+protected:
+    Status OnLinked(StreamType inType, std::shared_ptr<Meta> meta, std::shared_ptr<FilterLinkCallback> callback);
+
+    Status OnUpdated(StreamType inType, std::shared_ptr<Meta> meta, std::shared_ptr<FilterLinkCallback> callback);
+
+    Status OnUnlinked(StreamType inType, std::shared_ptr<FilterLinkCallback> callback);
+
+    void SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer> outputBufferQueue);
+
+private:
+    std::shared_ptr<AVBufferQueueProducer> GetInputBufferQueue();
+
+    std::string name_;
+    FilterType filterType_;
+
+    std::shared_ptr<EventReceiver> eventReceiver_;
+    std::shared_ptr<FilterCallback> filterCallback_;
+
+    std::shared_ptr<FilterLinkCallback> onLinkedResultCallback_;
+
+    std::shared_ptr<MediaCodec> mediaCodec_;
+    std::shared_ptr<Meta> codecParameter_;
+    std::shared_ptr<AVBufferQueueProducer> inputBufferQueueProducer_;
+
+    bool refreshTotalPauseTime_{false};
+    int64_t latestBufferTime_{TIME_NONE};
+    int64_t latestPausedTime_{TIME_NONE};
+    int64_t totalPausedTime_{0};
+};
+} //namespace Pipeline
 } //namespace MEDIA
 } //namespace OHOS
 #endif // FILTERS_CODEC_FILTER_H
