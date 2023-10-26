@@ -19,14 +19,13 @@
 #include "include/av_virtual_memory.h"
 #include "inner_api/buffer/avallocator.h"
 #include "inner_api/buffer/avbuffer.h"
-#include "inner_api/common/status.h"
 #include "inner_api/common/log.h"
+#include "inner_api/common/status.h"
 #include "message_parcel.h"
 #include "securec.h"
 #include "surface_buffer.h"
 
 namespace {
-constexpr OHOS::HiviewDFX::HiLogLabel LABEL = {LOG_CORE, LOG_DOMAIN, "AVMemory"};
 const std::string INVALID_MEMORY_NAME = "";
 } // namespace
 
@@ -35,8 +34,6 @@ namespace Media {
 std::shared_ptr<AVMemory> AVMemory::CreateAVMemory(const std::string &name, std::shared_ptr<AVAllocator> allocator,
                                                    int32_t capacity, int32_t align)
 {
-    CHECK_AND_RETURN_RET_LOG(allocator != nullptr, nullptr, "Invalid allocator");
-
     MemoryType type = allocator->GetMemoryType();
     std::shared_ptr<AVMemory> mem = nullptr;
     switch (type) {
@@ -59,8 +56,7 @@ std::shared_ptr<AVMemory> AVMemory::CreateAVMemory(const std::string &name, std:
         default:
             break;
     }
-    FALSE_RETURN_V_MSG_E(mem != nullptr, nullptr, "Create AVMemory failed, no memory, name = %{public}s",
-                             name.c_str());
+    FALSE_RETURN_V_MSG_E(mem != nullptr, nullptr, "Create AVMemory failed, no memory, name = %{public}s", name.c_str());
 
     mem->name_ = name;
     mem->allocator_ = allocator;
@@ -68,7 +64,7 @@ std::shared_ptr<AVMemory> AVMemory::CreateAVMemory(const std::string &name, std:
     mem->align_ = align;
     int32_t ret = mem->Init();
     FALSE_RETURN_V_MSG_E(ret == (int32_t)Status::OK, nullptr, "Init AVMemory failed, index = %{public}s",
-                             mem->name_.c_str());
+                         mem->name_.c_str());
     return mem;
 }
 
@@ -119,7 +115,7 @@ std::shared_ptr<AVMemory> AVMemory::CreateAVMemory(MessageParcel &parcel, bool i
     FALSE_RETURN_V_MSG_E(ret == (int32_t)Status::OK, nullptr, "Read common memory info from parcel failed");
     ret = mem->Init(parcel);
     FALSE_RETURN_V_MSG_E(ret == (int32_t)Status::OK, nullptr, "Init AVMemory failed, name = %{public}s",
-                             mem->name_.c_str());
+                         mem->name_.c_str());
     return mem;
 }
 
@@ -219,7 +215,7 @@ int32_t AVMemory::GetFileDescriptor()
 int32_t AVMemory::Write(const uint8_t *in, int32_t writeSize, int32_t position)
 {
     FALSE_RETURN_V_MSG_E(in != nullptr, 0, "Input buffer is nullptr");
-    FALSE_RETURN_V_MSG_E(writeSize > 0, 0, "Input writeSize:%{public}d is invalid", writeSize);
+    FALSE_RETURN_V_MSG_E(writeSize > 0, 0, "Input writeSize:" PUBLIC_LOG_D32 " is invalid", writeSize);
     uint8_t *addr = GetAddr();
     FALSE_RETURN_V_MSG_E(addr != nullptr, 0, "Base buffer is nullptr");
     int32_t start = 0;
@@ -230,15 +226,15 @@ int32_t AVMemory::Write(const uint8_t *in, int32_t writeSize, int32_t position)
     }
     int32_t unusedSize = capacity_ - start;
     int32_t length = std::min(writeSize, unusedSize);
-    MEDIA_LOG_D("write data, length:%{public}d, start:%{public}d, name:%{public}s", length, start, name_.c_str());
     FALSE_RETURN_V_MSG_E((length + start) <= capacity_, 0,
-                             "Write out of bounds, length:%{public}d, start:%{public}d, capacity:%{public}d", length,
-                             start, capacity_);
+                         "Write out of bounds, length:" PUBLIC_LOG_D32 ", start:" PUBLIC_LOG_D32
+                         ", capacity:" PUBLIC_LOG_D32,
+                         length, start, capacity_);
     uint8_t *dstPtr = addr + start;
     FALSE_RETURN_V_MSG_E(dstPtr != nullptr, 0, "Inner dstPtr is nullptr");
     auto error = memcpy_s(dstPtr, length, in, length);
     FALSE_RETURN_V_MSG_E(error == EOK, 0, "Inner memcpy_s failed, name:%{public}s, %{public}s", name_.c_str(),
-                             strerror(error));
+                         strerror(error));
     size_ = start + length;
     return length;
 }
@@ -246,7 +242,7 @@ int32_t AVMemory::Write(const uint8_t *in, int32_t writeSize, int32_t position)
 int32_t AVMemory::Read(uint8_t *out, int32_t readSize, int32_t position)
 {
     FALSE_RETURN_V_MSG_E(out != nullptr, 0, "Output buffer is nullptr");
-    FALSE_RETURN_V_MSG_E(readSize > 0, 0, "Output readSize:%{public}d is invalid", readSize);
+    FALSE_RETURN_V_MSG_E(readSize > 0, 0, "Output readSize:" PUBLIC_LOG_D32 " is invalid", readSize);
     uint8_t *addr = GetAddr();
     FALSE_RETURN_V_MSG_E(addr != nullptr, 0, "Base buffer is nullptr");
     int32_t start = 0;
@@ -256,15 +252,15 @@ int32_t AVMemory::Read(uint8_t *out, int32_t readSize, int32_t position)
         maxLength = size_ - start;
     }
     int32_t length = std::min(static_cast<size_t>(readSize), maxLength);
-    MEDIA_LOG_D("read data, length:%{public}d, start:%{public}d, name:%{public}s", length, start, name_.c_str());
     FALSE_RETURN_V_MSG_E((length + start) <= capacity_, 0,
-                             "Read out of bounds, length:%{public}d, start:%{public}d, capacity:%{public}d", length,
-                             start, capacity_);
+                         "Read out of bounds, length:" PUBLIC_LOG_D32 ", start:" PUBLIC_LOG_D32
+                         ", capacity:" PUBLIC_LOG_D32,
+                         length, start, capacity_);
     uint8_t *srcPtr = addr + start;
     FALSE_RETURN_V_MSG_E(srcPtr != nullptr, 0, "Inner srcPtr is nullptr");
     auto error = memcpy_s(out, length, srcPtr, length);
     FALSE_RETURN_V_MSG_E(error == EOK, 0, "Inner memcpy_s failed, name:%{public}s, %{public}s", name_.c_str(),
-                             strerror(error));
+                         strerror(error));
     return length;
 }
 
@@ -289,5 +285,5 @@ int32_t AVMemory::SyncEnd()
     return (int32_t)Status::ERROR_UNIMPLEMENTED;
 }
 
-} // namespace MediaAVCodec
+} // namespace Media
 } // namespace OHOS

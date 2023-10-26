@@ -17,7 +17,9 @@
 #define AV_HARDWARE_ALLOCATOR_H
 
 #include "inner_api/buffer/avallocator.h"
-//#include "dmabuf_alloc.h"
+#ifdef MEDIA_OHOS
+#include "dmabuf_alloc.h"
+#endif
 
 namespace OHOS {
 namespace Media {
@@ -42,6 +44,6 @@ private:
     uint8_t *allocBase_;
     MemoryFlag memFlag_;
 };
-} // namespace MediaAVCodec
+} // namespace Media
 } // namespace OHOS
 #endif // AV_HARDWARE_ALLOCATOR_H

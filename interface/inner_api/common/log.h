@@ -263,4 +263,6 @@ inline std::string HstGetFileName(const std::string& file)
 #define FALSE_LOG_MSG_W(exec, fmt, args...) FALSE_LOG_MSG_IMPL(MEDIA_LOG_W, exec, fmt, ##args)
 #endif
 
+#define POINTER_MASK 0x00FFFFFF
+#define FAKE_POINTER(addr) (POINTER_MASK & reinterpret_cast<uintptr_t>(addr))
 #endif // HISTREAMER_FOUNDATION_LOG_H
