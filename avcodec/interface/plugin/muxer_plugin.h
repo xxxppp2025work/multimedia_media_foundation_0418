@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-#ifndef MUXER_PLUGIN_H
-#define MUXER_PLUGIN_H
+#ifndef AVCODEC_MUXER_PLUGIN_H
+#define AVCODEC_MUXER_PLUGIN_H
 
-#include "plugin_base.h"
+#include "plugin_definition.h"
 #include "data_sink.h"
 #include "meta.h"
 #include "avbuffer.h"
@@ -35,7 +35,28 @@ public:
     virtual Status Stop() = 0;
     virtual Status Reset() = 0;
 };
+
+/// Muxer plugin api major number.
+#define MUXER_API_VERSION_MAJOR (1)
+
+/// Muxer plugin api minor number
+#define MUXER_API_VERSION_MINOR (0)
+
+/// Muxer plugin version
+#define MUXER_API_VERSION MAKE_VERSION(MUXER_API_VERSION_MAJOR, MUXER_API_VERSION_MINOR)
+
+
+struct MuxerPluginDef : public PluginDefBase {
+    CapabilitySet inCaps;                ///< Plug-in input capability, For details, @see Capability.
+    CapabilitySet outCaps;                    ///< Plug-in output capability, For details, @see Capability.
+    PluginCreatorFunc<MuxerPlugin> creator {nullptr}; ///< Muxer plugin create function.
+    MuxerPluginDef()
+    {
+        apiVersion = MUXER_API_VERSION; ///< Muxer plugin version.
+        pluginType = PluginType::MUXER; ///< Plugin type, MUST be MUXER.
+    }
+};
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif
+#endif // AVCODEC_MUXER_PLUGIN_H
