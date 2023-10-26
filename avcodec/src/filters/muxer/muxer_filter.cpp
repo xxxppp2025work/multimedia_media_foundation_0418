@@ -1,0 +1,102 @@
+/*
+ * Copyright (c) 2023-2023 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#include <inner_api/filter/muxer_filter.h>
+
+namespace OHOS {
+namespace Media {
+namespace Pipeline {
+    Status MuxerFilter::SetOutputParameter(int32_t fd, OutputFormat format) {
+        return mediaMuxer_->Init(fd_, format_);
+    }
+
+    void MuxerFilter::Init(std::shared_ptr<EventReceiver> receiver, std::shared_ptr<FilterCallback> callback) {
+        eventReceiver_ = receiver;
+        filterCallback_ = callback;
+    }
+
+    Status MuxerFilter::Prepare() {
+        return Status::OK;
+    }
+
+    Status MuxerFilter::Start() {
+        return mediaMuxer_->Start();
+    }
+
+    Status MuxerFilter::Pause() {
+        return Status::OK;
+    }
+
+    Status MuxerFilter::Resume() {
+        return Status::OK;
+    }
+
+    Status MuxerFilter::Stop() {
+        return mediaMuxer_->Stop();
+    }
+
+    Status MuxerFilter::Flush() {
+        return Status::OK;
+    }
+
+    Status MuxerFilter::Release() {
+        return Status::OK;
+    }
+
+    void MuxerFilter::SetParameter(std::shared_ptr<Meta> &parameter) {
+        return mediaMuxer_->SetParameter(parameter);
+    }
+
+    void MuxerFilter::GetParameter(std::shared_ptr<Meta> &parameter) {
+    }
+
+    Status MuxerFilter::LinkNext(std::shared_ptr<Filter> nextFilter, StreamType outType) {
+        return Status::OK;
+    }
+
+    Status MuxerFilter::UpdateNext(std::shared_ptr<Filter> nextFilter, StreamType outType) {
+        return Status::OK;
+    }
+
+    Status MuxerFilter::UnLinkNext(std::shared_ptr<Filter> nextFilter, StreamType outType) {
+        return Status::OK;
+    }
+
+    FilterType MuxerFilter::GetFilterType() {
+        return FilterType::FILTERTYPE_MUXER;
+    }
+
+    Status MuxerFilter::OnLinked(StreamType inType, std::shared_ptr<Meta> meta, std::shared_ptr<FilterLinkCallback> callback) {
+        int trackIndex = 0;
+        mediaMuxer_->AddTrack(&trackIndex, meta);
+        std::shared_ptr<AVBufferQueueProducer> inputBufferQueue = mediaMuxer_->GetInputBufferQueue(trackIndex);
+        callback->OnLinkedResult(inputBufferQueue, meta);
+        return Status::OK;
+    }
+
+    Status MuxerFilter::OnUpdated(StreamType inType, std::shared_ptr<Meta> meta,
+                                  std::shared_ptr<FilterLinkCallback> callback) {
+        return Status::OK;
+    }
+
+    Status MuxerFilter::OnUnlinked(StreamType inType, std::shared_ptr<FilterLinkCallback> callback) {
+        return Status::OK;
+    }
+
+    void MuxerFilter::SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer> outputBufferQueue) {
+    }
+} //namespace Pipeline
+} //namespace MEDIA
+} //namespace OHOS
