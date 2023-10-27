@@ -25,7 +25,7 @@ Filter::Filter(std::string name, FilterType type)
 {
 }
 
-void Filter::Init(std::shared_ptr<EventReceiver> receiver, std::shared_ptr<FilterCallback> callback)
+void Filter::Init(const std::shared_ptr<EventReceiver>& receiver, const std::shared_ptr<FilterCallback>& callback)
 {
     receiver_ = receiver;
     callback_ = callback;
@@ -72,7 +72,7 @@ Status Filter::Release()
     return Status::OK;
 }
 
-void Filter::SetParameter(std::shared_ptr<Meta>& meta)
+void Filter::SetParameter(const std::shared_ptr<Meta>& meta)
 {
     meta_ = meta;
 }
@@ -82,19 +82,19 @@ void Filter::GetParameter(std::shared_ptr<Meta>& meta)
     meta = meta_;
 }
 
-Status Filter::LinkNext(std::shared_ptr<Filter> nextFilter, StreamType outType)
+Status Filter::LinkNext(const std::shared_ptr<Filter>& nextFilter, StreamType outType)
 {
     nextFilter->OnLinked(outType, meta_, this);
     return Status::OK;
 }
 
-Status Filter::UpdateNext(std::shared_ptr<Filter> nextFilter, StreamType outType)
+Status Filter::UpdateNext(const std::shared_ptr<Filter>& nextFilter, StreamType outType)
 {
     nextFilter->OnUpdated(outType, meta_, this);
     return Status::OK;
 }
 
-Status Filter::UnLinkNext(std::shared_ptr<Filter> nextFilter, StreamType outType)
+Status Filter::UnLinkNext(const std::shared_ptr<Filter>& nextFilter, StreamType outType)
 {
     nextFilter->OnUnLinked(this, outType);
     /*
@@ -113,7 +113,7 @@ FilterType Filter::GetFilterType()
     return filterType_;
 };
 
-Status Filter::OnLinked(StreamType inType, std::shared_ptr<Meta> meta, FilterLinkedCallback* callback)
+Status Filter::OnLinked(StreamType inType, const std::shared_ptr<Meta>& meta, const std::shared_ptr<FilterLinkCallback>& callback)
 {
     auto iter = preFiltersMap_.find(inType);
     if (iter != preFiltersMap_.end()) {
@@ -126,22 +126,20 @@ Status Filter::OnLinked(StreamType inType, std::shared_ptr<Meta> meta, FilterLin
     meta_ = meta;
 
     linkCallbackMaps_[inType] = callback;
-    linkState_ = FilterLinkState::STATE_LINKED;
 
     return Status::OK;
 };
 
-Status Filter::OnUpdated(StreamType inType, std::shared_ptr<Meta> meta, FilterUpdatedCallback* callback)
+Status Filter::OnUpdated(StreamType inType, const std::shared_ptr<Meta>& meta, const std::shared_ptr<FilterLinkCallback>& callback)
 {
     meta_ = meta;
 
     linkCallbackMaps_[inType] = callback;
-    linkState_ = FilterLinkState::STATE_UPDATED;
 
     return Status::OK;
 }
 
-Status Filter::OnUnLinked(StreamType inType, FilterUnLinkedCallback* callback)
+Status Filter::OnUnLinked(StreamType inType, const std::shared_ptr<FilterLinkCallback>& callback)
 {
     auto iter = preFiltersMap_.find(inType);
     if (iter != preFiltersMap_.end()) {
@@ -150,12 +148,11 @@ Status Filter::OnUnLinked(StreamType inType, FilterUnLinkedCallback* callback)
     }
 
     linkCallbackMaps_[inType] = callback;
-    linkState_ = FilterLinkState::STATE_UNLINKED;
 
     return Status::OK;
 }
 
-void Filter::SetOutputBufferQueue(std::shared_ptr<BufferQueueProducer> bufferQue)
+void Filter::SetOutputBufferQueue(const std::shared_ptr<BufferQueueProducer>& bufferQue)
 {
     bufferQue_ = bufferQue
 }
