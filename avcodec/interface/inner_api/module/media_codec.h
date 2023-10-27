@@ -55,7 +55,7 @@ public:
 
     virtual void OnError(CodecErrorType errorType, int32_t errorCode) = 0;
 
-    virtual void OnOutputFormatChanged(const std::shared_ptr<Meta> format) = 0;
+    virtual void OnOutputFormatChanged(const std::shared_ptr<Meta> &format) = 0;
 };
 
 class MediaCodec : public DataCallback, public IAVBufferAvailableListener {
@@ -64,13 +64,13 @@ public:
 
     Status Init(const std::string &name);
 
-    Status Configure(const std::shared_ptr<Meta> meta);
+    Status Configure(const std::shared_ptr<Meta> &meta);
 
-    Status SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer> bufferQueueProducer);
+    Status SetOutputBufferQueue(const std::shared_ptr<AVBufferQueueProducer> &bufferQueueProducer);
 
-    Status SetCodecCallback(CodecCallback *codecCallback);
+    Status SetCodecCallback(const std::shared_ptr<CodecCallback> &codecCallback);
 
-    Status SetOutputSurface(sptr <Surface> surface);
+    Status SetOutputSurface(sptr<Surface> surface);
 
     Status Prepare();
 
@@ -90,16 +90,16 @@ public:
 
     Status NotifyEOS();
 
-    Status SetParameter(const std::shared_ptr<Meta> parameter);
+    Status SetParameter(const std::shared_ptr<Meta> &parameter);
 
     std::shared_ptr<Meta> GetOutputFormat();
+
+    void ProcessInputBuffer();
 
 private:
     Status PrepareInputBufferQueue();
 
     Status PrepareOutputBufferQueue();
-
-    void ProcessInputBuffer();
 
     void OnInputBufferDone(const std::shared_ptr<AVBuffer> &inputBuffer);
 
@@ -112,7 +112,7 @@ private:
     std::shared_ptr<AVBufferQueueProducer> inputBufferQueueProducer_;
     std::shared_ptr<AVBufferQueueConsumer> inputBufferQueueConsumer_;
     std::shared_ptr<AVBufferQueueProducer> outputBufferQueueProducer_;
-    CodecCallback *codecCallback_;
+    std::shared_ptr<CodecCallback> codecCallback_;
     AVBufferConfig outputBufferConfig;
     bool isEncoder_;
     bool isSurfaceMode_ = false;

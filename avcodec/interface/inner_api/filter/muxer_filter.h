@@ -28,9 +28,9 @@ namespace Pipeline {
 using Plugin::OutputFormat;
 class MuxerFilter : public Filter {
 public:
-    Status SetOutputParameter(int32_t fd, OutputFormat format);
+    Status SetOutputParameter(int32_t fd, int32_t format);
 
-    void Init(std::shared_ptr<EventReceiver> receiver, std::shared_ptr<FilterCallback> callback);
+    void Init(const std::shared_ptr<EventReceiver> &receiver, const std::shared_ptr<FilterCallback> &callback);
 
     Status Prepare();
 
@@ -46,27 +46,27 @@ public:
 
     Status Release();
 
-    void SetParameter(std::shared_ptr<Meta> &parameter);
+    void SetParameter(const std::shared_ptr<Meta> &parameter);
 
     void GetParameter(std::shared_ptr<Meta> &parameter);
 
-    Status LinkNext(std::shared_ptr<Filter> nextFilter, StreamType outType);
+    Status LinkNext(std::shared_ptr<Filter> &nextFilter, StreamType outType);
 
-    Status UpdateNext(std::shared_ptr<Filter> nextFilter, StreamType outType);
+    Status UpdateNext(std::shared_ptr<Filter> &nextFilter, StreamType outType);
 
-    Status UnLinkNext(std::shared_ptr<Filter> nextFilter, StreamType outType);
+    Status UnLinkNext(std::shared_ptr<Filter> &nextFilter, StreamType outType);
 
     FilterType GetFilterType();
 
 
 protected:
-    Status OnLinked(StreamType inType, std::shared_ptr<Meta> meta, std::shared_ptr<FilterLinkCallback> callback);
+    Status OnLinked(StreamType inType, std::shared_ptr<Meta> &meta, std::shared_ptr<FilterLinkCallback> &callback);
 
-    Status OnUpdated(StreamType inType, std::shared_ptr<Meta> meta, std::shared_ptr<FilterLinkCallback> callback);
+    Status OnUpdated(StreamType inType, std::shared_ptr<Meta> &meta, std::shared_ptr<FilterLinkCallback> &callback);
 
-    Status OnUnlinked(StreamType inType, std::shared_ptr<FilterLinkCallback> callback);
+    Status OnUnlinked(StreamType inType, std::shared_ptr<FilterLinkCallback> &callback);
 
-    void SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer> outputBufferQueue);
+    void SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer> &outputBufferQueue);
 
 private:
     std::string name_;
