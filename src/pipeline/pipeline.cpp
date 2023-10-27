@@ -26,7 +26,7 @@
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
-void Pipeline::Init(std::shared_ptr<EventReceiver> receiver, std::shared_ptr<FilterCallback> callback)
+void Pipeline::Init(const std::shared_ptr<EventReceiver>& receiver, const std::shared_ptr<FilterCallback>& callback)
 {
     state_ = FilterState::INITIALIZED;
     eventReceiver_ = receiver;
@@ -174,12 +174,12 @@ Status Pipeline::AddHeadFilters(std::vector<std::shared_ptr<Filter>> filtersIn)
     return Status::OK;
 }
 
-Status Pipeline::RemoveHeadFilter(std::shared_ptr<Filter> filter)
+Status Pipeline::RemoveHeadFilter(const std::shared_ptr<Filter>& filter)
 {
     SubmitJobOnce([&] {
         AutoLock lock(mutex_);
         auto it = std::find_if(filters_.begin(), filters_.end(),
-                               [&filter](const std::shared_ptr<Filter> filterPtr) { return filterPtr == filter; });
+                               [&filter](const std::shared_ptr<Filter>& filterPtr) { return filterPtr == filter; });
         if (it != filters_.end()) {
             // MEDIA_LOG_I("RemoveFilter " PUBLIC_LOG_S, (*it)->GetName().c_str());
             filters_.erase(it);
@@ -190,7 +190,7 @@ Status Pipeline::RemoveHeadFilter(std::shared_ptr<Filter> filter)
     return Status::OK;
 }
 
-Status Pipeline::LinkFilters(std::shared_ptr<Filter> preFilter, std::vector<std::shared_ptr<Filter>> nextFilters, StreamType type)
+Status Pipeline::LinkFilters(const std::shared_ptr<Filter>& preFilter, const std::vector<std::shared_ptr<Filter>>& nextFilters, StreamType type)
 {
     for(auto nextFilter : nextFilters) {
         preFilter->LinkNext(nextFilter, type);
@@ -198,7 +198,7 @@ Status Pipeline::LinkFilters(std::shared_ptr<Filter> preFilter, std::vector<std:
     return Status::OK;
 }
 
-Status Pipeline::UpdateFilters(std::shared_ptr<Filter> preFilter, std::vector<std::shared_ptr<Filter>> nextFilters, StreamType type)
+Status Pipeline::UpdateFilters(const std::shared_ptr<Filter>& preFilter, const std::vector<std::shared_ptr<Filter>>& nextFilters, StreamType type)
 {
     for(auto nextFilter : nextFilters) {
         preFilter->UpdateNext(nextFilter, type);
@@ -206,7 +206,7 @@ Status Pipeline::UpdateFilters(std::shared_ptr<Filter> preFilter, std::vector<st
     return Status::OK;
 }
 
-Status Pipeline::UnLinkFilters(std::shared_ptr<Filter> preFilter, std::vector<std::shared_ptr<Filter>> nextFilters, StreamType type)
+Status Pipeline::UnLinkFilters(const std::shared_ptr<Filter>& preFilter, const std::vector<std::shared_ptr<Filter>>& nextFilters, StreamType type)
 {
     for(auto nextFilter : nextFilters) {
         preFilter->UnLinkNext(nextFilter, type);
