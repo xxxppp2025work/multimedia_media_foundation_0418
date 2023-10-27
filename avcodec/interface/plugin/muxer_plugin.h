@@ -16,10 +16,10 @@
 #ifndef AVCODEC_MUXER_PLUGIN_H
 #define AVCODEC_MUXER_PLUGIN_H
 
-#include "plugin_definition.h"
+#include "interface/inner_api/plugin/plugin_definition.h"
 #include "data_sink.h"
-#include "meta.h"
-#include "avbuffer.h"
+#include "interface/inner_api/meta/meta.h"
+#include "interface/inner_api/buffer/avbuffer.h"
 
 namespace OHOS {
 namespace Media {
@@ -47,13 +47,30 @@ public:
 
 
 struct MuxerPluginDef : public PluginDefBase {
-    CapabilitySet inCaps;                ///< Plug-in input capability, For details, @see Capability.
-    CapabilitySet outCaps;                    ///< Plug-in output capability, For details, @see Capability.
-    PluginCreatorFunc<MuxerPlugin> creator {nullptr}; ///< Muxer plugin create function.
-    MuxerPluginDef()
+    MuxerPluginDef() : PluginDefBase()
     {
         apiVersion = MUXER_API_VERSION; ///< Muxer plugin version.
         pluginType = PluginType::MUXER; ///< Plugin type, MUST be MUXER.
+    }
+
+    std::vector<std::string> GetExtensions() override
+    {
+        return extensions;
+    }
+
+    virtual CapabilitySet GetInCaps() override
+    {
+        return inCaps;
+    }
+
+    virtual CapabilitySet GetOutCaps() override
+    {
+        return outCaps;
+    }
+
+    virtual PluginCreatorFunc<PluginBase> GetCreator() override
+    {
+        return creator;
     }
 };
 } // namespace Plugin

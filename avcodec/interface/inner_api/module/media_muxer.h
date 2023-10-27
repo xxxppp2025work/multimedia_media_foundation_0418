@@ -21,8 +21,8 @@
 #include <thread>
 #include <mutex>
 #include <condition_variable>
-#include "avbuffer_queue.h"
-#include "muxer_plugin.h"
+#include "interface/inner_api/buffer/avbuffer_queue.h"
+#include "avcodec/interface/plugin/muxer_plugin.h"
 
 namespace OHOS {
 namespace Media {
@@ -53,7 +53,7 @@ private:
 
     class Track : public IAVBufferAvailableListener {
     public:
-        Track() default;
+        Track() {};
         virtual ~Track();
         void Start();
         void Stop() noexcept;
@@ -63,7 +63,7 @@ private:
     public:
         int32_t trackId_ = -1;
         std::string mimeType_ = {};
-        const std::shared_ptr<Meta> trackDesc_;
+        std::shared_ptr<Meta> trackDesc_;
         std::shared_ptr<AVBufferQueueProducer> producer_ = nullptr;
         std::shared_ptr<AVBufferQueueConsumer> consumer_ = nullptr;
         std::shared_ptr<AVBufferQueue> bufferQ_ = nullptr;

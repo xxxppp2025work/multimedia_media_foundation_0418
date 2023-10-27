@@ -19,9 +19,9 @@
 #include <functional>
 #include <string>
 #include <memory>
-#include "plugin_types.h"
 #include "plugin_caps.h"
 #include "plugin_base.h"
+#include "buffer/avbuffer.h"
 
 namespace OHOS {
 namespace Media {
@@ -104,7 +104,7 @@ struct DataSource {
      *  @retval ERROR_NOT_ENOUGH_DATA: Data not enough
      *  @retval END_OF_STREAM: End of stream
      */
-    virtual Status ReadAt(int64_t offset, std::shared_ptr<MediaAVCodec::AVBuffer>& buffer, size_t expectedLen) = 0;
+    virtual Status ReadAt(int64_t offset, std::shared_ptr<AVBuffer>& buffer, size_t expectedLen) = 0;
 
     /**
      * @brief Get data source size.
@@ -157,12 +157,12 @@ struct PluginDefBase {
     PluginCreatorFunc<PluginBase> creator {nullptr}; ///< plugin create function.
     PluginSnifferFunc sniffer {nullptr};         ///< plugin sniff function.
 
-    PluginDefBase() {
+    PluginDefBase()
+    {
         pluginType = PluginType::INVALID_TYPE;
     }
 
-    virtual ~PluginDefBase() {
-    }
+    virtual ~PluginDefBase() {}
 
     virtual std::vector<std::string> GetExtensions() = 0;
 
@@ -170,10 +170,9 @@ struct PluginDefBase {
 
     virtual CapabilitySet GetOutCaps() = 0;
 
-    virtual PluginCreatorFunc<PluginBase> GetCreater() = 0;
+    virtual PluginCreatorFunc<PluginBase> GetCreator() = 0;
 
-    virtual PluginSnifferFunc GetSniffer() {
-    };
+    virtual PluginSnifferFunc GetSniffer() {};
 };
 
 /**
@@ -260,7 +259,7 @@ using UnregisterFunc = void (*)();
  * @param unregisterFunc    Plugin deregister function，MUST NOT be NULL.
  */
 #define PLUGIN_DEFINITION(name, license, registerFunc, unregisterFunc)                                                 \
-    PLUGIN_EXPORT OHOS::Media::Plugin::Status PLUGIN_PASTE(register_, name)(                                           \
+    PLUGIN_EXPORT OHOS::Media::Status PLUGIN_PASTE(register_, name)(                                           \
         const std::shared_ptr<OHOS::Media::Plugin::PackageRegister>& pkgReg)                                           \
     {                                                                                                                  \
         pkgReg->AddPackage({PLUGIN_INTERFACE_VERSION, PLUGIN_STRINGIFY(name), license});                               \
