@@ -21,6 +21,21 @@
 
 namespace OHOS {
 namespace Media {
+
+    class AVBufferAvailableListener : public IAVBufferAvailableListener {
+    public:
+        AVBufferAvailableListener(MediaCodec *mediaCodec) {
+            mediaCodec_ = mediaCodec;
+        }
+
+        void OnBufferAvailable(std::shared_ptr<AVBufferQueue>& avBuffer) {
+            mediaCodec_->ProcessInputBuffer();
+        }
+
+    private:
+        MediaCodec *mediaCodec_;
+
+    };
     Status MediaCodec::Init(const std::string &mime, bool isEncoder) {
         if (state_ != CodecState::UNINITIALIZED) {
             return Status::ERROR_INVALID_STATE;
@@ -41,7 +56,7 @@ namespace Media {
     }
 
 
-    Status MediaCodec::Configure(const std::shared_ptr<Meta> meta) {
+    Status MediaCodec::Configure(const std::shared_ptr<Meta> &meta) {
         if (state_ != CodecState::INITIALIZED && state_ != CodecState::CONFIGURING) {
             return Status::ERROR_INVALID_STATE;
         }
@@ -50,7 +65,7 @@ namespace Media {
         return Status::OK;
     }
 
-    Status MediaCodec::SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer> bufferQueueProducer) {
+    Status MediaCodec::SetOutputBufferQueue(const std::shared_ptr<AVBufferQueueProducer> &bufferQueueProducer) {
         if (state_ != CodecState::INITIALIZED && state_ != CodecState::CONFIGURING) {
             return Status::ERROR_INVALID_STATE;
         }
@@ -60,7 +75,7 @@ namespace Media {
         return Status::OK;
     }
 
-    Status MediaCodec::SetCodecCallback(CodecCallback *codecCallback) {
+    Status MediaCodec::SetCodecCallback(const std::shared_ptr<CodecCallback> &codecCallback) {
         if (state_ != CodecState::INITIALIZED && state_ != CodecState::CONFIGURING) {
             return Status::ERROR_INVALID_STATE;
         }
@@ -206,7 +221,7 @@ namespace Media {
         return Status::OK;
     }
 
-    Status MediaCodec::SetParameter(const std::shared_ptr<Meta> parameter) {
+    Status MediaCodec::SetParameter(const std::shared_ptr<Meta> &parameter) {
         codecPlugin_->SetParameter(parameter);
         return Status::OK;
     }
@@ -235,7 +250,7 @@ namespace Media {
                 return ret;
             }
             int32_t capacity = 0;
-            inputBufferConfig->GetData(static_cast<Tag>("max_input_size"), &capacity);
+            inputBufferConfig->GetData("max_input_size", capacity);
             for (int i = 0; i < inputBufferNum; i++) {
                 std::shared_ptr<AVAllocator> avAllocator =
                         AVAllocatorFactory::CreateSharedAllocator(MemoryFlag::MEMORY_READ_WRITE);
@@ -251,7 +266,7 @@ namespace Media {
             }
         }
         inputBufferQueueConsumer_ = inputBufferQueue_->GetConsumer();
-        std::shared_ptr<IAVBufferAvailableListener> listener = std::make_shared<IAVBufferAvailableListener>(this);
+        std::shared_ptr<IAVBufferAvailableListener> listener = std::make_shared<AVBufferAvailableListener>(this);
         inputBufferQueueConsumer_->SetBufferAvailableListener(listener);
         return ret;
     }
@@ -271,7 +286,7 @@ namespace Media {
                 return ret;
             }
             int32_t capacity = 0;
-            ret = outputBufferConfig->GetData("max_output_size", &capacity);
+            outputBufferConfig->GetData("max_output_size", capacity);
             for (int i = 0; i < outputBufferNum; i++) {
                 std::shared_ptr<AVAllocator> avAllocator =
                         AVAllocatorFactory::CreateSharedAllocator(MemoryFlag::MEMORY_READ_WRITE);

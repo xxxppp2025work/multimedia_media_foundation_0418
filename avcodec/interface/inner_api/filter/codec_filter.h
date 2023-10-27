@@ -27,7 +27,7 @@ namespace Media {
 namespace Pipeline {
 class CodecFilter : public Filter, public std::enable_shared_from_this<CodecFilter> {
 public:
-    void Init(std::shared_ptr<EventReceiver> receiver, std::shared_ptr<FilterCallback> callback);
+    void Init(const std::shared_ptr<EventReceiver> &receiver, const std::shared_ptr<FilterCallback> &callback);
 
     sptr<Surface> GetInputSurface();
 
@@ -45,34 +45,34 @@ public:
 
     Status Release();
 
-    void SetParameter(std::shared_ptr<Meta> &parameter);
+    void SetParameter(const std::shared_ptr<Meta> &parameter);
 
     void GetParameter(std::shared_ptr<Meta> &parameter);
 
-    Status LinkNext(std::shared_ptr<Filter> nextFilter, StreamType outType);
+    Status LinkNext(std::shared_ptr<Filter> &nextFilter, StreamType outType);
 
-    Status UpdateNext(std::shared_ptr<Filter> nextFilter, StreamType outType);
+    Status UpdateNext(std::shared_ptr<Filter> &nextFilter, StreamType outType);
 
-    Status UnLinkNext(std::shared_ptr<Filter> nextFilter, StreamType outType);
+    Status UnLinkNext(std::shared_ptr<Filter> &nextFilter, StreamType outType);
 
     FilterType GetFilterType();
 
-    void OnLinkedResult(std::shared_ptr<AVBufferQueueProducer> outputBufferQueue, std::shared_ptr<Meta> meta);
+    void OnLinkedResult(std::shared_ptr<AVBufferQueueProducer> &outputBufferQueue, std::shared_ptr<Meta> &meta);
 
-    void OnUpdatedResult(std::shared_ptr<Meta> meta);
+    void OnUpdatedResult(std::shared_ptr<Meta> &meta);
 
-    void OnUnlinkedResult(std::shared_ptr<Meta> meta);
+    void OnUnlinkedResult(std::shared_ptr<Meta> &meta);
 
     void OnBufferFilled(std::shared_ptr<AVBuffer> &inputBuffer);
 
 protected:
-    Status OnLinked(StreamType inType, std::shared_ptr<Meta> meta, std::shared_ptr<FilterLinkCallback> callback);
+    Status OnLinked(StreamType inType, std::shared_ptr<Meta> &meta, std::shared_ptr<FilterLinkCallback> &callback);
 
-    Status OnUpdated(StreamType inType, std::shared_ptr<Meta> meta, std::shared_ptr<FilterLinkCallback> callback);
+    Status OnUpdated(StreamType inType, std::shared_ptr<Meta> &meta, std::shared_ptr<FilterLinkCallback> &callback);
 
-    Status OnUnlinked(StreamType inType, std::shared_ptr<FilterLinkCallback> callback);
+    Status OnUnlinked(StreamType inType, std::shared_ptr<FilterLinkCallback> &callback);
 
-    void SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer> outputBufferQueue);
+    void SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer> &outputBufferQueue);
 
 private:
     std::shared_ptr<AVBufferQueueProducer> GetInputBufferQueue();
