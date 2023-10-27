@@ -24,15 +24,15 @@ public:
         codecFilter_ = codecFilter;
     }
 
-    void OnLinkedResult(std::shared_ptr<AVBufferQueueProducer> queue, std::shared_ptr<Meta> meta) {
+    void OnLinkedResult(std::shared_ptr<AVBufferQueueProducer> &queue, std::shared_ptr<Meta> &meta) {
         codecFilter_->OnLinkedResult(queue, meta);
     }
 
-    void OnUnlinkedResult(std::shared_ptr<Meta> meta) {
+    void OnUnlinkedResult(std::shared_ptr<Meta> &meta) {
         codecFilter_->OnUnlinkedResult(meta);
     }
 
-    void OnUpdatedResult(std::shared_ptr<Meta> meta) {
+    void OnUpdatedResult(std::shared_ptr<Meta> &meta) {
         codecFilter_->OnUpdatedResult(meta);
     }
 private:
@@ -45,7 +45,7 @@ public:
         codecFilter_ = codecFilter;
     }
 
-    void OnBufferFilled(std::shared_ptr<AVBuffer>& avBuffer) {
+    void OnBufferFilled(std::shared_ptr<AVBuffer> &avBuffer) {
         codecFilter_->OnBufferFilled(avBuffer);
     }
 
@@ -54,7 +54,7 @@ private:
 
 };
 
-    void CodecFilter::Init(std::shared_ptr<EventReceiver> receiver, std::shared_ptr<FilterCallback> callback) {
+    void CodecFilter::Init(const std::shared_ptr<EventReceiver> &receiver, const std::shared_ptr<FilterCallback> &callback) {
         eventReceiver_ = receiver;
         filterCallback_ = callback;
     }
@@ -117,14 +117,14 @@ private:
         return mediaCodec_->Release();
     }
 
-    void CodecFilter::SetParameter(std::shared_ptr<Meta> &parameter) {
+    void CodecFilter::SetParameter(const std::shared_ptr<Meta> &parameter) {
         mediaCodec_->SetParameter(parameter);
     }
 
     void CodecFilter::GetParameter(std::shared_ptr<Meta> &parameter) {
     }
 
-    Status CodecFilter::LinkNext(std::shared_ptr<Filter> nextFilter, StreamType outType) {
+    Status CodecFilter::LinkNext(std::shared_ptr<Filter> &nextFilter, StreamType outType) {
         std::shared_ptr<Meta> meta = std::make_shared<Meta>();
         switch (nextFilter->GetFilterType()) {
             case FilterType::FILTERTYPE_MUXER:
@@ -146,11 +146,11 @@ private:
         nextFilter->Prepare();
     }
 
-    Status CodecFilter::UpdateNext(std::shared_ptr<Filter> nextFilter, StreamType outType) {
+    Status CodecFilter::UpdateNext(std::shared_ptr<Filter> &nextFilter, StreamType outType) {
         return Status::OK;
     }
 
-    Status CodecFilter::UnLinkNext(std::shared_ptr<Filter> nextFilter, StreamType outType) {
+    Status CodecFilter::UnLinkNext(std::shared_ptr<Filter> &nextFilter, StreamType outType) {
         return Status::OK;
     }
 
@@ -158,21 +158,21 @@ private:
         return filterType_;
     }
 
-    Status CodecFilter::OnLinked(StreamType inType, std::shared_ptr<Meta> meta, std::shared_ptr<FilterLinkCallback> callback) {
+    Status CodecFilter::OnLinked(StreamType inType, std::shared_ptr<Meta> &meta, std::shared_ptr<FilterLinkCallback> &callback) {
         onLinkedResultCallback_ = callback;
         return Status::OK;
     }
 
-    Status CodecFilter::OnUpdated(StreamType inType, std::shared_ptr<Meta> meta,
-                                  std::shared_ptr<FilterLinkCallback> callback) {
+    Status CodecFilter::OnUpdated(StreamType inType, std::shared_ptr<Meta> &meta,
+                                  std::shared_ptr<FilterLinkCallback> &callback) {
         return Status::OK;
     }
 
-    Status CodecFilter::OnUnlinked(StreamType inType, std::shared_ptr<FilterLinkCallback> callback) {
+    Status CodecFilter::OnUnlinked(StreamType inType, std::shared_ptr<FilterLinkCallback> &callback) {
         return Status::OK;
     }
 
-    void CodecFilter::SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer> outputBufferQueue) {
+    void CodecFilter::SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer> &outputBufferQueue) {
         mediaCodec_->SetOutputBufferQueue(outputBufferQueue);
     }
 
@@ -183,16 +183,16 @@ private:
         return inputBufferQueueProducer_;
     }
 
-    void CodecFilter::OnLinkedResult(std::shared_ptr<AVBufferQueueProducer> outputBufferQueue, std::shared_ptr<Meta> meta) {
+    void CodecFilter::OnLinkedResult(std::shared_ptr<AVBufferQueueProducer> &outputBufferQueue, std::shared_ptr<Meta> &meta) {
         SetOutputBufferQueue(outputBufferQueue);
         mediaCodec_->Prepare();
         onLinkedResultCallback_->OnLinkedResult(mediaCodec_->GetInputBufferQueue(), meta);
     }
 
-    void CodecFilter::OnUpdatedResult(std::shared_ptr<Meta> meta) {
+    void CodecFilter::OnUpdatedResult(std::shared_ptr<Meta> &meta) {
     }
 
-    void CodecFilter::OnUnlinkedResult(std::shared_ptr<Meta> meta) {
+    void CodecFilter::OnUnlinkedResult(std::shared_ptr<Meta> &meta) {
     }
 
     void CodecFilter::OnBufferFilled(std::shared_ptr<AVBuffer> &inputBuffer) {
