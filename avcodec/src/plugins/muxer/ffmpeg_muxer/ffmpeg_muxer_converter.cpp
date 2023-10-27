@@ -17,7 +17,7 @@
 #include <algorithm>
 #include <functional>
 #include <unordered_map>
-#include "mime_type.h"
+#include "interface/inner_api/meta/mime_type.h"
 
 namespace OHOS {
 namespace Media {
@@ -29,7 +29,7 @@ namespace {
 constexpr int32_t TIME_SCALE_US = 1000000;
 } // namespace
 
-bool Mime2CodecId(const std::string_view &mime, AVCodecID &codecId)
+bool Mime2CodecId(const std::string &mime, AVCodecID &codecId)
 {
     /* MIME to AVCodecID */
     static const std::unordered_map<std::string, AVCodecID> table = {
@@ -123,6 +123,15 @@ std::pair<bool, AVColorSpace> ColorMatrix2AVColorSpace(MatrixCoefficient matrix)
         return { true, it->second };
     }
     return { false, AVCOL_SPC_UNSPECIFIED };
+}
+
+void ReplaceDelimiter(const std::string &delmiters, char newDelimiter, std::string &str)
+{
+    for (auto it = str.begin(); it != str.end(); ++it) {
+        if (delmiters.find(newDelimiter) != std::string::npos) {
+            *it = newDelimiter;
+        }
+    }
 }
 
 std::string AVStrError(int errnum)

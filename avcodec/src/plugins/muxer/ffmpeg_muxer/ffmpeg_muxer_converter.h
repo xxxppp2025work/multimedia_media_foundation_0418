@@ -19,7 +19,7 @@
 #include <string>
 #include <type_traits>
 #include <vector>
-#include "video_types.h"
+#include "interface/inner_api/meta/video_types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -34,10 +34,11 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace Ffmpeg {
-bool Mime2CodecId(const std::string_view &mime, AVCodecID &codecId);
+bool Mime2CodecId(const std::string &mime, AVCodecID &codecId);
 std::pair<bool, AVColorPrimaries> ColorPrimary2AVColorPrimaries(ColorPrimary primary);
 std::pair<bool, AVColorTransferCharacteristic> ColorTransfer2AVColorTransfer(TransferCharacteristic transfer);
 std::pair<bool, AVColorSpace> ColorMatrix2AVColorSpace(MatrixCoefficient matrix);
+void ReplaceDelimiter(const std::string &delmiters, char newDelimiter, std::string &str);
 std::string AVStrError(int errnum);
 int64_t ConvertTimeFromFFmpeg(int64_t pts, AVRational base);
 int64_t ConvertTimeToFFmpeg(int64_t timestampUs, AVRational base);
