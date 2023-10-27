@@ -215,6 +215,25 @@ struct AudioSinkPluginDef : public PluginDefBase {
         apiVersion = AUDIO_SINK_API_VERSION; ///< Audio sink plugin version.
         pluginType = PluginType::AUDIO_SINK; ///< Plugin type, MUST be AUDIO_SINK.
     }
+    std::vector<std::string> GetExtensions() override {
+        return extensions;
+    }
+
+    virtual CapabilitySet GetInCaps() override {
+        return inCaps;
+    }
+
+    virtual CapabilitySet GetOutCaps() override  {
+        return outCaps;
+    }
+
+    virtual PluginCreatorFunc<PluginBase> GetCreater() override  {
+        return creator;
+    }
+
+    virtual PluginSnifferFunc GetSniffer() override {
+        return sniffer;
+    }
 };
 } // namespace Plugin
 } // namespace Media

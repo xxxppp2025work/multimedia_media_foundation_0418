@@ -57,6 +57,7 @@ private:
     ErrorCode SetVolumeToPlugin();
     void OnEvent(const Plugin::PluginEvent& event) override;
 
+    std::shared_ptr<AudioSink> audioSink_;
     int64_t latestBufferPts_ {HST_TIME_NONE};
     int64_t latestBufferDuration_ {0};
     int64_t frameCnt_ {0};
