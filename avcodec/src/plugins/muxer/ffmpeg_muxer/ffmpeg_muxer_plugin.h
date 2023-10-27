@@ -18,7 +18,7 @@
 
 #include <mutex>
 #include <unordered_map>
-#include "muxer_plugin.h"
+#include "avcodec/interface/plugin/muxer_plugin.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -15,10 +15,10 @@
 
 #define HST_LOG_TAG "DataSinkFd"
 
-#include "data_sink_fd.h"
+#include "avcodec/interface/inner_api/module/data_sink_fd.h"
 #include <fcntl.h>
 #include <unistd.h>
-#include "log.h"
+#include "interface/inner_api/common/log.h"
 
 namespace OHOS {
 namespace Media {
@@ -53,7 +53,7 @@ int32_t DataSinkFd::Read(uint8_t *buf, int32_t bufSize)
     return size;
 }
 
-int32_t DataSinkFd::Write(uint8_t *buf, int32_t bufSize)
+int32_t DataSinkFd::Write(const uint8_t *buf, int32_t bufSize)
 {
     FALSE_RETURN_V_MSG_E(fd_ > 0, -1, "failed to write, fd is  %{public}d", fd_);
     FALSE_RETURN_V_MSG_E(lseek(fd_, pos_, SEEK_SET) >= 0, -1, "failed to seek, %{public}s", strerror(errno));

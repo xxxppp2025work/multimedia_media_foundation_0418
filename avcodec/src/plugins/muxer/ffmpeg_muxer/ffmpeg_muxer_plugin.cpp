@@ -21,10 +21,12 @@
 #include <set>
 
 #include "securec.h"
-#include "log.h"
+#include "interface/inner_api/common/log.h"
 #include "ffmpeg_muxer_converter.h"
+#include "interface/inner_api/meta/mime_type.h"
 
 namespace {
+using namespace OHOS::Media;
 using namespace OHOS::Media::Plugin;
 using namespace Ffmpeg;
 
@@ -121,7 +123,7 @@ Status RegisterMuxerPlugins(const std::shared_ptr<Register>& reg)
         }
         def.name = pluginName;
         def.description = "ffmpeg muxer";
-        def.rank = 100; // 100
+        def.rank = 60; // 60
         def.creator = [](const std::string& name) -> std::shared_ptr<MuxerPlugin> {
             return std::make_shared<FFmpegMuxerPlugin>(name);
         };
@@ -164,8 +166,10 @@ FFmpegMuxerPlugin::FFmpegMuxerPlugin(std::string name)
     : MuxerPlugin(std::move(name)), isWriteHeader_(false)
 {
     MEDIA_LOG_D("0x%{public}06X Instances create", FAKE_POINTER(this));
+#ifndef _WIN32
     mallopt(M_SET_THREAD_CACHE, M_THREAD_CACHE_DISABLE);
     mallopt(M_DELAYED_FREE, M_DELAYED_FREE_DISABLE);
+#endif
     auto pkt = av_packet_alloc();
     cachePacket_ = std::shared_ptr<AVPacket> (pkt, [] (AVPacket *packet) {av_packet_free(&packet);});
     outputFormat_ = g_pluginOutputFmt[pluginName_];
@@ -192,7 +196,9 @@ FFmpegMuxerPlugin::~FFmpegMuxerPlugin()
     formatContext_.reset();
     codecConfigs_.clear();
     MEDIA_LOG_D("0x%{public}06X Instances destroy", FAKE_POINTER(this));
+#ifndef _WIN32
     mallopt(M_FLUSH_THREAD_CACHE, 0);
+#endif
 }
 
 Status FFmpegMuxerPlugin::SetDataSink(const std::shared_ptr<DataSink> &dataSink)
@@ -455,7 +461,7 @@ Status FFmpegMuxerPlugin::WriteSample(uint32_t trackIndex, const std::shared_ptr
         cachePacket_->dts = AV_NOPTS_VALUE;
     }
     cachePacket_->flags = 0;
-    if (sample->flag_ & AVBufferFlag::SYNC_FRAME) {
+    if (sample->flag_ & static_cast<uint32_t>(AVBufferFlag::SYNC_FRAME)) {
         MEDIA_LOG_D("It is key frame");
         cachePacket_->flags = AV_PKT_FLAG_KEY;
     }
