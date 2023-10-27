@@ -85,6 +85,7 @@ bool UnmarshallingConfig(MessageParcel &parcel, AVBufferConfig &config)
     config.dmaFd = parcel.ReadInt32();
 #endif
     return true;
+#endif
 }
 } // namespace Media
 } // namespace OHOS

@@ -23,6 +23,7 @@
 
 namespace OHOS {
 namespace Media {
+class Meta;
 /**
  * @brief Class that encapsulates some types of media buffer.
  */
