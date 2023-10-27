@@ -43,11 +43,9 @@ public:
 
     Status Stop() override;
 
-    Status GetParameter(std::shared_ptr<Plugin::Meta>& meta) override;
+    Status GetParameter(std::shared_ptr<Meta> meta) override;
 
-    Status SetParameter(std::shared_ptr<Plugin::Meta>& meta) override;
-
-    std::shared_ptr<Allocator> GetAllocator() override;
+    Status SetParameter(std::shared_ptr<Meta> meta) override;
 
     Status SetCallback(Callback* cb) override;
 
@@ -75,7 +73,7 @@ public:
 
     Status GetFrameCount(uint32_t &count) override;
 
-    Status Write(const std::shared_ptr<Buffer>& buffer) override;
+    Status Write(const std::shared_ptr<AVBuffer>& buffer) override;
 
     Status Flush() override;
 
@@ -85,7 +83,7 @@ private:
 
     bool needResample_ {false};
     std::vector<uint8_t> mixCache_ {};
-    std::unique_ptr<RingBuffer> rb {};
+    std::queue<AVBuffer> rb {};
     size_t srcFrameSize_ {};
     SDL_AudioSpec wantedSpec_ {};
     uint32_t channels_ {2}; // 2: STEREO
@@ -93,7 +91,7 @@ private:
     uint32_t samplesPerFrame_ {0};
     uint32_t bitsPerSample_ {0};
     uint64_t channelLayout_ {0};
-    AudioSampleFormat audioFormat_ {AudioSampleFormat::NONE};
+    AudioSampleFormat audioFormat_ {AudioSampleFormat::INVALID_WIDTH};
     int volume_;
     const AVSampleFormat reFfDestFmt_ {AV_SAMPLE_FMT_S16};
     AVSampleFormat reSrcFfFmt_ {AV_SAMPLE_FMT_NONE};
