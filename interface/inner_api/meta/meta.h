@@ -181,17 +181,17 @@ public:
     }
 
     template <typename T>
-    bool GetData(TagType id, T& value) const
+    bool GetData(TagType id, T &value) const
     {
         auto ite = map_.find(id);
-        if (ite == map_.end() || !ite->second.SameTypeWith(typeid(T))) {
+        if (ite == map_.end() || !Any::IsSameTypeWith<T>(ite->second)) {
             return false;
         }
         value = AnyCast<T>(ite->second);
         return true;
     }
 
-    bool GetData(TagType id, Any& value) const
+    bool GetData(TagType id, Any &value) const
     {
         auto ite = map_.find(id);
         if (ite == map_.end()) {
