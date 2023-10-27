@@ -42,25 +42,21 @@ void SDLAudioCallback(void* userdata, uint8_t* stream, int len) // NOLINT: void*
 AVSampleFormat TranslateFormat(AudioSampleFormat format)
 {
     switch (format) {
-        case AudioSampleFormat::U8:
+        case AudioSampleFormat::SAMPLE_U8:
             return AV_SAMPLE_FMT_U8;
-        case AudioSampleFormat::U8P:
+        case AudioSampleFormat::SAMPLE_U8P:
             return AV_SAMPLE_FMT_U8P;
-        case AudioSampleFormat::F32:
+        case AudioSampleFormat::SAMPLE_F32LE:
             return AV_SAMPLE_FMT_FLT;
-        case AudioSampleFormat::F32P:
+        case AudioSampleFormat::SAMPLE_F32P:
             return AV_SAMPLE_FMT_FLTP;
-        case AudioSampleFormat::F64:
-            return AV_SAMPLE_FMT_DBL;
-        case AudioSampleFormat::F64P:
-            return AV_SAMPLE_FMT_DBLP;
-        case AudioSampleFormat::S32:
+        case AudioSampleFormat::SAMPLE_S32LE:
             return AV_SAMPLE_FMT_S32;
-        case AudioSampleFormat::S32P:
+        case AudioSampleFormat::SAMPLE_S32P:
             return AV_SAMPLE_FMT_S32P;
-        case AudioSampleFormat::S16:
+        case AudioSampleFormat::SAMPLE_S16LE:
             return AV_SAMPLE_FMT_S16;
-        case AudioSampleFormat::S16P:
+        case AudioSampleFormat::SAMPLE_S16P:
             return AV_SAMPLE_FMT_S16P;
         default:
             return AV_SAMPLE_FMT_NONE;
@@ -70,10 +66,10 @@ AVSampleFormat TranslateFormat(AudioSampleFormat format)
 bool IsPlanes(AudioSampleFormat format)
 {
     switch (format) {
-        case AudioSampleFormat::F32P:
-        case AudioSampleFormat::F64P:
-        case AudioSampleFormat::S32P:
-        case AudioSampleFormat::S16P:
+        case AudioSampleFormat::SAMPLE_F32P:
+        case AudioSampleFormat::SAMPLE_S32P:
+        case AudioSampleFormat::SAMPLE_S24P:
+        case AudioSampleFormat::SAMPLE_S16P:
             return true;
         default:
             return false;
@@ -85,18 +81,17 @@ std::shared_ptr<AudioSinkPlugin> AudioSinkPluginCreator(const std::string& name)
     return std::make_shared<SdlAudioSinkPlugin>(name);
 }
 
-const Status SdlAudioRegister(const std::shared_ptr<Register>& reg)
+const OHOS::Media::Status SdlAudioRegister(const std::shared_ptr<Register>& reg)
 {
     AudioSinkPluginDef definition;
     definition.name = "sdl_audio_sink";
     definition.rank = 100; // 100
-    Capability cap(OHOS::Media::MEDIA_MIME_AUDIO_RAW);
+    Capability cap(CodecMimeType::AUDIO_RAW);
     cap.AppendDiscreteKeys<AudioSampleFormat>(
-        Capability::Key::AUDIO_SAMPLE_FORMAT,
-        {AudioSampleFormat::U8, AudioSampleFormat::U8P, AudioSampleFormat::S8, AudioSampleFormat::S8P,
-         AudioSampleFormat::U16, AudioSampleFormat::U16P, AudioSampleFormat::S16, AudioSampleFormat::S16P,
-         AudioSampleFormat::U32, AudioSampleFormat::U32P, AudioSampleFormat::S32, AudioSampleFormat::S32P,
-         AudioSampleFormat::F32, AudioSampleFormat::F32P, AudioSampleFormat::F64, AudioSampleFormat::F64P});
+            Capability::Key::AUDIO_SAMPLE_FORMAT,
+            {AudioSampleFormat::SAMPLE_U8, AudioSampleFormat::SAMPLE_U8P, AudioSampleFormat::SAMPLE_S16LE,
+             AudioSampleFormat::SAMPLE_S16P, AudioSampleFormat::SAMPLE_S32LE, AudioSampleFormat::SAMPLE_S32P,
+             AudioSampleFormat::SAMPLE_F32LE, AudioSampleFormat::SAMPLE_F32P});
     definition.inCaps.emplace_back(cap);
     definition.creator = AudioSinkPluginCreator;
     return reg->AddPlugin(definition);
@@ -139,8 +134,7 @@ Status SdlAudioSinkPlugin::Prepare()
     MEDIA_LOG_I("SDL SINK Prepare enter...");
     reSrcFfFmt_ = TranslateFormat(audioFormat_);
     srcFrameSize_ = av_samples_get_buffer_size(nullptr, channels_, samplesPerFrame_, reSrcFfFmt_, 1);
-    rb = CppExt::make_unique<RingBuffer>(srcFrameSize_ * 10); // 最大缓存10帧
-    rb->Init();
+    rb = std::make_unique<std::queue>(srcFrameSize_ * 10); // 最大缓存10帧
     if (reSrcFfFmt_ != reFfDestFmt_) {
         needResample_ = true;
     }
@@ -185,14 +179,12 @@ Status SdlAudioSinkPlugin::Start()
 {
     MEDIA_LOG_I("SDL SINK start...");
     SDL_PauseAudio(0);
-    rb->SetActive(true);
     return Status::OK;
 }
 
 Status SdlAudioSinkPlugin::Stop()
 {
     MEDIA_LOG_I("SDL SINK Stop...");
-    rb->SetActive(false);
     SDL_PauseAudio(1);
     Flush();
     SDL_CloseAudio();
@@ -200,9 +192,9 @@ Status SdlAudioSinkPlugin::Stop()
     return Status::OK;
 }
 
-Status SdlAudioSinkPlugin::GetParameter(std::shared_ptr<Plugin::Meta>& meta)
+Status SdlAudioSinkPlugin::GetParameter(std::shared_ptr<Meta> meta)
 {
-    std::vector<Tag> keys;
+    std::vector<TagType> keys;
     meta->GetKeys(keys);
     for (auto tag : keys) {
         switch (tag) {
@@ -225,14 +217,14 @@ Status SdlAudioSinkPlugin::GetParameter(std::shared_ptr<Plugin::Meta>& meta)
     return Status::OK;
 }
 
-Status SdlAudioSinkPlugin::SetParameter(std::shared_ptr<Plugin::Meta>& meta)
+Status SdlAudioSinkPlugin::SetParameter(std::shared_ptr<Meta> meta)
 {
-    std::vector<Tag> keys;
+    std::vector<TagType> keys;
     meta->GetKeys(keys);
 #define RETURN_ERROR_IF_CHECK_ERROR(typenames)                                                                         \
-    if (!Plugin::Any::IsSameTypeWith<Plugin::IntervalCapability<T>>(typenames)) {                                                                      \
-        return Status::ERROR_MISMATCHED_TYPE;                                                                          \
-    }
+if (!Plugin::Any::IsSameTypeWith<Plugin::IntervalCapability<T>>(typenames)) {                                                                      \
+return Status::ERROR_MISMATCHED_TYPE;                                                                          \
+}
     MEDIA_LOG_I("SetParameter entered, tag: " PUBLIC_LOG_S, Tag2String(tag));
     for (auto tag : keys) {
         switch (tag) {
@@ -340,7 +332,6 @@ Status SdlAudioSinkPlugin::Pause()
 Status SdlAudioSinkPlugin::Resume()
 {
     MEDIA_LOG_I("Resume");
-    rb->SetActive(true);
     SDL_PauseAudio(0);
     return Status::OK;
 }
@@ -384,7 +375,6 @@ Status SdlAudioSinkPlugin::Write(const std::shared_ptr<AVBuffer>& buffer)
 Status SdlAudioSinkPlugin::Flush()
 {
     SDL_ClearQueuedAudio(1);
-    rb->SetActive(false);
     return Status::OK;
 }
 
