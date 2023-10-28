@@ -26,6 +26,7 @@
 #include <inner_api/filter/codec_filter.h>
 #include <pipeline/pipeline.h>
 #include <common/log.h>
+#include <meta/mime_type.h>
 #include <osal/task/mutex.h>
 #include <osal/task/condition_variable.h>
 #include <osal/task/autolock.h>
