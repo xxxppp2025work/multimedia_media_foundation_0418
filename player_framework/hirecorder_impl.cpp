@@ -324,7 +324,7 @@ namespace Pipeline {
                 switch (audEnc.encFmt) {
                     case OHOS::Media::AudioCodecFormat::AUDIO_DEFAULT:
                     case OHOS::Media::AudioCodecFormat::AAC_LC:
-                        parameter->Set<Tag::MIME_TYPE>(MEDIA_MIME_AUDIO_AAC);
+                        parameter->Set<Tag::MIME_TYPE>(Plugin::MimeType::AUDIO_AAC);
                         parameter->Set<Tag::AUDIO_AAC_PROFILE>(Plugin::AudioAacProfile::LC);
                     default:
                         break;
@@ -365,12 +365,12 @@ namespace Pipeline {
                 VidEnc vidEnc = static_cast<const VidEnc&>(recParam);
                 switch (vidEnc.encFmt) {
                     case OHOS::Media::VideoCodecFormat::H264:
-                        parameter->Set<Tag::MIME_TYPE>(MEDIA_MIME_VIDEO_H264);
+                        parameter->Set<Tag::MIME_TYPE>(Plugin::MimeType::VIDEO_AVC);
                         parameter->Set<Tag::VIDEO_H264_PROFILE>(Plugin::VideoH264Profile::BASELINE);
                         parameter->Set<Tag::VIDEO_H264_LEVEL>(32); // 32: LEVEL 3.2
                         break;
                     case OHOS::Media::VideoCodecFormat::MPEG4:
-                        parameter->Set<Tag::MIME_TYPE>(MEDIA_MIME_VIDEO_MPEG4);
+                        parameter->Set<Tag::MIME_TYPE>(Plugin::MimeType::VIDEO_MPEG4);
                         break;
                     default:
                         break;

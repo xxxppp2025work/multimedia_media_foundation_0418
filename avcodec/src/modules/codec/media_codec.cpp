@@ -249,8 +249,9 @@ namespace Media {
             if (ret != Status::OK) {
                 return ret;
             }
-            int32_t capacity = 0;
-            inputBufferConfig->GetData("max_input_size", capacity);
+            uint32_t capacity = 0;
+            FALSE_RETURN_V(inputBufferConfig->Get<Tag::REQUIRED_IN_BUFFER_SIZE>(capacity),
+                           Status::ERROR_INVALID_PARAMETER);
             for (int i = 0; i < inputBufferNum; i++) {
                 std::shared_ptr<AVAllocator> avAllocator =
                         AVAllocatorFactory::CreateSharedAllocator(MemoryFlag::MEMORY_READ_WRITE);
@@ -285,8 +286,9 @@ namespace Media {
             if (ret != Status::OK) {
                 return ret;
             }
-            int32_t capacity = 0;
-            outputBufferConfig->GetData("max_output_size", capacity);
+            uint32_t capacity = 0;
+            FALSE_RETURN_V(outputBufferConfig->Get<Tag::REQUIRED_OUT_BUFFER_SIZE>(capacity),
+                           Status::ERROR_INVALID_PARAMETER);
             for (int i = 0; i < outputBufferNum; i++) {
                 std::shared_ptr<AVAllocator> avAllocator =
                         AVAllocatorFactory::CreateSharedAllocator(MemoryFlag::MEMORY_READ_WRITE);

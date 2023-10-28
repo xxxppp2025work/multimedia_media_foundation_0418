@@ -65,7 +65,7 @@ public:
         tag == Tag::AUDIO_CHANNEL_LAYOUT or
         tag == Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT, Plugin::AudioChannelLayout);
     DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_SAMPLE_FORMAT, Plugin::AudioSampleFormat);
-//    DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_AAC_PROFILE, Plugin::AudioAacProfile);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_AAC_PROFILE, Plugin::AudioAacProfile);
     DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_AAC_STREAM_FORMAT, Plugin::AudioAacStreamFormat);
     DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_PIXEL_FORMAT, Plugin::VideoPixelFormat);
 //    DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_SEEKABLE, Plugin::Seekable);
@@ -80,7 +80,13 @@ public:
     DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_HDR_TYPE, Plugin::VideoHdrType);
     DEFINE_INSERT_GET_FUNC(
         //tag == Tag::TRACK_ID or
+        tag == Tag::APP_UID or
+        tag == Tag::APP_PID or
+        tag == Tag::APP_TOKEN_ID or
+        tag == Tag::REQUIRED_IN_BUFFER_CNT or
+        tag == Tag::REQUIRED_IN_BUFFER_SIZE or
         tag == Tag::REQUIRED_OUT_BUFFER_CNT or
+        tag == Tag::REQUIRED_OUT_BUFFER_SIZE or
         tag == Tag::BUFFERING_SIZE or
         tag == Tag::WATERLINE_HIGH or
         tag == Tag::WATERLINE_LOW or
@@ -101,6 +107,7 @@ public:
 //        tag == Tag::USER_FRAME_NUMBER
 
     DEFINE_INSERT_GET_FUNC(
+        tag == Tag::APP_FULL_TOKEN_ID or
         tag == Tag::MEDIA_DURATION or
         tag == Tag::MEDIA_BITRATE or
         tag == Tag::MEDIA_START_TIME or

@@ -22,6 +22,31 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 /**
+ * @enum Audio AAC Profile。
+ *
+ * AAC mode type.  Note that the term profile is used with the MPEG-2
+ * standard and the term object type and profile is used with MPEG-4
+ *
+ * @since 1.0
+ * @version 1.0
+ */
+enum struct AudioAacProfile : uint8_t {
+    NONE = 0,           ///< Null, not used
+    MAIN = 1,           ///< AAC Main object
+    LC,                 ///< AAC Low Complexity object (AAC profile)
+    SSR,                ///< AAC Scalable Sample Rate object
+    LTP,                ///< AAC Long Term Prediction object
+    HE,                 ///< AAC High Efficiency (object type SBR, HE-AAC profile)
+    SCALABLE,           ///< AAC Scalable object
+    ERLC = 17,          ///< ER AAC Low Complexity object (Error Resilient AAC-LC)
+    ER_SCALABLE = 20,   ///< ER AAC scalable object
+    LD = 23,            ///< AAC Low Delay object (Error Resilient)
+    HE_PS = 29,         ///< AAC High Efficiency with Parametric Stereo coding (HE-AAC v2, object type PS)
+    ELD = 39,           ///< AAC Enhanced Low Delay. NOTE: Pending Khronos standardization
+    XHE = 42,           ///< extended High Efficiency AAC. NOTE: Pending Khronos standardization
+};
+
+/**
  * @enum Audio AAC Stream Format
  *
  * @since 1.0

@@ -22,6 +22,8 @@ class Tag {
 public:
     /* -------------------- regular tag -------------------- */
     static constexpr const char REGULAR_TRACK_ID[] = "regular.trace.id";                           ///< track id
+    static constexpr const char REQUIRED_IN_BUFFER_CNT[] = "regular.required.in.buffer.cnt";       ///< required buffer count of plugin; read only tag
+    static constexpr const char REQUIRED_IN_BUFFER_SIZE[] = "regular.required.in.buffer.size";     ///< required buffer size of plugin; read only tag
     static constexpr const char REQUIRED_OUT_BUFFER_CNT[] = "regular.required.out.buffer.cnt";     ///< required buffer count of plugin; read only tag
     static constexpr const char REQUIRED_OUT_BUFFER_SIZE[] = "regular.required.out.buffer.size";   ///< required buffer size of plugin; read only tag
     static constexpr const char BUFFER_ALLOCATOR[] = "regular.buffer.allocator";                   ///< Allocator, allocator to alloc buffers
