@@ -42,7 +42,7 @@ enum struct EventType : uint32_t {
 struct Event {
     std::string srcFilter;
     EventType type;
-    Plugin::Any param;
+    Any param;
 };
 
 const char* GetEventName(EventType type);
