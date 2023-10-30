@@ -27,7 +27,7 @@
 #include <common/status.h>
 #include <common/log.h>
 #include <plugin/plugin_event.h>
-#include "plugin/codec_plugin.h"
+#include <plugins/codec/ffmpeg_adapter/audio_decoder/audio_ffmpeg_decoder_plugin.h>
 
 namespace OHOS {
 namespace Media {
@@ -59,7 +59,7 @@ public:
     virtual void OnOutputFormatChanged(const std::shared_ptr<Meta> &format) = 0;
 };
 
-class MediaCodec : public DataCallback, public IAVBufferAvailableListener {
+class MediaCodec : public DataCallback {
 public:
     Status Init(const std::string &mime, bool isEncoder);
 
