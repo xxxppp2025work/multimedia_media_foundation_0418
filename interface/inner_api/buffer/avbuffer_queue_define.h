@@ -16,21 +16,50 @@
 #ifndef HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_DEFINE_H
 #define HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_DEFINE_H
 
+#include "status.h"
 #include "avbuffer.h"
+#include "iremote_broker.h"
 
-namespace OHOS::Media {
+namespace OHOS {
+namespace Media {
+
+#define LOG_D(msg, ...)
+#define LOG_I(msg, ...)
+#define LOG_W(msg, ...)
+#define LOG_E(msg, ...)
+
 #define AVBUFFER_QUEUE_MAX_QUEUE_SIZE 32
-class AVBufferQueue;
 
-class IAVBufferFilledListener {
+class AVBufferQueueProducer;
+class AVBufferQueueConsumer;
+
+class IBrokerListener: public IRemoteBroker {
 public:
+    IBrokerListener() = default;
+    ~IBrokerListener() noexcept override = default;
     virtual void OnBufferFilled(std::shared_ptr<AVBuffer>&) = 0;
+
+    DECLARE_INTERFACE_DESCRIPTOR(u"Media.IAVBufferFilledListener")
 };
 
-class IAVBufferAvailableListener {
+class IProducerListener: public IRemoteBroker {
 public:
-    virtual void OnBufferAvailable(std::shared_ptr<AVBufferQueue>& outBuffer) = 0;
+    IProducerListener() = default;
+    ~IProducerListener() noexcept override = default;
+    virtual void OnBufferAvailable(sptr<AVBufferQueueProducer> outBuffer) = 0;
+
+    DECLARE_INTERFACE_DESCRIPTOR(u"Media.IProducerListener")
 };
-}
+
+// consumer不具备跨进程能力
+class IConsumerListener: public RefBase {
+public:
+    IConsumerListener() = default;
+    ~IConsumerListener() noexcept override = default;
+    virtual void OnBufferAvailable(sptr<AVBufferQueueConsumer> outBuffer) = 0;
+};
+
+} // namespace Media
+} // namespace OHOS
 
 #endif // HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_DEFINE_H

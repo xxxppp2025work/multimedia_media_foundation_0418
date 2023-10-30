@@ -28,104 +28,116 @@
 #include "avbuffer_queue_producer.h"
 #include "avbuffer_queue_consumer.h"
 
-namespace OHOS::Media {
-    using AVBufferState = enum AVBufferState {
-        AVBUFFER_STATE_RELEASED,
-        AVBUFFER_STATE_REQUESTED,
-        AVBUFFER_STATE_PUSHED,
-        AVBUFFER_STATE_RETURNED,
-        AVBUFFER_STATE_ACQUIRED,
-        AVBUFFER_STATE_ATTACHED,
-    };
+namespace OHOS {
+namespace Media {
 
-    using AVBufferElement = struct AVBufferElement {
-        AVBufferConfig config;
-        AVBufferState state;
-        bool isDeleting;
-        std::shared_ptr<AVBuffer> buffer;
-    };
+using AVBufferState = enum AVBufferState {
+    AVBUFFER_STATE_RELEASED,
+    AVBUFFER_STATE_REQUESTED,
+    AVBUFFER_STATE_PUSHED,
+    AVBUFFER_STATE_RETURNED,
+    AVBUFFER_STATE_ACQUIRED,
+    AVBUFFER_STATE_ATTACHED,
+};
 
-    class AVBufferQueueProducerImpl;
-    class AVBufferQueueConsumerImpl;
+using AVBufferElement = struct AVBufferElement {
+    AVBufferConfig config;
+    AVBufferState state;
+    bool isDeleting;
+    std::shared_ptr<AVBuffer> buffer;
+};
+
+class AVBufferQueueProducerImpl;
+class AVBufferQueueConsumerImpl;
 
     // 当前调试版本，错误码统一用int32_t表示，0表示返回正确，非0表示返回错误。
-class AVBufferQueueImpl: public AVBufferQueue,
-    public std::enable_shared_from_this<AVBufferQueueImpl> {
-    public:
-        AVBufferQueueImpl(int32_t size, MemoryType type, const std::string &name);
-        ~AVBufferQueueImpl() override = default;
-        AVBufferQueueImpl(const AVBufferQueueImpl&) = delete;
-        AVBufferQueueImpl operator=(const AVBufferQueueImpl&) = delete;
+class AVBufferQueueImpl: public AVBufferQueue, public std::enable_shared_from_this<AVBufferQueueImpl> {
+public:
+    AVBufferQueueImpl(int32_t size, MemoryType type, sptr<Surface>& surface, const std::string &name);
+    ~AVBufferQueueImpl() override = default;
+    AVBufferQueueImpl(const AVBufferQueueImpl&) = delete;
+    AVBufferQueueImpl operator=(const AVBufferQueueImpl&) = delete;
 
-        std::shared_ptr<AVBufferQueueProducer> GetProducer() override;
-        std::shared_ptr<AVBufferQueueConsumer> GetConsumer() override;
+    sptr<AVBufferQueueProducer> GetProducer() override;
+    sptr<AVBufferQueueConsumer> GetConsumer() override;
 
-        uint32_t GetQueueSize() const override;
-        int32_t SetQueueSize(uint32_t size) override;
+    uint32_t GetQueueSize() const override;
+    Status SetQueueSize(uint32_t size) override;
 
-        virtual int32_t RequestBuffer(std::shared_ptr<AVBuffer>& buffer,
-                              const AVBufferConfig& config, int32_t timeoutMs);
-        virtual int32_t PushBuffer(const std::shared_ptr<AVBuffer>& buffer, bool cancel);
-        virtual int32_t ReturnBuffer(const std::shared_ptr<AVBuffer>& buffer, bool cancel);
+    virtual Status RequestBuffer(std::shared_ptr<AVBuffer>& buffer,
+                          const AVBufferConfig& config, int32_t timeoutMs);
+    virtual Status PushBuffer(uint64_t uniqueId, bool cancel);
+    virtual Status PushBuffer(const std::shared_ptr<AVBuffer>& buffer, bool cancel);
+    virtual Status ReturnBuffer(uint64_t uniqueId, bool cancel);
+    virtual Status ReturnBuffer(const std::shared_ptr<AVBuffer>& buffer, bool cancel);
 
-        virtual int32_t AttachBuffer(std::shared_ptr<AVBuffer>& buffer);
-        virtual int32_t DetachBuffer(const std::shared_ptr<AVBuffer>& buffer);
+    virtual Status AttachBuffer(std::shared_ptr<AVBuffer>& buffer, bool isFilled);
+    virtual Status DetachBuffer(uint64_t uniqueId);
+    virtual Status DetachBuffer(const std::shared_ptr<AVBuffer>& buffer);
 
-        virtual int32_t AcquireBuffer(std::shared_ptr<AVBuffer>& buffer);
-        virtual int32_t ReleaseBuffer(const std::shared_ptr<AVBuffer>& buffer);
+    virtual Status AcquireBuffer(std::shared_ptr<AVBuffer>& buffer);
+    virtual Status ReleaseBuffer(const std::shared_ptr<AVBuffer>& buffer);
 
-        virtual int32_t SetBufferFilledListener(std::shared_ptr<IAVBufferFilledListener>& listener);
-        virtual int32_t SetProducerListener(std::shared_ptr<IAVBufferAvailableListener>& listener);
-        virtual int32_t SetConsumerListener(std::shared_ptr<IAVBufferAvailableListener>& listener);
+    virtual Status SetBufferFilledListener(sptr<IBrokerListener>& listener);
+    virtual Status SetProducerListener(sptr<IProducerListener>& listener);
+    virtual Status SetConsumerListener(sptr<IConsumerListener>& listener);
 
-        // protected中的成员变量本来是留给子类AVBufferQueueSurfaceWrapper使用的
-    protected:
-        std::string name_;
-        std::weak_ptr<AVBufferQueueProducerImpl> producer_;
-        std::weak_ptr<AVBufferQueueConsumerImpl> consumer_;
-        std::mutex producerCreatorMutex_;
-        std::mutex consumerCreatorMutex_;
+protected:
+    std::string name_;
+    sptr<Surface> surface_;
+    wptr<AVBufferQueueProducerImpl> producer_;
+    wptr<AVBufferQueueConsumerImpl> consumer_;
+    std::mutex producerCreatorMutex_;
+    std::mutex consumerCreatorMutex_;
 
-        std::map<uint64_t, AVBufferElement> cachedBufferMap_;
+    std::map<uint64_t, AVBufferElement> cachedBufferMap_;
 
-        std::mutex queueMutex_;
+    std::mutex queueMutex_;
 
-        explicit AVBufferQueueImpl(const std::string& name):
-                name_(name), size_(0), memoryType_(MemoryType::UNKNOWN_MEMORY) { }
+private:
+    uint32_t size_;
+    MemoryType memoryType_;
 
-    private:
-        uint32_t size_;
-        MemoryType memoryType_;
+    std::list<uint64_t> freeBufferList_;  // 记录已分配的且处于空闲状态的buffer uniqueId，按bufferSize升序排列
+    std::list<uint64_t> dirtyBufferList_;
 
-        std::list<uint64_t> freeBufferList_;  // 记录已分配的且处于空闲状态的buffer uniqueId，按bufferSize升序排列
-        std::list<uint64_t> dirtyBufferList_;
-        std::list<uint64_t> deletingBufferList_;
+    sptr<IBrokerListener> brokerListener_;
+    sptr<IProducerListener> producerListener_;
+    sptr<IConsumerListener> consumerListener_;
 
-        std::shared_ptr<IAVBufferFilledListener> bufferFilledListener_;
-        std::shared_ptr<IAVBufferAvailableListener> producerListener_;
-        std::shared_ptr<IAVBufferAvailableListener> consumerListener_;
+    std::mutex producerListenerMutex_;
+    std::mutex consumerListenerMutex_;
+    std::mutex bufferFilledListenerMutex_;
 
-        std::mutex producerListenerMutex_;
-        std::mutex consumerListenerMutex_;
-        std::mutex bufferFilledListenerMutex_;
+    std::condition_variable requestCondition;
 
-        std::condition_variable requestCondition;
+    Status CheckConfig(const AVBufferConfig& config);
 
-        int32_t CheckConfig(const AVBufferConfig& config);
+    bool wait_for(std::unique_lock<std::mutex>& lock, int32_t timeoutMs);
 
-        bool wait_for(std::unique_lock<std::mutex>& lock, int32_t timeoutMs);
+    uint32_t GetCachedBufferCount() const;
+    Status RequestReuseBuffer(std::shared_ptr<AVBuffer>& buffer, const AVBufferConfig& config);
+    void InsertFreeBufferInOrder(uint64_t uniqueId);
+    Status CancelBuffer(uint64_t uniqueId);
+    Status ReturnBufferWithoutNotify(uint64_t uniqueId, bool cancel);
+    Status DetachBuffer(uint64_t uniqueId, bool force);
+    Status ReleaseBuffer(uint64_t uniqueId);
+    Status PopFromFreeBufferList(std::shared_ptr<AVBuffer>& buffer, const AVBufferConfig& config);
+    Status PopFromDirtyBufferList(std::shared_ptr<AVBuffer>& buffer);
+    Status AllocBuffer(std::shared_ptr<AVBuffer>& buffer, const AVBufferConfig& config);
 
-        uint32_t GetCachedBufferCount() const;
-        int32_t RequestReuseBuffer(std::shared_ptr<AVBuffer>& buffer, const AVBufferConfig& config);
-        int32_t CancelBuffer(uint64_t uniqueId);
-        int32_t PopFromFreeBufferList(std::shared_ptr<AVBuffer>& buffer, const AVBufferConfig& config);
-        int32_t PopFromDirtyBufferList(std::shared_ptr<AVBuffer>& buffer);
-        int32_t AllocBuffer(std::shared_ptr<AVBuffer>& buffer, const AVBufferConfig& config);
+    void DeleteBuffers(uint32_t count);
+    void DeleteCachedBufferById(uint64_t uniqueId_);
+};
 
+class AVBufferQueueSurfaceWrapper: public AVBufferQueueImpl {
+public:
+    AVBufferQueueSurfaceWrapper(sptr<Surface>& surface, const std::string& name);
 
-        void DeleteBuffers(uint32_t count);
-        void DeleteCachedBufferById(uint64_t uniqueId_);
-    };
-}
+    sptr<Surface> GetSurface();
+};
+
+} // namespace Media
+} // namespace OHOS
 
 #endif // HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_IMPL_H
