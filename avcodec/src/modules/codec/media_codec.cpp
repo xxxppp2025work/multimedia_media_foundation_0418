@@ -28,7 +28,7 @@ namespace Media {
             mediaCodec_ = mediaCodec;
         }
 
-        void OnBufferAvailable(std::shared_ptr<AVBufferQueue>& avBuffer) {
+        void OnBufferAvailable(std::shared_ptr<AVBufferQueue>& avBuffer) override {
             mediaCodec_->ProcessInputBuffer();
         }
 
@@ -41,7 +41,7 @@ namespace Media {
             return Status::ERROR_INVALID_STATE;
         }
         isEncoder_ = isEncoder;
-        codecPlugin_ = std::make_shared<CodecPlugin>();
+        codecPlugin_ = std::make_shared<Plugin::Ffmpeg::AudioFfmpegDecoderPlugin>("audioFFmpegDecoderPlugin");
         state_ = CodecState::INITIALIZED;
         return Status::OK;
     }
@@ -50,7 +50,7 @@ namespace Media {
         if (state_ != CodecState::UNINITIALIZED) {
             return Status::ERROR_INVALID_STATE;
         }
-        codecPlugin_ = std::make_shared<CodecPlugin>();
+        codecPlugin_ = std::make_shared<Plugin::Ffmpeg::AudioFfmpegDecoderPlugin>("audioFFmpegDecoderPlugin");
         state_ = CodecState::INITIALIZED;
         return Status::OK;
     }
@@ -101,7 +101,7 @@ namespace Media {
         if (isBufferMode_ && isSurfaceMode_) {
             return Status::ERROR_UNKNOWN;
         }
-        Status ret = Status::OK;
+        Status ret;
         ret = PrepareInputBufferQueue();
         if (ret != Status::OK) {
             return ret;
@@ -127,7 +127,7 @@ namespace Media {
 
     sptr<Surface> MediaCodec::GetInputSurface() {
         if (state_ != CodecState::CONFIGURED) {
-            return NULL;
+            return nullptr;
         }
         if (isBufferMode_) {
             return nullptr;
@@ -140,7 +140,7 @@ namespace Media {
         if (state_ != CodecState::CONFIGURED && state_ != CodecState::FLUSHED) {
             return Status::ERROR_INVALID_STATE;
         }
-        Status ret = Status::OK;
+        Status ret;
         state_ = CodecState::STARTING;
         ret = codecPlugin_->Start();
         if (ret != Status::OK) {
@@ -155,7 +155,7 @@ namespace Media {
             || state_ == CodecState::CONFIGURED || state_ == CodecState::STOPPING) {
             return Status::OK;
         }
-        Status ret = Status::OK;
+        Status ret;
         state_ = CodecState::STOPPING;
         ret = codecPlugin_->Stop();
         if (ret != Status::OK) {
@@ -172,7 +172,7 @@ namespace Media {
         if (state_ != CodecState::STARTING) {
             return Status::ERROR_INVALID_STATE;
         }
-        Status ret = Status::OK;
+        Status ret;
         state_ = CodecState::FLUSHING;
         ret = codecPlugin_->Flush();
         if (ret != Status::OK) {
@@ -183,7 +183,7 @@ namespace Media {
     }
 
     Status MediaCodec::Reset() {
-        Status ret = Status::OK;
+        Status ret;
         if (state_ == CodecState::RELEASING || state_ == CodecState::UNINITIALIZED) {
             return Status::OK;
         }
@@ -200,7 +200,7 @@ namespace Media {
     }
 
     Status MediaCodec::Release() {
-        Status ret = Status::OK;
+        Status ret;
         if (state_ == CodecState::RELEASING || state_ == CodecState::UNINITIALIZED) {
             return Status::OK;
         }
@@ -233,13 +233,13 @@ namespace Media {
     }
 
     Status MediaCodec::PrepareInputBufferQueue() {
-        Status ret = Status::OK;
+        Status ret;
         std::vector<std::shared_ptr<AVBuffer>> inputBuffers;
         ret = codecPlugin_->GetInputBuffers(inputBuffers);
         if (ret != Status::OK) {
             return ret;
         }
-        if (inputBuffers.size() == 0) {
+        if (inputBuffers.empty()) {
             int inputBufferNum = DEFAULT_BUFFER_NUM;
             inputBufferQueue_ = AVBufferQueue::Create(inputBufferNum, MemoryType::SHARED_MEMORY,
                                                       INPUT_BUFFER_QUEUE_NAME);
@@ -273,13 +273,13 @@ namespace Media {
     }
 
     Status MediaCodec::PrepareOutputBufferQueue() {
-        Status ret = Status::OK;
+        Status ret;
         std::vector<std::shared_ptr<AVBuffer>> outputBuffers;
         ret = codecPlugin_->GetOutputBuffers(outputBuffers);
         if (ret != Status::OK) {
             return ret;
         }
-        if (outputBuffers.size() == 0) {
+        if (outputBuffers.empty()) {
             int outputBufferNum = DEFAULT_BUFFER_NUM;
             std::shared_ptr<Meta> outputBufferConfig = std::make_shared<Meta>();
             ret = codecPlugin_->GetParameter(outputBufferConfig);

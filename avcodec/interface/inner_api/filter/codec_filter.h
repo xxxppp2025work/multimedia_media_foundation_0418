@@ -27,52 +27,52 @@ namespace Media {
 namespace Pipeline {
 class CodecFilter : public Filter, public std::enable_shared_from_this<CodecFilter> {
 public:
-    void Init(const std::shared_ptr<EventReceiver> &receiver, const std::shared_ptr<FilterCallback> &callback);
+    void Init(const std::shared_ptr<EventReceiver> &receiver, const std::shared_ptr<FilterCallback> &callback) override;
 
     sptr<Surface> GetInputSurface();
 
-    Status Prepare();
+    Status Prepare() override;
 
-    Status Start();
+    Status Start() override;
 
-    Status Pause();
+    Status Pause() override;
 
-    Status Resume();
+    Status Resume() override;
 
-    Status Stop();
+    Status Stop() override;
 
-    Status Flush();
+    Status Flush() override;
 
-    Status Release();
+    Status Release() override;
 
-    void SetParameter(const std::shared_ptr<Meta> &parameter);
+    void SetParameter(const std::shared_ptr<Meta> &parameter) override;
 
-    void GetParameter(std::shared_ptr<Meta> &parameter);
+    void GetParameter(std::shared_ptr<Meta> &parameter) override;
 
-    Status LinkNext(std::shared_ptr<Filter> &nextFilter, StreamType outType);
+    Status LinkNext(const std::shared_ptr<Filter> &nextFilter, StreamType outType) override;
 
-    Status UpdateNext(std::shared_ptr<Filter> &nextFilter, StreamType outType);
+    Status UpdateNext(const std::shared_ptr<Filter> &nextFilter, StreamType outType) override;
 
-    Status UnLinkNext(std::shared_ptr<Filter> &nextFilter, StreamType outType);
+    Status UnLinkNext(const std::shared_ptr<Filter> &nextFilter, StreamType outType) override;
 
     FilterType GetFilterType();
 
-    void OnLinkedResult(std::shared_ptr<AVBufferQueueProducer> &outputBufferQueue, std::shared_ptr<Meta> &meta);
+    void OnLinkedResult(const std::shared_ptr<AVBufferQueueProducer> &outputBufferQueue, const std::shared_ptr<Meta> &meta) override;
 
-    void OnUpdatedResult(std::shared_ptr<Meta> &meta);
+    void OnUpdatedResult(const std::shared_ptr<Meta> &meta) override;
 
-    void OnUnlinkedResult(std::shared_ptr<Meta> &meta);
+    void OnUnlinkedResult(const std::shared_ptr<Meta> &meta) override;
 
     void OnBufferFilled(std::shared_ptr<AVBuffer> &inputBuffer);
 
 protected:
-    Status OnLinked(StreamType inType, std::shared_ptr<Meta> &meta, std::shared_ptr<FilterLinkCallback> &callback);
+    Status OnLinked(StreamType inType, const std::shared_ptr<Meta> &meta, const std::shared_ptr<FilterLinkCallback> &callback) override;
 
-    Status OnUpdated(StreamType inType, std::shared_ptr<Meta> &meta, std::shared_ptr<FilterLinkCallback> &callback);
+    Status OnUpdated(StreamType inType, const std::shared_ptr<Meta> &meta, const std::shared_ptr<FilterLinkCallback> &callback) override;
 
-    Status OnUnlinked(StreamType inType, std::shared_ptr<FilterLinkCallback> &callback);
+    Status OnUnLinked(StreamType inType, const std::shared_ptr<FilterLinkCallback>& callback) override;
 
-    void SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer> &outputBufferQueue);
+    void SetOutputBufferQueue(const std::shared_ptr<AVBufferQueueProducer> &outputBufferQueue) override;
 
 private:
     std::shared_ptr<AVBufferQueueProducer> GetInputBufferQueue();
@@ -86,7 +86,6 @@ private:
     std::shared_ptr<FilterLinkCallback> onLinkedResultCallback_;
 
     std::shared_ptr<MediaCodec> mediaCodec_;
-    std::shared_ptr<Meta> codecParameter_;
     std::shared_ptr<AVBufferQueueProducer> inputBufferQueueProducer_;
 
     bool refreshTotalPauseTime_{false};
