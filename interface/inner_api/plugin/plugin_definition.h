@@ -172,7 +172,7 @@ struct PluginDefBase {
 
     virtual PluginCreatorFunc<PluginBase> GetCreator() = 0;
 
-    virtual PluginSnifferFunc GetSniffer() {};
+    virtual PluginSnifferFunc GetSniffer() = 0;
 };
 
 /**

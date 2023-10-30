@@ -81,9 +81,9 @@ public:
 
 class FilterLinkCallback {
 public:
-    virtual void OnLinkedResult(const std::shared_ptr<AVBufferQueueProducer>& queue, const std::shared_ptr<Meta>& meta) = 0;
-    virtual void OnUnlinkedResult(const std::shared_ptr<Meta>& meta) = 0;
-    virtual void OnUpdatedResult(const std::shared_ptr<Meta>& meta) = 0;
+    virtual void OnLinkedResult(const std::shared_ptr<AVBufferQueueProducer>& queue, std::shared_ptr<Meta>& meta) = 0;
+    virtual void OnUnlinkedResult(std::shared_ptr<Meta>& meta) = 0;
+    virtual void OnUpdatedResult(std::shared_ptr<Meta>& meta) = 0;
 };
 
 class Filter : public FilterLinkCallback {
@@ -118,15 +118,16 @@ public:
 
     FilterType GetFilterType();
 
+// meta include stream id, used in multiple audio track muxer.
+virtual Status OnLinked(StreamType inType, std::shared_ptr<Meta>& meta, std::shared_ptr<FilterLinkCallback>& callback);
+
 protected:
-    // meta include stream id, used in multiple audio track muxer.
-    virtual Status OnLinked(StreamType inType, const std::shared_ptr<Meta>& meta, const std::shared_ptr<FilterLinkCallback>& callback);
 
-    virtual Status OnUpdated(StreamType inType, const std::shared_ptr<Meta>& meta, const std::shared_ptr<FilterLinkCallback>& callback);
+    virtual Status OnUpdated(StreamType inType, std::shared_ptr<Meta>& meta, std::shared_ptr<FilterLinkCallback>& callback);
 
-    virtual Status OnUnLinked(StreamType inType, const std::shared_ptr<FilterLinkCallback>& callback);
+    virtual Status OnUnLinked(StreamType inType, std::shared_ptr<FilterLinkCallback>& callback);
 
-    virtual void SetOutputBufferQueue(const std::shared_ptr<AVBufferQueueProducer>& bufferQue);
+    virtual void SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer>& bufferQue);
 
 protected:
     std::shared_ptr<AVBufferQueueProducer> bufferQue_;
