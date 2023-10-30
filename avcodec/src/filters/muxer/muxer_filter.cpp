@@ -56,21 +56,21 @@ namespace Pipeline {
     }
 
     void MuxerFilter::SetParameter(const std::shared_ptr<Meta> &parameter) {
-        return mediaMuxer_->SetParameter(parameter);
+        mediaMuxer_->SetParameter(parameter);
     }
 
     void MuxerFilter::GetParameter(std::shared_ptr<Meta> &parameter) {
     }
 
-    Status MuxerFilter::LinkNext(std::shared_ptr<Filter> &nextFilter, StreamType outType) {
+    Status MuxerFilter::LinkNext(const std::shared_ptr<Filter> &nextFilter, StreamType outType) {
         return Status::OK;
     }
 
-    Status MuxerFilter::UpdateNext(std::shared_ptr<Filter> &nextFilter, StreamType outType) {
+    Status MuxerFilter::UpdateNext(const std::shared_ptr<Filter> &nextFilter, StreamType outType) {
         return Status::OK;
     }
 
-    Status MuxerFilter::UnLinkNext(std::shared_ptr<Filter> &nextFilter, StreamType outType) {
+    Status MuxerFilter::UnLinkNext(const std::shared_ptr<Filter> &nextFilter, StreamType outType) {
         return Status::OK;
     }
 
@@ -78,24 +78,25 @@ namespace Pipeline {
         return FilterType::FILTERTYPE_MUXER;
     }
 
-    Status MuxerFilter::OnLinked(StreamType inType, std::shared_ptr<Meta> &meta, std::shared_ptr<FilterLinkCallback> &callback) {
-        int trackIndex = 0;
-        mediaMuxer_->AddTrack(&trackIndex, meta);
+    Status MuxerFilter::OnLinked(StreamType inType, const std::shared_ptr<Meta> &meta, const std::shared_ptr<FilterLinkCallback> &callback) {
+        int32_t trackIndex = 0;
+        mediaMuxer_->AddTrack(trackIndex, meta);
         std::shared_ptr<AVBufferQueueProducer> inputBufferQueue = mediaMuxer_->GetInputBufferQueue(trackIndex);
         callback->OnLinkedResult(inputBufferQueue, meta);
         return Status::OK;
     }
 
-    Status MuxerFilter::OnUpdated(StreamType inType, std::shared_ptr<Meta> &meta,
-                                  std::shared_ptr<FilterLinkCallback> &callback) {
+    Status MuxerFilter::OnUpdated(StreamType inType, const std::shared_ptr<Meta> &meta,
+                                  const std::shared_ptr<FilterLinkCallback> &callback) {
         return Status::OK;
     }
 
-    Status MuxerFilter::OnUnlinked(StreamType inType, std::shared_ptr<FilterLinkCallback> &callback) {
+
+    Status MuxerFilter::OnUnLinked(StreamType inType, const std::shared_ptr<FilterLinkCallback> &callback) {
         return Status::OK;
     }
 
-    void MuxerFilter::SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer> &outputBufferQueue) {
+    void MuxerFilter::SetOutputBufferQueue(const std::shared_ptr<AVBufferQueueProducer> &outputBufferQueue) {
     }
 } //namespace Pipeline
 } //namespace MEDIA
