@@ -18,21 +18,27 @@
 
 #include "avbuffer_queue_define.h"
 
-namespace OHOS::Media {
-class AVBufferQueueConsumer {
+namespace OHOS {
+namespace Media {
+
+class AVBufferQueueConsumer: public RefBase {
 public:
-    AVBufferQueueConsumer() = default;
-    virtual ~AVBufferQueueConsumer() = default;
+    ~AVBufferQueueConsumer() override = default;
     AVBufferQueueConsumer(const AVBufferQueueConsumer&) = delete;
 
-    virtual int32_t AcquireBuffer(std::shared_ptr<AVBuffer>& outBuffer) = 0;
-    virtual int32_t ReleaseBuffer(const std::shared_ptr<AVBuffer>& inBuffer) = 0;
+    virtual Status AcquireBuffer(std::shared_ptr<AVBuffer>& outBuffer) = 0;
+    virtual Status ReleaseBuffer(const std::shared_ptr<AVBuffer>& inBuffer) = 0;
 
-    virtual int32_t AttachBuffer(std::shared_ptr<AVBuffer>& inBuffer) = 0;
-    virtual int32_t DetachBuffer(const std::shared_ptr<AVBuffer>& outBuffer) = 0;
+    virtual Status AttachBuffer(std::shared_ptr<AVBuffer>& inBuffer, bool isFilled=false) = 0;
+    virtual Status DetachBuffer(const std::shared_ptr<AVBuffer>& outBuffer) = 0;
 
-    virtual int32_t SetBufferAvailableListener(std::shared_ptr<IAVBufferAvailableListener>& listener) = 0;
+    virtual Status SetBufferAvailableListener(sptr<IConsumerListener>& listener) = 0;
+
+protected:
+    AVBufferQueueConsumer() = default;
 };
-}
+
+} // namespace Media
+} // namespace OHOS
 
 #endif // HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_CONSUMER_H

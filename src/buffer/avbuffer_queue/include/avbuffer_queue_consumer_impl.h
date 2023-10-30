@@ -19,26 +19,29 @@
 #include "avbuffer_queue_impl.h"
 #include "avbuffer_queue_consumer.h"
 
-namespace OHOS::Media {
+namespace OHOS {
+namespace Media {
 
-    class AVBufferQueueConsumerImpl: public AVBufferQueueConsumer {
-    public:
-        explicit AVBufferQueueConsumerImpl(std::shared_ptr<AVBufferQueueImpl>& bufferQueue);
-        ~AVBufferQueueConsumerImpl() override = default;
-        AVBufferQueueConsumerImpl(const AVBufferQueueConsumerImpl&) = delete;
-        AVBufferQueueConsumerImpl operator=(const AVBufferQueueConsumerImpl&) = delete;
+class AVBufferQueueConsumerImpl: public AVBufferQueueConsumer {
+public:
+    explicit AVBufferQueueConsumerImpl(std::shared_ptr<AVBufferQueueImpl>& bufferQueue);
+     ~AVBufferQueueConsumerImpl() override = default;
+    AVBufferQueueConsumerImpl(const AVBufferQueueConsumerImpl&) = delete;
+    AVBufferQueueConsumerImpl operator=(const AVBufferQueueConsumerImpl&) = delete;
 
-        int32_t AcquireBuffer(std::shared_ptr<AVBuffer>& buffer) override;
-        int32_t ReleaseBuffer(const std::shared_ptr<AVBuffer>& buffer) override;
+    Status AcquireBuffer(std::shared_ptr<AVBuffer>& buffer) override;
+    Status ReleaseBuffer(const std::shared_ptr<AVBuffer>& buffer) override;
 
-        int32_t AttachBuffer(std::shared_ptr<AVBuffer>& buffer) override;
-        int32_t DetachBuffer(const std::shared_ptr<AVBuffer>& buffer) override;
+    Status AttachBuffer(std::shared_ptr<AVBuffer>& buffer, bool isFilled) override;
+    Status DetachBuffer(const std::shared_ptr<AVBuffer>& buffer) override;
 
-        int32_t SetBufferAvailableListener(std::shared_ptr<IAVBufferAvailableListener>& listener) override;
+    Status SetBufferAvailableListener(sptr<IConsumerListener>& listener) override;
 
-    private:
-        std::shared_ptr<AVBufferQueueImpl> bufferQueue_;
-    };
+private:
+    std::shared_ptr<AVBufferQueueImpl> bufferQueue_;
+};
+
+}
 }
 
 #endif // HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_CONSUMER_IMPL_H

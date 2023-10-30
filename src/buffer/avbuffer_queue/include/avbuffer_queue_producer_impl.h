@@ -19,28 +19,65 @@
 #include "avbuffer_queue_impl.h"
 #include "avbuffer_queue_producer.h"
 
-namespace OHOS::Media {
-    class AVBufferQueueProducerImpl: public AVBufferQueueProducer {
-    public:
-        explicit AVBufferQueueProducerImpl(std::shared_ptr<AVBufferQueueImpl>& bufferQueue);
-        ~AVBufferQueueProducerImpl() override = default;
-        AVBufferQueueProducerImpl(const AVBufferQueueProducerImpl&) = delete;
-        AVBufferQueueProducerImpl operator= (const AVBufferQueueProducerImpl&) = delete;
+#include <functional>
 
-        int32_t RequestBuffer(std::shared_ptr<AVBuffer>& buffer,
-                              const AVBufferConfig& config, int32_t timeoutMs) override;
-        int32_t PushBuffer(const std::shared_ptr<AVBuffer>& buffer, bool cancel) override;
-        int32_t ReturnBuffer(const std::shared_ptr<AVBuffer>& buffer, bool cancel) override;
+namespace OHOS {
+namespace Media {
 
-        int32_t AttachBuffer(std::shared_ptr<AVBuffer>& buffer) override;
-        int32_t DetachBuffer(const std::shared_ptr<AVBuffer>& buffer) override;
+class AVBufferQueueProducerStub: public AVBufferQueueProducer {
+public:
+    AVBufferQueueProducerStub();
+    ~AVBufferQueueProducerStub() override = default;
 
-        int32_t SetBufferFilledListener(std::shared_ptr<IAVBufferFilledListener>& listener) override;
-        int32_t SetBufferAvailableListener(std::shared_ptr<IAVBufferAvailableListener>& listener) override;
+    int OnRemoteRequest(uint32_t code, MessageParcel &arguments, MessageParcel &reply, MessageOption &option) override;
 
-    private:
-        std::shared_ptr<AVBufferQueueImpl> bufferQueue_;
-    };
-}
+    virtual Status PushBuffer(uint64_t uniqueId, bool cancel) = 0;
+    virtual Status ReturnBuffer(uint64_t uniqueId, bool cancel) = 0;
+    virtual Status DetachBuffer(uint64_t uniqueId) = 0;
+
+private:
+    using StubFunc = int32_t (AVBufferQueueProducerStub::*)(MessageParcel&, MessageParcel&, MessageOption&);
+
+    std::map<uint32_t, StubFunc>  stubFuncMap_;
+
+    int32_t OnRequestBuffer(MessageParcel& arguments, MessageParcel& reply, MessageOption& option);
+    int32_t OnPushBuffer(MessageParcel& arguments, MessageParcel& reply, MessageOption& option);
+    int32_t OnReturnBuffer(MessageParcel& arguments, MessageParcel& reply, MessageOption& option);
+
+    int32_t OnAttachBuffer(MessageParcel& arguments, MessageParcel& reply, MessageOption& option);
+    int32_t OnDetachBuffer(MessageParcel& arguments, MessageParcel& reply, MessageOption& option);
+
+    int32_t OnSetBufferFilledListener(MessageParcel& arguments, MessageParcel& reply, MessageOption& option);
+    int32_t OnSetBufferAvailableListener(MessageParcel& arguments, MessageParcel& reply, MessageOption& option);
+};
+
+class AVBufferQueueProducerImpl: public AVBufferQueueProducerStub {
+public:
+    explicit AVBufferQueueProducerImpl(std::shared_ptr<AVBufferQueueImpl>& bufferQueue);
+    ~AVBufferQueueProducerImpl() override = default;
+    AVBufferQueueProducerImpl(const AVBufferQueueProducerImpl&) = delete;
+    AVBufferQueueProducerImpl operator= (const AVBufferQueueProducerImpl&) = delete;
+
+    Status RequestBuffer(std::shared_ptr<AVBuffer>& buffer,
+                          const AVBufferConfig& config, int32_t timeoutMs) override;
+    Status PushBuffer(const std::shared_ptr<AVBuffer>& buffer, bool cancel) override;
+    Status ReturnBuffer(const std::shared_ptr<AVBuffer>& buffer, bool cancel) override;
+
+    Status AttachBuffer(std::shared_ptr<AVBuffer>& buffer, bool isFilled) override;
+    Status DetachBuffer(const std::shared_ptr<AVBuffer>& buffer) override;
+
+    Status SetBufferFilledListener(sptr<IBrokerListener>& listener) override;
+    Status SetBufferAvailableListener(sptr<IProducerListener>& listener) override;
+
+private:
+    std::shared_ptr<AVBufferQueueImpl> bufferQueue_;
+
+    Status PushBuffer(uint64_t uniqueId, bool cancel) override;
+    Status ReturnBuffer(uint64_t uniqueId, bool cancel) override;
+    Status DetachBuffer(uint64_t uniqueId) override;
+};
+
+} // namespace Media
+} // namespace OHOS
 
 #endif //HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_PRODUCER_IMPL_H
