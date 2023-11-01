@@ -13,7 +13,9 @@
  * limitations under the License.
  */
 
-#include "inner_api/module/media_codec.h"
+#include <shared_mutex>
+#include <inner_api/module/media_codec.h>
+#include <osal/task/autolock.h>
 
 #define INPUT_BUFFER_QUEUE_NAME "MediaCodecInputBufferQueue"
 #define DEFAULT_BUFFER_NUM 8
@@ -22,13 +24,13 @@
 namespace OHOS {
 namespace Media {
 
-    class AVBufferAvailableListener : public IAVBufferAvailableListener {
+    class InputBufferAvailableListener : public IConsumerListener {
     public:
-        AVBufferAvailableListener(MediaCodec *mediaCodec) {
+        InputBufferAvailableListener(MediaCodec *mediaCodec) {
             mediaCodec_ = mediaCodec;
         }
 
-        void OnBufferAvailable(std::shared_ptr<AVBufferQueue>& avBuffer) override {
+        void OnBufferAvailable(sptr<AVBufferQueueConsumer> outBuffer) override {
             mediaCodec_->ProcessInputBuffer();
         }
 
@@ -36,10 +38,10 @@ namespace Media {
         MediaCodec *mediaCodec_;
 
     };
+
     Status MediaCodec::Init(const std::string &mime, bool isEncoder) {
-        if (state_ != CodecState::UNINITIALIZED) {
-            return Status::ERROR_INVALID_STATE;
-        }
+        AutoLock lock(stateMutex_);
+        FALSE_RETURN_V(state_ == CodecState::UNINITIALIZED, Status::ERROR_INVALID_STATE);
         isEncoder_ = isEncoder;
         codecPlugin_ = std::make_shared<Plugin::Ffmpeg::AudioFfmpegDecoderPlugin>("audioFFmpegDecoderPlugin");
         state_ = CodecState::INITIALIZED;
@@ -47,9 +49,8 @@ namespace Media {
     }
 
     Status MediaCodec::Init(const std::string &name) {
-        if (state_ != CodecState::UNINITIALIZED) {
-            return Status::ERROR_INVALID_STATE;
-        }
+        AutoLock lock(stateMutex_);
+        FALSE_RETURN_V(state_ == CodecState::UNINITIALIZED, Status::ERROR_INVALID_STATE);
         codecPlugin_ = std::make_shared<Plugin::Ffmpeg::AudioFfmpegDecoderPlugin>("audioFFmpegDecoderPlugin");
         state_ = CodecState::INITIALIZED;
         return Status::OK;
@@ -57,47 +58,40 @@ namespace Media {
 
 
     Status MediaCodec::Configure(const std::shared_ptr<Meta> &meta) {
-        if (state_ != CodecState::INITIALIZED && state_ != CodecState::CONFIGURING) {
-            return Status::ERROR_INVALID_STATE;
-        }
+        AutoLock lock(stateMutex_);
+        FALSE_RETURN_V(state_ == CodecState::INITIALIZED, Status::ERROR_INVALID_STATE);
         codecPlugin_->SetParameter(meta);
-        state_ = CodecState::CONFIGURING;
+        state_ = CodecState::CONFIGURED;
         return Status::OK;
     }
 
-    Status MediaCodec::SetOutputBufferQueue(const std::shared_ptr<AVBufferQueueProducer> &bufferQueueProducer) {
-        if (state_ != CodecState::INITIALIZED && state_ != CodecState::CONFIGURING) {
-            return Status::ERROR_INVALID_STATE;
-        }
+    Status MediaCodec::SetOutputBufferQueue(const sptr<AVBufferQueueProducer> &bufferQueueProducer) {
+        AutoLock lock(stateMutex_);
+        FALSE_RETURN_V(state_ == CodecState::INITIALIZED || state_ == CodecState::CONFIGURED, Status::ERROR_INVALID_STATE);
         outputBufferQueueProducer_ = bufferQueueProducer;
         isBufferMode_ = true;
-        state_ = CodecState::CONFIGURING;
         return Status::OK;
     }
 
     Status MediaCodec::SetCodecCallback(const std::shared_ptr<CodecCallback> &codecCallback) {
-        if (state_ != CodecState::INITIALIZED && state_ != CodecState::CONFIGURING) {
-            return Status::ERROR_INVALID_STATE;
-        }
+        AutoLock lock(stateMutex_);
+        FALSE_RETURN_V(state_ == CodecState::INITIALIZED || state_ == CodecState::CONFIGURED, Status::ERROR_INVALID_STATE);
         codecCallback_ = codecCallback;
         codecPlugin_->SetDataCallback(this);
-        state_ = CodecState::CONFIGURING;
         return Status::OK;
     }
 
     Status MediaCodec::SetOutputSurface(sptr<Surface> surface) {
-        if (state_ != CodecState::INITIALIZED && state_ != CodecState::CONFIGURING) {
-            return Status::ERROR_INVALID_STATE;
-        }
-        state_ = CodecState::CONFIGURING;
+        AutoLock lock(stateMutex_);
+        FALSE_RETURN_V(state_ == CodecState::INITIALIZED || state_ == CodecState::CONFIGURED, Status::ERROR_INVALID_STATE);
         isSurfaceMode_ = true;
         return Status::OK;
     }
 
     Status MediaCodec::Prepare() {
-        if (state_ != CodecState::CONFIGURING) {
-            return Status::ERROR_INVALID_STATE;
-        }
+        AutoLock lock(stateMutex_);
+        FALSE_RETURN_V(state_ != CodecState::PREPARED, Status::OK);
+        FALSE_RETURN_V(state_ == CodecState::CONFIGURED, Status::ERROR_INVALID_STATE);
         if (isBufferMode_ && isSurfaceMode_) {
             return Status::ERROR_UNKNOWN;
         }
@@ -110,14 +104,13 @@ namespace Media {
         if (ret != Status::OK) {
             return ret;
         }
-        state_ = CodecState::CONFIGURED;
+        state_ = CodecState::PREPARED;
         return ret;
     }
 
-    std::shared_ptr<AVBufferQueueProducer> MediaCodec::GetInputBufferQueue() {
-        if (state_ != CodecState::CONFIGURED) {
-            return nullptr;
-        }
+    sptr<AVBufferQueueProducer> MediaCodec::GetInputBufferQueue() {
+        AutoLock lock(stateMutex_);
+        FALSE_RETURN_V(state_ == CodecState::PREPARED, sptr<AVBufferQueueProducer>());
         if (isSurfaceMode_) {
             return nullptr;
         }
@@ -126,9 +119,8 @@ namespace Media {
     }
 
     sptr<Surface> MediaCodec::GetInputSurface() {
-        if (state_ != CodecState::CONFIGURED) {
-            return nullptr;
-        }
+        AutoLock lock(stateMutex_);
+        FALSE_RETURN_V(state_ == CodecState::PREPARED, nullptr);
         if (isBufferMode_) {
             return nullptr;
         }
@@ -137,43 +129,36 @@ namespace Media {
     }
 
     Status MediaCodec::Start() {
-        if (state_ != CodecState::CONFIGURED && state_ != CodecState::FLUSHED) {
-            return Status::ERROR_INVALID_STATE;
-        }
+        AutoLock lock(stateMutex_);
+        FALSE_RETURN_V(state_ != CodecState::RUNNING, Status::OK);
+        FALSE_RETURN_V(state_ == CodecState::PREPARED || state_ == CodecState::FLUSHED, Status::ERROR_INVALID_STATE);
         Status ret;
-        state_ = CodecState::STARTING;
         ret = codecPlugin_->Start();
         if (ret != Status::OK) {
             return ret;
         }
-        state_ = CodecState::STARTED;
+        state_ = CodecState::RUNNING;
         return ret;
     }
 
     Status MediaCodec::Stop() {
-        if (state_ == CodecState::INITIALIZED || state_ == CodecState::CONFIGURING
-            || state_ == CodecState::CONFIGURED || state_ == CodecState::STOPPING) {
-            return Status::OK;
-        }
+        AutoLock lock(stateMutex_);
+        FALSE_RETURN_V(state_ != CodecState::PREPARED, Status::OK);
+        FALSE_RETURN_V(state_ == CodecState::RUNNING || state_ == CodecState::END_OF_STREAM || state_ == CodecState::FLUSHED, Status::ERROR_INVALID_STATE);
         Status ret;
-        state_ = CodecState::STOPPING;
         ret = codecPlugin_->Stop();
         if (ret != Status::OK) {
             return ret;
         }
-        state_ = CodecState::CONFIGURED;
+        state_ = CodecState::PREPARED;
         return ret;
     }
 
     Status MediaCodec::Flush() {
-        if (state_ == CodecState::FLUSHED) {
-            return Status::OK;
-        }
-        if (state_ != CodecState::STARTING) {
-            return Status::ERROR_INVALID_STATE;
-        }
+        AutoLock lock(stateMutex_);
+        FALSE_RETURN_V(state_ != CodecState::FLUSHED, Status::OK);
+        FALSE_RETURN_V(state_ == CodecState::RUNNING || state_ == CodecState::END_OF_STREAM, Status::ERROR_INVALID_STATE);
         Status ret;
-        state_ = CodecState::FLUSHING;
         ret = codecPlugin_->Flush();
         if (ret != Status::OK) {
             return ret;
@@ -183,32 +168,21 @@ namespace Media {
     }
 
     Status MediaCodec::Reset() {
+        AutoLock lock(stateMutex_);
         Status ret;
-        if (state_ == CodecState::RELEASING || state_ == CodecState::UNINITIALIZED) {
-            return Status::OK;
-        }
-        if (state_ == CodecState::CONFIGURING || state_ == CodecState::CONFIGURED) {
-            state_ = CodecState::UNINITIALIZED;
-            return Status::OK;
-        }
+        FALSE_RETURN_V(state_ == CodecState::UNINITIALIZED || state_ == CodecState::INITIALIZED, Status::OK);
         ret = codecPlugin_->Reset();
         if (ret != Status::OK) {
             return ret;
         }
-        state_ = CodecState::UNINITIALIZED;
+        state_ = CodecState::INITIALIZED;
         return ret;
     }
 
     Status MediaCodec::Release() {
+        AutoLock lock(stateMutex_);
         Status ret;
-        if (state_ == CodecState::RELEASING || state_ == CodecState::UNINITIALIZED) {
-            return Status::OK;
-        }
-        if (state_ == CodecState::CONFIGURING || state_ == CodecState::CONFIGURED) {
-            state_ = CodecState::UNINITIALIZED;
-            return Status::OK;
-        }
-        state_ = CodecState::RELEASING;
+        FALSE_RETURN_V(state_ == CodecState::UNINITIALIZED, Status::OK);
         ret = codecPlugin_->Release();
         if (ret != Status::OK) {
             return ret;
@@ -218,15 +192,23 @@ namespace Media {
     }
 
     Status MediaCodec::NotifyEOS() {
+        AutoLock lock(stateMutex_);
+        FALSE_RETURN_V(state_ != CodecState::END_OF_STREAM, Status::OK);
+        FALSE_RETURN_V(state_ == CodecState::RUNNING, Status::ERROR_INVALID_STATE);
+        state_ = CodecState::END_OF_STREAM;
         return Status::OK;
     }
 
     Status MediaCodec::SetParameter(const std::shared_ptr<Meta> &parameter) {
+        AutoLock lock(stateMutex_);
+        FALSE_RETURN_V(state_ == CodecState::INITIALIZED || state_ == CodecState::PREPARED, Status::ERROR_INVALID_STATE);
         codecPlugin_->SetParameter(parameter);
         return Status::OK;
     }
 
     std::shared_ptr<Meta> MediaCodec::GetOutputFormat() {
+        AutoLock lock(stateMutex_);
+        FALSE_RETURN_V(state_ == CodecState::PREPARED, nullptr);
         std::shared_ptr<Meta> outputFormat = std::make_shared<Meta>();
         codecPlugin_->GetParameter(outputFormat);
         return outputFormat;
@@ -267,7 +249,7 @@ namespace Media {
             }
         }
         inputBufferQueueConsumer_ = inputBufferQueue_->GetConsumer();
-        std::shared_ptr<IAVBufferAvailableListener> listener = std::make_shared<AVBufferAvailableListener>(this);
+        std::shared_ptr<IConsumerListener> listener = std::make_shared<InputBufferAvailableListener>(this);
         inputBufferQueueConsumer_->SetBufferAvailableListener(listener);
         return ret;
     }
@@ -310,7 +292,7 @@ namespace Media {
         if (ret != Status::OK) {
             return;
         }
-        if (state_ != CodecState::STARTED) {
+        if (state_ != CodecState::RUNNING) {
             inputBufferQueueConsumer_->ReleaseBuffer(filledInputBuffer);
             return;
         }

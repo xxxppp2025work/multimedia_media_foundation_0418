@@ -66,7 +66,7 @@ public:
 
     Status QueueInputBuffer(const std::shared_ptr<AVBuffer> &inputBuffer) override;
 
-    Status QueueOutputBuffGetAllocatorer(std::shared_ptr<AVBuffer> &outputBuffer) override;
+    Status QueueOutputBuffer(std::shared_ptr<AVBuffer> &outputBuffer) override;
 
     Status GetInputBuffers(std::vector<std::shared_ptr<AVBuffer>> &inputBuffers) override;
 
