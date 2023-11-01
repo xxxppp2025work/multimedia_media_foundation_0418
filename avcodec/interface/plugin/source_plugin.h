@@ -18,12 +18,11 @@
 
 #include <map>
 #include <string>
-#include "inner_api/common/media_source.h"
-#include "inner_api/plugin/plugin_caps.h"
-#include "src/common/plugin_source_tags.h"
-#include "inner_api/plugin/plugin_base.h"
-#include "inner_api/plugin/plugin_definition.h"
-#include "inner_api/buffer/avbuffer.h"
+#include "common/media_source.h"
+#include "plugin/plugin_caps.h"
+#include "plugin/plugin_base.h"
+#include "plugin/plugin_definition.h"
+#include "buffer/avbuffer.h"
 
 namespace OHOS {
 namespace Media {
@@ -66,7 +65,7 @@ struct SourcePlugin : public PluginBase {
      *  @retval ERROR_NOT_ENOUGH_DATA: Data not enough
      *  @retval END_OF_STREAM: End of stream
      */
-    virtual Status Read(std::shared_ptr<MediaAVCodec::AVBuffer>& buffer, uint64_t offset, size_t expectedLen) = 0;
+    virtual Status Read(std::shared_ptr<AVBuffer>& buffer, size_t expectedLen) = 0;
 
     /**
      * @brief Get data source size.
@@ -141,8 +140,12 @@ struct SourcePluginDef : public PluginDefBase {
         return outCaps;
     }
 
-    virtual PluginCreatorFunc<PluginBase> GetCreater() override  {
+    virtual PluginCreatorFunc<PluginBase> GetCreator() override  {
         return creator;
+    }
+
+    virtual PluginSnifferFunc GetSniffer() override {
+        return sniffer;
     }
 };
 } // namespace Plugin

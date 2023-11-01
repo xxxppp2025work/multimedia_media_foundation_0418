@@ -17,7 +17,7 @@
 #define HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_PRODUCER_IMPL_H
 
 #include "avbuffer_queue_impl.h"
-#include "avbuffer_queue_producer.h"
+#include "buffer/avbuffer_queue_producer.h"
 
 #include <functional>
 

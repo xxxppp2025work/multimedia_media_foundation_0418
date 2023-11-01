@@ -53,8 +53,8 @@ include_directories(
 ######################################################
 
 file(GLOB_RECURSE AV_CODEC_SRCS
-        ${TOP_DIR}/histreamer/avcodec/src/*.cpp
-        ${TOP_DIR}/histreamer/avcodec/src/filters/*.cpp
+        # ${TOP_DIR}/histreamer/avcodec/src/*.cpp
+        # ${TOP_DIR}/histreamer/avcodec/src/filters/*.cpp
         ${TOP_DIR}/histreamer/avcodec/src/modules/*.cpp
         ${TOP_DIR}/histreamer/avcodec/src/plugins/*.cpp
 )

@@ -18,13 +18,16 @@
 #include "inner_api/module/media_demuxer.h"
 //#include "pipeline/filters/source/media_source/source.h"
 #include <algorithm>
-#include "inner_api/cpp_ext/type_traits_ext.h"
-#include "inner_api/common/log.h"
-#include "inner_api/osal/utils/dump_buffer.h"
+#include "cpp_ext/type_traits_ext.h"
+#include "common/log.h"
+#include "osal/utils/dump_buffer.h"
 #include "common/plugin_time.h"
+#include "meta/media_types.h"
+#include "plugin/plugin_info.h"
 
 namespace OHOS {
 namespace Media {
+using namespace Plugin;
 class MediaDemuxer::DataSourceImpl : public DataSourceHelper {
 public:
     explicit DataSourceImpl(const MediaDemuxer& filter);
@@ -98,10 +101,10 @@ Plugin::Seekable MediaDemuxer::DataSourceImpl::GetSeekable()
 
 class MediaDemuxer::PushDataImpl {
 public:
-    ErrorCode PushData(const AVBufferPtr& buffer, int64_t offset);
+    ErrCode PushData(const AVBufferPtr& buffer, int64_t offset);
 }
 
-ErrorCode MediaDemuxer::PushDataImpl::PushData(const AVBufferPtr& buffer, int64_t offset)
+ErrCode MediaDemuxer::PushDataImpl::PushData(const AVBufferPtr& buffer, int64_t offset)
 {
     MEDIA_LOG_D("PushData for port: " PUBLIC_LOG_S, inPort.c_str());
     if (buffer->flag & BUFFER_FLAG_EOS) {

@@ -18,10 +18,11 @@
 
 #include <memory>
 #include <vector>
-#include "inner_api/plugin/plugin_caps.h"
-#include "inner_api/plugin/plugin_base.h"
+#include "buffer/avbuffer_queue_producer.h"
+#include "meta/meta.h"
+#include "plugin/plugin_base.h"
+#include "plugin/plugin_caps.h"
 #include "plugin/plugin_definition.h"
-#include "inner_api/buffer/avbuffer_queue_producer.h"
 
 namespace OHOS {
 namespace Media {
@@ -60,7 +61,7 @@ struct DemuxerPlugin : public PluginBase {
      * The function is valid only in the CREATED state.
      *
      * @param source Data source where data read from.
-     * @return  Execution status return
+     * @return  Execution Status return
      *  @retval OK: Plugin SetDataSource succeeded.
      */
     virtual Status SetDataSource(const std::shared_ptr<DataSource>& source) = 0;
@@ -83,10 +84,10 @@ struct DemuxerPlugin : public PluginBase {
      * The function is valid only after RUNNING state.
      *
      * @param trackId Identifies the media track. If an invalid value is passed, the default media track specified.
-     * @return  Execution status return
+     * @return  Execution Status return
      *  @retval OK: Plugin SelectTrack succeeded.
      */
-    virtual Status SelectTrack(int32_t trackId) = 0;
+    virtual Status SelectTrack(uint32_t trackId) = 0;
 
     /**
      * @brief Unselect a specified media track from which the demuxer reads data frames.
@@ -94,10 +95,10 @@ struct DemuxerPlugin : public PluginBase {
      * The function is valid only after RUNNING state.
      *
      * @param trackId Identifies the media track. ignore the invalid value is passed.
-     * @return  Execution status return
+     * @return  Execution Status return
      *  @retval OK: Plugin UnselectTrack succeeded.
      */
-    virtual Status UnselectTrack(int32_t trackId) = 0;
+    virtual Status UnselectTrack(uint32_t trackId) = 0;
 
     /**
      * @brief Reads data frames.
@@ -106,11 +107,11 @@ struct DemuxerPlugin : public PluginBase {
      *
      * @param buffer Indicates the pointer to the data buffer.
      * @param timeOutMs Indicates the time required for waiting data frame read.
-     * @return  Execution status return
+     * @return  Execution Status return
      *  @retval OK: Plugin ReadFrame succeeded.
      *  @retval ERROR_TIMED_OUT: Operation timeout.
      */
-    virtual Status SetOutputBufferQueue(int32_t trackId, AVBufferQueueProducer* producer) = 0;
+    virtual Status SetOutputBufferQueue(uint32_t trackId, AVBufferQueueProducer* producer) = 0;
 
     /**
      * @brief Seeks for a specified position for the demuxer.
@@ -123,7 +124,7 @@ struct DemuxerPlugin : public PluginBase {
      * @param seekTime Indicates the target position, based on {@link HST_TIME_BASE} .
      * @param mode Indicates the seek mode.
      * @param realSeekTime Indicates the accurate target position, based on {@link HST_TIME_BASE} .
-     * @return  Execution status return
+     * @return  Execution Status return
      *  @retval OK: Plugin SeekTo succeeded.
      *  @retval ERROR_INVALID_DATA: The input data is invalid.
      */
@@ -171,7 +172,7 @@ struct DemuxerPluginDef : public PluginDefBase {
         return outCaps;
     }
 
-    virtual PluginCreatorFunc<PluginBase> GetCreater() override  {
+    virtual PluginCreatorFunc<PluginBase> GetCreator() override  {
         return creator;
     }
 

@@ -58,7 +58,7 @@ public:
      * @param offset always ignore this parameter
      * @return
      */
-    Plugin::Status PushData(const std::string& inPort, const MediaAVCodec::AVBuffer& buffer, int64_t offset) override;
+    Plugin::Status PushData(const std::string& inPort, const AVBuffer& buffer, int64_t offset) override;
 
     bool Configure(const std::string& inPort, const std::shared_ptr<const Plugin::Meta>& upstreamMeta,
         Plugin::Meta& upstreamParams, Plugin::Meta& downstreamParams) override;
