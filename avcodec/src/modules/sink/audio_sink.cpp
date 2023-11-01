@@ -15,64 +15,70 @@
 
 #include "inner_api/module/audio_sink.h"
 
+
 #define INPUT_BUFFER_QUEUE_NAME "AudioSinkInputBufferQueue"
 
 namespace OHOS {
 namespace Media {
 
-Status AudioSink::Init(std::shared_ptr<Meta>& meta) {
-    plugin_ = std::make_shared<Plugin::AudioSinkPlugin>();
-    state_ = FilterState::INITIALIZED;
+
+
+Status AudioSink::Init(std::shared_ptr<Meta>& meta)
+{
+
+    state_ = Pipeline::FilterState::INITIALIZED;
     return Status::OK;
 }
 
-std::shared_ptr<AVBufferQueueProducer> AudioSink::GetInputBufferQueue() {
-    if (state_ != FilterState::READY) {
+std::shared_ptr<AVBufferQueueProducer> AudioSink::GetInputBufferQueue()
+{
+    if (state_ != Pipeline::FilterState::READY) {
         return nullptr;
     }
     return inputBufferQueueProducer_;
 }
 
-Status AudioSink::SetParameter(const std::shared_ptr<Meta> parameter) {
-    plugin_->SetParameter(parameter);
+Status AudioSink::SetParameter(std::shared_ptr<Meta>& meta)
+{
+    plugin_->SetParameter(meta);
     return Status::OK;
 }
 
-Status AudioSink::GetParameter(std::shared_ptr<Plugin::Meta>& meta) {
+Status AudioSink::GetParameter(std::shared_ptr<Meta>& meta) {
     return plugin_->GetParameter(meta);
 }
 
 Status AudioSink::Prepare() {
-    if (state_ != FilterState::INITIALIZED || state_ != FilterState::CREATED) {
-        return Status::IVALID_STATE;
+    if (state_ != Pipeline::FilterState::INITIALIZED || state_ != Pipeline::FilterState::CREATED) {
+        return Status::ERROR_INVALID_OPERATION;
     }
-    state_ = FilterState::PREPARING;
+    state_ = Pipeline::FilterState::PREPARING;
     Status ret = Status::OK;
     ret = PrepareInputBufferQueue();
     plugin_->Prepare();
     if (ret != Status::OK) {
-        state_ = FilterState::INITIALIZED;
+        state_ = Pipeline::FilterState::INITIALIZED;
         return ret;
     }
-    state_ = FilterState::READY;
+    state_ = Pipeline::FilterState::READY;
     return ret;
 }
 
 Status AudioSink::Start() {
-    if (state_ != FilterState::READY && state_ != FilterState::PAUSED) {
-        return Status::INVALID_STATE;
+    if (state_ != Pipeline::FilterState::READY && state_ != Pipeline::FilterState::PAUSED) {
+        return Status::ERROR_INVALID_STATE;
     }
     Status ret = Status::OK;
     ret = plugin_->Start();
     if (ret != Status::OK) {
         return ret;
     }
-    state_ = FilterState::RUNNING;
+    state_ = Pipeline::FilterState::RUNNING;
     return ret;
 }
 
 Status AudioSink::Stop() {
-    if (state_ != FilterState::RUNNING) {
+    if (state_ != Pipeline::FilterState::RUNNING) {
         return Status::OK;
     }
     Status ret = Status::OK;
@@ -80,84 +86,87 @@ Status AudioSink::Stop() {
     if (ret != Status::OK) {
         return ret;
     }
-    state_ = FilterState::INITIALIZED;
+    state_ = Pipeline::FilterState::INITIALIZED;
     return ret;
 }
 
-Status AudioSink::Release() {
-    if (state_ == FilterState::UNINITIALIZED) {
-        return Status::OK;
+Status AudioSink::Pause() {
+    if (state_ != Pipeline::FilterState::RUNNING) {
+        return Status::ERROR_INVALID_STATE;
     }
-    ret = plugin_->Release();
+    Status ret = Status::OK;
+    ret = plugin_->Pause();
     if (ret != Status::OK) {
         return ret;
     }
-    state_ = FilterState::UNINITIALIZED;
+    state_ = Pipeline::FilterState::PAUSED;
     return ret;
 }
 
-Status AudioSink::SetVolumeToPlugin()
-{
-
-    return TranslatePluginStatus();
-}
-Staut AudioSinkFilter::SetVolume(float volume)
+Status AudioSink::SetVolume(float volume)
 {
     if (plugin_ == nullptr) {
-        return ErrorCode::SUCCESS;
+        return Status::ERROR_NULL_POINTER;
     }
     if (volume < 0) {
-        return ErrorCode::SUCCESS;
+        return Status::ERROR_INVALID_PARAMETER;
     }
     return plugin_->SetVolume(volume);
 }
 
-Status AudioSink::PrepareInputBufferQueue() {
-    Status ret = Status::OK;
-    std::vector<std::shared_ptr<AVBuffer>> inputBuffers;
-    ret = plugin_->GetInputBuffers(&inputBuffers);
-    if (ret != Status::OK) {
-        return ret;
+Status AudioSink::PrepareInputBufferQueue()
+{
+    if (inputBufferQueue_ != nullptr && inputBufferQueue_-> GetQueueSize() > 0) {
+        MEDIA_LOG_I("InputBufferQueue already create");
+        return Status::ERROR_INVALID_OPERATION;
     }
-    if (inputBuffers.size() == 0) {
-        int inputBufferSize = 5;
-        inputBufferQueue_ = AVBufferQueue::Create(INPUT_BUFFER_QUEUE_NAME, inputBufferSize);
-        Meta inputBufferConfig = std::make_shared<Meta>();
-        ret = plugin_->GetParameter(inputBufferConfig);
-        int32_t capacity = inputBufferConfig.get("bufferSize");
-        if (ret != Status::OK) {
-            return ret;
-        }
-        for (int i = 0; i < inputBufferSize; i++) {
-            std::shared_ptr<AVAllocator> avAllocator =
-                    AVAllocatorFactory::CreateSharedAllocator(MemoryFlag::MEMORY_READ_WRITE);
-            std::shared_ptr<AVBuffer> inputBuffer = AVBuffer::CreateAVBuffer(avAllocator, capacity);
-            inputBufferQueue_->AttachBuffer(inputBuffer);
-        }
-    }
+    int inputBufferSize = 5;
+    inputBufferQueue_ = AVBufferQueue::Create(inputBufferSize, MemoryType::SHARED_MEMORY, INPUT_BUFFER_QUEUE_NAME);
     inputBufferQueueProducer_ = inputBufferQueue_->GetProducer();
     inputBufferQueueConsumer_ = inputBufferQueue_->GetConsumer();
-    inputBufferQueueConsumer_->SetConsumerListener([this] {ProcessInputBuffer();});
-    return ret;
+    auto audioSink = std::make_shared<AudioSink>();
+    sptr<IConsumerListener> listener = new AVBufferAvailableListener(shared_from_this());
+    inputBufferQueueConsumer_->SetBufferAvailableListener(listener);
+    return Status::OK;
 }
 
-void AudioSink::ProcessInputBuffer() {
-    Status ret = Status::OK;
-    std::shared_ptr<AVBuffer> filledInputBuffer = std::make_shared<AVBuffer>();
-    ret = inputBufferQueueConsumer_->AcquireBuffer(&filledInputBuffer);
-    if (ret != Status::OK) {
-        return;
+std::shared_ptr<Plugin::AudioSinkPlugin> AudioSink::CreatePlugin(std::shared_ptr<Meta> meta)
+{
+    Plugin::PluginType pluginType = Plugin::PluginType::AUDIO_SINK;
+    auto names = Plugin::PluginManager::Instance().ListPlugins(pluginType);
+    std::string pluginName = "";
+    for (auto& name : names) {
+        auto info = Plugin::PluginManager::Instance().GetPluginInfo(pluginType, name);
+        pluginName = name;
     }
-    if (state_ != FilterState::RUNNING) {
-        inputBufferQueueConsumer_->ReleaseBuffer(&filledInputBuffer);
-        return;
+    MEDIA_LOG_I("pluginName %{public}s", pluginName.c_str());
+    if (!pluginName.empty()) {
+        auto plugin = Plugin::PluginManager::Instance().CreatePlugin(pluginName, pluginType);
+        return std::dynamic_pointer_cast<Plugin::AudioSinkPlugin>(plugin);
+    } else {
+        MEDIA_LOG_E("No plugins matching output format");
     }
-    ret = plugin_->Write(&filledInputBuffer);
-    if (ret != Status::OK) {
-        inputBufferQueueConsumer_->ReleaseBuffer(&filledInputBuffer);
-        return;
-    }
+    return nullptr;
 }
+
+void AudioSink::ProcessOutputBuffer(sptr<AVBufferQueueConsumer> outBufferQueueConsumer) {
+    Status ret;
+    std::shared_ptr<AVBuffer> filledOutputBuffer = nullptr;
+    if (plugin_ == nullptr || outBufferQueueConsumer == nullptr) {
+        return;
+    }
+    ret = outBufferQueueConsumer->AcquireBuffer(filledOutputBuffer);
+    if (ret != Status::OK) {
+        return;
+    }
+    if (state_ != Pipeline::FilterState::RUNNING) {
+        outBufferQueueConsumer->ReleaseBuffer(filledOutputBuffer);
+        return;
+    }
+    plugin_->Write(filledOutputBuffer);
+    outBufferQueueConsumer->ReleaseBuffer(filledOutputBuffer);
+}
+
 
 } //namespace MEDIA
 } //namespace OHOS

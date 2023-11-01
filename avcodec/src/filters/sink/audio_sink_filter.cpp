@@ -14,7 +14,7 @@
  */
 
 #define HST_LOG_TAG "AudioSinkFilter"
-#include "pipeline/filters/sink/audio_sink/audio_sink_filter.h"
+#include "interface/inner_api/filter/audio_sink_filter.h"
 #include "foundation/log.h"
 #include "foundation/osal/utils/util.h"
 #include "foundation/utils/dump_buffer.h"
