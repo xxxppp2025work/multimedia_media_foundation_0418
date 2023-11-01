@@ -22,6 +22,7 @@
 #include "media_types.h"
 #include "video_types.h"
 #include "source_types.h"
+#include "mime_type.h"
 #include "any.h" // NOLINT
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
 //#include "plugin/common/surface_allocator.h"
@@ -29,27 +30,28 @@
 
 namespace OHOS {
 namespace Media {
+using namespace Plugin;
 #define DEFINE_INSERT_GET_FUNC(condition, Any)             \
-        template<TagType tag>                                        \
-        inline typename std::enable_if<(condition), bool>::type  \
-        Set(Any value)                                     \
-        {                                                        \
-            auto iter = map_.find(tag);                          \
-            if (iter != map_.end()) {                            \
-                map_.erase(iter++);                              \
-            }                                                    \
-            map_.insert(std::make_pair(tag, value));             \
-            return true;                                         \
-        }                                                        \
-        template<TagType tag>                                        \
-        inline typename std::enable_if<(condition), bool>::type  \
-        Get(Any& value) const                              \
-        {                                                        \
-            if (map_.count(tag) == 0) {                          \
-                return false;                                    \
-            }                                                    \
-            return AnyCast<Any>(&map_.at(tag), value);     \
-        }
+template<TagType tag>                                        \
+inline typename std::enable_if<(condition), bool>::type  \
+Set(Any value)                                     \
+{                                                        \
+    auto iter = map_.find(tag);                          \
+    if (iter != map_.end()) {                            \
+        map_.erase(iter++);                              \
+    }                                                    \
+    map_.insert(std::make_pair(tag, value));             \
+    return true;                                         \
+}                                                        \
+template<TagType tag>                                        \
+inline typename std::enable_if<(condition), bool>::type  \
+Get(Any& value) const                              \
+{                                                        \
+    if (map_.count(tag) == 0) {                          \
+        return false;                                    \
+    }                                                    \
+    return AnyCast<Any>(&map_.at(tag), value);     \
+}
 
 
 using MapIt = std::map<TagType, Any>::const_iterator;
@@ -60,10 +62,12 @@ public:
 //                           std::shared_ptr<SurfaceAllocator>);
 #endif
     DEFINE_INSERT_GET_FUNC(tag == Tag::SRC_INPUT_TYPE, Plugin::SrcInputType);
-    DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_CODEC_CONFIG, std::vector<uint8_t>);
     DEFINE_INSERT_GET_FUNC(
-        tag == Tag::AUDIO_CHANNEL_LAYOUT or
-        tag == Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT, Plugin::AudioChannelLayout);
+            tag == Tag::MEDIA_CODEC_CONFIG or
+            tag == Tag::MEDIA_COVER, std::vector<uint8_t>);
+    DEFINE_INSERT_GET_FUNC(
+            tag == Tag::AUDIO_CHANNEL_LAYOUT or
+            tag == Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT, Plugin::AudioChannelLayout);
     DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_SAMPLE_FORMAT, Plugin::AudioSampleFormat);
     DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_AAC_PROFILE, Plugin::AudioAacProfile);
     DEFINE_INSERT_GET_FUNC(tag == Tag::AUDIO_AAC_STREAM_FORMAT, Plugin::AudioAacStreamFormat);
@@ -73,70 +77,85 @@ public:
     DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_BIT_STREAM_FORMAT, std::vector<Plugin::VideoBitStreamFormat>);
     DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_H264_PROFILE, Plugin::VideoH264Profile);
     DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_ROTATION, Plugin::VideoRotation);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_CODEC_MIME, Plugin::MimeType);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_TYPE, Plugin::MediaType);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_H265_PROFILE, Plugin::HEVCProfile);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_H265_LEVEL, Plugin::HEVCLevel);
     DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_COLOR_PRIMARIES, Plugin::ColorPrimary);
     DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_COLOR_TRC, Plugin::TransferCharacteristic);
     DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_COLOR_MATRIX_COEFF, Plugin::MatrixCoefficient);
     DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_COLOR_RANGE, bool);
     DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_HDR_TYPE, Plugin::VideoHdrType);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_CHROMA_LOCATION, Plugin::ChromaLocation);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::MEDIA_FILE_TYPE, Plugin::FileType);
+    DEFINE_INSERT_GET_FUNC(tag == Tag::VIDEO_FRAME_RATE, int32_t);
     DEFINE_INSERT_GET_FUNC(
-        //tag == Tag::TRACK_ID or
-        tag == Tag::APP_UID or
-        tag == Tag::APP_PID or
-        tag == Tag::APP_TOKEN_ID or
-        tag == Tag::REQUIRED_IN_BUFFER_CNT or
-        tag == Tag::REQUIRED_IN_BUFFER_SIZE or
-        tag == Tag::REQUIRED_OUT_BUFFER_CNT or
-        tag == Tag::REQUIRED_OUT_BUFFER_SIZE or
-        tag == Tag::BUFFERING_SIZE or
-        tag == Tag::WATERLINE_HIGH or
-        tag == Tag::WATERLINE_LOW or
-        tag == Tag::AUDIO_CHANNEL_COUNT or
-        tag == Tag::AUDIO_SAMPLE_RATE or
-        tag == Tag::AUDIO_SAMPLE_PER_FRAME or
-        tag == Tag::AUDIO_OUTPUT_CHANNELS or
-        tag == Tag::AUDIO_MPEG_VERSION or
-        tag == Tag::AUDIO_MPEG_LAYER or
-        tag == Tag::AUDIO_AAC_LEVEL or
-        tag == Tag::VIDEO_WIDTH or
-        tag == Tag::VIDEO_HEIGHT or
-        tag == Tag::VIDEO_FRAME_RATE or
-        tag == Tag::VIDEO_DELAY or
-        tag == Tag::VIDEO_MAX_SURFACE_NUM or
-        tag == Tag::VIDEO_H264_LEVEL or
-        tag == Tag::BITS_PER_CODED_SAMPLE, uint32_t);
+    //tag == Tag::TRACK_ID or
+            tag == Tag::APP_UID or
+            tag == Tag::APP_PID or
+            tag == Tag::APP_TOKEN_ID or
+            tag == Tag::REQUIRED_IN_BUFFER_CNT or
+            tag == Tag::REQUIRED_IN_BUFFER_SIZE or
+            tag == Tag::REQUIRED_OUT_BUFFER_CNT or
+            tag == Tag::REQUIRED_OUT_BUFFER_SIZE or
+            tag == Tag::BUFFERING_SIZE or
+            tag == Tag::WATERLINE_HIGH or
+            tag == Tag::WATERLINE_LOW or
+            tag == Tag::AUDIO_CHANNEL_COUNT or
+            tag == Tag::AUDIO_SAMPLE_RATE or
+            tag == Tag::AUDIO_SAMPLE_PER_FRAME or
+            tag == Tag::AUDIO_OUTPUT_CHANNELS or
+            tag == Tag::AUDIO_MPEG_VERSION or
+            tag == Tag::AUDIO_MPEG_LAYER or
+            tag == Tag::AUDIO_AAC_LEVEL or
+            tag == Tag::VIDEO_WIDTH or
+            tag == Tag::VIDEO_HEIGHT or
+            tag == Tag::VIDEO_FRAME_RATE or
+            tag == Tag::VIDEO_DELAY or
+            tag == Tag::VIDEO_MAX_SURFACE_NUM or
+            tag == Tag::MEDIA_TRACK_COUNT or
+            tag == Tag::VIDEO_H264_LEVEL or
+            tag == Tag::MEDIA_HAS_VIDEO or
+            tag == Tag::MEDIA_HAS_AUDIO or
+            tag == Tag::AUDIO_AAC_IS_ADTS or
+            tag == Tag::AUDIO_COMPRESSION_LEVEL or
+            tag == Tag::BITS_PER_CODED_SAMPLE, uint32_t);
 //        tag == Tag::USER_FRAME_NUMBER
 
     DEFINE_INSERT_GET_FUNC(
-        tag == Tag::APP_FULL_TOKEN_ID or
-        tag == Tag::MEDIA_DURATION or
-        tag == Tag::MEDIA_BITRATE or
-        tag == Tag::MEDIA_START_TIME or
-        tag == Tag::USER_FRAME_PTS or
-        tag == Tag::USER_PUSH_DATA_TIME, int64_t);
+            tag == Tag::APP_FULL_TOKEN_ID or
+            tag == Tag::MEDIA_DURATION or
+            tag == Tag::MEDIA_BITRATE or
+            tag == Tag::MEDIA_START_TIME or
+            tag == Tag::USER_FRAME_PTS or
+            tag == Tag::USER_PUSH_DATA_TIME, int64_t);
 
     DEFINE_INSERT_GET_FUNC(
-        tag == Tag::MEDIA_FILE_SIZE or
-        tag == Tag::MEDIA_POSITION, uint64_t);
+            tag == Tag::MEDIA_FILE_SIZE or
+            tag == Tag::MEDIA_POSITION, uint64_t);
     DEFINE_INSERT_GET_FUNC(
-        tag == Tag::VIDEO_CAPTURE_RATE, double);
+            tag == Tag::VIDEO_CAPTURE_RATE or
+            tag == Tag::VIDEO_FRAME_RATE, double);
     DEFINE_INSERT_GET_FUNC(
-        tag == Tag::MIME_TYPE or
-        tag == Tag::MEDIA_FILE_URI or
-//        tag == Tag::MEDIA_TITLE or
-        tag == Tag::MEDIA_ARTIST or
-        tag == Tag::MEDIA_LYRICIST or
-        tag == Tag::MEDIA_ALBUM or
-        tag == Tag::MEDIA_ALBUM_ARTIST or
-        tag == Tag::MEDIA_DATE or
-        tag == Tag::MEDIA_COMMENT or
-        tag == Tag::MEDIA_GENRE or
-        tag == Tag::MEDIA_COPYRIGHT or
-        tag == Tag::MEDIA_LANGUAGE or
-        tag == Tag::MEDIA_DESCRIPTION or
-        tag == Tag::USER_TIME_SYNC_RESULT or
-        tag == Tag::USER_AV_SYNC_GROUP_INFO or
-        tag == Tag::USER_SHARED_MEMORY_FD or
-        tag == Tag::MEDIA_LYRICS, std::string);
+//        tag == Tag::MIME or
+            tag == Tag::MEDIA_FILE_URI or
+            tag == Tag::MEDIA_TITLE or
+            tag == Tag::MEDIA_ARTIST or
+            tag == Tag::MEDIA_LYRICIST or
+            tag == Tag::MEDIA_ALBUM or
+            tag == Tag::MEDIA_ALBUM_ARTIST or
+            tag == Tag::MEDIA_DATE or
+            tag == Tag::MEDIA_COMMENT or
+            tag == Tag::MEDIA_GENRE or
+            tag == Tag::MEDIA_COPYRIGHT or
+            tag == Tag::MEDIA_LANGUAGE or
+            tag == Tag::MEDIA_DESCRIPTION or
+            tag == Tag::USER_TIME_SYNC_RESULT or
+            tag == Tag::USER_AV_SYNC_GROUP_INFO or
+            tag == Tag::USER_SHARED_MEMORY_FD or
+            tag == Tag::MEDIA_AUTHOR or
+            tag == Tag::MEDIA_COMPOSER or
+            tag == Tag::MEDIA_LYRICS, std::string);
     Meta& operator=(const Meta& other)
     {
         map_ = other.map_;

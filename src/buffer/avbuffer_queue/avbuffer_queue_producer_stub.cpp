@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "avbuffer_queue_producer_impl.h"
+#include "./include/avbuffer_queue_producer_impl.h"
 #include "ipc_types.h"
 
 namespace OHOS {

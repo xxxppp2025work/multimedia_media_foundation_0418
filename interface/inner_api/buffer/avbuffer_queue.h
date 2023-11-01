@@ -21,9 +21,9 @@
 #include <map>
 #include <memory>
 #include <string>
-#include "avbuffer_queue_define.h"
-#include "avbuffer_queue_producer.h"
-#include "avbuffer_queue_consumer.h"
+#include "buffer/avbuffer_queue_define.h"
+#include "buffer/avbuffer_queue_producer.h"
+#include "buffer/avbuffer_queue_consumer.h"
 #include "surface.h"
 
 namespace OHOS {

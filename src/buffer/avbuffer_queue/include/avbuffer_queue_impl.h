@@ -23,10 +23,10 @@
 #include <string>
 #include <mutex>
 #include <condition_variable>
-#include "avbuffer_queue.h"
-#include "avbuffer_queue_define.h"
-#include "avbuffer_queue_producer.h"
-#include "avbuffer_queue_consumer.h"
+#include "buffer/avbuffer_queue.h"
+#include "buffer/avbuffer_queue_define.h"
+#include "buffer/avbuffer_queue_consumer.h"
+#include "buffer/avbuffer_queue_producer.h"
 
 namespace OHOS {
 namespace Media {

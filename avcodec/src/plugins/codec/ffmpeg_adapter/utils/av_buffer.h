@@ -19,13 +19,6 @@
 namespace OHOS {
 namespace Media {
 
-class AVBuffer {
-public:
-private:
-  int a;
-  int b;
-};
-
 } //namespace MEDIA
 } //namespace OHOS
 #endif // AV_BUFFER_H

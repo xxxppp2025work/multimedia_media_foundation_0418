@@ -16,10 +16,10 @@
 #ifndef HISTREAMER_PLUGIN_INFO_H
 #define HISTREAMER_PLUGIN_INFO_H
 
-#include "inner_api/plugin/plugin_tags.h"
+#include "meta/meta.h"
 #include "plugin_caps.h"
 #include "plugin_definition.h"
-#include "inner_api/buffer/avbuffer.h"
+#include "buffer/avbuffer.h"
 
 namespace OHOS {
 namespace Media {

@@ -16,6 +16,8 @@
 #ifndef MEDIA_FOUNDATION_META_KEY_H
 #define MEDIA_FOUNDATION_META_KEY_H
 
+#include "any.h"
+
 namespace OHOS {
 namespace Media {
 class Tag {
@@ -41,9 +43,9 @@ public:
     static constexpr const char VIDEO_SCALE_TYPE[] = "regular.video.scale.type";                   ///< VideoScaleType, video scale type
     static constexpr const char INPUT_MEMORY_TYPE[] = "regular.input.memory.type";                 ///< MemoryType
     static constexpr const char OUTPUT_MEMORY_TYPE[] = "regular.output.memory.type";               ///< MemoryType
-    static constexpr const char MIME_TYPE[] = "mime.type";                                         ///< @see MimeType
 
     /* -------------------- media tag -------------------- */
+    static constexpr const char MEDIA_TITLE[] = "media.title";                       ///< title
     static constexpr const char MEDIA_ARTIST[] = "media.artist";                     ///< artist
     static constexpr const char MEDIA_LYRICIST[] = "media.lyricist";                 ///< lyricist
     static constexpr const char MEDIA_ALBUM[] = "media.album";                       ///< album
@@ -55,6 +57,8 @@ public:
     static constexpr const char MEDIA_LANGUAGE[] = "media.language";                 ///< language
     static constexpr const char MEDIA_DESCRIPTION[] = "media.description";           ///< description
     static constexpr const char MEDIA_LYRICS[] = "media.lyrics";                     ///< lyrics
+    static constexpr const char MEDIA_AUTHOR[] = "media.author";                     ///< authoe
+    static constexpr const char MEDIA_COMPOSER[] = "media.composer";                 ///< composer
     static constexpr const char MEDIA_DURATION[] = "media.duration";                 ///< duration based on {@link HST_TIME_BASE}
     static constexpr const char MEDIA_FILE_SIZE[] = "media.file.size";               ///< file size
     static constexpr const char MEDIA_BITRATE[] = "media.bitrate";                   ///< bite rate
@@ -65,6 +69,12 @@ public:
     static constexpr const char MEDIA_SEEKABLE[] = "media.seekable";                 ///< enum Seekable: Seekable status of the media
     static constexpr const char MEDIA_PLAYBACK_SPEED[] = "media.playback.speed";     ///< double, playback speed
     static constexpr const char MEDIA_TYPE[] = "media.type";                         ///< enum MediaType: Audio Video Subtitle...
+    static constexpr const char MEDIA_CODEC_MIME[] = "media.codec.mime";             ///< @see CodecMimeType, track mime type
+    static constexpr const char MEDIA_TRACK_COUNT[] = "media.track.conut";           ///< track count in file
+    static constexpr const char MEDIA_FILE_TYPE[] = "media.file.type";               ///< @see FileType, track type
+    static constexpr const char MEDIA_HAS_VIDEO[] = "media.has.video";               ///< has video track in file
+    static constexpr const char MEDIA_HAS_AUDIO[] = "media.has.audio";               ///< has audio track in file
+    static constexpr const char MEDIA_COVER[] = "media.cover";                       ///< cover in file
 
     /* -------------------- audio universal tag -------------------- */
     static constexpr const char AUDIO_CHANNEL_COUNT[] = "audio.channel.count";                  ///< audio channel count
@@ -74,6 +84,7 @@ public:
     static constexpr const char AUDIO_SAMPLE_PER_FRAME[] = "audio.sample.per.frame";            ///< sample per frame
     static constexpr const char AUDIO_OUTPUT_CHANNELS[] = "audio.output.channels";              ///< sink output channel num
     static constexpr const char AUDIO_OUTPUT_CHANNEL_LAYOUT[] = "audio.output.channel.layout";  ///< @see AudioChannelLayout, sink output channel layout
+    static constexpr const char AUDIO_COMPRESSION_LEVEL[] = "audio.compresion.level";           ///< compression level
 
     /* -------------------- audio specific tag -------------------- */
     static constexpr const char AUDIO_MPEG_VERSION[] = "audio.mpeg.version";  ///< mpeg version
@@ -82,6 +93,7 @@ public:
     static constexpr const char AUDIO_AAC_PROFILE[] = "audio.aac.profile";               ///< @see AudioAacProfile
     static constexpr const char AUDIO_AAC_LEVEL[] = "audio.aac.level";                   ///< acc level
     static constexpr const char AUDIO_AAC_STREAM_FORMAT[] = "audio.aac.stream.format";   ///< @see AudioAacStreamFormat
+    static constexpr const char AUDIO_AAC_IS_ADTS[] = "audio.aac.is.adts";               ///< acc format is adts
 
     /* -------------------- video universal tag -------------------- */
     static constexpr const char VIDEO_WIDTH[] = "video.width";                          ///< video width
@@ -101,8 +113,11 @@ public:
     static constexpr const char VIDEO_DELAY[] = "video.delay";                          ///< video delay
 
     /* -------------------- video specific tag -------------------- */
-    static constexpr const char VIDEO_H264_PROFILE[] = "video.h264.profile";   ///< @see VideoH264Profile
-    static constexpr const char VIDEO_H264_LEVEL[] = "video.h264.level";       ///< h264 level
+    static constexpr const char VIDEO_H264_PROFILE[] = "video.h264.profile";                          ///< @see VideoH264Profile
+    static constexpr const char VIDEO_H264_LEVEL[] = "video.h264.level";                              ///< h264 level
+    static constexpr const char VIDEO_H265_PROFILE[] = "video.h265.profile";                          ///< @see HEVCProfile
+    static constexpr const char VIDEO_H265_LEVEL[] = "video.h265.level";                              ///< @see HEVCLevel
+    static constexpr const char VIDEO_CHROMA_LOCATION[] = "video.chroma.location";                    ///< @see ChromaLocation
 
     /* -------------------- user specific tag -------------------- */
     static constexpr const char USER_FRAME_PTS[] = "user.frame.pts";                     ///< The user frame pts

@@ -16,8 +16,9 @@
 #ifndef HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_DEFINE_H
 #define HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_DEFINE_H
 
-#include "status.h"
-#include "avbuffer.h"
+#include "common/status.h"
+#include "buffer/avbuffer.h"
+#include "buffer/avbuffer_queue.h"
 #include "iremote_broker.h"
 
 namespace OHOS {

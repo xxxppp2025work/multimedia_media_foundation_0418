@@ -112,7 +112,7 @@ public:
     size_t samples {0};
 
     /// Audio sample formats
-    AudioSampleFormat sampleFormat {AudioSampleFormat::S8};
+    AudioSampleFormat sampleFormat {AudioSampleFormat::SAMPLE_U8};
 
     /// the audio sample rate
     uint32_t sampleRate {0};
