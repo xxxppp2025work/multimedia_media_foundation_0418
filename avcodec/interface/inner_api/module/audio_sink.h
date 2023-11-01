@@ -18,15 +18,20 @@
 #include "inner_api/common/status.h"
 #include "inner_api/meta/meta.h"
 #include "inner_api/buffer/avbuffer_queue.h"
+#include "inner_api/buffer/avbuffer_queue_define.h"
+#include "plugin/audio_sink_plugin.h"
+#include "inner_api/filter/filter.h"
+#include "interface/inner_api/common/log.h"
+#include "interface/inner_api/plugin/plugin_manager.h"
 
 namespace OHOS {
 namespace Media {
-class AudioSink {
+class AudioSink : public std::enable_shared_from_this<AudioSink> {
 public:
     explicit AudioSink();
     ~AudioSink();
     Status Init(std::shared_ptr<Meta>& meta);
-    std::shared_ptr<AVBufferQueue> GetInputBufferQueue();
+    std::shared_ptr<AVBufferQueueProducer> GetInputBufferQueue();
     Status SetParameter(std::shared_ptr<Meta>& meta);
     Status GetParameter(std::shared_ptr<Meta>& meta);
     Status Prepare();
@@ -34,13 +39,28 @@ public:
     Status Stop();
 
     Status Pause();
-    Status Release();
-
     Status SetVolume(float volume);
+    void ProcessOutputBuffer(sptr<AVBufferQueueConsumer> outBuffer);
+
+    class AVBufferAvailableListener : public IConsumerListener {
+    public:
+        AVBufferAvailableListener(std::shared_ptr<AudioSink> audioSink) {
+            audioSink_ = audioSink;
+        }
+
+        void OnBufferAvailable(sptr<AVBufferQueueConsumer> outBuffer) override {
+            audioSink_->ProcessOutputBuffer(outBuffer);
+        }
+    private:
+        std::shared_ptr<AudioSink> audioSink_;
+    };
 protected:
-    //std::atomic<FilterState> state_;
+    std::atomic<OHOS::Media::Pipeline::FilterState> state_;
 private:
-    //std::shared_ptr<Plugin::AudioSinkPlugin> plugin_ {};
+    Status PrepareInputBufferQueue();
+    std::shared_ptr<Plugin::AudioSinkPlugin> CreatePlugin(std::shared_ptr<Meta> meta);
+    std::shared_ptr<Plugin::AudioSinkPlugin> plugin_ {};
+    std::shared_ptr<AVBufferQueue> inputBufferQueue_;
     std::shared_ptr<AVBufferQueueProducer> inputBufferQueueProducer_;
     std::shared_ptr<AVBufferQueueConsumer> inputBufferQueueConsumer_;
 };

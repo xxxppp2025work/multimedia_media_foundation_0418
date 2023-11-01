@@ -18,7 +18,9 @@
 
 #include "SDL.h"
 #include "common/plugin_audio_tags.h"
-#include "plugin/convert/ffmpeg_convert.h"
+#include "ffmpeg_convert.h"
+#include "queue"
+#include "ring_buffer.h"
 #include "interface/plugin/audio_sink_plugin.h"
 #include "plugins/codec/ffmpeg_adapter/utils/ffmpeg_utils.h"
 
@@ -83,7 +85,7 @@ private:
 
     bool needResample_ {false};
     std::vector<uint8_t> mixCache_ {};
-    std::queue<AVBuffer> rb {};
+    std::unique_ptr<RingBuffer> rb {};
     size_t srcFrameSize_ {};
     SDL_AudioSpec wantedSpec_ {};
     uint32_t channels_ {2}; // 2: STEREO
@@ -91,7 +93,7 @@ private:
     uint32_t samplesPerFrame_ {0};
     uint32_t bitsPerSample_ {0};
     uint64_t channelLayout_ {0};
-    AudioSampleFormat audioFormat_ {AudioSampleFormat::INVALID_WIDTH};
+    AudioSampleFormat audioFormat_ {AudioSampleFormat::NONE};
     int volume_;
     const AVSampleFormat reFfDestFmt_ {AV_SAMPLE_FMT_S16};
     AVSampleFormat reSrcFfFmt_ {AV_SAMPLE_FMT_NONE};
