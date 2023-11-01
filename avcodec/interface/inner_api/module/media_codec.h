@@ -28,21 +28,19 @@
 #include <common/log.h>
 #include <plugin/plugin_event.h>
 #include <plugins/codec/ffmpeg_adapter/audio_decoder/audio_ffmpeg_decoder_plugin.h>
+#include <osal/task/mutex.h>
 
 namespace OHOS {
 namespace Media {
 enum CodecState : int32_t {
     UNINITIALIZED,
-    INITIALIZING,
     INITIALIZED,
-    CONFIGURING,
     CONFIGURED,
-    STARTING,
-    STARTED,
-    FLUSHING,
+    PREPARED,
+    RUNNING,
     FLUSHED,
-    STOPPING,
-    RELEASING,
+    END_OF_STREAM,
+    ERROR,
 };
 
 enum CodecErrorType : int32_t {
@@ -67,7 +65,7 @@ public:
 
     Status Configure(const std::shared_ptr<Meta> &meta);
 
-    Status SetOutputBufferQueue(const std::shared_ptr<AVBufferQueueProducer> &bufferQueueProducer);
+    Status SetOutputBufferQueue(const sptr<AVBufferQueueProducer> &bufferQueueProducer);
 
     Status SetCodecCallback(const std::shared_ptr<CodecCallback> &codecCallback);
 
@@ -75,7 +73,7 @@ public:
 
     Status Prepare();
 
-    std::shared_ptr<AVBufferQueueProducer> GetInputBufferQueue();
+    sptr<AVBufferQueueProducer> GetInputBufferQueue();
 
     sptr <Surface> GetInputSurface();
 
@@ -110,9 +108,9 @@ private:
 
     std::shared_ptr<CodecPlugin> codecPlugin_;
     std::shared_ptr<AVBufferQueue> inputBufferQueue_;
-    std::shared_ptr<AVBufferQueueProducer> inputBufferQueueProducer_;
-    std::shared_ptr<AVBufferQueueConsumer> inputBufferQueueConsumer_;
-    std::shared_ptr<AVBufferQueueProducer> outputBufferQueueProducer_;
+    sptr<AVBufferQueueProducer> inputBufferQueueProducer_;
+    sptr<AVBufferQueueConsumer> inputBufferQueueConsumer_;
+    sptr<AVBufferQueueProducer> outputBufferQueueProducer_;
     std::shared_ptr<CodecCallback> codecCallback_;
     AVBufferConfig outputBufferConfig;
     bool isEncoder_;
@@ -120,6 +118,7 @@ private:
     bool isBufferMode_ = false;
 
     std::atomic<CodecState> state_ = CodecState::UNINITIALIZED;
+    Mutex stateMutex_;
 };
 } //namespace Media
 } //namespace OHOS
