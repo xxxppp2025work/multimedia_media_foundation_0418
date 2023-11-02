@@ -57,7 +57,7 @@ public:
     explicit Source();
     ~Source() override;
 
-    Status PullData(const std::string& outPort, uint64_t offset, size_t size, std::shared_ptr<AVBuffer>& data);
+    Status PullData(uint64_t offset, size_t size, std::shared_ptr<AVBuffer>& data);
     virtual Status SetSource(const std::shared_ptr<MediaSource>& source);
     Status Prepare();
     Status Start();

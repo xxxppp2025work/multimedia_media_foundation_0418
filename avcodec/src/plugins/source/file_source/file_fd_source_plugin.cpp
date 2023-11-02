@@ -52,10 +52,13 @@ Status FileFdSourceRegister(const std::shared_ptr<Register>& reg)
     definition.name = "FileFdSource";
     definition.description = "File Fd source";
     definition.rank = 100; // 100: max rank
-//    definition.protocol.emplace_back(ProtocolType::FD);
-    definition.creator = [](const std::string& name) -> std::shared_ptr<SourcePlugin> {
+    Capability capability;
+    capability.AppendFixedKey<ProtocolType>(Tag::MEDIA_PROTOCOL_TYPE, ProtocolType::FD);
+    definition.AddInCaps(capability);
+    auto func = [](const std::string& name) -> std::shared_ptr<SourcePlugin> {
         return std::make_shared<FileFdSourcePlugin>(name);
     };
+    definition.SetCreator(func);
     return reg->AddPlugin(definition);
 }
 
@@ -83,7 +86,7 @@ Status FileFdSourcePlugin::SetSource(std::shared_ptr<MediaSource> source)
     return err;
 }
 
-Status FileFdSourcePlugin::Read(std::shared_ptr<AVBuffer>& buffer, size_t expectedLen)
+Status FileFdSourcePlugin::Read(std::shared_ptr<AVBuffer>& buffer, uint64_t offset, size_t expectedLen)
 {
     // if (!buffer) {
     //     buffer = std::make_shared<AVBuffer>();

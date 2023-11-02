@@ -886,7 +886,7 @@ Status FFmpegDemuxerPlugin::UnselectTrack(uint32_t trackId)
     return Status::OK;
 }
 
-Status FFmpegDemuxerPlugin::SetOutputBufferQueue(uint32_t trackId, AVBufferQueueProducer* bufferQueue)
+Status FFmpegDemuxerPlugin::SetOutputBufferQueue(uint32_t trackId, sptr<AVBufferQueueProducer>& bufferQueue)
 {
     std::unique_lock<std::mutex> lock(mutex_);
     MEDIA_LOG_I("Set bufferQueue for track " PUBLIC_LOG_D32 ".", trackId);
@@ -899,7 +899,7 @@ Status FFmpegDemuxerPlugin::SetOutputBufferQueue(uint32_t trackId, AVBufferQueue
     }
     Status ret = SelectTrack(trackId);
     if (ret == Status::OK) {
-        bufferQueueMap_[trackId] = bufferQueue;
+        bufferQueueMap_.insert(std::pair<uint32_t, sptr<AVBufferQueueProducer>>(trackId, bufferQueue));
         MEDIA_LOG_D("Set bufferQueue successfully.");
     }
     return ret;
@@ -962,11 +962,11 @@ int Sniff(const std::string& pluginName, std::shared_ptr<DataSource> dataSource)
 {
     MEDIA_LOG_I("Sniff: plugin name " PUBLIC_LOG_S ".", pluginName.c_str());
 
-    FALSE_RETURN_V_MSG_E(!pluginName.empty(), 0, "Sniff failed due to plugin name is empty.");
-    FALSE_RETURN_V_MSG_E(dataSource != nullptr, 0, "Sniff failed due to dataSource invalid.");
+    FALSE_RETURN_V_MSG_E(!pluginName.empty(), ERR_INVALID_VALUE, "Sniff failed due to plugin name is empty.");
+    FALSE_RETURN_V_MSG_E(dataSource != nullptr, ERR_INVALID_VALUE, "Sniff failed due to dataSource invalid.");
 
     auto plugin = g_pluginInputFormat[pluginName];
-    FALSE_RETURN_V_MSG_E((plugin != nullptr && plugin->read_probe), 0,
+    FALSE_RETURN_V_MSG_E((plugin != nullptr && plugin->read_probe), ERR_INVALID_VALUE,
         "Sniff failed due to get plugin for " PUBLIC_LOG_S " failed.", pluginName.c_str());
 
     size_t bufferSize = DEFAULT_READ_SIZE;
@@ -976,24 +976,23 @@ int Sniff(const std::string& pluginName, std::shared_ptr<DataSource> dataSource)
     }
     // fix ffmpeg probe crash,refer to ffmpeg/tools/probetest.c
     std::vector<uint8_t> buff(bufferSize + AVPROBE_PADDING_SIZE);
-    return 0;
-    // auto bufferInfo = std::make_shared<Buffer>();
-    // auto bufData = bufferInfo->WrapMemory(buff.data(), bufferSize, bufferSize);
-    // FALSE_RETURN_V_MSG_E(bufData != nullptr, 0, "Sniff failed due to alloc buffer failed.");
-    // MEDIA_LOG_D("Prepare buffer for probe, input param bufferSize=" PUBLIC_LOG_D32 ", real buffer size=" PUBLIC_LOG_D32 ".",
-    //     bufferSize + AVPROBE_PADDING_SIZE, bufferSize);
+     auto bufferInfo = std::make_shared<AVBuffer>();
+     auto bufData = bufferInfo->WrapMemory(buff.data(), bufferSize, bufferSize);
+     FALSE_RETURN_V_MSG_E(bufData != nullptr, ERR_INVALID_VALUE, "Sniff failed due to alloc buffer failed.");
+     MEDIA_LOG_D("Prepare buffer for probe, input param bufferSize=" PUBLIC_LOG_D32 ", real buffer size=" PUBLIC_LOG_D32 ".",
+         bufferSize + AVPROBE_PADDING_SIZE, bufferSize);
 
-    // Status ret = dataSource->ReadAt(0, bufferInfo, bufferSize);
-    // FALSE_RETURN_V_MSG_E(ret == Status::OK, 0, "Sniff failed due to read probe data failed.");
-    // FALSE_RETURN_V_MSG_E(buff.data() != nullptr, 0, "Sniff failed due to probe data invalid.");
+     Status ret = dataSource->ReadAt(0, bufferInfo, bufferSize);
+     FALSE_RETURN_V_MSG_E(ret == Status::OK, ERR_INVALID_VALUE, "Sniff failed due to read probe data failed.");
+     FALSE_RETURN_V_MSG_E(buff.data() != nullptr, ERR_INVALID_VALUE, "Sniff failed due to probe data invalid.");
 
-    // AVProbeData probeData{"", buff.data(), static_cast<int>(bufferSize), ""};
-    // int confidence = plugin->read_probe(&probeData);
+     AVProbeData probeData{"", buff.data(), static_cast<int>(bufferSize), ""};
+     int confidence = plugin->read_probe(&probeData);
 
-    // MEDIA_LOG_I("Sniff: plugin name " PUBLIC_LOG_S ", probability " PUBLIC_LOG_D32 "/100.",
-    //             plugin->name, confidence);
+     MEDIA_LOG_I("Sniff: plugin name " PUBLIC_LOG_S ", probability " PUBLIC_LOG_D32 "/100.",
+                 plugin->name, confidence);
 
-    // return confidence;
+     return confidence;
 }
 
 bool IsInputFormatSupported(const char* name)
@@ -1056,13 +1055,14 @@ Status RegisterPlugins(const std::shared_ptr<Register>& reg)
         regInfo.name = pluginName;
         regInfo.description = "ffmpeg demuxer plugin";
         regInfo.rank = RANK_MAX;
-        SplitString(plugin->extensions, ',').swap(regInfo.extensions);
+        regInfo.AddExtensions(SplitString(plugin->extensions, ','));
         g_pluginInputFormat[pluginName] =
             std::shared_ptr<AVInputFormat>(const_cast<AVInputFormat*>(plugin), [](void*) {});
-        regInfo.creator = [](const std::string& name) -> std::shared_ptr<DemuxerPlugin> {
+        auto func = [](const std::string& name) -> std::shared_ptr<DemuxerPlugin> {
             return std::make_shared<FFmpegDemuxerPlugin>(name);
         };
-        regInfo.sniffer = Sniff;
+        regInfo.SetCreator(func);
+        regInfo.SetSniffer(Sniff);
         auto ret = reg->AddPlugin(regInfo);
         if (ret != Status::OK) {
             MEDIA_LOG_E("RegisterPlugins failed due to add plugin failed, err=" PUBLIC_LOG_D32 ".", static_cast<int>(ret));

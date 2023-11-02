@@ -63,14 +63,14 @@ struct Capability {
      * @return reference of object
      */
     template<typename T>
-    Capability& AppendFixedKey(Tag key, const T& val)
+    Capability& AppendFixedKey(TagType key, const T& val)
     {
         keys[key] = val;
         return *this;
     }
 
     template<typename T>
-    const T& GetValue(Tag key)
+    const T& GetFixedValue(TagType key)
     {
         auto it = keys.find(key);
         if (it != keys.end()) {
@@ -89,7 +89,7 @@ struct Capability {
      * @return reference of object
      */
     template<typename T>
-    Capability& AppendIntervalKey(Tag key, const T& rangeStart, const T& rangeEnd)
+    Capability& AppendIntervalKey(TagType key, const T& rangeStart, const T& rangeEnd)
     {
         keys[key] = std::make_pair(rangeStart, rangeEnd);
         return *this;
@@ -104,7 +104,7 @@ struct Capability {
      * @return reference of object
      */
     template<typename T>
-    Capability& AppendDiscreteKeys(Tag key, DiscreteCapability<T> discreteValues)
+    Capability& AppendDiscreteKeys(TagType key, DiscreteCapability<T> discreteValues)
     {
         keys[key] = std::move(discreteValues);
         return *this;
@@ -126,7 +126,7 @@ struct Capability {
     std::string mime;
 
     /// Store the parameters(Capability::Key, value pairs), which should be negotiated
-    std::map<Tag, Any> keys;
+    std::map<TagType, Any> keys;
 };
 
 /// A collection of multiple capabilities

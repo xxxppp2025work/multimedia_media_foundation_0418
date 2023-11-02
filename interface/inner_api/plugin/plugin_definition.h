@@ -166,6 +166,14 @@ struct PluginDefBase {
         outCaps.emplace_back(capability);
     }
 
+    virtual void AddExtensions(std::vector<std::string> ex) {
+        auto iter = ex.begin();
+        while(iter != ex.end()){
+            extensions.emplace_back(*iter);
+            iter++;
+        }
+    }
+
     virtual std::vector<std::string> GetExtensions() const {
         return extensions;
     }
@@ -182,8 +190,16 @@ struct PluginDefBase {
         return creator;
     }
 
+    virtual void SetCreator(PluginCreatorFunc<PluginBase> creatorFunc) {
+        creator = creatorFunc;
+    }
+
     virtual PluginSnifferFunc GetSniffer() const {
         return sniffer;
+    }
+
+    virtual void SetSniffer(PluginSnifferFunc sniffFunc) {
+        sniffer = sniffFunc;
     }
 
 private:

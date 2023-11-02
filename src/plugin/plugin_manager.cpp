@@ -15,7 +15,6 @@
 
 #include "inner_api/plugin/plugin_manager.h"
 #include <utility>
-#include "plugin_wrapper.h"
 #include "plugin_register.h"
 
 namespace OHOS {
@@ -40,7 +39,7 @@ std::shared_ptr<PluginInfo> PluginManager::GetPluginInfo(PluginType type, const 
     return {};
 }
 
-int32_t PluginManager::Sniffer(const std::string& name, std::shared_ptr<DataSourceHelper> source)
+int32_t PluginManager::Sniffer(const std::string& name, std::shared_ptr<DataSource> source)
 {
     if (!source) {
         return 0;
@@ -50,7 +49,7 @@ int32_t PluginManager::Sniffer(const std::string& name, std::shared_ptr<DataSour
         return 0;
     }
     if (regInfo->info->pluginType == PluginType::DEMUXER) {
-        return regInfo->sniffer(name, std::make_shared<DataSourceWrapper>(regInfo->packageDef->pkgVersion, source));
+        return regInfo->sniffer(name, source);
     }
     return 0;
 }

@@ -15,7 +15,7 @@
 
 #define HST_LOG_TAG "TypeFinder"
 
-#include "type_finder.h"
+#include "modules/demuxer/type_finder.h"
 #include <algorithm>
 #include "common/log.h"
 #include "meta/any.h"

@@ -50,13 +50,6 @@ struct PluginInfo {
     std::map<std::string, ValueType> extra;
 };
 
-struct DataSourceHelper {
-    virtual ~DataSourceHelper() = default;
-    virtual Status ReadAt(int64_t offset, std::shared_ptr<AVBuffer>& buffer, size_t expectedLen) = 0;
-    virtual Status GetSize(uint64_t& size) = 0;
-    virtual Seekable GetSeekable() = 0;
-};
-
 struct MediaInfoHelper {
     Meta globalMeta;
     std::vector<Meta> trackMeta;
