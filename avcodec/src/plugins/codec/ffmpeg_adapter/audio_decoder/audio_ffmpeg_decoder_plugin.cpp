@@ -20,6 +20,7 @@
 #include <iostream>
 #include <map>
 #include <set>
+#include "osal/utils/util.h"
 
 namespace {
 using namespace OHOS::Media;
@@ -307,7 +308,7 @@ Status AudioFfmpegDecoderPlugin::OpenCtxLocked()
     }
     auto res = avcodec_open2(avCodecContext_.get(), avCodec_.get(), nullptr);
     if (res != 0) {
-        std::cout << "avcodec open error" << AVStrError(res).c_str() << std::endl;
+        std::cout << "avcodec open error" << OSAL::AVStrError(res).c_str() << std::endl;
         return Status::ERROR_UNKNOWN;
     }
     return Status::OK;
@@ -329,7 +330,7 @@ Status AudioFfmpegDecoderPlugin::CloseCtxLocked()
     if (avCodecContext_ != nullptr) {
         auto res = avcodec_close(avCodecContext_.get());
         if (res != 0) {
-            std::cout << "avcodec close error " << AVStrError(res).c_str() << std::endl;
+            std::cout << "avcodec close error " << OSAL::AVStrError(res).c_str() << std::endl;
             return Status::ERROR_UNKNOWN;
         }
     }
@@ -450,7 +451,7 @@ Status AudioFfmpegDecoderPlugin::SendBufferLocked(const std::shared_ptr<Buffer>&
     } else if (ret == AVERROR_EOF) {  // AVStrError(ret).c_str() == "End of file"
         return Status::END_OF_STREAM;
     } else {
-        std::cout << "send buffer error " << AVStrError(ret).c_str() << std::endl;
+        std::cout << "send buffer error " << OSAL::AVStrError(ret).c_str() << std::endl;
         return Status::ERROR_UNKNOWN;
     }
 }
@@ -536,7 +537,7 @@ Status AudioFfmpegDecoderPlugin::ReceiveBufferLocked(const std::shared_ptr<AVBuf
     } else if (ret == AVERROR(EAGAIN)) {
         status = Status::ERROR_NOT_ENOUGH_DATA;
     } else {
-        std::cout << "audio decoder receive error:"<< AVStrError(ret).c_str() << std::endl;
+        std::cout << "audio decoder receive error:"<< OSAL::AVStrError(ret).c_str() << std::endl;
         status = Status::ERROR_UNKNOWN;
     }
     av_frame_unref(cachedFrame_.get());

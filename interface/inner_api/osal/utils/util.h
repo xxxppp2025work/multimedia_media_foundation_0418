@@ -23,6 +23,7 @@ namespace Media {
 namespace OSAL {
 void SleepFor(unsigned ms);
 bool ConvertFullPath(const std::string& partialPath, std::string& fullPath);
+std::string AVStrError(int errnum);
 } // namespace OSAL
 } // namespace Media
 } // namespace OHOS
