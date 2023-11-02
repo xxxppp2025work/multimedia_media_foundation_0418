@@ -16,31 +16,33 @@
 #define HST_LOG_TAG "MediaDemuxer"
 
 #include "inner_api/module/media_demuxer.h"
-//#include "pipeline/filters/source/media_source/source.h"
+#include "src/modules/source/source.h"
 #include <algorithm>
-#include "cpp_ext/type_traits_ext.h"
-#include "common/log.h"
-#include "osal/utils/dump_buffer.h"
-#include "common/plugin_time.h"
-#include "meta/media_types.h"
+#include "inner_api/cpp_ext/type_traits_ext.h"
+#include "inner_api/common/log.h"
+#include "inner_api/osal/utils/dump_buffer.h"
 #include "plugin/plugin_info.h"
+#include "meta/media_types.h"
+#include "meta/meta.h"
+#include "plugin/plugin_manager.h"
+#include "plugin/demuxer_plugin.h"
+#include "common/event.h"
 
 namespace OHOS {
 namespace Media {
-using namespace Plugin;
-class MediaDemuxer::DataSourceImpl : public DataSourceHelper {
+class MediaDemuxer::DataSourceImpl : public Plugin::DataSourceHelper {
 public:
-    explicit DataSourceImpl(const MediaDemuxer& filter);
+    explicit DataSourceImpl(const MediaDemuxer& demuxer);
     ~DataSourceImpl() override = default;
     Status ReadAt(int64_t offset, std::shared_ptr<AVBuffer>& buffer, size_t expectedLen) override;
     Status GetSize(uint64_t& size) override;
-    Seekable GetSeekable() override;
+    Plugin::Seekable GetSeekable() override;
 
 private:
-    const MediaDemuxer& filter;
+    const MediaDemuxer& demuxer;
 };
 
-MediaDemuxer::DataSourceImpl::DataSourceImpl(const MediaDemuxer& filter) : filter(filter)
+MediaDemuxer::DataSourceImpl::DataSourceImpl(const MediaDemuxer& demuxer) : demuxer(demuxer)
 {
 }
 
@@ -51,22 +53,22 @@ MediaDemuxer::DataSourceImpl::DataSourceImpl(const MediaDemuxer& filter) : filte
 * @param expectedLen buffer size wanted to read.
 * @return read result.
 */
-Status MediaDemuxer::DataSourceImpl::ReadAt(int64_t offset, std::shared_ptr<Plugin::Buffer>& buffer,
+Status MediaDemuxer::DataSourceImpl::ReadAt(int64_t offset, std::shared_ptr<AVBuffer>& buffer,
     size_t expectedLen)
 {
-    if (!buffer || buffer->IsEmpty() || expectedLen == 0 || !filter.IsOffsetValid(offset)) {
+    if (!buffer || expectedLen == 0 || !demuxer.IsOffsetValid(offset)) {
         MEDIA_LOG_E("ReadAt failed, buffer empty: " PUBLIC_LOG_D32 ", expectedLen: " PUBLIC_LOG_D32
                             ", offset: " PUBLIC_LOG_D64, !buffer, static_cast<int>(expectedLen), offset);
         return Status::ERROR_UNKNOWN;
     }
     Status rtv = Status::OK;
-    switch (filter.pluginState_.load()) {
+    switch (demuxer.pluginState_.load()) {
         case DemuxerState::DEMUXER_STATE_NULL:
             rtv = Status::ERROR_WRONG_STATE;
             MEDIA_LOG_E("ReadAt error due to DEMUXER_STATE_NULL");
             break;
         case DemuxerState::DEMUXER_STATE_PARSE_HEADER: {
-            if (filter.getRange_(static_cast<uint64_t>(offset), expectedLen, buffer)) {
+            if (demuxer.getRange_(static_cast<uint64_t>(offset), expectedLen, buffer)) {
                 DUMP_BUFFER2FILE(DEMUXER_INPUT_PEEK, buffer);
             } else {
                 rtv = Status::ERROR_NOT_ENOUGH_DATA;
@@ -74,7 +76,7 @@ Status MediaDemuxer::DataSourceImpl::ReadAt(int64_t offset, std::shared_ptr<Plug
             break;
         }
         case DemuxerState::DEMUXER_STATE_PARSE_FRAME: {
-            if (filter.getRange_(static_cast<uint64_t>(offset), expectedLen, buffer)) {
+            if (demuxer.getRange_(static_cast<uint64_t>(offset), expectedLen, buffer)) {
                 DUMP_BUFFER2LOG("Demuxer GetRange", buffer, offset);
                 DUMP_BUFFER2FILE(DEMUXER_INPUT_GET, buffer);
             } else {
@@ -90,29 +92,36 @@ Status MediaDemuxer::DataSourceImpl::ReadAt(int64_t offset, std::shared_ptr<Plug
 
 Status MediaDemuxer::DataSourceImpl::GetSize(uint64_t& size)
 {
-    size = filter.mediaDataSize_;
-    return (filter.mediaDataSize_ > 0) ? Status::OK : Status::ERROR_WRONG_STATE;
+    size = demuxer.mediaDataSize_;
+    return (demuxer.mediaDataSize_ > 0) ? Status::OK : Status::ERROR_WRONG_STATE;
 }
 
 Plugin::Seekable MediaDemuxer::DataSourceImpl::GetSeekable()
 {
-    return filter.seekable_;
+    return demuxer.seekable_;
 }
 
 class MediaDemuxer::PushDataImpl {
 public:
-    ErrCode PushData(const AVBufferPtr& buffer, int64_t offset);
+    explicit PushDataImpl(const MediaDemuxer& demuxer);
+    ~PushDataImpl() = default;
+    Status PushData(std::shared_ptr<AVBuffer>& buffer, int64_t offset);
+private:
+    const MediaDemuxer& demuxer;
+};
+
+MediaDemuxer::PushDataImpl::PushDataImpl(const MediaDemuxer& demuxer) : demuxer(demuxer)
+{
 }
 
-ErrCode MediaDemuxer::PushDataImpl::PushData(const AVBufferPtr& buffer, int64_t offset)
+Status MediaDemuxer::PushDataImpl::PushData(std::shared_ptr<AVBuffer>& buffer, int64_t offset)
 {
-    MEDIA_LOG_D("PushData for port: " PUBLIC_LOG_S, inPort.c_str());
-    if (buffer->flag & BUFFER_FLAG_EOS) {
-        dataPacker_->SetEos();
+    if (buffer->flag_ & BUFFER_FLAG_EOS) {
+        demuxer.dataPacker_->SetEos();
     } else {
-        dataPacker_->PushData(std::move(buffer), offset);
+        demuxer.dataPacker_->PushData(buffer, offset);
     }
-    return ErrorCode::SUCCESS;
+    return Status::OK;
 }
 
 MediaDemuxer::MediaDemuxer()
@@ -123,7 +132,6 @@ MediaDemuxer::MediaDemuxer()
       dataPacker_(nullptr),
       pluginName_(),
       plugin_(nullptr),
-      pluginAllocator_(nullptr),
       dataSource_(std::make_shared<DataSourceImpl>(*this)),
       mediaMetaData_()
 {
@@ -140,14 +148,13 @@ MediaDemuxer::~MediaDemuxer()
     }
 }
 
-ErrorCode MediaDemuxer::SetDataSource(const std::shared_ptr<MediaSource> &source)
+Status MediaDemuxer::SetDataSource(const std::shared_ptr<MediaSource> &source)
 {
     source_->SetSource(source);
     dataPacker_->Start();
 
-    Pipeline::WorkMode mode;
     seekable_ = source_->GetSeekable();
-    if (seekable_ == Seekable::SEEKABLE) {
+    if (seekable_ == Plugin::Seekable::SEEKABLE) {
         Flush();
         ActivatePullMode();
     } else {
@@ -155,34 +162,38 @@ ErrorCode MediaDemuxer::SetDataSource(const std::shared_ptr<MediaSource> &source
     }
 }
 
-ErrorCode MediaDemuxer::SeekTo(int64_t seekTime, Plugin::SeekMode mode, int64_t& realSeekTime)
+Status MediaDemuxer::SetOutputBufferQueue(int32_t trackId, std::shared_ptr<AVBufferQueueProducer>& producer)
+{
+    plugin_->SetOutputBufferQueue(trackId, producer);
+}
+
+Status MediaDemuxer::SeekTo(int64_t seekTime, Plugin::SeekMode mode, int64_t& realSeekTime)
 {
     if (!plugin_) {
         MEDIA_LOG_E("SeekTo failed due to no valid plugin");
-        return ErrorCode::ERROR_INVALID_OPERATION;
+        return Status::ERROR_INVALID_OPERATION;
     }
     auto rtv = TranslatePluginStatus(plugin_->SeekTo(-1, seekTime, mode, realSeekTime));
-    if (rtv != ErrorCode::SUCCESS) {
+    if (rtv != Status::OK) {
         MEDIA_LOG_E("SeekTo failed with return value: " PUBLIC_LOG_D32, static_cast<int>(rtv));
     }
     return rtv;
 }
 
-std::vector<std::shared_ptr<Plugin::Meta>> MediaDemuxer::GetStreamMetaInfo() const
+std::vector<std::shared_ptr<Meta>> MediaDemuxer::GetStreamMetaInfo() const
 {
     return mediaMetaData_.trackMetas;
 }
 
-std::shared_ptr<Plugin::Meta> MediaDemuxer::GetGlobalMetaInfo() const
+std::shared_ptr<Meta> MediaDemuxer::GetGlobalMetaInfo() const
 {
     return mediaMetaData_.globalMeta;
 }
 
-void MediaDemuxer::Reset()
+Status MediaDemuxer::Reset()
 {
     mediaMetaData_.globalMeta.reset();
     mediaMetaData_.trackMetas.clear();
-    mediaMetaData_.trackInfos.clear();
 }
 
 void MediaDemuxer::InitTypeFinder()
@@ -197,15 +208,20 @@ bool MediaDemuxer::CreatePlugin(std::string pluginName)
     if (plugin_) {
         plugin_->Deinit();
     }
-    plugin_ = Plugin::PluginManager::Instance().CreateDemuxerPlugin(pluginName);
-    if (!plugin_ || plugin_->Init() != Plugin::Status::OK) {
+    plugin_ = std::static_pointer_cast<Plugin::DemuxerPlugin>(
+            Plugin::PluginManager::Instance().CreatePlugin(pluginName, Plugin::PluginType::DEMUXER));
+    if (!plugin_ || plugin_->Init() != Status::OK) {
         MEDIA_LOG_E("CreatePlugin " PUBLIC_LOG_S " failed.", pluginName.c_str());
         return false;
     }
     plugin_->SetCallback(this);
-    pluginAllocator_ = plugin_->GetAllocator();
     pluginName_.swap(pluginName);
     return true;
+}
+
+void MediaDemuxer::OnEvent(const Plugin::PluginEvent &event)
+{
+    MEDIA_LOG_D("OnEvent");
 }
 
 bool MediaDemuxer::InitPlugin(std::string pluginName)
@@ -216,14 +232,14 @@ bool MediaDemuxer::InitPlugin(std::string pluginName)
     if (pluginName_ != pluginName) {
         FALSE_RETURN_V(CreatePlugin(std::move(pluginName)), false);
     } else {
-        if (plugin_->Reset() != Plugin::Status::OK) {
+        if (plugin_->Reset() != Status::OK) {
             FALSE_RETURN_V(CreatePlugin(std::move(pluginName)), false);
         }
     }
     MEDIA_LOG_I("InitPlugin, " PUBLIC_LOG_S " used.", pluginName_.c_str());
-    (void)plugin_->SetDataSource(std::dynamic_pointer_cast<Plugin::DataSourceHelper>(dataSource_));
+    (void)plugin_->SetDataSource(std::static_pointer_cast<Plugin::DataSourceHelper>(dataSource_));
     pluginState_ = DemuxerState::DEMUXER_STATE_PARSE_HEADER;
-    return plugin_->Prepare() == Plugin::Status::OK;
+    return plugin_->Prepare() == Status::OK;
 }
 
 void MediaDemuxer::ActivatePullMode()
@@ -237,13 +253,12 @@ void MediaDemuxer::ActivatePullMode()
         }
         MEDIA_LOG_DD("IsDataAvailable false, require offset " PUBLIC_LOG_D64 ", DataPacker data offset end - curOffset "
                              PUBLIC_LOG_D64, offset, curOffset);
-        AVBufferPtr bufferPtr = std::make_shared<AVBuffer>();
-        bufferPtr->AllocMemory(pluginAllocator_, size);
-        auto ret = inPorts_.front()->PullData(curOffset, size, bufferPtr);
-        if (ret == ErrorCode::SUCCESS) {
-            dataPacker_->PushData(std::move(bufferPtr), curOffset);
+        std::shared_ptr<AVBuffer> bufferPtr = std::make_shared<AVBuffer>();
+        auto ret = source_->PullData(curOffset, size, bufferPtr);
+        if (ret == Status::OK) {
+            dataPacker_->PushData(bufferPtr, curOffset);
             return true;
-        } else if (ret == ErrorCode::END_OF_STREAM) {
+        } else if (ret == Status::END_OF_STREAM) {
             // hasDataToRead is ture if there is some data in data packer can be read.
             bool hasDataToRead = offset < curOffset && (!dataPacker_->IsEmpty());
             if (hasDataToRead) {
@@ -257,13 +272,13 @@ void MediaDemuxer::ActivatePullMode()
         }
         return false;
     };
-    peekRange_ = [this](uint64_t offset, size_t size, AVBufferPtr& bufferPtr) -> bool {
+    peekRange_ = [this](uint64_t offset, size_t size, std::shared_ptr<AVBuffer>& bufferPtr) -> bool {
         if (checkRange_(offset, size)) {
             return dataPacker_->PeekRange(offset, size, bufferPtr);
         }
         return false;
     };
-    getRange_ = [this](uint64_t offset, size_t size, AVBufferPtr& bufferPtr) -> bool {
+    getRange_ = [this](uint64_t offset, size_t size, std::shared_ptr<AVBuffer>& bufferPtr) -> bool {
         if (checkRange_(offset, size)) {
             auto ret = dataPacker_->GetRange(offset, size, bufferPtr);
             return ret;
@@ -284,10 +299,10 @@ void MediaDemuxer::ActivatePushMode()
     checkRange_ = [this](uint64_t offset, uint32_t size) {
         return !dataPacker_->IsEmpty(); // True if there is some data
     };
-    peekRange_ = [this](uint64_t offset, size_t size, AVBufferPtr& bufferPtr) -> bool {
+    peekRange_ = [this](uint64_t offset, size_t size, std::shared_ptr<AVBuffer>& bufferPtr) -> bool {
         return dataPacker_->PeekRange(offset, size, bufferPtr);
     };
-    getRange_ = [this](uint64_t offset, size_t size, AVBufferPtr& bufferPtr) -> bool {
+    getRange_ = [this](uint64_t offset, size_t size, std::shared_ptr<AVBuffer>& bufferPtr) -> bool {
         // In push mode, ignore offset, always get data from the start of the data packer.
         return dataPacker_->GetRange(size, bufferPtr);
     };
@@ -297,26 +312,23 @@ void MediaDemuxer::ActivatePushMode()
 
 void MediaDemuxer::MediaTypeFound(std::string pluginName)
 {
-    if (InitPlugin(std::move(pluginName))) {
-        task_->Start();
-    } else {
+    if (!InitPlugin(std::move(pluginName))) {
         MEDIA_LOG_E("MediaTypeFound init plugin error.");
-        OnEvent({name_, EventType::EVENT_ERROR, ErrorCode::ERROR_UNSUPPORTED_FORMAT});
     }
 }
 
 void MediaDemuxer::InitMediaMetaData(const Plugin::MediaInfoHelper& mediaInfo)
 {
-    mediaMetaData_.globalMeta = std::make_shared<Plugin::Meta>(mediaInfo.globalMeta);
+    mediaMetaData_.globalMeta = std::make_shared<Meta>(mediaInfo.globalMeta);
     mediaMetaData_.trackMetas.clear();
     int trackCnt = 0;
     for (auto& trackMeta : mediaInfo.trackMeta) {
-        mediaMetaData_.trackMetas.push_back(std::make_shared<Plugin::Meta>(trackMeta));
+        mediaMetaData_.trackMetas.push_back(std::make_shared<Meta>(trackMeta));
         if (!trackMeta.Empty()) {
             ++trackCnt;
         }
     }
-    mediaMetaData_.trackInfos.reserve(trackCnt);
+    mediaMetaData_.trackMetas.reserve(trackCnt);
 }
 
 bool MediaDemuxer::IsOffsetValid(int64_t offset) const
@@ -327,29 +339,16 @@ bool MediaDemuxer::IsOffsetValid(int64_t offset) const
     return true;
 }
 
-ErrorCode MediaDemuxer::ReadFrame(AVBuffer& buffer, uint32_t& trackId)
-{
-    MEDIA_LOG_DD("ReadFrame called");
-    ErrorCode result = ErrorCode::ERROR_UNKNOWN;
-    auto rtv = plugin_->ReadFrame(buffer, 0);
-    if (rtv == Plugin::Status::OK) {
-        trackId = buffer.trackID;
-        result = ErrorCode::SUCCESS;
-    }
-    MEDIA_LOG_DD("ReadFrame return with rtv = " PUBLIC_LOG_D32, static_cast<int32_t>(rtv));
-    return (rtv != Plugin::Status::END_OF_STREAM) ? result : ErrorCode::END_OF_STREAM;
-}
-
-ErrorCode MediaDemuxer::Flush()
+Status MediaDemuxer::Flush()
 {
     dataPacker_->Flush();
-    return ErrorCode::SUCCESS;
+    return Status::OK;
 }
 
-ErrorCode MediaDemuxer::Stop()
+Status MediaDemuxer::Stop()
 {
     dataPacker_->Stop();
-    return ErrorCode::SUCCESS;
+    return Status::OK;
 }
 } // namespace Media
 } // namespace OHOS

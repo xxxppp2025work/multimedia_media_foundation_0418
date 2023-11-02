@@ -40,7 +40,7 @@ public:
 
     std::shared_ptr<PluginInfo> GetPluginInfo(PluginType type, const std::string& name);
 
-    std::shared_ptr<PluginBase> CreatePlugin(const std::string& name, PluginType& type);
+    std::shared_ptr<PluginBase> CreatePlugin(const std::string& name, PluginType type);
 
     template<typename T, typename U>
     std::shared_ptr<T> CreateGenericPlugin(const std::string& name)

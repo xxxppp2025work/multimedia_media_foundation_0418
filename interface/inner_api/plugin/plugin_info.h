@@ -52,9 +52,31 @@ struct PluginInfo {
 
 struct DataSourceHelper {
     virtual ~DataSourceHelper() = default;
-    virtual Status ReadAt(int64_t offset, std::shared_ptr<MediaAVCodec::AVBuffer> &buffer, size_t expectedLen) = 0;
+    virtual Status ReadAt(int64_t offset, std::shared_ptr<AVBuffer>& buffer, size_t expectedLen) = 0;
     virtual Status GetSize(uint64_t& size) = 0;
     virtual Seekable GetSeekable() = 0;
+};
+
+struct MediaInfoHelper {
+    Meta globalMeta;
+    std::vector<Meta> trackMeta;
+};
+
+/**
+ * @brief MediaInfo is a facilitate unified display of the relevant technical and
+ * tag data for video and audio files.
+ *
+ * MediaInfo reveals information such as:
+ *   - General: artist, album, author, copyright, date, duration, etc.
+ *   - Tracks: such as codec, channel, bitrate, etc.
+ * @see Tag
+ *
+ * @since 1.0
+ * @version 1.0
+ */
+struct MediaInfo {
+    Meta general;             ///< General information
+    std::vector<Meta> tracks; ///< Media tracks, include audio, video and text
 };
 
 /**

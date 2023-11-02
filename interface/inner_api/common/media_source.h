@@ -27,6 +27,10 @@
 namespace OHOS {
 namespace Media {
 namespace Plugin {
+/// End of Stream Buffer Flag
+#define BUFFER_FLAG_EOS 0x00000001
+/// Video Key Frame Flag
+#define BUFFER_FLAG_KEY_FRAME 0x00000002
 /**
  * @brief Unified enumerates media source types.
  *

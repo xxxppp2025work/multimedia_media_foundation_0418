@@ -16,6 +16,7 @@
 #include "inner_api/plugin/plugin_manager.h"
 #include <utility>
 #include "plugin_wrapper.h"
+#include "plugin_register.h"
 
 namespace OHOS {
 namespace Media {
@@ -60,7 +61,7 @@ void PluginManager::Init()
     pluginRegister_->RegisterPlugins();
 }
 
-std::shared_ptr<PluginBase> PluginManager::CreatePlugin(const std::string& name, PluginType& type)
+std::shared_ptr<PluginBase> PluginManager::CreatePlugin(const std::string& name, PluginType type)
 {
     return CreatePlugin<PluginBase, PluginBase>(name, type);
 }

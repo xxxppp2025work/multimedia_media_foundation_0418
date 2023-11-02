@@ -52,26 +52,6 @@ struct MuxerPluginDef : public PluginDefBase {
         apiVersion = MUXER_API_VERSION; ///< Muxer plugin version.
         pluginType = PluginType::MUXER; ///< Plugin type, MUST be MUXER.
     }
-
-    std::vector<std::string> GetExtensions() override
-    {
-        return extensions;
-    }
-
-    virtual CapabilitySet GetInCaps() override
-    {
-        return inCaps;
-    }
-
-    virtual CapabilitySet GetOutCaps() override
-    {
-        return outCaps;
-    }
-
-    virtual PluginCreatorFunc<PluginBase> GetCreator() override
-    {
-        return creator;
-    }
 };
 } // namespace Plugin
 } // namespace Media

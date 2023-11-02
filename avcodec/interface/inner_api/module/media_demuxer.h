@@ -24,9 +24,10 @@
 #include "inner_api/buffer/avbuffer_queue_producer.h"
 #include "inner_api/buffer/avbuffer.h"
 #include "inner_api/plugin/plugin_base.h"
-//#include "modules/demuxer/data_packer.h"
-//#include "modules/demuxer/type_finder.h"
-//#include "modules/source/source.h"
+#include "modules/demuxer/data_packer.h"
+#include "modules/demuxer/type_finder.h"
+#include "modules/source/source.h"
+#include "plugin/plugin_info.h"
 
 namespace OHOS {
 namespace Media {
@@ -35,7 +36,7 @@ class DataPacker;
 class TypeFinder;
 class Source;
 
-class MediaDemuxer {
+class MediaDemuxer : public Plugin::Callback {
 public:
     explicit MediaDemuxer();
 
@@ -43,7 +44,7 @@ public:
 
     Status SetDataSource(const std::shared_ptr<MediaSource> &source);
 
-    Status SetOutputBufferQueue(int32_t trackId, AVBufferQueueProducer* producer);
+    Status SetOutputBufferQueue(int32_t trackId, std::shared_ptr<AVBufferQueueProducer>& producer);
 
     std::shared_ptr<Meta> GetGlobalMetaInfo() const;
 
@@ -60,6 +61,8 @@ public:
     Status Start();
 
     Status Stop();
+
+    void OnEvent(const Plugin::PluginEvent &event);
 
 private:
     class DataSourceImpl;
@@ -85,7 +88,7 @@ private:
 
     void MediaTypeFound(std::string pluginName);
 
-//    void InitMediaMetaData(const MediaInfoHelper& mediaInfo);
+    void InitMediaMetaData(const Plugin::MediaInfoHelper& mediaInfo);
 
     bool IsOffsetValid(int64_t offset) const;
 
@@ -110,8 +113,8 @@ private:
     MediaMetaData mediaMetaData_;
 
     std::function<bool(uint64_t, size_t)> checkRange_;
-    std::function<bool(uint64_t, size_t, AVBuffer&)> peekRange_;
-    std::function<bool(uint64_t, size_t, AVBuffer&)> getRange_;
+    std::function<bool(uint64_t, size_t, std::shared_ptr<AVBuffer>&)> peekRange_;
+    std::function<bool(uint64_t, size_t, std::shared_ptr<AVBuffer>&)> getRange_;
 };
 } // namespace Media
 } // namespace OHOS

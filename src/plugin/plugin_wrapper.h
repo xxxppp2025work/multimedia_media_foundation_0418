@@ -13,10 +13,14 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_CORE_WRAPPER_H
-#define HISTREAMER_PLUGIN_CORE_WRAPPER_H
+#ifndef HISTREAMER_PLUGIN_WRAPPER_H
+#define HISTREAMER_PLUGIN_WRAPPER_H
 
 #include "pre_defines.h"
+#include <stdint.h>
+#include "inner_api/common/status.h"
+#include "inner_api/meta/meta_key.h"
+#include "plugin/plugin_info.h"
 
 namespace OHOS {
 namespace Media {
@@ -25,7 +29,7 @@ struct DataSourceWrapper : DataSource {
     DataSourceWrapper(uint32_t pkgVersion, std::shared_ptr<DataSourceHelper> dataSource);
     ~DataSourceWrapper() override = default;
 
-    Status ReadAt(int64_t offset, std::shared_ptr<Buffer>& buffer, size_t expectedLen) override;
+    Status ReadAt(int64_t offset, std::shared_ptr<AVBuffer>& buffer, size_t expectedLen) override;
     Status GetSize(uint64_t& size) override;
     Seekable GetSeekable() override;
 private:
@@ -33,16 +37,8 @@ private:
     std::shared_ptr<DataSourceHelper> helper;
 };
 
-struct DataSinkWrapper : DataSink {
-    DataSinkWrapper(uint32_t pkgVersion, std::shared_ptr<DataSinkHelper> dataSink);
-    ~DataSinkWrapper() override = default;
-    Status WriteAt(int64_t offset, const std::shared_ptr<Buffer>& buffer) override;
-private:
-    MEDIA_UNUSED uint32_t version;
-    std::shared_ptr<DataSinkHelper> helper;
-};
 void ConvertToMediaInfoHelper(uint32_t pkgVersion, const MediaInfo& src, MediaInfoHelper& dest);
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_CORE_WRAPPER_H
+#endif // HISTREAMER_PLUGIN_WRAPPER_H

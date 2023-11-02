@@ -23,26 +23,12 @@
 #include "plugin/plugin_base.h"
 #include "plugin/plugin_caps.h"
 #include "plugin/plugin_definition.h"
+#include "inner_api/buffer/avbuffer_queue_producer.h"
+#include "plugin/plugin_info.h"
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
-/**
- * @brief MediaInfo is a facilitate unified display of the relevant technical and
- * tag data for video and audio files.
- *
- * MediaInfo reveals information such as:
- *   - General: artist, album, author, copyright, date, duration, etc.
- *   - Tracks: such as codec, channel, bitrate, etc.
- * @see Tag
- *
- * @since 1.0
- * @version 1.0
- */
-struct MediaInfo {
-    Meta general;             ///< General information
-    std::vector<Meta> tracks; ///< Media tracks, include audio, video and text
-};
 
 /**
  * @brief Demuxer Plugin Interface.
@@ -158,26 +144,6 @@ struct DemuxerPluginDef : public PluginDefBase {
     {
         apiVersion = DEMUXER_API_VERSION; ///< Demuxer plugin version.
         pluginType = PluginType::DEMUXER; ///< Plugin type, MUST be DEMUXER.
-    }
-
-    std::vector<std::string> GetExtensions() override {
-        return extensions;
-    }
-
-    virtual CapabilitySet GetInCaps() override {
-        return inCaps;
-    }
-
-    virtual CapabilitySet GetOutCaps() override  {
-        return outCaps;
-    }
-
-    virtual PluginCreatorFunc<PluginBase> GetCreator() override  {
-        return creator;
-    }
-
-    virtual PluginSnifferFunc GetSniffer() override {
-        return sniffer;
     }
 };
 } // namespace Plugin

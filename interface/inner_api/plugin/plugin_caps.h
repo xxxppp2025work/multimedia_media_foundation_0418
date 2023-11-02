@@ -13,12 +13,14 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_COMMON_CAPS_H
-#define HISTREAMER_PLUGIN_COMMON_CAPS_H
+#ifndef HISTREAMER_PLUGIN_CAPS_H
+#define HISTREAMER_PLUGIN_CAPS_H
 
 #include <utility>
+#include <map> // NOLINT: used it
 #include <vector> // NOLINT: used it
-#include "plugin_tags.h"
+#include "inner_api/meta/meta_key.h"
+#include "inner_api/meta/any.h"
 
 namespace OHOS {
 namespace Media {
@@ -42,33 +44,6 @@ template <typename T> using DiscreteCapability = std::vector<T>;
  * @version 1.0
  */
 struct Capability {
-    /**
-     * @enum Capability ID is used to describe plugin capabilities or support capability matching.
-     * All Capability ID must come from Tag.
-     *
-     * For details about the definition and usage, to see enum Tag in file plugin_tags.h.
-     *
-     * @since 1.0
-     * @version 1.0
-     */
-    enum struct Key : uint32_t {
-        MEDIA_BITRATE = static_cast<uint32_t>(Tag::MEDIA_BITRATE),
-        AUDIO_SAMPLE_RATE = static_cast<uint32_t>(Tag::AUDIO_SAMPLE_RATE),
-        AUDIO_CHANNELS = static_cast<uint32_t>(Tag::AUDIO_CHANNELS),
-        AUDIO_CHANNEL_LAYOUT = static_cast<uint32_t>(Tag::AUDIO_CHANNEL_LAYOUT),
-        AUDIO_SAMPLE_FORMAT = static_cast<uint32_t>(Tag::AUDIO_SAMPLE_FORMAT),
-        AUDIO_MPEG_VERSION = static_cast<uint32_t>(Tag::AUDIO_MPEG_VERSION),
-        AUDIO_MPEG_LAYER = static_cast<uint32_t>(Tag::AUDIO_MPEG_LAYER),
-        AUDIO_AAC_PROFILE = static_cast<uint32_t>(Tag::AUDIO_AAC_PROFILE),
-        AUDIO_AAC_LEVEL = static_cast<uint32_t>(Tag::AUDIO_AAC_LEVEL),
-        AUDIO_AAC_STREAM_FORMAT = static_cast<uint32_t>(Tag::AUDIO_AAC_STREAM_FORMAT),
-        VIDEO_PIXEL_FORMAT = static_cast<uint32_t>(Tag::VIDEO_PIXEL_FORMAT),
-        VIDEO_BIT_STREAM_FORMAT = static_cast<uint32_t>(Tag::VIDEO_BIT_STREAM_FORMAT),
-    };
-
-    /// Used to store the capability in the key-value format.
-    using KeyMap = std::map<Key, ValueType>;
-
     /// default constructor
     Capability() = default;
 
@@ -88,10 +63,20 @@ struct Capability {
      * @return reference of object
      */
     template<typename T>
-    Capability& AppendFixedKey(Key key, const T& val)
+    Capability& AppendFixedKey(Tag key, const T& val)
     {
         keys[key] = val;
         return *this;
+    }
+
+    template<typename T>
+    const T& GetValue(Tag key)
+    {
+        auto it = keys.find(key);
+        if (it != keys.end()) {
+            return it->second;
+        }
+        return nullptr;
     }
 
     /**
@@ -104,7 +89,7 @@ struct Capability {
      * @return reference of object
      */
     template<typename T>
-    Capability& AppendIntervalKey(Key key, const T& rangeStart, const T& rangeEnd)
+    Capability& AppendIntervalKey(Tag key, const T& rangeStart, const T& rangeEnd)
     {
         keys[key] = std::make_pair(rangeStart, rangeEnd);
         return *this;
@@ -119,7 +104,7 @@ struct Capability {
      * @return reference of object
      */
     template<typename T>
-    Capability& AppendDiscreteKeys(Key key, DiscreteCapability<T> discreteValues)
+    Capability& AppendDiscreteKeys(Tag key, DiscreteCapability<T> discreteValues)
     {
         keys[key] = std::move(discreteValues);
         return *this;
@@ -141,7 +126,7 @@ struct Capability {
     std::string mime;
 
     /// Store the parameters(Capability::Key, value pairs), which should be negotiated
-    KeyMap keys;
+    std::map<Tag, Any> keys;
 };
 
 /// A collection of multiple capabilities
@@ -149,4 +134,4 @@ using CapabilitySet = std::vector<Capability>;
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_COMMON_CAPS_H
+#endif // HISTREAMER_PLUGIN_CAPS_H
