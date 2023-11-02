@@ -16,7 +16,7 @@
 #ifndef HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_CONSUMER_IMPL_H
 #define HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_CONSUMER_IMPL_H
 
-#include "avbuffer_queue_impl.h"
+#include "buffer/avbuffer_queue/include/avbuffer_queue_impl.h"
 #include "buffer/avbuffer_queue_consumer.h"
 
 namespace OHOS {

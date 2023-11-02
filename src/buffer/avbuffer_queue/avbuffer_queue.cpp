@@ -13,10 +13,9 @@
  * limitations under the License.
  */
 
-#include "include/avbuffer_queue_impl.h"
-#include "include/avbuffer_queue_consumer_impl.h"
-#include "include/avbuffer_queue_producer_impl.h"
-#include "common/log.h"
+#include "buffer/avbuffer_queue/include/avbuffer_queue_impl.h"
+#include "buffer/avbuffer_queue/include/avbuffer_queue_producer_impl.h"
+#include "buffer/avbuffer_queue/include/avbuffer_queue_consumer_impl.h"
 
 namespace OHOS {
 namespace Media {
@@ -32,29 +31,42 @@ std::shared_ptr<AVBufferQueue> AVBufferQueue::Create(sptr<Surface>& surface, con
     return nullptr;
 }
 
-sptr<AVBufferQueueProducer> AVBufferQueueImpl::GetProducer()
+std::shared_ptr<AVBufferQueueProducer> AVBufferQueueImpl::GetProducer()
 {
     std::lock_guard<std::mutex> lockGuard(producerCreatorMutex_);
-    sptr<AVBufferQueueProducerImpl> producer = nullptr;
-    if (producer_ == nullptr || producer_->GetSptrRefCount() <= 0) {
+    std::shared_ptr<AVBufferQueueProducerImpl> producer = nullptr;
+    if (producer_.expired()) {
         auto shared_this = shared_from_this();
-        producer = new AVBufferQueueProducerImpl(shared_this);
+        producer = std::make_shared<AVBufferQueueProducerImpl>(shared_this);
         producer_ = producer;
     }
 
-    return producer_.promote();
+    return producer_.lock();
 }
 
-sptr<AVBufferQueueConsumer> AVBufferQueueImpl::GetConsumer()
+std::shared_ptr<AVBufferQueueConsumer> AVBufferQueueImpl::GetConsumer()
 {
     std::lock_guard<std::mutex> lockGuard(consumerCreatorMutex_);
-    sptr<AVBufferQueueConsumerImpl> consumer = nullptr;
-    if (consumer_ == nullptr || consumer_->GetSptrRefCount() <= 0) {
+    std::shared_ptr<AVBufferQueueConsumerImpl> consumer = nullptr;
+    if (consumer_.expired()) {
         auto shared_this = shared_from_this();
-        consumer = new AVBufferQueueConsumerImpl(shared_this);
+        consumer = std::make_shared<AVBufferQueueConsumerImpl>(shared_this);
         consumer_ = consumer;
     }
-    return consumer_.promote();
+    return consumer_.lock();
+}
+
+sptr<AVBufferQueueProducer> AVBufferQueueImpl::GetRemoteProducer()
+{
+    std::lock_guard<std::mutex> lockGuard(producerCreatorMutex_);
+    sptr<AVBufferQueueProducerImpl> producer = nullptr;
+    if (remoteProducer_ == nullptr || remoteProducer_->GetSptrRefCount() <= 0) {
+        auto shared_this = shared_from_this();
+        producer = new AVBufferQueueProducerImpl(shared_this);
+        remoteProducer_ = producer;
+    }
+
+    return remoteProducer_.promote();
 }
 
 AVBufferQueueImpl::AVBufferQueueImpl(int32_t size, MemoryType type, sptr<Surface>& surface, const std::string& name):
@@ -452,7 +464,7 @@ Status AVBufferQueueImpl::ReturnBuffer(uint64_t uniqueId, bool cancel)
         LOG_E("has no consumer listener")
         return Status::ERROR_NO_CONSUMER_LISTENER;
     }
-    consumerListener_->OnBufferAvailable(GetConsumer());
+    consumerListener_->OnBufferAvailable();
 
     return Status::OK;
 }
@@ -599,7 +611,7 @@ Status AVBufferQueueImpl::ReleaseBuffer(uint64_t uniqueId)
     // 注意：此时通知生产者有buffer可用，但实际有可能已经被request wait的生产者获取
     std::lock_guard<std::mutex> lockGuard(producerListenerMutex_);
     if (producerListener_ != nullptr) {
-        producerListener_->OnBufferAvailable(GetProducer());
+        producerListener_->OnBufferAvailable();
     }
 
     return Status::OK;

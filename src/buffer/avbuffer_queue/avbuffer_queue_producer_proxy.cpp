@@ -14,6 +14,7 @@
  */
 
 #include "buffer/avbuffer_queue_producer_proxy.h"
+#include "buffer/avbuffer/include/avbuffer_utils.h"
 
 namespace OHOS {
 namespace Media {
@@ -78,7 +79,7 @@ Status AVBufferQueueProducerProxyImpl::RequestBuffer(std::shared_ptr<AVBuffer>& 
 {
     ABQ_IPC_DEFINE_VARIABLES
 
-    config.WriteToParcel(arguments);
+    MarshallingConfig(arguments, config);
 
     ABQ_IPC_SEND_REQUEST(PRODUCER_REQUEST_BUFFER);
 

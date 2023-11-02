@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#include "./include/avbuffer_queue_producer_impl.h"
-#include "ipc_types.h"
+#include "buffer/avbuffer_queue/include/avbuffer_queue_producer_impl.h"
+#include "buffer/avbuffer/include/avbuffer_utils.h"
 
 namespace OHOS {
 namespace Media {
@@ -57,7 +57,7 @@ int32_t AVBufferQueueProducerStub::OnRequestBuffer(
 {
     std::shared_ptr<AVBuffer> buffer = nullptr;
     AVBufferConfig config;
-    config.ReadFromParcel(arguments);
+    UnmarshallingConfig(arguments, config);
     auto timeoutMs = arguments.ReadInt32();
 
     auto ret = RequestBuffer(buffer, config, timeoutMs);

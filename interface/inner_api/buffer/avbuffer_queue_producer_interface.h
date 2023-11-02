@@ -6,7 +6,7 @@
 #define HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_PRODUCER_INTERFACE_H
 
 #include "iremote_broker.h"
-#include "avbuffer_queue_define.h"
+#include "buffer/avbuffer_queue_define.h"
 
 namespace OHOS {
 namespace Media {
