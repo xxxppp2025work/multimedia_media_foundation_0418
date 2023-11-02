@@ -69,6 +69,23 @@ sptr<AVBufferQueueProducer> AVBufferQueueImpl::GetRemoteProducer()
     return remoteProducer_.promote();
 }
 
+sptr<AVBufferQueueConsumer> AVBufferQueueImpl::GetRemoteConsumer()
+{
+    std::lock_guard<std::mutex> lockGuard(consumerCreatorMutex_);
+    sptr<AVBufferQueueConsumerImpl> consumer = nullptr;
+    if (remoteConsumer_ == nullptr || remoteConsumer_->GetSptrRefCount() <= 0) {
+        auto shared_this = shared_from_this();
+        if (shared_this == nullptr) {
+            LOG_E("shared_this is null")
+            return nullptr;
+        }
+        consumer = new AVBufferQueueConsumerImpl(shared_this);
+        remoteConsumer_ = consumer;
+    }
+
+    return remoteConsumer_.promote();
+}
+
 AVBufferQueueImpl::AVBufferQueueImpl(int32_t size, MemoryType type, sptr<Surface>& surface, const std::string& name):
         AVBufferQueue(), name_(name), surface_(surface), size_(size), memoryType_(type) {
     if (size_ > AVBUFFER_QUEUE_MAX_QUEUE_SIZE) {
