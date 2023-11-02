@@ -1,0 +1,83 @@
+/*
+ * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#ifndef HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_PRODUCER_IMPL_H
+#define HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_PRODUCER_IMPL_H
+
+#include "buffer/avbuffer_queue/include/avbuffer_queue_impl.h"
+#include "buffer/avbuffer_queue_producer.h"
+
+#include <functional>
+
+namespace OHOS {
+namespace Media {
+
+class AVBufferQueueProducerStub: public AVBufferQueueProducer {
+public:
+    AVBufferQueueProducerStub();
+    ~AVBufferQueueProducerStub() override = default;
+
+    int OnRemoteRequest(uint32_t code, MessageParcel &arguments, MessageParcel &reply, MessageOption &option) override;
+
+    virtual Status PushBuffer(uint64_t uniqueId, bool cancel) = 0;
+    virtual Status ReturnBuffer(uint64_t uniqueId, bool cancel) = 0;
+    virtual Status DetachBuffer(uint64_t uniqueId) = 0;
+
+private:
+    using StubFunc = int32_t (AVBufferQueueProducerStub::*)(MessageParcel&, MessageParcel&, MessageOption&);
+
+    std::map<uint32_t, StubFunc>  stubFuncMap_;
+
+    int32_t OnRequestBuffer(MessageParcel& arguments, MessageParcel& reply, MessageOption& option);
+    int32_t OnPushBuffer(MessageParcel& arguments, MessageParcel& reply, MessageOption& option);
+    int32_t OnReturnBuffer(MessageParcel& arguments, MessageParcel& reply, MessageOption& option);
+
+    int32_t OnAttachBuffer(MessageParcel& arguments, MessageParcel& reply, MessageOption& option);
+    int32_t OnDetachBuffer(MessageParcel& arguments, MessageParcel& reply, MessageOption& option);
+
+    int32_t OnSetBufferFilledListener(MessageParcel& arguments, MessageParcel& reply, MessageOption& option);
+    int32_t OnSetBufferAvailableListener(MessageParcel& arguments, MessageParcel& reply, MessageOption& option);
+};
+
+class AVBufferQueueProducerImpl: public AVBufferQueueProducerStub {
+public:
+    explicit AVBufferQueueProducerImpl(std::shared_ptr<AVBufferQueueImpl>& bufferQueue);
+    ~AVBufferQueueProducerImpl() override = default;
+    AVBufferQueueProducerImpl(const AVBufferQueueProducerImpl&) = delete;
+    AVBufferQueueProducerImpl operator= (const AVBufferQueueProducerImpl&) = delete;
+
+    Status RequestBuffer(std::shared_ptr<AVBuffer>& buffer,
+                          const AVBufferConfig& config, int32_t timeoutMs) override;
+    Status PushBuffer(const std::shared_ptr<AVBuffer>& buffer, bool cancel) override;
+    Status ReturnBuffer(const std::shared_ptr<AVBuffer>& buffer, bool cancel) override;
+
+    Status AttachBuffer(std::shared_ptr<AVBuffer>& buffer, bool isFilled) override;
+    Status DetachBuffer(const std::shared_ptr<AVBuffer>& buffer) override;
+
+    Status SetBufferFilledListener(sptr<IBrokerListener>& listener) override;
+    Status SetBufferAvailableListener(sptr<IProducerListener>& listener) override;
+
+private:
+    std::shared_ptr<AVBufferQueueImpl> bufferQueue_;
+
+    Status PushBuffer(uint64_t uniqueId, bool cancel) override;
+    Status ReturnBuffer(uint64_t uniqueId, bool cancel) override;
+    Status DetachBuffer(uint64_t uniqueId) override;
+};
+
+} // namespace Media
+} // namespace OHOS
+
+#endif //HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_PRODUCER_IMPL_H

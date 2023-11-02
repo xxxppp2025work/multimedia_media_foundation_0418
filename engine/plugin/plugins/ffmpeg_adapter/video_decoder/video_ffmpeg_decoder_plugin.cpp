@@ -199,7 +199,7 @@ template <typename T>
 void VideoFfmpegDecoderPlugin::FindInParameterMapThenAssignLocked(Tag tag, T& assign)
 {
     auto iter = videoDecParams_.find(tag);
-    if (iter != videoDecParams_.end() && iter->second.SameTypeWith(typeid(T))) {
+    if (iter != videoDecParams_.end() && Any::IsSameTypeWith<T>(iter->second)) {
         assign = Plugin::AnyCast<T>(iter->second);
     } else {
         MEDIA_LOG_W("parameter " PUBLIC_LOG_D32 " is not found or type mismatch", static_cast<int32_t>(tag));
@@ -270,7 +270,7 @@ void VideoFfmpegDecoderPlugin::DeinitCodecContext()
 void VideoFfmpegDecoderPlugin::SetCodecExtraData()
 {
     auto iter = videoDecParams_.find(Tag::MEDIA_CODEC_CONFIG);
-    if (iter == videoDecParams_.end() || !iter->second.SameTypeWith(typeid(std::vector<uint8_t>))) {
+    if (iter == videoDecParams_.end() || Any::IsSameTypeWith<std::vector<uint8_t>>(iter->second)) {
         return;
     }
     auto codecConfig = Plugin::AnyCast<std::vector<uint8_t>>(iter->second);
@@ -278,7 +278,10 @@ void VideoFfmpegDecoderPlugin::SetCodecExtraData()
     if (configSize > 0) {
         auto allocSize = AlignUp(configSize + AV_INPUT_BUFFER_PADDING_SIZE, STRIDE_ALIGN);
         avCodecContext_->extradata = static_cast<uint8_t*>(av_mallocz(allocSize));
-        (void)memcpy_s(avCodecContext_->extradata, configSize, codecConfig.data(), configSize);
+        auto ret = memcpy_s(avCodecContext_->extradata, configSize, codecConfig.data(), configSize);
+        if (ret != EOK) {
+            MEDIA_LOG_W("memcpy into buffer failed with code " PUBLIC_LOG_D32, ret);
+        }
         avCodecContext_->extradata_size = configSize;
         MEDIA_LOG_I("SetCodecExtraData success");
     }
