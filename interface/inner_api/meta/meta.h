@@ -274,26 +274,6 @@ public:
         return true;
     }
 
-    bool GetData(const TagType& tag, Any &value) const
-    {
-        auto ite = map_.find(tag);
-        if (ite == map_.end()) {
-            return false;
-        }
-        value = ite->second;
-        return true;
-    }
-
-    bool GetData(TagTypeCharSeq tag, Any &value) const
-    {
-        auto ite = map_.find(tag);
-        if (ite == map_.end()) {
-            return false;
-        }
-        value = ite->second;
-        return true;
-    }
-
     void Remove(const TagType& tag)
     {
         auto ite = map_.find(tag);
