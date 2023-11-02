@@ -22,7 +22,6 @@
 #include "queue"
 #include "ring_buffer.h"
 #include "interface/plugin/audio_sink_plugin.h"
-#include "plugins/codec/ffmpeg_adapter/utils/ffmpeg_utils.h"
 
 namespace OHOS {
 namespace Media {

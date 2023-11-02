@@ -21,8 +21,8 @@
 #include "inner_api/buffer/avbuffer_queue_define.h"
 #include "plugin/audio_sink_plugin.h"
 #include "inner_api/filter/filter.h"
-#include "interface/inner_api/common/log.h"
-#include "interface/inner_api/plugin/plugin_manager.h"
+#include "inner_api/common/log.h"
+#include "inner_api/plugin/plugin_manager.h"
 
 namespace OHOS {
 namespace Media {
@@ -31,7 +31,7 @@ public:
     explicit AudioSink();
     ~AudioSink();
     Status Init(std::shared_ptr<Meta>& meta);
-    std::shared_ptr<AVBufferQueueProducer> GetInputBufferQueue();
+    sptr<AVBufferQueueProducer> GetInputBufferQueue();
     Status SetParameter(std::shared_ptr<Meta>& meta);
     Status GetParameter(std::shared_ptr<Meta>& meta);
     Status Prepare();
@@ -61,8 +61,8 @@ private:
     std::shared_ptr<Plugin::AudioSinkPlugin> CreatePlugin(std::shared_ptr<Meta> meta);
     std::shared_ptr<Plugin::AudioSinkPlugin> plugin_ {};
     std::shared_ptr<AVBufferQueue> inputBufferQueue_;
-    std::shared_ptr<AVBufferQueueProducer> inputBufferQueueProducer_;
-    std::shared_ptr<AVBufferQueueConsumer> inputBufferQueueConsumer_;
+    sptr<AVBufferQueueProducer> inputBufferQueueProducer_;
+    sptr<AVBufferQueueConsumer> inputBufferQueueConsumer_;
 };
 
 }

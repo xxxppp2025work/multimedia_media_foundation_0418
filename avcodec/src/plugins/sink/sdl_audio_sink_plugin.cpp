@@ -16,9 +16,7 @@
 #define HST_LOG_TAG "SdlAudioSinkPlugin"
 
 #include "sdl_audio_sink_plugin.h"
-#include "common/plugin_attr_desc.h"
 #include "common/plugin_time.h"
-#include "interface/inner_api/meta/mime_type.h"
 #include "inner_api/common/log.h"
 
 namespace {
