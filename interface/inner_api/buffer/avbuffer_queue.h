@@ -45,6 +45,7 @@ public:
 
     // 获取跨进程智能指针对象
     virtual sptr<AVBufferQueueProducer> GetRemoteProducer() = 0;
+    virtual sptr<AVBufferQueueConsumer> GetRemoteConsumer() = 0;
 
     virtual uint32_t GetQueueSize() const = 0;
     virtual Status SetQueueSize(uint32_t size) = 0;

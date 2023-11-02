@@ -62,6 +62,7 @@ public:
     std::shared_ptr<AVBufferQueueConsumer> GetConsumer() override;
 
     sptr<AVBufferQueueProducer> GetRemoteProducer() override;
+    sptr<AVBufferQueueConsumer> GetRemoteConsumer() override;
 
     uint32_t GetQueueSize() const override;
     Status SetQueueSize(uint32_t size) override;
@@ -90,6 +91,8 @@ protected:
     std::weak_ptr<AVBufferQueueProducerImpl> producer_;
     std::weak_ptr<AVBufferQueueConsumerImpl> consumer_;
     wptr<AVBufferQueueProducerImpl> remoteProducer_;
+    wptr<AVBufferQueueConsumerImpl> remoteConsumer_;
+	
     std::mutex producerCreatorMutex_;
     std::mutex consumerCreatorMutex_;
 
