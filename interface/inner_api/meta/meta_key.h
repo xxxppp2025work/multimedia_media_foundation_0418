@@ -45,6 +45,7 @@ public:
     static constexpr const char OUTPUT_MEMORY_TYPE[] = "regular.output.memory.type";               ///< MemoryType
 
     /* -------------------- media tag -------------------- */
+    static constexpr const char MIME_TYPE[] = "mime.type";                           ///< @see MimeType
     static constexpr const char MEDIA_TITLE[] = "media.title";                       ///< title
     static constexpr const char MEDIA_ARTIST[] = "media.artist";                     ///< artist
     static constexpr const char MEDIA_LYRICIST[] = "media.lyricist";                 ///< lyricist
@@ -129,8 +130,8 @@ public:
     static constexpr const char USER_PUSH_DATA_TIME[] = "user.push.data.time";           ///< The user push data time
 };
 
-using ValueType = Any;
-using TagType = const char*;
+using TagTypeCharSeq = const char*;
+using TagType = std::string;
 } // namespace Media
 } // namespace OHOS
 #endif // MEDIA_FOUNDATION_META_KEY_H

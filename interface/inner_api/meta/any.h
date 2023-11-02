@@ -157,8 +157,13 @@ public:
         const char* charInfo = __PRETTY_FUNCTION__ ;
         std::string_view stringInfo = charInfo;
         uint32_t beginIndex = stringInfo.find_first_of('=') + 2; // 2 表示右移两位
-        uint32_t endIndex = stringInfo.find_first_of(']');
+#ifdef MEDIA_OHOS
+        uint32_t endIndex = stringInfo.find_last_of(']');
         std::string_view typeName(charInfo + beginIndex, endIndex - beginIndex + 1);
+#else
+        uint32_t endIndex = stringInfo.find_last_of(';');
+        std::string_view typeName(charInfo + beginIndex, endIndex - beginIndex);
+#endif
         return typeName;
     }
 
