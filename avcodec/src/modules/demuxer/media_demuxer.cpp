@@ -30,7 +30,7 @@
 
 namespace OHOS {
 namespace Media {
-class MediaDemuxer::DataSourceImpl : public Plugin::DataSourceHelper {
+class MediaDemuxer::DataSourceImpl : public Plugin::DataSource {
 public:
     explicit DataSourceImpl(const MediaDemuxer& demuxer);
     ~DataSourceImpl() override = default;
@@ -162,7 +162,7 @@ Status MediaDemuxer::SetDataSource(const std::shared_ptr<MediaSource> &source)
     }
 }
 
-Status MediaDemuxer::SetOutputBufferQueue(int32_t trackId, std::shared_ptr<AVBufferQueueProducer>& producer)
+Status MediaDemuxer::SetOutputBufferQueue(int32_t trackId, sptr<AVBufferQueueProducer>& producer)
 {
     plugin_->SetOutputBufferQueue(trackId, producer);
 }
@@ -173,7 +173,7 @@ Status MediaDemuxer::SeekTo(int64_t seekTime, Plugin::SeekMode mode, int64_t& re
         MEDIA_LOG_E("SeekTo failed due to no valid plugin");
         return Status::ERROR_INVALID_OPERATION;
     }
-    auto rtv = TranslatePluginStatus(plugin_->SeekTo(-1, seekTime, mode, realSeekTime));
+    auto rtv = plugin_->SeekTo(-1, seekTime, mode, realSeekTime);
     if (rtv != Status::OK) {
         MEDIA_LOG_E("SeekTo failed with return value: " PUBLIC_LOG_D32, static_cast<int>(rtv));
     }
@@ -237,9 +237,9 @@ bool MediaDemuxer::InitPlugin(std::string pluginName)
         }
     }
     MEDIA_LOG_I("InitPlugin, " PUBLIC_LOG_S " used.", pluginName_.c_str());
-    (void)plugin_->SetDataSource(std::static_pointer_cast<Plugin::DataSourceHelper>(dataSource_));
+    Status st = plugin_->SetDataSource(dataSource_);
     pluginState_ = DemuxerState::DEMUXER_STATE_PARSE_HEADER;
-    return plugin_->Prepare() == Status::OK;
+    return st == Status::OK;
 }
 
 void MediaDemuxer::ActivatePullMode()

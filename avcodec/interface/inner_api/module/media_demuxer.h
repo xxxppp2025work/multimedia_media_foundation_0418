@@ -44,7 +44,7 @@ public:
 
     Status SetDataSource(const std::shared_ptr<MediaSource> &source);
 
-    Status SetOutputBufferQueue(int32_t trackId, std::shared_ptr<AVBufferQueueProducer>& producer);
+    Status SetOutputBufferQueue(int32_t trackId, sptr<AVBufferQueueProducer>& producer);
 
     std::shared_ptr<Meta> GetGlobalMetaInfo() const;
 
@@ -105,7 +105,7 @@ private:
     std::shared_ptr<DataPacker> dataPacker_;
 
     std::string pluginName_;
-    std::shared_ptr<Plugin::PluginBase> plugin_;
+    std::shared_ptr<Plugin::DemuxerPlugin> plugin_;
     std::atomic<DemuxerState> pluginState_;
     std::shared_ptr<DataSourceImpl> dataSource_;
     std::shared_ptr<MediaSource> mediaSource_;

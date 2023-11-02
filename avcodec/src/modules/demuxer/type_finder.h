@@ -26,7 +26,7 @@
 
 namespace OHOS {
 namespace Media {
-class TypeFinder : public std::enable_shared_from_this<TypeFinder>, public Plugin::DataSourceHelper {
+class TypeFinder : public std::enable_shared_from_this<TypeFinder>, public Plugin::DataSource {
 public:
     TypeFinder();
 

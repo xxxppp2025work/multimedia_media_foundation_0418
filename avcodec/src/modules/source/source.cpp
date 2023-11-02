@@ -110,7 +110,7 @@ Status Source::Start()
     return plugin_ ? plugin_->Start() : Status::ERROR_INVALID_OPERATION;
 }
 
-Status Source::PullData(const std::string& outPort, uint64_t offset, size_t size, std::shared_ptr<AVBuffer>& data)
+Status Source::PullData(uint64_t offset, size_t size, std::shared_ptr<AVBuffer>& data)
 {
     MEDIA_LOG_DD("IN, offset: " PUBLIC_LOG_U64 ", size: " PUBLIC_LOG_ZU ", outPort: " PUBLIC_LOG_S,
             offset, size, outPort.c_str());
@@ -195,7 +195,7 @@ void Source::ActivateMode()
 
 Plugin::Seekable Source::GetSeekable() const
 {
-    return seekable_;
+    return plugin_->GetSeekable();
 }
 
 std::string Source::GetUriSuffix(const std::string& uri)

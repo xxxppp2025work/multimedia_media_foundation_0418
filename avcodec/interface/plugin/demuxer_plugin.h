@@ -97,7 +97,7 @@ struct DemuxerPlugin : public PluginBase {
      *  @retval OK: Plugin ReadFrame succeeded.
      *  @retval ERROR_TIMED_OUT: Operation timeout.
      */
-    virtual Status SetOutputBufferQueue(uint32_t trackId, AVBufferQueueProducer* producer) = 0;
+    virtual Status SetOutputBufferQueue(uint32_t trackId, sptr<AVBufferQueueProducer>& producer) = 0;
 
     /**
      * @brief Seeks for a specified position for the demuxer.
