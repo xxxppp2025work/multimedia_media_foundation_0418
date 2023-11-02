@@ -44,7 +44,6 @@ ENDIF (CMAKE_CL_64)
 
 ######################################################
 include_directories(
-        ${TOP_DIR}/histreamer
         ${TOP_DIR}/histreamer/src
         ${TOP_DIR}/histreamer/interface
         ${TOP_DIR}/histreamer/interface/inner_api
@@ -57,7 +56,10 @@ file(GLOB_RECURSE FOUNDATION_SRCS
         ${TOP_DIR}/histreamer/src/common/*.cpp
         ${TOP_DIR}/histreamer/src/common/cpp_ext/*.cpp
         ${TOP_DIR}/histreamer/src/meta/*.cpp
-        ${TOP_DIR}/histreamer/src/osal/*.cpp
+        ${TOP_DIR}/histreamer/src/osal/base/*.cpp
+        ${TOP_DIR}/histreamer/src/osal/filesystem/*.cpp
+        ${TOP_DIR}/histreamer/src/osal/task/pthread/*.cpp
+        ${TOP_DIR}/histreamer/src/osal/utils/*.cpp
         ${TOP_DIR}/histreamer/src/pipeline/*.cpp
         ${TOP_DIR}/histreamer/src/plugin/*.cpp
 )

@@ -65,7 +65,7 @@ struct SourcePlugin : public PluginBase {
      *  @retval ERROR_NOT_ENOUGH_DATA: Data not enough
      *  @retval END_OF_STREAM: End of stream
      */
-    virtual Status Read(std::shared_ptr<AVBuffer>& buffer, size_t expectedLen) = 0;
+    virtual Status Read(std::shared_ptr<AVBuffer>& buffer, uint64_t offset, size_t expectedLen) = 0;
 
     /**
      * @brief Get data source size.
@@ -126,26 +126,6 @@ struct SourcePluginDef : public PluginDefBase {
     {
         apiVersion = SOURCE_API_VERSION; ///< Source plugin version.
         pluginType = PluginType::SOURCE; ///< Plugin type, MUST be SOURCE.
-    }
-
-    std::vector<std::string> GetExtensions() override {
-        return extensions;
-    }
-
-    virtual CapabilitySet GetInCaps() override {
-        return inCaps;
-    }
-
-    virtual CapabilitySet GetOutCaps() override  {
-        return outCaps;
-    }
-
-    virtual PluginCreatorFunc<PluginBase> GetCreator() override  {
-        return creator;
-    }
-
-    virtual PluginSnifferFunc GetSniffer() override {
-        return sniffer;
     }
 };
 } // namespace Plugin

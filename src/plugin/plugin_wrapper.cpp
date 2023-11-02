@@ -15,48 +15,50 @@
 
 #include "plugin_wrapper.h"
 #include <set>
+#include "meta/meta_key.h"
+#include "buffer/avbuffer.h"
 
 namespace {
-std::set<OHOS::Media::Plugin::Tag> g_metaIdSet = {
-    OHOS::Media::Plugin::Tag::MIME,
-    OHOS::Media::Plugin::Tag::TRACK_ID,
-    OHOS::Media::Plugin::Tag::MEDIA_CODEC_CONFIG,
-    OHOS::Media::Plugin::Tag::MEDIA_BITRATE,
-    OHOS::Media::Plugin::Tag::AUDIO_CHANNELS,
-    OHOS::Media::Plugin::Tag::AUDIO_SAMPLE_RATE,
-    OHOS::Media::Plugin::Tag::AUDIO_SAMPLE_FORMAT,
-    OHOS::Media::Plugin::Tag::AUDIO_SAMPLE_PER_FRAME,
-    OHOS::Media::Plugin::Tag::AUDIO_CHANNEL_LAYOUT,
-    OHOS::Media::Plugin::Tag::MEDIA_TITLE,
-    OHOS::Media::Plugin::Tag::MEDIA_ARTIST,
-    OHOS::Media::Plugin::Tag::MEDIA_LYRICIST,
-    OHOS::Media::Plugin::Tag::MEDIA_ALBUM,
-    OHOS::Media::Plugin::Tag::MEDIA_ALBUM_ARTIST,
-    OHOS::Media::Plugin::Tag::MEDIA_DATE,
-    OHOS::Media::Plugin::Tag::MEDIA_COMMENT,
-    OHOS::Media::Plugin::Tag::MEDIA_GENRE,
-    OHOS::Media::Plugin::Tag::MEDIA_DESCRIPTION,
-    OHOS::Media::Plugin::Tag::MEDIA_COPYRIGHT,
-    OHOS::Media::Plugin::Tag::MEDIA_LANGUAGE,
-    OHOS::Media::Plugin::Tag::MEDIA_LYRICS,
-    OHOS::Media::Plugin::Tag::MEDIA_DURATION,
-    OHOS::Media::Plugin::Tag::MEDIA_FILE_URI,
-    OHOS::Media::Plugin::Tag::MEDIA_FILE_SIZE,
-    OHOS::Media::Plugin::Tag::MEDIA_SEEKABLE,
-    OHOS::Media::Plugin::Tag::MEDIA_TYPE,
-    OHOS::Media::Plugin::Tag::AUDIO_MPEG_VERSION,
-    OHOS::Media::Plugin::Tag::AUDIO_MPEG_LAYER,
-    OHOS::Media::Plugin::Tag::AUDIO_AAC_PROFILE,
-    OHOS::Media::Plugin::Tag::AUDIO_AAC_LEVEL,
-    OHOS::Media::Plugin::Tag::AUDIO_AAC_STREAM_FORMAT,
-    OHOS::Media::Plugin::Tag::VIDEO_WIDTH,
-    OHOS::Media::Plugin::Tag::VIDEO_HEIGHT,
-    OHOS::Media::Plugin::Tag::VIDEO_PIXEL_FORMAT,
-    OHOS::Media::Plugin::Tag::VIDEO_BIT_STREAM_FORMAT,
-    OHOS::Media::Plugin::Tag::VIDEO_FRAME_RATE,
-    OHOS::Media::Plugin::Tag::VIDEO_H264_LEVEL,
-    OHOS::Media::Plugin::Tag::VIDEO_H264_PROFILE,
-    OHOS::Media::Plugin::Tag::BITS_PER_CODED_SAMPLE,
+std::set<const char*> g_metaIdSet = {
+    OHOS::Media::Tag::MIME_TYPE,
+    OHOS::Media::Tag::REGULAR_TRACK_ID,
+    OHOS::Media::Tag::MEDIA_CODEC_CONFIG,
+    OHOS::Media::Tag::MEDIA_BITRATE,
+    OHOS::Media::Tag::AUDIO_CHANNEL_COUNT,
+    OHOS::Media::Tag::AUDIO_SAMPLE_RATE,
+    OHOS::Media::Tag::AUDIO_SAMPLE_FORMAT,
+    OHOS::Media::Tag::AUDIO_SAMPLE_PER_FRAME,
+    OHOS::Media::Tag::AUDIO_CHANNEL_LAYOUT,
+    OHOS::Media::Tag::MEDIA_TYPE,
+    OHOS::Media::Tag::MEDIA_ARTIST,
+    OHOS::Media::Tag::MEDIA_LYRICIST,
+    OHOS::Media::Tag::MEDIA_ALBUM,
+    OHOS::Media::Tag::MEDIA_ALBUM_ARTIST,
+    OHOS::Media::Tag::MEDIA_DATE,
+    OHOS::Media::Tag::MEDIA_COMMENT,
+    OHOS::Media::Tag::MEDIA_GENRE,
+    OHOS::Media::Tag::MEDIA_DESCRIPTION,
+    OHOS::Media::Tag::MEDIA_COPYRIGHT,
+    OHOS::Media::Tag::MEDIA_LANGUAGE,
+    OHOS::Media::Tag::MEDIA_LYRICS,
+    OHOS::Media::Tag::MEDIA_DURATION,
+    OHOS::Media::Tag::MEDIA_FILE_URI,
+    OHOS::Media::Tag::MEDIA_FILE_SIZE,
+    OHOS::Media::Tag::MEDIA_SEEKABLE,
+    OHOS::Media::Tag::MEDIA_TYPE,
+    OHOS::Media::Tag::AUDIO_MPEG_VERSION,
+    OHOS::Media::Tag::AUDIO_MPEG_LAYER,
+    OHOS::Media::Tag::AUDIO_AAC_PROFILE,
+    OHOS::Media::Tag::AUDIO_AAC_LEVEL,
+    OHOS::Media::Tag::AUDIO_AAC_STREAM_FORMAT,
+    OHOS::Media::Tag::VIDEO_WIDTH,
+    OHOS::Media::Tag::VIDEO_HEIGHT,
+    OHOS::Media::Tag::VIDEO_PIXEL_FORMAT,
+    OHOS::Media::Tag::VIDEO_BIT_STREAM_FORMAT,
+    OHOS::Media::Tag::VIDEO_FRAME_RATE,
+    OHOS::Media::Tag::VIDEO_H264_LEVEL,
+    OHOS::Media::Tag::VIDEO_H264_PROFILE,
+    OHOS::Media::Tag::BITS_PER_CODED_SAMPLE,
 };
 }
 
@@ -68,7 +70,7 @@ DataSourceWrapper::DataSourceWrapper(uint32_t pkgVersion, std::shared_ptr<DataSo
 {
 }
 
-Status DataSourceWrapper::ReadAt(int64_t offset, std::shared_ptr<Buffer>& buffer, size_t expectedLen)
+Status DataSourceWrapper::ReadAt(int64_t offset, std::shared_ptr<AVBuffer>& buffer, size_t expectedLen)
 {
     return helper->ReadAt(offset, buffer, expectedLen);
 }
@@ -81,14 +83,6 @@ Status DataSourceWrapper::GetSize(uint64_t& size)
 Seekable DataSourceWrapper::GetSeekable()
 {
     return helper->GetSeekable();
-}
-
-DataSinkWrapper::DataSinkWrapper(uint32_t pkgVersion, std::shared_ptr<DataSinkHelper> dataSink)
-    : version(pkgVersion), helper(std::move(dataSink)) {}
-
-Status DataSinkWrapper::WriteAt(int64_t offset, const std::shared_ptr<Buffer>& buffer)
-{
-    return helper->WriteAt(offset, buffer);
 }
 
 void ConvertToMediaInfoHelper(uint32_t pkgVersion, const MediaInfo& src, MediaInfoHelper& dest)

@@ -64,6 +64,7 @@ public:
     static constexpr const char MEDIA_BITRATE[] = "media.bitrate";                   ///< bite rate
     static constexpr const char MEDIA_FILE_URI[] = "media.file.uri";                 ///< file uri
     static constexpr const char MEDIA_CODEC_CONFIG[] = "media.codec.config";         ///< codec config. e.g. AudioSpecificConfig for mp4
+    static constexpr const char MEDIA_CODEC_MODE[] = "media.codec.mode";             ///< codec mode.
     static constexpr const char MEDIA_POSITION[] = "media.position";                 ///< The byte position within media stream/file
     static constexpr const char MEDIA_START_TIME[] = "media.start.time";             ///< The start time of one track
     static constexpr const char MEDIA_SEEKABLE[] = "media.seekable";                 ///< enum Seekable: Seekable status of the media
@@ -75,6 +76,7 @@ public:
     static constexpr const char MEDIA_HAS_VIDEO[] = "media.has.video";               ///< has video track in file
     static constexpr const char MEDIA_HAS_AUDIO[] = "media.has.audio";               ///< has audio track in file
     static constexpr const char MEDIA_COVER[] = "media.cover";                       ///< cover in file
+    static constexpr const char MEDIA_PROTOCOL_TYPE[] = "media.protocol.type";       ///< Source protocol type
 
     /* -------------------- audio universal tag -------------------- */
     static constexpr const char AUDIO_CHANNEL_COUNT[] = "audio.channel.count";                  ///< audio channel count
@@ -127,6 +129,7 @@ public:
     static constexpr const char USER_PUSH_DATA_TIME[] = "user.push.data.time";           ///< The user push data time
 };
 
+using ValueType = Any;
 using TagType = const char*;
 } // namespace Media
 } // namespace OHOS

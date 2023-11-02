@@ -20,8 +20,12 @@
 #include "all_plugin_static.h"
 #include "inner_api/common/log.h"
 #include "inner_api/common/status.h"
+#include "inner_api/meta/meta_key.h"
+#include "inner_api/plugin/plugin_caps.h"
 
-using namespace OHOS::Media::Plugin;
+namespace OHOS {
+namespace Media {
+namespace Plugin {
 
 PluginRegister::~PluginRegister()
 {
@@ -140,82 +144,95 @@ void PluginRegister::RegisterImpl::SetPluginInfo(std::shared_ptr<PluginInfo>& in
 
 Status PluginRegister::RegisterImpl::InitSourceInfo(std::shared_ptr<PluginRegInfo>& reg, const PluginDefBase& def)
 {
-    auto& base = (SourcePluginDef&)def;
-    reg->creator = base.creator;
+    reg->creator = def.GetCreator();
     auto info = std::make_shared<PluginInfo>();
     SetPluginInfo(info, def);
-    info->extra.insert({PLUGIN_INFO_EXTRA_PROTOCOL, base.protocol});
-    info->extra.insert({PLUGIN_INFO_EXTRA_INPUT_TYPE, base.inputType});
-    SourceCapabilityConvert(info, def);
+
+    auto capSet = def.GetInCaps();
+
+    FALSE_RETURN_V_MSG_E(capSet.size() == 1, Status::ERROR_INVALID_PARAMETER, "capSet size is not 1");
+    auto protocol = capSet[0]->GetValue<ValueType>(Tag::MEDIA_PROTOCOL_TYPE);
+    info->extra.insert({PLUGIN_INFO_EXTRA_PROTOCOL, protocol});
+    auto inputType = capSet[0]->GetValue<ValueType>(Tag::SRC_INPUT_TYPE);
+    info->extra.insert({PLUGIN_INFO_EXTRA_INPUT_TYPE, inputType});
+    info->outCaps = def.GetOutCaps();
     reg->info = info;
     return Status::OK;
 }
 
 Status PluginRegister::RegisterImpl::InitDemuxerInfo(std::shared_ptr<PluginRegInfo>& reg, const PluginDefBase& def)
 {
-    auto& base = (DemuxerPluginDef&)def;
-    reg->creator = base.creator;
-    reg->sniffer = base.sniffer;
+    reg->creator = def.GetCreator();
+    reg->sniffer = def.GetSniffer();
     auto info = std::make_shared<PluginInfo>();
     SetPluginInfo(info, def);
-    info->extra.insert({PLUGIN_INFO_EXTRA_EXTENSIONS, base.extensions});
-    DemuxerCapabilityConvert(info, def);
+    info->extra.insert({PLUGIN_INFO_EXTRA_EXTENSIONS, def.GetExtensions()});
+    info->inCaps = def.GetInCaps();
+    info->outCaps = def.GetOutCaps();
     reg->info = info;
     return Status::OK;
 }
 
 Status PluginRegister::RegisterImpl::InitMuxerInfo(std::shared_ptr<PluginRegInfo>& reg, const PluginDefBase& def)
 {
-    auto& base = (MuxerPluginDef&)def;
-    reg->creator = base.creator;
+    reg->creator = def.GetCreator();
     auto info = std::make_shared<PluginInfo>();
     SetPluginInfo(info, def);
-    info->inCaps = base.inCaps;
-    info->outCaps = base.outCaps;
+    info->inCaps = def.GetInCaps();
+    info->outCaps = def.GetOutCaps();
     reg->info = info;
     return Status::OK;
 }
 
 Status PluginRegister::RegisterImpl::InitCodecInfo(std::shared_ptr<PluginRegInfo>& reg, const PluginDefBase& def)
 {
-    auto& base = (CodecPluginDef&)def;
-    reg->creator = base.creator;
+    reg->creator = def.GetCreator();
     auto info = std::make_shared<PluginInfo>();
     SetPluginInfo(info, def);
-    info->extra.insert({PLUGIN_INFO_EXTRA_CODEC_MODE, base.codecMode});
-    CodecCapabilityConvert(info, def);
+
+    auto capSet = def.GetInCaps();
+    FALSE_RETURN_V_MSG_E(capSet.size() == 1, Status::ERROR_INVALID_PARAMETER, "capSet size is not 1");
+    auto protocol = capSet[0]->GetValue<ValueType>(Tag::MEDIA_PROTOCOL_TYPE);
+    auto codecMode = capSet[0]->GetValue<ValueType>(Tag::MEDIA_CODEC_MODE);
+    info->extra.insert({PLUGIN_INFO_EXTRA_PROTOCOL, protocol});
+    info->extra.insert({PLUGIN_INFO_EXTRA_CODEC_MODE, codecMode});
+    info->inCaps = def.GetInCaps();
+    info->outCaps = def.GetOutCaps();
     reg->info = info;
     return Status::OK;
 }
 
 Status PluginRegister::RegisterImpl::InitAudioSinkInfo(std::shared_ptr<PluginRegInfo>& reg, const PluginDefBase& def)
 {
-    reg->creator = ((AudioSinkPluginDef&)def).creator;
+    reg->creator = def.GetCreator();
     auto info = std::make_shared<PluginInfo>();
     SetPluginInfo(info, def);
-    AudioSinkCapabilityConvert(info, def);
+    info->inCaps = def.GetInCaps();
     reg->info = info;
     return Status::OK;
 }
 
 Status PluginRegister::RegisterImpl::InitVideoSinkInfo(std::shared_ptr<PluginRegInfo>& reg, const PluginDefBase& def)
 {
-    reg->creator = ((VideoSinkPluginDef&)def).creator;
+    reg->creator = def.GetCreator();
     auto info = std::make_shared<PluginInfo>();
     SetPluginInfo(info, def);
-    VideoSinkCapabilityConvert(info, def);
+    info->inCaps = def.GetInCaps();
     reg->info = info;
     return Status::OK;
 }
 
 Status PluginRegister::RegisterImpl::InitOutputSinkInfo(std::shared_ptr<PluginRegInfo>& reg, const PluginDefBase& def)
 {
-    auto& base = (OutputSinkPluginDef&)def;
-    reg->creator = base.creator;
+    reg->creator = def.GetCreator();
     auto info = std::make_shared<PluginInfo>();
     SetPluginInfo(info, def);
-    info->extra[PLUGIN_INFO_EXTRA_OUTPUT_TYPE] = base.protocolType;
-    info->inCaps = base.inCaps;
+
+    auto capSet = def.GetInCaps();
+    FALSE_RETURN_V_MSG_E(capSet.size() == 1, Status::ERROR_INVALID_PARAMETER, "capSet size is not 1");
+    auto protocol = capSet[0]->GetValue<ValueType>(Tag::MEDIA_PROTOCOL_TYPE);
+    info->extra[PLUGIN_INFO_EXTRA_OUTPUT_TYPE] = protocol;
+    info->inCaps = def.GetInCaps();
     reg->info = info;
     return Status::OK;
 }
@@ -229,47 +246,6 @@ Status PluginRegister::RegisterImpl::InitGenericPlugin(std::shared_ptr<PluginReg
     info->inCaps = base.inCaps;
     info->outCaps = base.outCaps;
     reg->info = info;
-    return Status::OK;
-}
-
-Status PluginRegister::RegisterImpl::SourceCapabilityConvert(std::shared_ptr<PluginInfo>& info,
-                                                             const PluginDefBase& def)
-{
-    auto& base = (SourcePluginDef&)def;
-    info->outCaps = base.outCaps;
-    return Status::OK;
-}
-
-Status PluginRegister::RegisterImpl::DemuxerCapabilityConvert(std::shared_ptr<PluginInfo>& info,
-                                                              const PluginDefBase& def)
-{
-    auto& base = (DemuxerPluginDef&)def;
-    info->inCaps = base.inCaps;
-    info->outCaps = base.outCaps;
-    return Status::OK;
-}
-
-Status PluginRegister::RegisterImpl::CodecCapabilityConvert(std::shared_ptr<PluginInfo>& info, const PluginDefBase& def)
-{
-    auto& base = (CodecPluginDef&)def;
-    info->inCaps = base.inCaps;
-    info->outCaps = base.outCaps;
-    return Status::OK;
-}
-
-Status PluginRegister::RegisterImpl::AudioSinkCapabilityConvert(std::shared_ptr<PluginInfo>& info,
-                                                                const PluginDefBase& def)
-{
-    auto& base = (AudioSinkPluginDef&)def;
-    info->inCaps = base.inCaps;
-    return Status::OK;
-}
-
-Status PluginRegister::RegisterImpl::VideoSinkCapabilityConvert(std::shared_ptr<PluginInfo>& info,
-                                                                const PluginDefBase& def)
-{
-    auto& base = (VideoSinkPluginDef&)def;
-    info->inCaps = base.inCaps;
     return Status::OK;
 }
 
@@ -419,3 +395,6 @@ bool PluginRegister::RegisterData::IsPluginExist(PluginType type, const std::str
     return (registerTable.find(type) != registerTable.end() &&
             registerTable[type].find(name) != registerTable[type].end());
 }
+} // namespace Plugin
+} // namespace Media
+} // namespace OHOS

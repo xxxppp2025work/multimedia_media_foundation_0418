@@ -151,12 +151,6 @@ struct PluginDefBase {
     uint32_t rank;  ///< Plugin score. The plugin with a high score may be preferred. You can evaluate the
                     ///< plugin score in terms of performance, version support, and license. Range: 0 to 100.
 
-    std::vector<std::string> extensions;      ///< File extensions
-    CapabilitySet inCaps;                     ///< Plug-in input capability, For details, @see Capability.
-    CapabilitySet outCaps;                    ///< Plug-in output capability, For details, @see Capability.
-    PluginCreatorFunc<PluginBase> creator {nullptr}; ///< plugin create function.
-    PluginSnifferFunc sniffer {nullptr};         ///< plugin sniff function.
-
     PluginDefBase()
     {
         pluginType = PluginType::INVALID_TYPE;
@@ -164,15 +158,40 @@ struct PluginDefBase {
 
     virtual ~PluginDefBase() {}
 
-    virtual std::vector<std::string> GetExtensions() = 0;
+    virtual void AddInCaps(Capability& capability) {
+        inCaps.emplace_back(capability);
+    }
 
-    virtual CapabilitySet GetInCaps() = 0;
+    virtual void AddOutCaps(Capability& capability) {
+        outCaps.emplace_back(capability);
+    }
 
-    virtual CapabilitySet GetOutCaps() = 0;
+    virtual std::vector<std::string> GetExtensions() const {
+        return extensions;
+    }
 
-    virtual PluginCreatorFunc<PluginBase> GetCreator() = 0;
+    virtual CapabilitySet GetInCaps() const {
+        return inCaps;
+    }
 
-    virtual PluginSnifferFunc GetSniffer() = 0;
+    virtual CapabilitySet GetOutCaps() const {
+        return outCaps;
+    }
+
+    virtual PluginCreatorFunc<PluginBase> GetCreator() const {
+        return creator;
+    }
+
+    virtual PluginSnifferFunc GetSniffer() const {
+        return sniffer;
+    }
+
+private:
+    std::vector<std::string> extensions;      ///< File extensions
+    CapabilitySet inCaps;                     ///< Plug-in input capability, For details, @see Capability.
+    CapabilitySet outCaps;                    ///< Plug-in output capability, For details, @see Capability.
+    PluginCreatorFunc<PluginBase> creator {nullptr}; ///< plugin create function.
+    PluginSnifferFunc sniffer {nullptr};         ///< plugin sniff function.
 };
 
 /**
