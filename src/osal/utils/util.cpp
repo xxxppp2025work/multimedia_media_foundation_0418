@@ -19,6 +19,7 @@
 #ifdef WIN32
 #include <windows.h>
 #include <io.h>
+#include "libavutil/error.h"
 
 void usleep(__int64 usec)
 {
@@ -44,6 +45,8 @@ int access(const char *name, int type)
 #include <unistd.h>
 #endif
 
+#define ERROR_MAX_STRING_SIZE 64
+
 namespace OHOS {
 namespace Media {
 namespace OSAL {
@@ -67,6 +70,13 @@ bool ConvertFullPath(const std::string& partialPath, std::string& fullPath)
     }
     fullPath = tmpPath;
     return true;
+}
+
+std::string AVStrError(int errnum)
+{
+    char errbuf[ERROR_MAX_STRING_SIZE] = {0};
+    av_strerror(errnum, errbuf, ERROR_MAX_STRING_SIZE);
+    return std::string(errbuf);
 }
 } // namespace OSAL
 } // namespace Media
