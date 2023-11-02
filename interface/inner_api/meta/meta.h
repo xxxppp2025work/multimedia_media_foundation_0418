@@ -237,7 +237,12 @@ public:
         map_.clear();
     }
 
-    MapIt Find(TagType tag) const
+    MapIt Find(const TagType& tag) const
+    {
+        return map_.find(tag);
+    }
+
+    MapIt Find(TagTypeCharSeq tag) const
     {
         return map_.find(tag);
     }
