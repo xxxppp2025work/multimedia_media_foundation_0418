@@ -18,7 +18,6 @@
 
 #include "common/status.h"
 #include "buffer/avbuffer.h"
-#include "buffer/avbuffer_queue.h"
 #include "iremote_broker.h"
 
 namespace OHOS {
@@ -47,7 +46,7 @@ class IProducerListener: public IRemoteBroker {
 public:
     IProducerListener() = default;
     ~IProducerListener() noexcept override = default;
-    virtual void OnBufferAvailable(sptr<AVBufferQueueProducer> outBuffer) = 0;
+    virtual void OnBufferAvailable() = 0;
 
     DECLARE_INTERFACE_DESCRIPTOR(u"Media.IProducerListener")
 };
@@ -57,7 +56,7 @@ class IConsumerListener: public RefBase {
 public:
     IConsumerListener() = default;
     ~IConsumerListener() noexcept override = default;
-    virtual void OnBufferAvailable(sptr<AVBufferQueueConsumer> outBuffer) = 0;
+    virtual void OnBufferAvailable() = 0;
 };
 
 } // namespace Media

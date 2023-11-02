@@ -40,8 +40,11 @@ public:
     virtual ~AVBufferQueue() = default;
     AVBufferQueue(const AVBufferQueue&) = delete;
 
-    virtual sptr<AVBufferQueueProducer> GetProducer() = 0;
-    virtual sptr<AVBufferQueueConsumer> GetConsumer() = 0;
+    virtual std::shared_ptr<AVBufferQueueProducer> GetProducer() = 0;
+    virtual std::shared_ptr<AVBufferQueueConsumer> GetConsumer() = 0;
+
+    // 获取跨进程智能指针对象
+    virtual sptr<AVBufferQueueProducer> GetRemoteProducer() = 0;
 
     virtual uint32_t GetQueueSize() const = 0;
     virtual Status SetQueueSize(uint32_t size) = 0;

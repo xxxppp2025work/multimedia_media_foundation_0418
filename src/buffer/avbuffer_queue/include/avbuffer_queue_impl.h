@@ -25,8 +25,8 @@
 #include <condition_variable>
 #include "buffer/avbuffer_queue.h"
 #include "buffer/avbuffer_queue_define.h"
-#include "buffer/avbuffer_queue_consumer.h"
 #include "buffer/avbuffer_queue_producer.h"
+#include "buffer/avbuffer_queue_consumer.h"
 
 namespace OHOS {
 namespace Media {
@@ -58,8 +58,10 @@ public:
     AVBufferQueueImpl(const AVBufferQueueImpl&) = delete;
     AVBufferQueueImpl operator=(const AVBufferQueueImpl&) = delete;
 
-    sptr<AVBufferQueueProducer> GetProducer() override;
-    sptr<AVBufferQueueConsumer> GetConsumer() override;
+    std::shared_ptr<AVBufferQueueProducer> GetProducer() override;
+    std::shared_ptr<AVBufferQueueConsumer> GetConsumer() override;
+
+    sptr<AVBufferQueueProducer> GetRemoteProducer() override;
 
     uint32_t GetQueueSize() const override;
     Status SetQueueSize(uint32_t size) override;
@@ -85,8 +87,9 @@ public:
 protected:
     std::string name_;
     sptr<Surface> surface_;
-    wptr<AVBufferQueueProducerImpl> producer_;
-    wptr<AVBufferQueueConsumerImpl> consumer_;
+    std::weak_ptr<AVBufferQueueProducerImpl> producer_;
+    std::weak_ptr<AVBufferQueueConsumerImpl> consumer_;
+    wptr<AVBufferQueueProducerImpl> remoteProducer_;
     std::mutex producerCreatorMutex_;
     std::mutex consumerCreatorMutex_;
 

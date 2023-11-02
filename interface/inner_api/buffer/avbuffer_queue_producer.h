@@ -17,7 +17,6 @@
 #define HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_PRODUCER_H
 
 #include "buffer/avbuffer_queue_producer_interface.h"
-//#include "buffer/avbuffer_queue_define.h"
 #include "iremote_stub.h"
 
 namespace OHOS {

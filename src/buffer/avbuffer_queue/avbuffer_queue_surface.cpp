@@ -1,5 +1,4 @@
-#include "./include/avbuffer_queue_impl.h"
-#include "common/log.h"
+#include "buffer/avbuffer_queue/include/avbuffer_queue_impl.h"
 
 namespace OHOS {
 namespace Media {
