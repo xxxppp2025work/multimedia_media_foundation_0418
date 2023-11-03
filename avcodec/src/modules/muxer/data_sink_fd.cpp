@@ -15,10 +15,10 @@
 
 #define HST_LOG_TAG "DataSinkFd"
 
-#include "avcodec/interface/inner_api/module/data_sink_fd.h"
+#include "module/data_sink_fd.h"
 #include <fcntl.h>
 #include <unistd.h>
-#include "interface/inner_api/common/log.h"
+#include "common/log.h"
 
 namespace OHOS {
 namespace Media {

@@ -21,9 +21,9 @@
 #include <thread>
 #include <mutex>
 #include <condition_variable>
-#include "interface/inner_api/buffer/avbuffer_queue.h"
+#include "buffer/avbuffer_queue.h"
 #include "buffer/avbuffer_queue_define.h"
-#include "avcodec/interface/plugin/muxer_plugin.h"
+#include "plugin/muxer_plugin.h"
 
 namespace OHOS {
 namespace Media {

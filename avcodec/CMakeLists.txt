@@ -46,6 +46,7 @@ ENDIF (CMAKE_CL_64)
 include_directories(
         ${TOP_DIR}/histreamer/avcodec
         ${TOP_DIR}/histreamer/avcodec/interface
+        ${TOP_DIR}/histreamer/avcodec/interface/inner_api
         ${TOP_DIR}/histreamer/avcodec/src
         ${TOP_DIR}/histreamer/interface/inner_api
 )
