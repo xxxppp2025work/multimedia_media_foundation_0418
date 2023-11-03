@@ -51,7 +51,7 @@ private:
     void AllocSurfaceBuffer();
     void ReleaseSurfaceBuffer();
 
-    mutable OSAL::Mutex memMutex_ {};
+    mutable Mutex memMutex_ {};
 
     /// Surface buffer
     sptr<SurfaceBuffer> surfaceBuffer_ {nullptr};

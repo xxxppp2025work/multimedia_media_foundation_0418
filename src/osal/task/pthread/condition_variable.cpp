@@ -17,6 +17,7 @@
 
 #include "inner_api/osal/task/condition_variable.h"
 #include <ratio>
+#include <ctime>
 #include "inner_api/common/log.h"
 
 namespace {

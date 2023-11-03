@@ -22,16 +22,16 @@ namespace Media {
 ThreadPriority ConvertPriorityType(TaskPriority priority)
 {
     switch (priority) {
-    case TaskPriority::LOW:
-        return ThreadPriority::LOW;
-    case TaskPriority::NORMAL:
-        return ThreadPriority::NORMAL;
-    case TaskPriority::MIDDLE:
-        return ThreadPriority::MIDDLE;
-    case TaskPriority::HIGHEST:
-        return ThreadPriority::HIGHEST;
-    default
-        return ThreadPriority::HIGH;
+        case TaskPriority::LOW:
+            return ThreadPriority::LOW;
+        case TaskPriority::NORMAL:
+            return ThreadPriority::NORMAL;
+        case TaskPriority::MIDDLE:
+            return ThreadPriority::MIDDLE;
+        case TaskPriority::HIGHEST:
+            return ThreadPriority::HIGHEST;
+        default:
+            return ThreadPriority::HIGH;
     }
 }
 
@@ -63,7 +63,7 @@ void Task::Start()
     AutoLock lock(stateMutex_);
     runningState_ = RunningState::STARTED;
     if (!loop_) { // thread not exist
-        loop_ = CppExt::make_unique<Thread>(ConvertPriorityType(priority));
+        loop_ = CppExt::make_unique<Thread>(ConvertPriorityType(priority_));
     }
     if (!loop_->HasThread() && !loop_->CreateThread([this] { Run(); })) {
         MEDIA_LOG_E("task " PUBLIC_LOG_S " create failed", name_.c_str());
@@ -82,7 +82,7 @@ void Task::Stop()
         syncCond_.NotifyAll();
         syncCond_.Wait(lock, [this] { return runningState_.load() == RunningState::STOPPED; });
         if (loop_ && loop_->HasThread()) {
-            loop_ = nullptr
+            loop_ = nullptr;
         }
     }
     MEDIA_LOG_W("task " PUBLIC_LOG_S " stop exited", name_.c_str());
