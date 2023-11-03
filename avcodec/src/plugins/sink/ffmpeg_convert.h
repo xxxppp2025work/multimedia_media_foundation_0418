@@ -17,7 +17,7 @@
 #undef memcpy_s
 #include <memory>
 #include <vector>
-#include "interface/inner_api/common/status.h"
+#include "common/status.h"
 
 #ifdef __cplusplus
 extern "C" {

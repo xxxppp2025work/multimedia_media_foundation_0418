@@ -17,7 +17,7 @@
 #include <algorithm>
 #include <functional>
 #include <unordered_map>
-#include "interface/inner_api/meta/mime_type.h"
+#include "meta/mime_type.h"
 
 namespace OHOS {
 namespace Media {

@@ -30,7 +30,7 @@ namespace Media {
             mediaCodec_ = mediaCodec;
         }
 
-        void OnBufferAvailable(sptr<AVBufferQueueConsumer> outBuffer) override {
+        void OnBufferAvailable() override {
             mediaCodec_->ProcessInputBuffer();
         }
 
@@ -225,7 +225,7 @@ namespace Media {
             int inputBufferNum = DEFAULT_BUFFER_NUM;
             inputBufferQueue_ = AVBufferQueue::Create(inputBufferNum, MemoryType::SHARED_MEMORY,
                                                       INPUT_BUFFER_QUEUE_NAME);
-            inputBufferQueueProducer_ = inputBufferQueue_->GetProducer();
+            inputBufferQueueProducer_ = inputBufferQueue_->GetRemoteProducer();
             std::shared_ptr<Meta> inputBufferConfig = std::make_shared<Meta>();
             ret = codecPlugin_->GetParameter(inputBufferConfig);
             if (ret != Status::OK) {
@@ -238,18 +238,18 @@ namespace Media {
                 std::shared_ptr<AVAllocator> avAllocator =
                         AVAllocatorFactory::CreateSharedAllocator(MemoryFlag::MEMORY_READ_WRITE);
                 std::shared_ptr<AVBuffer> inputBuffer = AVBuffer::CreateAVBuffer(avAllocator, capacity);
-                inputBufferQueueProducer_->AttachBuffer(inputBuffer);
+                inputBufferQueueProducer_->AttachBuffer(inputBuffer, false);
             }
         } else {
             inputBufferQueue_ = AVBufferQueue::Create(inputBuffers.size(), MemoryType::HARDWARE_MEMORY,
                                                       INPUT_BUFFER_QUEUE_NAME);
-            inputBufferQueueProducer_ = inputBufferQueue_->GetProducer();
+            inputBufferQueueProducer_ = inputBufferQueue_->GetRemoteProducer();
             for (int i = 0; i < inputBuffers.size(); i++) {
-                inputBufferQueueProducer_->AttachBuffer(inputBuffers[i]);
+                inputBufferQueueProducer_->AttachBuffer(inputBuffers[i], false);
             }
         }
-        inputBufferQueueConsumer_ = inputBufferQueue_->GetConsumer();
-        std::shared_ptr<IConsumerListener> listener = std::make_shared<InputBufferAvailableListener>(this);
+        inputBufferQueueConsumer_ = inputBufferQueue_->GetRemoteConsumer();
+        sptr<IConsumerListener> listener = new InputBufferAvailableListener(this);
         inputBufferQueueConsumer_->SetBufferAvailableListener(listener);
         return ret;
     }
@@ -275,11 +275,11 @@ namespace Media {
                 std::shared_ptr<AVAllocator> avAllocator =
                         AVAllocatorFactory::CreateSharedAllocator(MemoryFlag::MEMORY_READ_WRITE);
                 std::shared_ptr<AVBuffer> outputBuffer = AVBuffer::CreateAVBuffer(avAllocator, capacity);
-                outputBufferQueueProducer_->AttachBuffer(outputBuffer);
+                outputBufferQueueProducer_->AttachBuffer(outputBuffer, false);
             }
         } else {
             for (int i = 0; i < outputBuffers.size(); i++) {
-                outputBufferQueueProducer_->AttachBuffer(outputBuffers[i]);
+                outputBufferQueueProducer_->AttachBuffer(outputBuffers[i], false);
             }
         }
         return ret;

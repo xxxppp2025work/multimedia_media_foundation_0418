@@ -19,7 +19,7 @@
 #include <string>
 #include <type_traits>
 #include <vector>
-#include "interface/inner_api/meta/video_types.h"
+#include "meta/video_types.h"
 
 #ifdef __cplusplus
 extern "C" {

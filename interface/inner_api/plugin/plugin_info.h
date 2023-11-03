@@ -47,7 +47,7 @@ struct PluginInfo {
     uint32_t rank;
     CapabilitySet inCaps;
     CapabilitySet outCaps;
-    std::map<std::string, ValueType> extra;
+    std::map<std::string, Any> extra;
 };
 
 struct MediaInfoHelper {

@@ -100,7 +100,7 @@ public:
     DECLARE_INFO_CLASS
 
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::SRC_INPUT_TYPE), Plugin::SrcInputType, ValueType::UINT32_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::MEDIA_CODEC_CONFIG), std::vector<uint8_t>,
+    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::MEDIA_CODEC_CONFIG) or !strcmp(tagCharSeq, Tag::MEDIA_COVER), std::vector<uint8_t>,
                            ValueType::VECTOR_UINT8);
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_CHANNEL_LAYOUT) or
                            !strcmp(tagCharSeq, Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT),
@@ -113,7 +113,7 @@ public:
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_PIXEL_FORMAT), Plugin::VideoPixelFormat,
                            ValueType::UINT32_T);
 //    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::MEDIA_SEEKABLE), Plugin::Seekable);
-//    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::MEDIA_TYPE), Plugin::MediaType);
+    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::MEDIA_TYPE), Plugin::MediaType, ValueType::UINT32_T);
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_BIT_STREAM_FORMAT), std::vector<Plugin::VideoBitStreamFormat>,
                            ValueType::VECTOR_UINT32);
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_H264_PROFILE), Plugin::VideoH264Profile,
@@ -133,7 +133,6 @@ public:
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_MAX_INPUT_SIZE), uint32_t, ValueType::UINT32_T);
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_MAX_OUTPUT_SIZE), uint32_t, ValueType::UINT32_T);
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_SAMPLE_RATE), uint32_t, ValueType::UINT32_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::MEDIA_BITRATE), int64_t, ValueType::INT64_T);
     DEFINE_INSERT_GET_FUNC(
         //!strcmp(tagCharSeq, Tag::TRACK_ID) or
         !strcmp(tagCharSeq, Tag::APP_UID) or
@@ -163,6 +162,11 @@ public:
         !strcmp(tagCharSeq, Tag::VIDEO_H264_LEVEL) or
         !strcmp(tagCharSeq, Tag::BITS_PER_CODED_SAMPLE), uint32_t, ValueType::UINT32_T);
 //        !strcmp(tagCharSeq, Tag::USER_FRAME_NUMBER
+    DEFINE_INSERT_GET_FUNC(
+                    !strcmp(tagCharSeq, Tag::MEDIA_TRACK_COUNT) or
+                    !strcmp(tagCharSeq, Tag::MEDIA_HAS_VIDEO) or
+                    !strcmp(tagCharSeq, Tag::MEDIA_HAS_AUDIO),
+                    int32_t, ValueType::INT32_T);
 
     DEFINE_INSERT_GET_FUNC(
         !strcmp(tagCharSeq, Tag::APP_FULL_TOKEN_ID) or
@@ -177,6 +181,8 @@ public:
         !strcmp(tagCharSeq, Tag::MEDIA_POSITION), uint64_t, ValueType::UINT64_T);
     DEFINE_INSERT_GET_FUNC(
         !strcmp(tagCharSeq, Tag::VIDEO_CAPTURE_RATE), double, ValueType::DOUBLE);
+    DEFINE_INSERT_GET_FUNC(
+            !strcmp(tagCharSeq, Tag::MEDIA_FILE_TYPE), FileType, ValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(
         !strcmp(tagCharSeq, Tag::MIME_TYPE) or
         !strcmp(tagCharSeq, Tag::MEDIA_FILE_URI) or
@@ -234,7 +240,7 @@ public:
         map_.clear();
     }
 
-    MapIt Find(const TagType& tag) const
+    MapIt Find(TagType tag) const
     {
         return map_.find(tag);
     }
