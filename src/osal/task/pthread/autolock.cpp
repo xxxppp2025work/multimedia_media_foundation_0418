@@ -16,7 +16,7 @@
 #define HST_LOG_TAG "AutoLock"
 #include <memory>
 #include "osal/task/autolock.h"
-
+#include <utility>
 namespace OHOS {
 namespace Media {
 AutoLock::AutoLock(Mutex& mutex) : mutex_(&mutex)

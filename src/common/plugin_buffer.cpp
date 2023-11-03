@@ -15,6 +15,7 @@
 
 #include "plugin_buffer.h"
 #include "share_memory.h"
+#include "securec.h"
 #include "surface_memory.h"
 
 namespace OHOS {
@@ -57,7 +58,7 @@ void Memory::Reset()
 size_t Memory::Write(const uint8_t* in, size_t writeSize, size_t position)
 {
     size_t start = 0;
-    if (position == INVALID_POSITION) {
+    if (position == MEM_INVALID_POSITION) {
         start = size;
     } else {
         start = std::min(position, capacity);
@@ -74,7 +75,7 @@ size_t Memory::Read(uint8_t* out, size_t readSize, size_t position)
 {
     size_t start = 0;
     size_t maxLength = size;
-    if (position != INVALID_POSITION) {
+    if (position != MEM_INVALID_POSITION) {
         start = std::min(position, size);
         maxLength = size - start;
     }
@@ -126,80 +127,13 @@ MemoryType Memory::GetMemoryType()
     return memoryType;
 }
 
-BufferMeta::BufferMeta(BufferMetaType type) : type_(type), tags_(std::make_shared<Meta>())
+Buffer::Buffer() : trackID(0), pts(0), dts(0), duration(0), flag (0)
 {
 }
 
-Any BufferMeta::GetMeta(Tag tag)
+std::shared_ptr<Buffer> Buffer::CreateDefaultBuffer(size_t capacity, std::shared_ptr<Allocator> allocator, size_t align)
 {
-//    if (tags_) {
-//        return (*tags_)[tag];
-//    }
-    return {};
-}
-
-void BufferMeta::SetMeta(Tag tag, Any value)
-{
-//    (*tags_)[tag] = value;
-}
-
-BufferMetaType BufferMeta::GetType() const
-{
-    return type_;
-}
-
-bool BufferMeta::IsExist(Tag tag)
-{
-//    return tags_->Find(tag) != tags_->end();
-}
-
-void BufferMeta::Update(const BufferMeta& bufferMeta)
-{
-    type_ = bufferMeta.GetType();
-    *tags_ = *bufferMeta.tags_;
-}
-
-std::shared_ptr<BufferMeta> AudioBufferMeta::Clone()
-{
-    auto bufferMeta = std::shared_ptr<AudioBufferMeta>(new AudioBufferMeta());
-    bufferMeta->samples = samples;
-    bufferMeta->sampleFormat = sampleFormat;
-    bufferMeta->sampleRate = sampleRate;
-    bufferMeta->channels = channels;
-    bufferMeta->bytesPreFrame = bytesPreFrame;
-    bufferMeta->channelLayout = channelLayout;
-    bufferMeta->offsets = offsets;
-    bufferMeta->Update(*this);
-    return bufferMeta;
-}
-
-std::shared_ptr<BufferMeta> VideoBufferMeta::Clone()
-{
-    auto bufferMeta = std::shared_ptr<VideoBufferMeta>(new VideoBufferMeta());
-    bufferMeta->videoPixelFormat = videoPixelFormat;
-    bufferMeta->id = id;
-    bufferMeta->width = width;
-    bufferMeta->height = height;
-    bufferMeta->planes = planes;
-    bufferMeta->stride = stride;
-    bufferMeta->offset = offset;
-    bufferMeta->Update(*this);
-    return bufferMeta;
-}
-
-Buffer::Buffer(BufferMetaType type) : trackID(0), pts(0), dts(0), duration(0), flag (0), meta()
-{
-    if (type == BufferMetaType::AUDIO) {
-        meta = std::shared_ptr<AudioBufferMeta>(new AudioBufferMeta());
-    } else if (type == BufferMetaType::VIDEO) {
-        meta = std::shared_ptr<VideoBufferMeta>(new VideoBufferMeta());
-    }
-}
-
-std::shared_ptr<Buffer> Buffer::CreateDefaultBuffer(BufferMetaType type, size_t capacity,
-                                                    std::shared_ptr<Allocator> allocator, size_t align)
-{
-    auto buffer = std::make_shared<Buffer>(type);
+    auto buffer = std::make_shared<Buffer>();
     std::shared_ptr<Memory> memory = std::shared_ptr<Memory>(new Memory(capacity, allocator, align));
     buffer->data.push_back(memory);
     return buffer;
@@ -237,19 +171,19 @@ std::shared_ptr<Memory> Buffer::WrapSurfaceMemory(sptr<SurfaceBuffer> surfaceBuf
 
 std::shared_ptr<Memory> Buffer::AllocMemory(std::shared_ptr<Allocator> allocator, size_t capacity, size_t align)
 {
-    auto type = (allocator != nullptr) ? allocator->GetMemoryType() : MemoryType::VIRTUAL_ADDR;
+    auto type = (allocator != nullptr) ? allocator->GetMemoryType() : MemoryType::VIRTUAL_MEMORY;
     std::shared_ptr<Memory> memory = nullptr;
     switch (type) {
-        case MemoryType::VIRTUAL_ADDR: {
+        case MemoryType::VIRTUAL_MEMORY: {
             memory = std::shared_ptr<Memory>(new Memory(capacity, allocator, align));
             break;
         }
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
-        case MemoryType::SURFACE_BUFFER: {
+        case MemoryType::SURFACE_MEMORY: {
             memory = std::shared_ptr<Memory>(new SurfaceMemory(capacity, allocator, align));
             break;
         }
-        case MemoryType::SHARE_MEMORY:
+        case MemoryType::SHARED_MEMORY:
             memory = std::shared_ptr<Memory>(new ShareMemory(capacity, allocator, align));
             break;
 #endif
@@ -276,16 +210,6 @@ std::shared_ptr<Memory> Buffer::GetMemory(uint32_t index)
     return data[index];
 }
 
-std::shared_ptr<BufferMeta> Buffer::GetBufferMeta()
-{
-    return meta;
-}
-
-void Buffer::UpdateBufferMeta(const BufferMeta& bufferMeta)
-{
-    meta->Update(bufferMeta);
-}
-
 bool Buffer::IsEmpty()
 {
     return data.empty();
@@ -299,25 +223,7 @@ void Buffer::Reset()
     dts = 0;
     duration = 0;
     flag = 0;
-    BufferMetaType type = meta->GetType();
-    meta.reset();
-    if (type == BufferMetaType::AUDIO) {
-        meta = std::shared_ptr<AudioBufferMeta>(new AudioBufferMeta());
-    } else if (type == BufferMetaType::VIDEO) {
-        meta = std::shared_ptr<VideoBufferMeta>(new VideoBufferMeta());
-    }
 }
-
-void Buffer::ChangeBufferMetaType(BufferMetaType type)
-{
-    meta.reset();
-    if (type == BufferMetaType::AUDIO) {
-        meta = std::shared_ptr<AudioBufferMeta>(new AudioBufferMeta());
-    } else if (type == BufferMetaType::VIDEO) {
-        meta = std::shared_ptr<VideoBufferMeta>(new VideoBufferMeta());
-    }
-}
-
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS

@@ -41,8 +41,7 @@ Source::Source()
       uri_(),
       seekable_(Seekable::INVALID),
       position_(0),
-      plugin_(nullptr),
-      pluginAllocator_(nullptr)
+      plugin_(nullptr)
 {
     MEDIA_LOG_D("Source called");
 }
@@ -110,7 +109,7 @@ Status Source::Start()
     return plugin_ ? plugin_->Start() : Status::ERROR_INVALID_OPERATION;
 }
 
-Status Source::PullData(uint64_t offset, size_t size, std::shared_ptr<AVBuffer>& data)
+Status Source::PullData(uint64_t offset, size_t size, std::shared_ptr<Buffer>& data)
 {
     MEDIA_LOG_DD("IN, offset: " PUBLIC_LOG_U64 ", size: " PUBLIC_LOG_ZU ", outPort: " PUBLIC_LOG_S,
             offset, size, outPort.c_str());
@@ -130,8 +129,8 @@ Status Source::PullData(uint64_t offset, size_t size, std::shared_ptr<AVBuffer>&
             if ((offset + readSize) > totalSize) {
                 readSize = totalSize - offset;
             }
-            if (data->memory_ != nullptr) {
-                auto realSize = data->memory_->GetCapacity();
+            if (data->GetMemory() != nullptr) {
+                auto realSize = data->GetMemory()->GetCapacity();
                 readSize = (readSize > realSize) ? realSize : readSize;
             }
             MEDIA_LOG_DD("TotalSize_: " PUBLIC_LOG_U64, totalSize);
@@ -147,7 +146,7 @@ Status Source::PullData(uint64_t offset, size_t size, std::shared_ptr<AVBuffer>&
     }
     err = plugin_->Read(data, offset, readSize);
     if (err == Status::OK) {
-        position_ += data->memory_->GetSize();
+        position_ += data->GetMemory()->GetSize();
     }
     return err;
 }

@@ -18,22 +18,12 @@
 
 #include <cstdint>
 #include <memory>
+#include "buffer/avallocator.h"
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
-constexpr size_t INVALID_POSITION = -1;
-/**
- * @enum MemoryType
- *
- * @since 1.0
- * @version 1.0
- */
-enum struct MemoryType : uint8_t {
-    VIRTUAL_ADDR = 0,  ///< Virtual address
-    SURFACE_BUFFER,    ///< Surface
-    SHARE_MEMORY,   ///< Share Memory fd
-};
+constexpr size_t MEM_INVALID_POSITION = -1;
 
 /**
 * @brief Memory allocator, which is provided by the plugin implementer.
@@ -42,7 +32,7 @@ enum struct MemoryType : uint8_t {
 * @version 1.0
 */
 struct Allocator {
-    explicit Allocator(MemoryType type = MemoryType::VIRTUAL_ADDR) : memoryType(type) {}
+    explicit Allocator(MemoryType type = MemoryType::VIRTUAL_MEMORY) : memoryType(type) {}
     virtual ~Allocator() = default;
     /**
      * @brief Allocates a buffer using the specified size
@@ -105,9 +95,9 @@ public:
     // If estimatedWriteSize doesn't equal to realWriteSize, should call UpdateDataSize
     void UpdateDataSize(size_t realWriteSize, size_t position = 0);
 
-    virtual size_t Write(const uint8_t* in, size_t writeSize, size_t position = INVALID_POSITION);
+    virtual size_t Write(const uint8_t* in, size_t writeSize, size_t position = MEM_INVALID_POSITION);
 
-    virtual size_t Read(uint8_t* out, size_t readSize, size_t position = INVALID_POSITION);
+    virtual size_t Read(uint8_t* out, size_t readSize, size_t position = MEM_INVALID_POSITION);
 
     void Reset();
 
@@ -123,7 +113,7 @@ protected:
      * @param align The alignment of the memory.
      */
     explicit Memory(size_t capacity, std::shared_ptr<Allocator> allocator = nullptr,
-                    size_t align = 1, MemoryType type = MemoryType::VIRTUAL_ADDR, bool allocMem = true);
+                    size_t align = 1, MemoryType type = MemoryType::VIRTUAL_MEMORY, bool allocMem = true);
 
     /**
      * Get real memory address, it is addr + offset, the offset is calculated according to alignment.
@@ -161,7 +151,7 @@ private:
      * @param align The alignment of the memory.
      */
     Memory(size_t capacity, std::shared_ptr<uint8_t> bufData,
-           size_t align = 1, MemoryType type = MemoryType::VIRTUAL_ADDR);
+           size_t align = 1, MemoryType type = MemoryType::VIRTUAL_MEMORY);
 
     /// Allocated virtual memory address.
     std::shared_ptr<uint8_t> addr;

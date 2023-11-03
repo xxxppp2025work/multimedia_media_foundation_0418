@@ -22,6 +22,7 @@
 #include "ffmpeg_format_helper.h"
 #include "ffmpeg_utils.h"
 #include "buffer/avbuffer.h"
+#include "common/plugin_buffer.h"
 #include "plugin/plugin_definition.h"
 #include "common/log.h"
 
@@ -218,8 +219,10 @@ FFmpegDemuxerPlugin::FFmpegDemuxerPlugin(std::string name)
 {
     std::unique_lock<std::mutex> lock(mutex_);
     MEDIA_LOG_I("Create FFmpeg Demuxer Plugin.");
-//    (void)mallopt(M_SET_THREAD_CACHE, M_THREAD_CACHE_DISABLE);
-//    (void)mallopt(M_DELAYED_FREE, M_DELAYED_FREE_DISABLE);
+#ifndef _WIN32
+    (void)mallopt(M_SET_THREAD_CACHE, M_THREAD_CACHE_DISABLE);
+    (void)mallopt(M_DELAYED_FREE, M_DELAYED_FREE_DISABLE);
+#endif
     FfmpegLogInit();
     MEDIA_LOG_D("Create FFmpeg Demuxer Plugin successfully.");
 }
@@ -231,7 +234,9 @@ FFmpegDemuxerPlugin::~FFmpegDemuxerPlugin()
     if (!isThreadExit_) {
         Stop();
     }
-//    (void)mallopt(M_FLUSH_THREAD_CACHE, 0);
+#ifndef _WIN32
+    (void)mallopt(M_FLUSH_THREAD_CACHE, 0);
+#endif
     pluginImpl_ = nullptr;
     formatContext_ = nullptr;
     avbsfContext_ = nullptr;
@@ -635,22 +640,21 @@ int FFmpegDemuxerPlugin::AVReadPacket(void* opaque, uint8_t* buf, int bufSize)
     auto ioContext = static_cast<IOContext*>(opaque);
     FALSE_RETURN_V_MSG_E(ioContext != nullptr, ret, "AVReadPacket failed due to IOContext error.");
     if (ioContext && ioContext->dataSource) {
-        // auto buffer = std::make_shared<Buffer>();
-        // auto bufData = buffer->WrapMemory(buf, bufSize, 0);
-        // FALSE_RETURN_V_MSG_E(ioContext->dataSource != nullptr, ret, "AVReadPacket failed due to dataSource error.");
-        // auto result = ioContext->dataSource->ReadAt(ioContext->offset, buffer, static_cast<size_t>(bufSize));
-        // MEDIA_LOG_D("AVReadPacket read data size = " PUBLIC_LOG_D32 ".", static_cast<int>(bufData->GetSize()));
-        // if (result == Status::OK) {
-        //     ioContext->offset += buffer->GetMemory()->GetSize();
-        //     ret = buffer->GetMemory()->GetSize();
-        // } else if (result == Status::END_OF_STREAM) {
-        //     MEDIA_LOG_D("File is end.");
-        //     ioContext->eos = true;
-        //     ret = AVERROR_EOF;
-        // } else {
-        //     MEDIA_LOG_E("AVReadPacket failed, ret=" PUBLIC_LOG_D32 ".", static_cast<int>(result));
-        // }
-        return bufSize;
+        auto buffer = std::make_shared<Buffer>();
+        auto bufData = buffer->WrapMemory(buf, bufSize, 0);
+        FALSE_RETURN_V_MSG_E(ioContext->dataSource != nullptr, ret, "AVReadPacket failed due to dataSource error.");
+        auto result = ioContext->dataSource->ReadAt(ioContext->offset, buffer, static_cast<size_t>(bufSize));
+        MEDIA_LOG_D("AVReadPacket read data size = " PUBLIC_LOG_D32 ".", static_cast<int>(buffer->GetMemory()->GetSize()));
+        if (result == Status::OK) {
+            ioContext->offset += buffer->GetMemory()->GetSize();
+            ret = buffer->GetMemory()->GetSize();
+        } else if (result == Status::END_OF_STREAM) {
+            MEDIA_LOG_D("File is end.");
+            ioContext->eos = true;
+            ret = AVERROR_EOF;
+        } else {
+            MEDIA_LOG_E("AVReadPacket failed, ret=" PUBLIC_LOG_D32 ".", static_cast<int>(result));
+        }
     }
     return ret;
 }
@@ -781,10 +785,6 @@ Status FFmpegDemuxerPlugin::SetDataSource(const std::shared_ptr<DataSource>& sou
     return Status::OK;
 }
 
-// struct MediaInfo {
-//     Meta general;             ///< General information
-//     std::vector<Meta> tracks; ///< Media tracks, include audio, video and text
-// };
 Status FFmpegDemuxerPlugin::GetMediaInfo(MediaInfo& mediaInfo)
 {
     std::unique_lock<std::mutex> lock(mutex_);
@@ -794,13 +794,6 @@ Status FFmpegDemuxerPlugin::GetMediaInfo(MediaInfo& mediaInfo)
         "Get media info failed due to formatContext_ is nullptr.");
     
     FFmpegFormatHelper::ParseMediaInfo(*formatContext_, mediaInfo.general);
-    // if (meta == nullptr) {
-    //     MEDIA_LOG_W("Get media info failed due to create format failed.");
-    // } else {
-    //     mediaInfo.general = meta.get();
-    //     MEDIA_LOG_D("Get media info by FFmpeg Demuxer Plugin successfully.");
-    // }
-    // MEDIA_LOG_I("Media info: " PUBLIC_LOG_S ".", format->Stringify().c_str());
 
     AVStream* avStream;
     for (uint32_t trackIndex = 0; trackIndex < formatContext_->nb_streams; ++trackIndex) {
@@ -812,7 +805,6 @@ Status FFmpegDemuxerPlugin::GetMediaInfo(MediaInfo& mediaInfo)
             FFmpegFormatHelper::ParseTrackInfo(*avStream, meta);
         }
         mediaInfo.tracks.push_back(meta);
-        // MEDIA_LOG_I("Track " PUBLIC_LOG_D32 " info: " PUBLIC_LOG_S ".", trackIndex, format->Stringify().c_str());
     }
     return Status::OK;
 }
@@ -962,11 +954,11 @@ int Sniff(const std::string& pluginName, std::shared_ptr<DataSource> dataSource)
 {
     MEDIA_LOG_I("Sniff: plugin name " PUBLIC_LOG_S ".", pluginName.c_str());
 
-    FALSE_RETURN_V_MSG_E(!pluginName.empty(), ERR_INVALID_VALUE, "Sniff failed due to plugin name is empty.");
-    FALSE_RETURN_V_MSG_E(dataSource != nullptr, ERR_INVALID_VALUE, "Sniff failed due to dataSource invalid.");
+    FALSE_RETURN_V_MSG_E(!pluginName.empty(), 0, "Sniff failed due to plugin name is empty.");
+    FALSE_RETURN_V_MSG_E(dataSource != nullptr, 0, "Sniff failed due to dataSource invalid.");
 
     auto plugin = g_pluginInputFormat[pluginName];
-    FALSE_RETURN_V_MSG_E((plugin != nullptr && plugin->read_probe), ERR_INVALID_VALUE,
+    FALSE_RETURN_V_MSG_E((plugin != nullptr && plugin->read_probe), 0,
         "Sniff failed due to get plugin for " PUBLIC_LOG_S " failed.", pluginName.c_str());
 
     size_t bufferSize = DEFAULT_READ_SIZE;
@@ -976,23 +968,23 @@ int Sniff(const std::string& pluginName, std::shared_ptr<DataSource> dataSource)
     }
     // fix ffmpeg probe crash,refer to ffmpeg/tools/probetest.c
     std::vector<uint8_t> buff(bufferSize + AVPROBE_PADDING_SIZE);
-     auto bufferInfo = AVBuffer::CreateAVBuffer(buff.data(), bufferSize, bufferSize);
-     auto bufData = bufferInfo->memory_;
-     FALSE_RETURN_V_MSG_E(bufData != nullptr, ERR_INVALID_VALUE, "Sniff failed due to alloc buffer failed.");
-     MEDIA_LOG_D("Prepare buffer for probe, input param bufferSize=" PUBLIC_LOG_D32 ", real buffer size=" PUBLIC_LOG_D32 ".",
-         bufferSize + AVPROBE_PADDING_SIZE, bufferSize);
+    auto bufferInfo = std::make_shared<Buffer>();
+    auto bufData = bufferInfo->WrapMemory(buff.data(), bufferSize, bufferSize);
+    FALSE_RETURN_V_MSG_E(bufData != nullptr, 0, "Sniff failed due to alloc buffer failed.");
+    MEDIA_LOG_D("Prepare buffer for probe, input param bufferSize=" PUBLIC_LOG_D32 ", real buffer size=" PUBLIC_LOG_D32 ".",
+        bufferSize + AVPROBE_PADDING_SIZE, bufferSize);
 
-     Status ret = dataSource->ReadAt(0, bufferInfo, bufferSize);
-     FALSE_RETURN_V_MSG_E(ret == Status::OK, ERR_INVALID_VALUE, "Sniff failed due to read probe data failed.");
-     FALSE_RETURN_V_MSG_E(buff.data() != nullptr, ERR_INVALID_VALUE, "Sniff failed due to probe data invalid.");
+    Status ret = dataSource->ReadAt(0, bufferInfo, bufferSize);
+    FALSE_RETURN_V_MSG_E(ret == Status::OK, 0, "Sniff failed due to read probe data failed.");
+    FALSE_RETURN_V_MSG_E(bufData!= nullptr && buff.data() != nullptr, 0, "Sniff failed due to probe data invalid.");
 
-     AVProbeData probeData{"", buff.data(), static_cast<int>(bufferSize), ""};
-     int confidence = plugin->read_probe(&probeData);
+    AVProbeData probeData{"", buff.data(), static_cast<int>(bufferInfo->GetMemory()->GetSize()), ""};
+    int confidence = plugin->read_probe(&probeData);
 
-     MEDIA_LOG_I("Sniff: plugin name " PUBLIC_LOG_S ", probability " PUBLIC_LOG_D32 "/100.",
-                 plugin->name, confidence);
+    MEDIA_LOG_I("Sniff: plugin name " PUBLIC_LOG_S ", probability " PUBLIC_LOG_D32 "/100.",
+                plugin->name, confidence);
 
-     return confidence;
+    return confidence;
 }
 
 bool IsInputFormatSupported(const char* name)

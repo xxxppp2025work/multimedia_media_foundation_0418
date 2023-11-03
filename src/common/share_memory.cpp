@@ -17,15 +17,17 @@
 
 #include "share_memory.h"
 #include "inner_api/common/log.h"
+#include "cpp_ext/type_cast_ext.h"
+#include "securec.h"
 
 namespace OHOS {
 namespace Media {
 namespace Plugin {
 ShareMemory::ShareMemory(size_t capacity, std::shared_ptr<Allocator> allocator, size_t align)
-    : Memory(capacity, std::move(allocator), align, MemoryType::SHARE_MEMORY, false)
+    : Memory(capacity, std::move(allocator), align, MemoryType::SHARED_MEMORY, false)
 {
     size_t allocSize = align ? (capacity + align - 1) : capacity;
-    if (this->allocator != nullptr && this->allocator->GetMemoryType() == MemoryType::SHARE_MEMORY) {
+    if (this->allocator != nullptr && this->allocator->GetMemoryType() == MemoryType::SHARED_MEMORY) {
         shareAllocator_ = ReinterpretPointerCast<ShareAllocator>(this->allocator);
         fd_ = (uintptr_t)shareAllocator_->Alloc(allocSize);
         sharedMem_ = std::make_shared<Ashmem>(fd_, allocSize);
@@ -53,7 +55,7 @@ uint8_t* ShareMemory::GetRealAddr() const
 size_t ShareMemory::Write(const uint8_t* in, size_t writeSize, size_t position)
 {
     size_t start = 0;
-    if (position == INVALID_POSITION) {
+    if (position == MEM_INVALID_POSITION) {
         start = size;
     } else {
         start = std::min(position, capacity);
@@ -71,7 +73,7 @@ size_t ShareMemory::Read(uint8_t* out, size_t readSize, size_t position)
 {
     size_t start = 0;
     size_t maxLength = size;
-    if (position != INVALID_POSITION) {
+    if (position != MEM_INVALID_POSITION) {
         start = std::min(position, size);
         maxLength = size - start;
     }

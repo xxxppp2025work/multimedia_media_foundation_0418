@@ -19,7 +19,7 @@
 #include <atomic>
 #include <deque>
 #include <vector>
-#include "buffer/avbuffer.h"
+#include "common/plugin_buffer.h"
 #include "osal/task/mutex.h"
 #include "osal/task/condition_variable.h"
 
@@ -35,15 +35,15 @@ public:
 
     DataPacker& operator=(const DataPacker& other) = delete;
 
-    void PushData(std::shared_ptr<AVBuffer>& bufferPtr, uint64_t offset);
+    void PushData(std::shared_ptr<Plugin::Buffer>& bufferPtr, uint64_t offset);
 
     bool IsDataAvailable(uint64_t offset, uint32_t size, uint64_t &curOffset);
 
-    bool PeekRange(uint64_t offset, uint32_t size, std::shared_ptr<AVBuffer>& bufferPtr);
+    bool PeekRange(uint64_t offset, uint32_t size, std::shared_ptr<Plugin::Buffer>& bufferPtr);
 
-    bool GetRange(uint64_t offset, uint32_t size, std::shared_ptr<AVBuffer>& bufferPtr);
+    bool GetRange(uint64_t offset, uint32_t size, std::shared_ptr<Plugin::Buffer>& bufferPtr);
 
-    bool GetRange(uint32_t size, std::shared_ptr<AVBuffer>& bufferPtr); // For live play
+    bool GetRange(uint32_t size, std::shared_ptr<Plugin::Buffer>& bufferPtr); // For live play
 
     void Flush();
 
@@ -87,15 +87,15 @@ public:
     };
 
 private:
-    void RemoveBufferContent(std::shared_ptr<AVBuffer> &buffer, size_t removeSize);
+    void RemoveBufferContent(std::shared_ptr<Plugin::Buffer> &buffer, size_t removeSize);
 
-    bool PeekRangeInternal(uint64_t offset, uint32_t size, std::shared_ptr<AVBuffer>& bufferPtr, bool isGet);
+    bool PeekRangeInternal(uint64_t offset, uint32_t size, std::shared_ptr<Plugin::Buffer>& bufferPtr, bool isGet);
 
     void FlushInternal();
 
     bool FindFirstBufferToCopy(uint64_t offset, int32_t &startIndex, uint64_t &prevOffset);
 
-    size_t CopyFirstBuffer(size_t size, int32_t index, uint8_t *dstPtr, std::shared_ptr<AVBuffer>& dstBufferPtr,
+    size_t CopyFirstBuffer(size_t size, int32_t index, uint8_t *dstPtr, std::shared_ptr<Plugin::Buffer>& dstBufferPtr,
                            int32_t bufferOffset);
 
     int32_t CopyFromSuccessiveBuffer(uint64_t prevOffset, uint64_t offsetEnd, int32_t startIndex, uint8_t *dstPtr,
@@ -110,7 +110,7 @@ private:
     std::string ToString() const;
 
     Mutex mutex_;
-    std::deque<std::shared_ptr<AVBuffer>> que_;
+    std::deque<std::shared_ptr<Plugin::Buffer>> que_;
     std::atomic<uint32_t> size_;
     uint64_t mediaOffset_; // The media file offset of the first byte in data packer
     uint64_t pts_;

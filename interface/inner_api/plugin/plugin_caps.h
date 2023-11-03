@@ -131,6 +131,7 @@ struct Capability {
 
 /// A collection of multiple capabilities
 using CapabilitySet = std::vector<Capability>;
+using ValueType = Any;
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS

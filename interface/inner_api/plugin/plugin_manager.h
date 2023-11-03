@@ -16,6 +16,7 @@
 #ifndef HISTREAMER_PLUGIN_MANAGER_H
 #define HISTREAMER_PLUGIN_MANAGER_H
 
+#include "cpp_ext/type_cast_ext.h"
 #include "plugin_info.h"
 #include "plugin/plugin_register.h"
 #include "generic_plugin.h"
