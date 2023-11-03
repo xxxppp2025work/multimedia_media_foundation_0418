@@ -88,6 +88,8 @@ public:
     static constexpr const char AUDIO_OUTPUT_CHANNELS[] = "audio.output.channels";              ///< sink output channel num
     static constexpr const char AUDIO_OUTPUT_CHANNEL_LAYOUT[] = "audio.output.channel.layout";  ///< @see AudioChannelLayout, sink output channel layout
     static constexpr const char AUDIO_COMPRESSION_LEVEL[] = "audio.compresion.level";           ///< compression level
+    static constexpr const char AUDIO_MAX_INPUT_SIZE[] = "audio.max.input.size";                ///< max input size
+    static constexpr const char AUDIO_MAX_OUTPUT_SIZE[] = "audio.max.output.size";              ///< max output size
 
     /* -------------------- audio specific tag -------------------- */
     static constexpr const char AUDIO_MPEG_VERSION[] = "audio.mpeg.version";  ///< mpeg version

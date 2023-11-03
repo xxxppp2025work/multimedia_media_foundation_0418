@@ -127,6 +127,13 @@ public:
                            ValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_COLOR_RANGE), bool, ValueType::BOOL);
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_HDR_TYPE), Plugin::VideoHdrType, ValueType::INT32_T);
+
+    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_AAC_IS_ADTS), uint32_t, ValueType::UINT32_T);
+    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_CHANNEL_COUNT), uint32_t, ValueType::UINT32_T);
+    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_MAX_INPUT_SIZE), uint32_t, ValueType::UINT32_T);
+    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_MAX_OUTPUT_SIZE), uint32_t, ValueType::UINT32_T);
+    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_SAMPLE_RATE), uint32_t, ValueType::UINT32_T);
+    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::MEDIA_BITRATE), int64_t, ValueType::INT64_T);
     DEFINE_INSERT_GET_FUNC(
         //!strcmp(tagCharSeq, Tag::TRACK_ID) or
         !strcmp(tagCharSeq, Tag::APP_UID) or
@@ -146,6 +153,8 @@ public:
         !strcmp(tagCharSeq, Tag::AUDIO_MPEG_VERSION) or
         !strcmp(tagCharSeq, Tag::AUDIO_MPEG_LAYER) or
         !strcmp(tagCharSeq, Tag::AUDIO_AAC_LEVEL) or
+        !strcmp(tagCharSeq, Tag::AUDIO_MAX_INPUT_SIZE) or
+        !strcmp(tagCharSeq, Tag::AUDIO_MAX_OUTPUT_SIZE) or
         !strcmp(tagCharSeq, Tag::VIDEO_WIDTH) or
         !strcmp(tagCharSeq, Tag::VIDEO_HEIGHT) or
         !strcmp(tagCharSeq, Tag::VIDEO_FRAME_RATE) or
