@@ -18,11 +18,11 @@
 
 #include <atomic>
 #include <memory>
-#include "interface/inner_api/cpp_ext/memory_ext.h"
-#include "interface/inner_api/common/log.h"
-#include "interface/inner_api/osal/task/condition_variable.h"
-#include "interface/inner_api/osal/task/mutex.h"
-#include "interface/inner_api/osal/task/autolock.h"
+#include "cpp_ext/memory_ext.h"
+#include "common/log.h"
+#include "osal/task/condition_variable.h"
+#include "osal/task/mutex.h"
+#include "osal/task/autolock.h"
 #include "securec.h"
 
 namespace OHOS {

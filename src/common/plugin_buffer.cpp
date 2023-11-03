@@ -130,17 +130,17 @@ BufferMeta::BufferMeta(BufferMetaType type) : type_(type), tags_(std::make_share
 {
 }
 
-ValueType BufferMeta::GetMeta(Tag tag)
+Any BufferMeta::GetMeta(Tag tag)
 {
-    if (tags_) {
-        return (*tags_)[tag];
-    }
+//    if (tags_) {
+//        return (*tags_)[tag];
+//    }
     return {};
 }
 
-void BufferMeta::SetMeta(Tag tag, ValueType value)
+void BufferMeta::SetMeta(Tag tag, Any value)
 {
-    (*tags_)[tag] = value;
+//    (*tags_)[tag] = value;
 }
 
 BufferMetaType BufferMeta::GetType() const
@@ -150,7 +150,7 @@ BufferMetaType BufferMeta::GetType() const
 
 bool BufferMeta::IsExist(Tag tag)
 {
-    return tags_->Find(tag) != tags_->end();
+//    return tags_->Find(tag) != tags_->end();
 }
 
 void BufferMeta::Update(const BufferMeta& bufferMeta)

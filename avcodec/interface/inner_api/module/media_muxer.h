@@ -52,7 +52,7 @@ private:
     bool CheckKeys(const std::string &mimeType, const std::shared_ptr<Meta> &trackDesc);
     std::string StateConvert(State state);
 
-    class Track : public IAVBufferAvailableListener {
+    class Track : public IConsumerListener {
     public:
         Track() {};
         virtual ~Track();
@@ -60,7 +60,7 @@ private:
         void Stop() noexcept;
         void ThreadProcessor();
         void SetBufferAvailable(bool isAvailable);
-        void OnBufferAvailable(std::shared_ptr<AVBufferQueue>& outBuffer) override;
+        void OnBufferAvailable() override;
     public:
         int32_t trackId_ = -1;
         std::string mimeType_ = {};

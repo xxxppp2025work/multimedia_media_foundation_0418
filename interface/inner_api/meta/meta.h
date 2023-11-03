@@ -237,7 +237,7 @@ public:
         map_.clear();
     }
 
-    MapIt Find(const TagType& tag) const
+    MapIt Find(TagType tag) const
     {
         return map_.find(tag);
     }

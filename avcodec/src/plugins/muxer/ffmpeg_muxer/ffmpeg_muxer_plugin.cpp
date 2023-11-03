@@ -21,9 +21,9 @@
 #include <set>
 
 #include "securec.h"
-#include "interface/inner_api/common/log.h"
+#include "common/log.h"
 #include "ffmpeg_muxer_converter.h"
-#include "interface/inner_api/meta/mime_type.h"
+#include "meta/mime_type.h"
 
 namespace {
 using namespace OHOS::Media;

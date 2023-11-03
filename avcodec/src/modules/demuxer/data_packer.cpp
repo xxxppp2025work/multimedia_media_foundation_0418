@@ -51,12 +51,12 @@ inline static size_t GetBufferSize(std::shared_ptr<AVBuffer>& ptr)
 
 inline static uint8_t* GetBufferWritableData(std::shared_ptr<AVBuffer>& ptr, size_t size, size_t position = 0)
 {
-    return ptr->memory_->GetWritableAddr(size, position);
+    return ptr->memory_->GetAddr();
 }
 
 inline static const uint8_t* GetBufferReadOnlyData(std::shared_ptr<AVBuffer>& ptr)
 {
-    return ptr->memory_->GetReadOnlyData();
+    return ptr->memory_->GetAddr();
 }
 
 void DataPacker::PushData(std::shared_ptr<AVBuffer>& bufferPtr, uint64_t offset)
@@ -195,7 +195,7 @@ bool DataPacker::PeekRangeInternal(uint64_t offset, uint32_t size, std::shared_p
     EXEC_WHEN_GET(isGet, currentGet_ = Position(startIndex, firstBufferOffset, offset));
 
     // Update to the real size, especially at the end.
-    bufferPtr->memory_->UpdateDataSize(size - needCopySize);
+    bufferPtr->memory_->SetSize(size - needCopySize);
     return true;
 }
 
@@ -204,7 +204,7 @@ bool DataPacker::GetRange(uint64_t offset, uint32_t size, std::shared_ptr<AVBuff
 {
     MEDIA_LOG_DD("DataPacker GetRange(offset, size) = (" PUBLIC_LOG_U64 ", "
                  PUBLIC_LOG_U32 ")...", offset, size);
-    FALSE_RETURN_V_MSG_E(bufferPtr && (!bufferPtr->IsEmpty()) && bufferPtr->memory_->GetCapacity() >= size, false,
+    FALSE_RETURN_V_MSG_E(bufferPtr && (!bufferPtr->memory_) && bufferPtr->memory_->GetCapacity() >= size, false,
         "GetRange input bufferPtr empty or capacity not enough.");
 
     AutoLock lock(mutex_);
@@ -237,7 +237,7 @@ bool DataPacker::GetRange(uint64_t offset, uint32_t size, std::shared_ptr<AVBuff
 bool DataPacker::GetRange(uint32_t size, std::shared_ptr<AVBuffer>& bufferPtr)
 {
     MEDIA_LOG_D("DataPacker live play GetRange(size) = (" PUBLIC_LOG_U32 ")...", size);
-    FALSE_RETURN_V_MSG_E(bufferPtr && (!bufferPtr->IsEmpty()) && bufferPtr->memory_->GetCapacity() >= size, false,
+    FALSE_RETURN_V_MSG_E(bufferPtr && (!bufferPtr->memory_) && bufferPtr->memory_->GetCapacity() >= size, false,
         "Live play GetRange input bufferPtr empty or capacity not enough.");
 
     AutoLock lock(mutex_);
@@ -279,7 +279,7 @@ bool DataPacker::GetRange(uint32_t size, std::shared_ptr<AVBuffer>& bufferPtr)
     if (needCopySize < 0) {
         needCopySize = 0;
     }
-    bufferPtr->memory_->UpdateDataSize(size - needCopySize);
+    bufferPtr->memory_->SetSize(size - needCopySize);
 
     auto endPosition = Position(index, lastBufferOffsetEnd, mediaOffset_ + size - needCopySize);
     RemoveOldData(endPosition); // Live play, remove the got data
@@ -346,8 +346,8 @@ void DataPacker::RemoveBufferContent(std::shared_ptr<AVBuffer> &buffer, size_t r
     auto memory = buffer->memory_;
     FALSE_RETURN(removeSize < memory->GetSize());
     auto copySize = memory->GetSize() - removeSize;
-    FALSE_LOG_MSG(memmove_s(memory->GetWritableAddr(copySize), memory->GetCapacity(),
-        memory->GetReadOnlyData(removeSize), copySize) == 0, "memmove failed.");
+    FALSE_LOG_MSG(memmove_s(memory->GetAddr(), memory->GetCapacity(),
+        memory->GetAddr() + removeSize, copySize) == 0, "memmove failed.");
     FALSE_RETURN(UpdateWhenFrontDataRemoved(removeSize));
 }
 
