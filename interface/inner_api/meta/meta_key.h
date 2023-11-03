@@ -114,7 +114,7 @@ public:
     static constexpr const char VIDEO_COLOR_TRC[] = "video.color.transfer.characteristics";    ///< @see TransferCharacteristic
     static constexpr const char VIDEO_COLOR_MATRIX_COEFF[] = "video.color.matrix.coefficient"; ///< @see MatrixCoefficient
     static constexpr const char VIDEO_COLOR_RANGE[] = "video.color.range";              ///< bool, video color range
-    static constexpr const char VIDEO_HDR_TYPE[] = "video.hdr.type";                    ///< @see VideoHdrType
+    static constexpr const char VIDEO_IS_HDR_VIVID[] = "video.is.hdr.vivid";            ///< bool, video is hdr vivid
     static constexpr const char VIDEO_DELAY[] = "video.delay";                          ///< video delay
 
     /* -------------------- video specific tag -------------------- */
