@@ -15,7 +15,7 @@
 
 #define HST_LOG_TAG "MediaMuxer"
 
-#include "avcodec/interface/inner_api/module/media_muxer.h"
+#include "module/media_muxer.h"
 
 #include <set>
 #include <fcntl.h>
@@ -24,10 +24,10 @@
 #include <unordered_map>
 
 #include "securec.h"
-#include "interface/inner_api/meta/mime_type.h"
-#include "interface/inner_api/plugin/plugin_manager.h"
-#include "avcodec/interface/inner_api/module/data_sink_fd.h"
-#include "interface/inner_api/common/log.h"
+#include "meta/mime_type.h"
+#include "plugin/plugin_manager.h"
+#include "module/data_sink_fd.h"
+#include "common/log.h"
 
 namespace {
 using namespace OHOS::Media;

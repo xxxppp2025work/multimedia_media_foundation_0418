@@ -14,7 +14,7 @@
  */
 
 #define HST_LOG_TAG "AutoLock"
-
+#include <memory>
 #include "osal/task/autolock.h"
 
 namespace OHOS {

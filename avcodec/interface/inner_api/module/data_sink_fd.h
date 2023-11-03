@@ -16,7 +16,7 @@
 #ifndef AVCODEC_DATA_SINK_FD_H
 #define AVCODEC_DATA_SINK_FD_H
 
-#include "avcodec/interface/plugin/data_sink.h"
+#include "plugin/data_sink.h"
 
 namespace OHOS {
 namespace Media {
