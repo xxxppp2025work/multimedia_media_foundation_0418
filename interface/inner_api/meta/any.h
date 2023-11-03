@@ -269,12 +269,23 @@ public:
         return functionTable_->type();
     }
 #else
-        std::string_view TypeName() const noexcept
+    std::string_view TypeName() const noexcept
     {
         if (!HasValue()) {
             return "empty"; // no value
         }
         return functionTable_->type_name();
+    }
+    bool ToParcel(MessageParcel &parcel) const noexcept
+    {
+        if (!HasValue()) {
+            return false; // no value
+        }
+        return functionTable_->toParcel(this, parcel);
+    }
+    bool FromParcel(MessageParcel &parcel) const noexcept
+    {
+        return functionTable_->fromParcel(this, parcel);
     }
 #endif
 
@@ -287,7 +298,7 @@ public:
         return IsSameType(functionTable_->type(), otherInfo);
     }
 #else
-        bool SameTypeWith(std::string_view otherTypeName) const noexcept
+    bool SameTypeWith(std::string_view otherTypeName) const noexcept
     {
         if (functionTable_ == nullptr) {
             return false;
@@ -326,7 +337,9 @@ private:
 #ifndef HST_ANY_WITH_NO_RTTI
         const std::type_info& (*type)() noexcept;
 #else
-            std::string_view (*type_name)() noexcept;
+        std::string_view (*type_name)() noexcept;
+        bool (*toParcel)(const Any* operand, MessageParcel &parcel) noexcept;
+        bool (*fromParcel)(Any* operand, MessageParcel &parcel) noexcept;
 #endif
         void (*destroy)(Storage&) noexcept;
         void (*copy)(Storage&, const Storage&) noexcept;
@@ -334,6 +347,62 @@ private:
         void* (*getPtr)(Storage&) noexcept;
         const void* (*getConstPtr)(const Storage&) noexcept;
     };
+#ifdef MEDIA_OHOS
+    static bool BaseTypesToParcel(const Any* operand, MessageParcel &parcel) noexcept
+    {
+        bool ret = false;
+        const auto &type = operand->TypeName();
+        ret &= parcel.WriteString(std::string(type));
+        if (Any::IsSameTypeWith<int32_t>(operand)) {
+            ret &= parcel.WriteInt32(AnyCast<int32_t>(operand));
+        } else if (Any::IsSameTypeWith<int64_t>(operand)) {
+            ret &= parcel.WriteInt64(AnyCast<int64_t>(operand));
+        } else if (Any::IsSameTypeWith<float>(operand)) {
+            ret &= parcel.WriteFloat(AnyCast<float>(operand));
+        } else if (Any::IsSameTypeWith<double>(operand)) {
+            ret &= parcel.WriteDouble(AnyCast<double>(operand));
+        } else if (Any::IsSameTypeWith<std::string>(operand)) {
+            ret &= parcel.WriteString(AnyCast<std::string>(operand));
+        } else if (Any::IsSameTypeWith<AVBuffer::MetaData>(operand)) {
+            ret &= parcel.WriteInt32(static_cast<int32_t>(AnyCast<AVBuffer::MetaData>(operand).size()));
+            ret &= parcel.WriteUnpadBuffer(
+                    reinterpret_cast<const void *>(AnyCast<AVBuffer::MetaData>(operand).data()),
+                    AnyCast<AVBuffer::MetaData>(operand).size());
+        }
+        return ret;
+    }
+    // returnValue : 0 -- success; 1 -- retry enum; 2 -- failed no retry
+    // TODO: 这种方式，必须把类型字符串序列化，如果针对基本类型特化 ToParcel，则有可能不用传类型字符串
+    static int BaseTypesFromParcel(const Any* operand, MessageParcel &parcel) noexcept
+    {
+        std::string type = parcel.ReadString();
+        if (type == "int32_t") {
+            operand->Swap(parcel.ReadInt32());
+            return 0;
+        } else if (type == "int64_t") {
+            operand->Swap(parcel.ReadInt64());
+            return 0;
+        } else if (type == "float") {
+            operand->Swap(parcel.ReadFloat());
+            return 0;
+        } else if (type == "double") {
+            operand->Swap(parcel.ReadDouble());
+            return 0;
+        } else if (type == "std::string") {
+            operand->Swap(parcel.ReadString());
+            return 0;
+        } else if (type == "AVBuffer::MetaData") {
+            int32_t addrSize = parcel.ReadInt32();
+            auto addr = parcel.ReadUnpadBuffer(static_cast<size_t>(addrSize));
+            if (addr == nullptr) {
+                return 2;
+            }
+            operand->Swap(AVBuffer::MetaData(addr, addr + addrSize));
+        } else {
+            return 1;
+        }
+    }
+#endif
 
     template <typename T>
     struct TrivialStackFunctionTable {
@@ -347,6 +416,37 @@ private:
         {
             return GetTypeName<T>();
         }
+#ifdef MEDIA_OHOS
+        // Only support parcel enum value to int32_t except base types
+        static bool ToParcel(const Any* operand, MessageParcel &parcel) noexcept
+        {
+            if (BaseTypesToParcel(operand, parcel)) {
+                return true;
+            }
+            if (sizeof(T) > 4) { // Only support enum
+                return false;
+            }
+            T value;
+            if (AnyCast(operand, value)) {
+                parcel.WriteInt32(static_cast<int32_t>(value));
+                return true;
+            }
+            return false;
+        }
+
+        static bool FromParcel(Any* operand, MessageParcel &parcel) {
+            int ret = BaseTypesFromParcel(operand, parcel);
+            if (ret == 0) {
+                return true;
+            } else if (ret == 2) {
+                return false;
+            }
+            int32_t val = parcel.ReadInt32();
+            Any v = MakeAny(static_cast<T>(val));
+            operand->Swap(v);
+            return true;
+        }
+#endif
 #endif
 
         static void Destroy(Storage& storage) noexcept
@@ -389,6 +489,37 @@ private:
         {
             return GetTypeName<T>();
         }
+#ifdef MEDIA_OHOS
+        // Only support parcel enum value to int32_t except base types
+        static bool ToParcel(const Any* operand, MessageParcel &parcel) noexcept
+        {
+            if (BaseTypesToParcel(operand, parcel)) {
+                return true;
+            }
+            if (sizeof(T) > 4) { // Only support enum
+                return false;
+            }
+            T value;
+            if (AnyCast(operand, value)) {
+                parcel.WriteInt32(static_cast<int32_t>(value));
+                return true;
+            }
+            return false;
+        }
+
+        static bool FromParcel(Any* operand, MessageParcel &parcel) {
+            int ret = BaseTypesFromParcel(operand, parcel);
+            if (ret == 0) {
+                return true;
+            } else if (ret == 2) {
+                return false;
+            }
+            int32_t val = parcel.ReadInt32();
+            Any v = MakeAny(static_cast<T>(val));
+            operand->Swap(v);
+            return true;
+        }
+#endif
 #endif
 
         static void Destroy(Storage& storage) noexcept
@@ -432,6 +563,37 @@ private:
         {
             return GetTypeName<T>();
         }
+#ifdef MEDIA_OHOS
+        // Only support parcel enum value to int32_t except base types
+        static bool ToParcel(const Any* operand, MessageParcel &parcel) noexcept
+        {
+            if (BaseTypesToParcel(operand, parcel)) {
+                return true;
+            }
+            if (sizeof(T) > 4) { // Only support enum
+                return false;
+            }
+            T value;
+            if (AnyCast(operand, value)) {
+                parcel.WriteInt32(static_cast<int32_t>(value));
+                return true;
+            }
+            return false;
+        }
+
+        static bool FromParcel(Any* operand, MessageParcel &parcel) {
+            int ret = BaseTypesFromParcel(operand, parcel);
+            if (ret == 0) {
+                return true;
+            } else if (ret == 2) {
+                return false;
+            }
+            int32_t val = parcel.ReadInt32();
+            Any v = MakeAny(static_cast<T>(val));
+            operand->Swap(v);
+            return true;
+        }
+#endif
 #endif
 
         static void Destroy(Storage& storage) noexcept
@@ -472,6 +634,8 @@ private:
             .type = DetailFunctionTable::Type,
 #else
             .type_name = DetailFunctionTable::TypeName,
+            .toParcel = DetailFunctionTable::ToParcel,
+            .fromParcel = DetailFunctionTable::FromParcel,
 #endif
             .destroy = DetailFunctionTable::Destroy,
             .copy = DetailFunctionTable::Copy,
