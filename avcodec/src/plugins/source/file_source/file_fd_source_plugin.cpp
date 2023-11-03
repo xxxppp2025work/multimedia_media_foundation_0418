@@ -181,7 +181,7 @@ Status FileFdSourcePlugin::ParseUriInfo(const std::string& uri)
     return Status::OK;
 }
 
-Status Reset()
+Status FileFdSourcePlugin::Reset()
 {
     return Status::OK;
 }
