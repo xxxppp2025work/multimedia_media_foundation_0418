@@ -125,20 +125,20 @@ std::pair<bool, AVColorSpace> ColorMatrix2AVColorSpace(MatrixCoefficient matrix)
     return { false, AVCOL_SPC_UNSPECIFIED };
 }
 
-void ReplaceDelimiter(const std::string &delmiters, char newDelimiter, std::string &str)
+void ReplaceDelimiter(const std::string &delimiters, char newDelimiter, std::string &str)
 {
-    for (auto it = str.begin(); it != str.end(); ++it) {
-        if (delmiters.find(newDelimiter) != std::string::npos) {
-            *it = newDelimiter;
+    for (char & it : str) {
+        if (delimiters.find(newDelimiter) != std::string::npos) {
+            it = newDelimiter;
         }
     }
 }
 
-std::string AVStrError(int errnum)
+std::string AVStrError(int errNum)
 {
-    char errbuf[AV_ERROR_MAX_STRING_SIZE] = {0};
-    av_strerror(errnum, errbuf, AV_ERROR_MAX_STRING_SIZE);
-    return std::string(errbuf);
+    char errBuf[AV_ERROR_MAX_STRING_SIZE] = {0};
+    av_strerror(errNum, errBuf, AV_ERROR_MAX_STRING_SIZE);
+    return errBuf;
 }
 
 int64_t ConvertTimeFromFFmpeg(int64_t pts, AVRational base)

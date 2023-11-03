@@ -149,14 +149,14 @@ Status MediaMuxer::AddTrack(int32_t &trackIndex, const std::shared_ptr<Meta> &tr
     track->mimeType_ = mimeType;
     track->trackDesc_ = trackDesc;
     track->bufferQ_ = AVBufferQueue::Create(10,MemoryType::UNKNOWN_MEMORY, mimeType);
-    track->producer_ = track->bufferQ_->GetProducer();
-    track->consumer_ = track->bufferQ_->GetConsumer();
+    track->producer_ = track->bufferQ_->GetRemoteProducer();
+    track->consumer_ = track->bufferQ_->GetRemoteConsumer();
     track->muxer_ = muxer_;
     tracks_.emplace_back(track);
     return Status::NO_ERROR;
 }
 
-std::shared_ptr<AVBufferQueueProducer> MediaMuxer::GetInputBufferQueue(uint32_t trackIndex)
+sptr<AVBufferQueueProducer> MediaMuxer::GetInputBufferQueue(uint32_t trackIndex)
 {
     // AVCodecTrace trace("MediaMuxer::GetInputBufferQueue");
     MEDIA_LOG_I("GetInputBufferQueue");
@@ -183,7 +183,7 @@ Status MediaMuxer::Start()
     FALSE_RETURN_V_MSG_E(ret == Status::NO_ERROR, ret, "Start failed!");
     state_ = State::STARTED;
     for (auto& track : tracks_) {
-        std::shared_ptr<IAVBufferAvailableListener> listener = track;
+        sptr<IConsumerListener> listener = track.get();
         track->consumer_->SetBufferAvailableListener(listener);
         track->Start();
     }

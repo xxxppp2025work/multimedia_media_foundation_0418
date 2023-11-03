@@ -34,7 +34,7 @@ public:
     Status Init(int32_t fd, Plugin::OutputFormat format);
     Status SetParameter(const std::shared_ptr<Meta> &param);
     Status AddTrack(int32_t &trackIndex, const std::shared_ptr<Meta> &trackDesc);
-    std::shared_ptr<AVBufferQueueProducer> GetInputBufferQueue(uint32_t trackIndex);
+    sptr<AVBufferQueueProducer> GetInputBufferQueue(uint32_t trackIndex);
     Status Start();
     Status Stop();
     Status Reset();
@@ -65,8 +65,8 @@ private:
         int32_t trackId_ = -1;
         std::string mimeType_ = {};
         std::shared_ptr<Meta> trackDesc_;
-        std::shared_ptr<AVBufferQueueProducer> producer_ = nullptr;
-        std::shared_ptr<AVBufferQueueConsumer> consumer_ = nullptr;
+        sptr<AVBufferQueueProducer> producer_ = nullptr;
+        sptr<AVBufferQueueConsumer> consumer_ = nullptr;
         std::shared_ptr<AVBufferQueue> bufferQ_ = nullptr;
         std::shared_ptr<Plugin::MuxerPlugin> muxer_ = nullptr;
     private:

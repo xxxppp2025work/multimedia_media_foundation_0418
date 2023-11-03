@@ -38,8 +38,8 @@ bool Mime2CodecId(const std::string &mime, AVCodecID &codecId);
 std::pair<bool, AVColorPrimaries> ColorPrimary2AVColorPrimaries(ColorPrimary primary);
 std::pair<bool, AVColorTransferCharacteristic> ColorTransfer2AVColorTransfer(TransferCharacteristic transfer);
 std::pair<bool, AVColorSpace> ColorMatrix2AVColorSpace(MatrixCoefficient matrix);
-void ReplaceDelimiter(const std::string &delmiters, char newDelimiter, std::string &str);
-std::string AVStrError(int errnum);
+void ReplaceDelimiter(const std::string &delimiters, char newDelimiter, std::string &str);
+std::string AVStrError(int errNum);
 int64_t ConvertTimeFromFFmpeg(int64_t pts, AVRational base);
 int64_t ConvertTimeToFFmpeg(int64_t timestampUs, AVRational base);
 } // namespace Ffmpeg

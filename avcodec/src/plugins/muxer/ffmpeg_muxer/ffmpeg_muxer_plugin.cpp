@@ -65,26 +65,26 @@ bool CodecId2Cap(AVCodecID codecId, bool encoder, Capability& cap)
     return false;
 }
 
-bool FormatName2Cap(const std::string& fmtName, CapabilitySet& outCaps)
+bool FormatName2OutCapability(const std::string& fmtName, MuxerPluginDef& pluginDef)
 {
     if (fmtName == "mp4") {
-        outCaps.emplace_back(Capability(MimeType::CONTAINER_MP4));
+        pluginDef.AddOutCaps(Capability(MimeType::CONTAINER_MP4));
         return true;
     } else if (fmtName == "ipod") {
-        outCaps.emplace_back(Capability(MimeType::CONTAINER_M4A));
+        pluginDef.AddOutCaps(Capability(MimeType::CONTAINER_M4A));
         return true;
     }
     return false;
 }
 
-bool UpdatePluginInCapability(AVCodecID codecId, CapabilitySet& capSet)
+bool UpdatePluginInCapability(AVCodecID codecId, MuxerPluginDef& pluginDef)
 {
     if (codecId != AV_CODEC_ID_NONE) {
         Capability cap;
         if (!CodecId2Cap(codecId, true, cap)) {
             return false;
         } else {
-            capSet.emplace_back(cap);
+            pluginDef.AddInCaps(cap);
         }
     }
     return true;
@@ -92,14 +92,13 @@ bool UpdatePluginInCapability(AVCodecID codecId, CapabilitySet& capSet)
 
 bool UpdatePluginCapability(const AVOutputFormat* oFmt, MuxerPluginDef& pluginDef)
 {
-    // TODO: outCaps is private, need call addOutCaps
-//    if (!FormatName2Cap(oFmt->name, pluginDef.outCaps)) {
-//        MEDIA_LOG_D(PUBLIC_LOG_S " is not supported now", oFmt->name);
-//        return false;
-//    }
-//    UpdatePluginInCapability(oFmt->audio_codec, pluginDef.inCaps);
-//    UpdatePluginInCapability(oFmt->video_codec, pluginDef.inCaps);
-//    UpdatePluginInCapability(oFmt->subtitle_codec, pluginDef.inCaps);
+    if (!FormatName2OutCapability(oFmt->name, pluginDef)) {
+        MEDIA_LOG_D(PUBLIC_LOG_S " is not supported now", oFmt->name);
+        return false;
+    }
+    UpdatePluginInCapability(oFmt->audio_codec, pluginDef);
+    UpdatePluginInCapability(oFmt->video_codec, pluginDef);
+    UpdatePluginInCapability(oFmt->subtitle_codec, pluginDef);
     return true;
 }
 
@@ -280,14 +279,11 @@ Status FFmpegMuxerPlugin::SetCodecParameterColor(AVStream* stream, const std::sh
 
 Status FFmpegMuxerPlugin::SetCodecParameterCuva(AVStream* stream, const std::shared_ptr<Meta> &trackDesc)
 {
-    if (trackDesc->Find(Tag::VIDEO_HDR_TYPE) != trackDesc->end()) {
-        VideoHdrType hdrType;
-        trackDesc->Get<Tag::VIDEO_HDR_TYPE>(hdrType);
-        MEDIA_LOG_D("hdr type: %{public}d", hdrType);
-
-        FALSE_RETURN_V_MSG_E(hdrType == VideoHdrType::HDR_VIVID, Status::ERROR_INVALID_PARAMETER,
-            "this hdr type do not support! hdr type: %{public}d", hdrType);
-        if (hdrType == VideoHdrType::HDR_VIVID) {
+    if (trackDesc->Find(Tag::VIDEO_IS_HDR_VIVID) != trackDesc->end()) {
+        bool isCuvaHdr;
+        trackDesc->Get<Tag::VIDEO_IS_HDR_VIVID>(isCuvaHdr);
+        MEDIA_LOG_D("hdr vivid: %{public}d", isCuvaHdr);
+        if (isCuvaHdr) {
             av_dict_set(&stream->metadata, "hdr_type", "hdr_vivid", 0);
         }
     }
@@ -530,7 +526,7 @@ Status FFmpegMuxerPlugin::SetCodecConfigToCodecPar(uint32_t trackIndex, bool isA
     return Status::NO_ERROR;
 }
 
-AVIOContext* FFmpegMuxerPlugin::InitAvIoCtx(std::shared_ptr<DataSink> dataSink, int writeFlags)
+AVIOContext* FFmpegMuxerPlugin::InitAvIoCtx(const std::shared_ptr<DataSink>& dataSink, int writeFlags)
 {
     if (dataSink == nullptr) {
         return nullptr;
@@ -609,10 +605,10 @@ int32_t FFmpegMuxerPlugin::IoWrite(void *opaque, uint8_t *buf, int bufSize)
 int64_t FFmpegMuxerPlugin::IoSeek(void *opaque, int64_t offset, int whence)
 {
     auto ioContext = static_cast<IOContext*>(opaque);
-    uint64_t newPos = 0;
+    int64_t newPos = 0;
     switch (whence) {
         case SEEK_SET:
-            newPos = static_cast<uint64_t>(offset);
+            newPos = offset;
             ioContext->pos_ = newPos;
             break;
         case SEEK_CUR:
