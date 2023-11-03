@@ -16,10 +16,10 @@
 #ifndef AVCODEC_MUXER_PLUGIN_H
 #define AVCODEC_MUXER_PLUGIN_H
 
-#include "interface/inner_api/plugin/plugin_definition.h"
+#include "plugin/plugin_definition.h"
 #include "data_sink.h"
-#include "interface/inner_api/meta/meta.h"
-#include "interface/inner_api/buffer/avbuffer.h"
+#include "meta/meta.h"
+#include "buffer/avbuffer.h"
 
 namespace OHOS {
 namespace Media {
