@@ -40,7 +40,7 @@ public:
 
     Status Pause();
     Status SetVolume(float volume);
-    void ProcessOutputBuffer(sptr<AVBufferQueueConsumer> outBuffer);
+    void ProcessOutputBuffer();
 
     class AVBufferAvailableListener : public IConsumerListener {
     public:
@@ -48,8 +48,8 @@ public:
             audioSink_ = audioSink;
         }
 
-        void OnBufferAvailable(sptr<AVBufferQueueConsumer> outBuffer) override {
-            audioSink_->ProcessOutputBuffer(outBuffer);
+        void OnBufferAvailable() override {
+            audioSink_->ProcessOutputBuffer();
         }
     private:
         std::shared_ptr<AudioSink> audioSink_;
