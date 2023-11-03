@@ -26,13 +26,14 @@ namespace {
 using namespace OHOS::Media;
 using namespace OHOS::Media::Plugin;
 using namespace Ffmpeg;
-void UpdatePluginDefinition(const AVCodec* codec, CodecPluginDef& definition);
 
 std::map<std::string, std::shared_ptr<const AVCodec>> codecMap;
 
 const size_t BUFFER_QUEUE_SIZE = 6;
 constexpr int32_t INPUT_BUFFER_SIZE_DEFAULT = 8192;
 constexpr int32_t OUTPUT_BUFFER_SIZE_DEFAULT = 4 * 1024 * 8;
+constexpr int32_t MIN_CHANNELS = 1;
+constexpr int32_t MAX_CHANNELS = 8;
 
 const std::set<AVCodecID> g_supportedCodec = {
     AV_CODEC_ID_MP3,
@@ -78,7 +79,6 @@ Status RegisterAudioDecoderPlugins(const std::shared_ptr<Register>& reg)
         definition.creator = [] (const std::string& name) -> std::shared_ptr<CodecPlugin> {
             return std::make_shared<AudioFfmpegDecoderPlugin>(name);
         };
-        UpdatePluginDefinition(codec, definition);
         // do not delete the codec in the deleter
         codecMap[definition.name] = std::shared_ptr<AVCodec>(const_cast<AVCodec*>(codec), [](void* ptr) {});
         if (reg->AddPlugin(definition) != Status::OK) {
@@ -88,13 +88,16 @@ Status RegisterAudioDecoderPlugins(const std::shared_ptr<Register>& reg)
     return Status::OK;
 }
 
+std::string AVStrError(int errnum)
+{
+    char errbuf[AV_ERROR_MAX_STRING_SIZE] = {0};
+    av_strerror(errnum, errbuf, AV_ERROR_MAX_STRING_SIZE);
+    return std::string(errbuf);
+}
+
 void UnRegisterAudioDecoderPlugin()
 {
     codecMap.clear();
-}
-
-void UpdatePluginDefinition(const AVCodec* codec, CodecPluginDef& definition)
-{
 }
 } // namespace
 PLUGIN_DEFINITION(FFmpegAudioDecoders, LicenseType::LGPL, RegisterAudioDecoderPlugins, UnRegisterAudioDecoderPlugin);
@@ -155,31 +158,51 @@ Status AudioFfmpegDecoderPlugin::DeInitLocked()
 Status AudioFfmpegDecoderPlugin::SetParameter(const std::shared_ptr<Meta> parameter)
 {
     std::lock_guard<std::mutex> lock(parameterMutex_);
-    audioParameter_.push_back(*parameter);
+    uint32_t type;
+    if (parameter->Find(Tag::AUDIO_AAC_IS_ADTS) != parameter->end()) {
+        parameter->GetData(Tag::AUDIO_AAC_IS_ADTS, type);
+        aacName_ = (type == 1 ? "aac" : "aac_latm");
+    } else {
+        return Status::ERROR_UNKNOWN;
+    }
+
+    if (parameter->Find(Tag::AUDIO_CHANNEL_COUNT) != parameter->end()) {
+        parameter->GetData(Tag::AUDIO_CHANNEL_COUNT, channels_);
+        if (channels_ < MIN_CHANNELS || channels_ > MAX_CHANNELS) {
+            return Status::ERROR_UNKNOWN;
+        }
+    } else {
+        return Status::ERROR_UNKNOWN;
+    }
+
+    if (parameter->Find(Tag::AUDIO_SAMPLE_RATE) != parameter->end()) {
+        parameter->GetData(Tag::AUDIO_SAMPLE_RATE, sampleRate_);
+    } else {
+        return Status::ERROR_UNKNOWN;
+    }
+
+    if (parameter->Find(Tag::MEDIA_BITRATE) != parameter->end()) {
+        parameter->GetData(Tag::MEDIA_BITRATE, bit_rate_);
+    } else {
+        return Status::ERROR_UNKNOWN;
+    }
+
+    if (parameter->Find(Tag::AUDIO_MAX_INPUT_SIZE) != parameter->end()) {
+        parameter->GetData(Tag::AUDIO_MAX_INPUT_SIZE, maxInputSize_);
+    }
+    audioParameter_ = *parameter;
     return Status::OK;
 }
 
 Status AudioFfmpegDecoderPlugin::GetParameter(std::shared_ptr<Meta> parameter)
 {
-    /*
-        int32_t AudioFFMpegAacDecoderPlugin::GetInputBufferSize() const
-    {
-        int32_t maxSize = basePlugin->GetMaxInputSize();
-        if (maxSize < 0 || maxSize > INPUT_BUFFER_SIZE_DEFAULT) {
-            maxSize = INPUT_BUFFER_SIZE_DEFAULT;
-        }
-        return maxSize;
-    }
-    */
-
     std::lock_guard<std::mutex> lock(parameterMutex_);
-    auto res = audioParameter_.find(tag);
-    if (res != audioParameter_.end()) {
-        value = res->second;
-        return Status::OK;
-    } else if (){
-
+    if (maxInputSize_ <= 0 || maxInputSize_ > INPUT_BUFFER_SIZE_DEFAULT) {
+        maxInputSize_ = INPUT_BUFFER_SIZE_DEFAULT;
     }
+    // add codec parameter
+    audioParameter_.SetData(Tag::AUDIO_MAX_INPUT_SIZE, maxInputSize_);
+    *parameter = audioParameter_;
     return Status::ERROR_INVALID_PARAMETER;
 }
 /*
@@ -248,7 +271,6 @@ do { \
     return Status::OK;
 #undef FAIL_RET_WHEN_ASSIGN_LOCKED
 }
-*/
 
 Status AudioFfmpegDecoderPlugin::AssignExtraDataIfExistsLocked(const std::shared_ptr<AVCodecContext>& ctx)
 {
@@ -280,11 +302,12 @@ Status AudioFfmpegDecoderPlugin::AssignExtraDataIfExistsLocked(const std::shared
     }
     return Status::OK;
 }
+*/
 
 Status AudioFfmpegDecoderPlugin::ResetLocked()
 {
     std::cout << "ResetLocked enter." << std::endl;
-    audioParameter_.clear();
+    audioParameter_.Clear();
     StopLocked();
     avCodecContext_.reset();
     {
@@ -320,11 +343,6 @@ Status AudioFfmpegDecoderPlugin::Start()
     return OpenCtxLocked();
 }
 
-Status AudioFfmpegDecoderPlugin::Reset()
-{
-    return Status::OK;
-}
-
 Status AudioFfmpegDecoderPlugin::CloseCtxLocked()
 {
     if (avCodecContext_ != nullptr) {
@@ -355,6 +373,12 @@ Status AudioFfmpegDecoderPlugin::Stop()
     return StopLocked();
 }
 
+Status AudioFfmpegDecoderPlugin::Release()
+{
+    std::cout << "Release enter." << std::endl;
+    return Status::OK;
+}
+
 Status AudioFfmpegDecoderPlugin::Flush()
 {
     std::cout << "Flush entered." << std::endl;
@@ -366,11 +390,25 @@ Status AudioFfmpegDecoderPlugin::Flush()
     return Status::OK;
 }
 
-Status AudioFfmpegDecoderPlugin::QueueInputBuffer(const std::shared_ptr<AVBuffer>& inputBuffer, int32_t timeoutMs)
+Status AudioFfmpegDecoderPlugin::GetInputBuffers(std::vector<std::shared_ptr<AVBuffer>> &inputBuffers)
+{
+    std::cout << "GetInputBuffers entered." << std::endl;
+    std::cout << "GetInputBuffers exit." << std::endl;
+    return Status::OK;
+}
+
+Status AudioFfmpegDecoderPlugin::GetOutputBuffers(std::vector<std::shared_ptr<AVBuffer>> &inputBuffers)
+{
+    std::cout << "GetInputBuffers entered." << std::endl;
+    std::cout << "GetInputBuffers exit." << std::endl;
+    return Status::OK;
+}
+
+Status AudioFfmpegDecoderPlugin::QueueInputBuffer(const std::shared_ptr<AVBuffer>& inputAvBuffer)
 {
     std::cout << "queue input buffer" << std::endl;
-    (void)timeoutMs;
-    if (inputBuffer->IsEmpty() && !(inputBuffer->flag & BUFFER_FLAG_EOS)) {
+    auto inputBuffer = inputAvBuffer->memory_;
+    if (inputBuffer->GetSize() == 0 && !(inputAvBuffer->flag_ & BUFFER_FLAG_EOS)) {
         std::cout << "Decoder does not support fd buffer." << std::endl;
         return Status::ERROR_INVALID_DATA;
     }
@@ -380,23 +418,22 @@ Status AudioFfmpegDecoderPlugin::QueueInputBuffer(const std::shared_ptr<AVBuffer
         if (avCodecContext_ == nullptr) {
             return Status::ERROR_WRONG_STATE;
         }
-        ret = SendBufferLocked(inputBuffer);
+        ret = SendBufferLocked(inputAvBuffer);
         if (ret == Status::OK || ret == Status::END_OF_STREAM) {
             std::lock_guard<std::mutex> l(bufferMetaMutex_);
-            if (inputBuffer == nullptr || inputBuffer->GetBufferMeta() == nullptr) {
+            if (inputBuffer == nullptr || inputAvBuffer->meta_ == nullptr) {
                 std::cout << "Decoder input buffer is null or get buffer meta fail." << std::endl;
                 return Status::ERROR_INVALID_DATA;
             }
-            bufferMeta_ = inputBuffer->GetBufferMeta()->Clone();
+            bufferMeta_ = inputAvBuffer->meta_;
         }
     }
     return ret;
 }
 
-Status AudioFfmpegDecoderPlugin::QueueOutputBuffer(const std::shared_ptr<AVBuffer>& outputBuffer, int32_t timeoutMs)
+Status AudioFfmpegDecoderPlugin::QueueOutputBuffer(std::shared_ptr<AVBuffer>& outputBuffer)
 {
     std::cout << "queue output buffer"  << std::endl;
-    (void)timeoutMs;
     if (!outputBuffer) {
         std::cout << "Queue out buffer is null." << std::endl;
         return Status::ERROR_INVALID_PARAMETER;
@@ -412,8 +449,10 @@ Status AudioFfmpegDecoderPlugin::SendOutputBuffer()
     if (status == Status::OK || status == Status::END_OF_STREAM) {
         {
             std::lock_guard<std::mutex> l(bufferMetaMutex_);
-            FALSE_RETURN_V_MSG_E(outBuffer_ != nullptr, Status::ERROR_NULL_POINTER, "Send out buffer is null.");
-            outBuffer_->UpdateBufferMeta(*bufferMeta_);
+            if (outBuffer_ == nullptr) {
+                return Status::ERROR_NULL_POINTER;
+            }
+            outBuffer_->meta_ = bufferMeta_;
         }
         dataCallback_->OnOutputBufferDone(outBuffer_);
     }
@@ -421,11 +460,11 @@ Status AudioFfmpegDecoderPlugin::SendOutputBuffer()
     return status;
 }
 
-Status AudioFfmpegDecoderPlugin::SendBufferLocked(const std::shared_ptr<Buffer>& inputBuffer)
+Status AudioFfmpegDecoderPlugin::SendBufferLocked(const std::shared_ptr<AVBuffer>& inputBuffer)
 {
-    if (inputBuffer && !(inputBuffer->flag & BUFFER_FLAG_EOS)) {
-        auto inputMemory = inputBuffer->GetMemory();
-        const uint8_t* ptr = inputMemory->GetReadOnlyData();
+    if (inputBuffer && !(inputBuffer->flag_ & BUFFER_FLAG_EOS)) {
+        auto inputMemory = inputBuffer->memory_;
+        const uint8_t* ptr = inputMemory->GetAddr();
         auto bufferLength = inputMemory->GetSize();
         // pad to data if needed
         if (bufferLength % AV_INPUT_BUFFER_PADDING_SIZE != 0) {
@@ -440,7 +479,7 @@ Status AudioFfmpegDecoderPlugin::SendBufferLocked(const std::shared_ptr<Buffer>&
         }
         avPacket_->data = const_cast<uint8_t*>(ptr);
         avPacket_->size = bufferLength;
-        avPacket_->pts = inputBuffer->pts;
+        avPacket_->pts = inputBuffer->pts_;
     }
     auto ret = avcodec_send_packet(avCodecContext_.get(), avPacket_.get());
     av_packet_unref(avPacket_.get());
@@ -456,16 +495,18 @@ Status AudioFfmpegDecoderPlugin::SendBufferLocked(const std::shared_ptr<Buffer>&
     }
 }
 
-Status AudioFfmpegDecoderPlugin::ReceiveFrameSucc(const std::shared_ptr<Buffer>& ioInfo)
+Status AudioFfmpegDecoderPlugin::ReceiveFrameSucc(const std::shared_ptr<AVBuffer>& ioInfo)
 {
-    FALSE_RETURN_V_MSG_E(ioInfo != nullptr, Status::ERROR_INVALID_PARAMETER, "ioInfo buffer is null.");
+    if (ioInfo == nullptr) {
+        return Status::ERROR_INVALID_PARAMETER;
+    }
     int32_t channels = cachedFrame_->channels;
     int32_t samples = cachedFrame_->nb_samples;
     auto sampleFormat = static_cast<AVSampleFormat>(cachedFrame_->format);
     int32_t bytePerSample = av_get_bytes_per_sample(sampleFormat);
     size_t outputSize =
             static_cast<size_t>(samples) * static_cast<size_t>(bytePerSample) * static_cast<size_t>(channels);
-    auto ioInfoMem = ioInfo->GetMemory();
+    auto ioInfoMem = ioInfo->memory_;
     if (ioInfoMem->GetCapacity() < outputSize) {
         std::cout << "output buffer size is not enough" << std::endl;
         return Status::ERROR_NO_MEMORY;
@@ -478,7 +519,7 @@ Status AudioFfmpegDecoderPlugin::ReceiveFrameSucc(const std::shared_ptr<Buffer>&
     } else {
         ioInfoMem->Write(cachedFrame_->data[0], outputSize);
     }
-    ioInfo->pts = static_cast<uint64_t>(cachedFrame_->pts);
+    ioInfo->pts_ = static_cast<uint64_t>(cachedFrame_->pts);
     return Status::OK;
 }
 /*
@@ -502,7 +543,9 @@ Status AudioFfmpegDecoderPlugin::ReceiveFrameSucc(const std::shared_ptr<Buffer>&
  */
 Status AudioFfmpegDecoderPlugin::ReceiveBufferLocked(const std::shared_ptr<AVBuffer>& ioInfo)
 {
-    FALSE_RETURN_V_MSG_E(ioInfo != nullptr, Status::ERROR_INVALID_PARAMETER, "ioInfo buffer is null.");
+    if (ioInfo == nullptr) {
+        return Status::ERROR_INVALID_PARAMETER;
+    }
     Status status;
     auto ret = avcodec_receive_frame(avCodecContext_.get(), cachedFrame_.get());
     if (ret >= 0) {
@@ -530,8 +573,8 @@ Status AudioFfmpegDecoderPlugin::ReceiveBufferLocked(const std::shared_ptr<AVBuf
         status = ReceiveFrameSucc(ioInfo);
     } else if (ret == AVERROR_EOF) {
         std::cout << "eos received" << std::endl;
-        ioInfo->GetMemory()->Reset();
-        ioInfo->flag = BUFFER_FLAG_EOS;
+        ioInfo->memory_->Reset();
+        ioInfo->flag_ = BUFFER_FLAG_EOS;
         avcodec_flush_buffers(avCodecContext_.get());
         status = Status::END_OF_STREAM;
     } else if (ret == AVERROR(EAGAIN)) {
@@ -546,10 +589,10 @@ Status AudioFfmpegDecoderPlugin::ReceiveBufferLocked(const std::shared_ptr<AVBuf
 
 Status AudioFfmpegDecoderPlugin::ReceiveBuffer()
 {
-    std::shared_ptr<Buffer> ioInfo {outBuffer_};
-    if ((ioInfo == nullptr) || ioInfo->IsEmpty() || ioInfo->GetBufferMeta() == nullptr ||
-        (ioInfo->GetBufferMeta()->GetType() != BufferMetaType::AUDIO)) {
+    std::shared_ptr<AVBuffer> ioInfo {outBuffer_};
+    if ((ioInfo == nullptr) || ioInfo->memory_->GetSize() == 0 || ioInfo->meta_ == nullptr ||
         std::cout << "cannot fetch valid buffer to output"<< std::endl;
+        (ioInfo->memory_->GetMemoryType() != MemoryType::SHARED_MEMORY)) {
         return Status::ERROR_NO_MEMORY;
     }
     Status status;
@@ -563,10 +606,6 @@ Status AudioFfmpegDecoderPlugin::ReceiveBuffer()
     return status;
 }
 
-std::shared_ptr<Allocator> AudioFfmpegDecoderPlugin::GetAllocator()
-{
-    return nullptr;
-}
 } // Ffmpeg
 } // namespace Plugin
 } // namespace Media

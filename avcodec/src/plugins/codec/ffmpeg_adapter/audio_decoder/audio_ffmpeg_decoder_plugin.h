@@ -19,14 +19,10 @@
 #include <functional>
 #include <map>
 #include <mutex>
-#include "plugins/codec/ffmpeg_adapter/utils/ffmpeg_utils.h"
 #include "interface/plugin/codec_plugin.h"
-#include "plugins/codec/ffmpeg_adapter/utils/plugin_types.h"
+#include "inner_api/plugin/plugin_definition.h"
 #include <vector>
 #include <memory>
-#include "plugins/codec/ffmpeg_adapter/utils/av_buffer.h"
-#include "plugins/codec/ffmpeg_adapter/utils/pluginEvent.h"
-#include "inner_api/meta/meta.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -35,6 +31,10 @@ extern "C" {
 #ifdef __cplusplus
 };
 #endif
+
+#define CODEC_API_VERSION (1)
+/// End of Stream Buffer Flag
+#define BUFFER_FLAG_EOS 0x00000001
 
 namespace OHOS {
 namespace Media {
@@ -83,7 +83,6 @@ public:
     }
 
 private:
-    Status AssignExtraDataIfExistsLocked(const std::shared_ptr<AVCodecContext>& ctx);
 
     Status OpenCtxLocked();
 
@@ -109,7 +108,7 @@ private:
     Status SendOutputBuffer();
 
     mutable std::mutex parameterMutex_ {};
-    std::vector<Meta> audioParameter_ {};
+    Meta audioParameter_ ;
 
     mutable std::mutex avMutex_ {};
     std::shared_ptr<const AVCodec> avCodec_ {};
@@ -128,8 +127,30 @@ private:
     int64_t bufferGroupPtsDistance {0};
     mutable std::mutex bufferMetaMutex_ {};
     std::shared_ptr<Meta> bufferMeta_ {nullptr};
+
+    std::string aacName_;
+    uint32_t channels_;
+    uint32_t sampleRate_;
+    int64_t bit_rate_;
+    uint32_t maxInputSize_;
 };
 } // namespace Ffmpeg
+
+/**
+ * @brief Describes the codec plugin information.
+ *
+ * @since 1.0
+ * @version 1.0
+ */
+struct CodecPluginDef : public PluginDefBase {
+    CodecMode codecMode {CodecMode::SOFTWARE};
+    PluginCreatorFunc<CodecPlugin> creator {nullptr}; ///< Codec plugin create function.
+    CodecPluginDef()
+    {
+        apiVersion = CODEC_API_VERSION; ///< Codec plugin version
+    }
+};
+
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
