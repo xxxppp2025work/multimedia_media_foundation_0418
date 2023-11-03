@@ -150,6 +150,7 @@ int32_t AVHardwareMemory::Init()
 
 int32_t AVHardwareMemory::Init(MessageParcel &parcel)
 {
+#ifdef MEDIA_OHOS
     fd_ = dup(parcel.ReadFileDescriptor());
     memFlag_ = static_cast<MemoryFlag>(parcel.ReadUint32());
 
@@ -162,16 +163,20 @@ int32_t AVHardwareMemory::Init(MessageParcel &parcel)
     FALSE_RETURN_V_MSG_E(base_ != nullptr, static_cast<int32_t>(Status::ERROR_NO_MEMORY), "dma memory alloc failed");
     MEDIA_LOG_DD("enter init, instance: 0x%{public}06" PRIXPTR ", name = %{public}s", FAKE_POINTER(this),
                  name_.c_str());
+#endif
     return static_cast<int32_t>(Status::OK);
 }
 
 bool AVHardwareMemory::WriteToMessageParcel(MessageParcel &parcel)
 {
+    bool ret = true;
+#ifdef MEDIA_OHOS
     MessageParcel bufferParcel;
-    bool ret = bufferParcel.WriteFileDescriptor(fd_) && bufferParcel.WriteUint32(static_cast<uint32_t>(memFlag_));
+    ret = bufferParcel.WriteFileDescriptor(fd_) && bufferParcel.WriteUint32(static_cast<uint32_t>(memFlag_));
     if (ret) {
         parcel.Append(bufferParcel);
     }
+#endif
     return ret;
 }
 
@@ -187,18 +192,26 @@ int32_t AVHardwareMemory::GetFileDescriptor()
 
 int32_t AVHardwareMemory::SyncStart()
 {
+#ifdef MEDIA_OHOS
     std::lock_guard<std::mutex> lock(mutex_);
     FALSE_RETURN_V_MSG_E(!isStartSync_, -1, "Not ready to start syncing yet!");
     isStartSync_ = true;
     return DmabufHeapBufferSyncStart(fd_, FLAG_ADAPTER_MAP.at(memFlag_));
+#else
+    return 0;
+#endif
 }
 
 int32_t AVHardwareMemory::SyncEnd()
 {
+#ifdef MEDIA_OHOS
     std::lock_guard<std::mutex> lock(mutex_);
     FALSE_RETURN_V_MSG_E(isStartSync_, -1, "Haven't started syncing yet!");
     isStartSync_ = false;
     return DmabufHeapBufferSyncEnd(fd_, FLAG_ADAPTER_MAP.at(memFlag_));
+#else
+    return 0;
+#endif
 }
 
 MemoryFlag AVHardwareMemory::GetMemFlag()

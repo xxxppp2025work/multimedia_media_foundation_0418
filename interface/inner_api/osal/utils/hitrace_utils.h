@@ -16,7 +16,7 @@
 #ifndef HISTREAMER_HITRACE_UTILS_H
 #define HISTREAMER_HITRACE_UTILS_H
 
-#ifdef OHOS_LITE
+#if defined(OHOS_LITE) || defined(_WIN32)
 #define SYNC_TRACER()
 #define SYNC_TRACE_START(title)
 #define SYNC_TRACE_END()

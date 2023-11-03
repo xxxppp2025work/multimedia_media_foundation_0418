@@ -101,21 +101,29 @@ int32_t AVSharedMemoryExt::Init()
 
 int32_t AVSharedMemoryExt::Init(MessageParcel &parcel)
 {
+#ifdef MEDIA_OHOS
     fd_ = dup(parcel.ReadFileDescriptor());
     memFlag_ = static_cast<MemoryFlag>(parcel.ReadUint32());
     MEDIA_LOG_DD("enter init, instance: 0x%{public}06" PRIXPTR ", name = %{public}s", FAKE_POINTER(this),
                  name_.c_str());
     return static_cast<int32_t>(Status::OK);
+#else
+    return 0;
+#endif
 }
 
 bool AVSharedMemoryExt::WriteToMessageParcel(MessageParcel &parcel)
 {
+#ifdef MEDIA_OHOS
     MessageParcel bufferParcel;
     bool ret = bufferParcel.WriteFileDescriptor(fd_) && bufferParcel.WriteUint32(static_cast<uint32_t>(memFlag_));
     if (ret) {
         parcel.Append(bufferParcel);
     }
     return ret;
+#else
+    return false;
+#endif
 }
 
 uint8_t *AVSharedMemoryExt::GetAddr()

@@ -65,7 +65,7 @@ set(OH_AVCODEC_SRCS ${AV_CODEC_SRCS})
 link_directories(
         ${ffmpeg_lib_path}
         ${sdl_lib_path}
-        ${TOP_DIR}/../3rdparty/curl/lib/windows
+        ${TOP_DIR}/3rdparty/curl/lib/windows
 )
 
 if (WIN32)

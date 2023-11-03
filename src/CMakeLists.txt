@@ -69,7 +69,7 @@ set(MEDIA_FOUNDATION_SRCS ${FOUNDATION_SRCS})
 link_directories(
         ${ffmpeg_lib_path}
         ${sdl_lib_path}
-        ${TOP_DIR}/../3rdparty/curl/lib/windows
+        ${TOP_DIR}/3rdparty/curl/lib/windows
 )
 
 if (WIN32)
