@@ -111,11 +111,13 @@ int32_t AVSurfaceMemory::Init(MessageParcel &parcel)
 
 bool AVSurfaceMemory::WriteToMessageParcel(MessageParcel &parcel)
 {
+#ifdef MEDIA_OHOS
     MessageParcel bufferParcel;
     GSError gsRet = surfaceBuffer_->WriteToMessageParcel(bufferParcel);
     FALSE_RETURN_V_MSG_E(gsRet == GSERROR_OK, false, "Write message parcel failed!, %{public}s",
                          GSErrorStr(gsRet).c_str());
     parcel.Append(bufferParcel);
+#endif
     return true;
 }
 

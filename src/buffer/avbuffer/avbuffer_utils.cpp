@@ -28,15 +28,20 @@ using namespace OHOS;
 using namespace OHOS::Media;
 bool WriteSurfaceBufferConfig(MessageParcel &parcel, const BufferRequestConfig &config)
 {
+#ifdef MEDIA_OHOS
     return parcel.WriteInt32(config.width) && parcel.WriteInt32(config.height) &&
            parcel.WriteInt32(config.strideAlignment) && parcel.WriteInt32(config.format) &&
            parcel.WriteUint64(config.usage) && parcel.WriteInt32(config.timeout) &&
            parcel.WriteInt32(static_cast<GraphicColorGamut>(config.colorGamut)) &&
            parcel.WriteInt32(static_cast<GraphicTransformType>(config.transform));
+#else
+    return false;
+#endif
 }
 
 void ReadSurfaceBufferConfig(MessageParcel &parcel, BufferRequestConfig &config)
 {
+#ifdef MEDIA_OHOS
     config.width = parcel.ReadInt32();
     config.height = parcel.ReadInt32();
     config.strideAlignment = parcel.ReadInt32();
@@ -45,6 +50,7 @@ void ReadSurfaceBufferConfig(MessageParcel &parcel, BufferRequestConfig &config)
     config.timeout = parcel.ReadInt32();
     config.colorGamut = static_cast<GraphicColorGamut>(parcel.ReadInt32());
     config.transform = static_cast<GraphicTransformType>(parcel.ReadInt32());
+#endif
 }
 } // namespace
 namespace OHOS {
@@ -134,6 +140,7 @@ bool Unmarshalling(MessageParcel &parcel, Meta &meta)
 
 bool MarshallingConfig(MessageParcel &parcel, const AVBufferConfig &config)
 {
+#ifdef MEDIA_OHOS
     MessageParcel configParcel;
     bool ret = configParcel.WriteInt32(config.size) && configParcel.WriteInt32(config.align) &&
                configParcel.WriteUint8(static_cast<uint8_t>(config.memoryType)) &&
@@ -145,10 +152,14 @@ bool MarshallingConfig(MessageParcel &parcel, const AVBufferConfig &config)
         ret &= parcel.Append(configParcel);
     }
     return ret;
+#else
+    return false;
+#endif
 }
 
 bool UnmarshallingConfig(MessageParcel &parcel, AVBufferConfig &config)
 {
+#ifdef MEDIA_OHOS
     config.size = parcel.ReadUint32();
     config.align = parcel.ReadInt32();
     config.memoryType = static_cast<MemoryType>(parcel.ReadUint8());
@@ -156,6 +167,7 @@ bool UnmarshallingConfig(MessageParcel &parcel, AVBufferConfig &config)
     ReadSurfaceBufferConfig(parcel, config.surfaceBufferConfig);
     config.capacity = parcel.ReadInt32();
     config.dmaFd = parcel.ReadInt32();
+#endif
     return true;
 }
 } // namespace Media

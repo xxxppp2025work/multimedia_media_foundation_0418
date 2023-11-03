@@ -189,6 +189,7 @@ int32_t AVBuffer::Init(uint8_t *ptr, int32_t capacity, int32_t size)
 
 int32_t AVBuffer::Init(MessageParcel &parcel, bool isSurfaceBuffer)
 {
+#ifdef MEDIA_OHOS
     if (isSurfaceBuffer) {
         memory_ = AVMemory::CreateAVMemory(parcel, true);
         FALSE_RETURN_V_MSG_E(memory_ != nullptr, static_cast<int32_t>(Status::ERROR_UNKNOWN), "Create memory failed");
@@ -212,6 +213,7 @@ int32_t AVBuffer::Init(MessageParcel &parcel, bool isSurfaceBuffer)
     }
     memory_ = AVMemory::CreateAVMemory(parcel, false);
     FALSE_RETURN_V_MSG_E(memory_ != nullptr, static_cast<int32_t>(Status::ERROR_UNKNOWN), "Create memory failed");
+#endif
     return static_cast<int32_t>(Status::OK);
 }
 
@@ -240,6 +242,7 @@ uint64_t AVBuffer::GetUniqueId()
 
 bool AVBuffer::WriteToMessageParcel(MessageParcel &parcel)
 {
+#ifdef MEDIA_OHOS
     MessageParcel bufferParcel;
     bool isBufferAttrToParcel = (memory_ == nullptr);
     bool ret = bufferParcel.WriteUint64(GetUniqueId()) && bufferParcel.WriteInt64(pts_) &&
@@ -257,6 +260,9 @@ bool AVBuffer::WriteToMessageParcel(MessageParcel &parcel)
         parcel.Append(bufferParcel);
     }
     return ret;
+#else
+    return false;
+#endif
 }
 } // namespace Media
 } // namespace OHOS
