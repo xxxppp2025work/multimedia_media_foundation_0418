@@ -309,7 +309,7 @@ void MediaMuxer::Track::SetBufferAvailable(bool isAvailable)
     condBufferEmpty_.notify_one();
 }
 
-void MediaMuxer::Track::OnBufferAvailable(std::shared_ptr<AVBufferQueue>& outBuffer)
+void MediaMuxer::Track::OnBufferAvailable()
 {
     SetBufferAvailable(true);
 }
