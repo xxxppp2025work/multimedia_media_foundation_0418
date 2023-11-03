@@ -14,8 +14,8 @@
  */
 
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
-#include "src/common/surface_memory.h"
-#include "src/common/plugin_memory.h"
+#include "surface_memory.h"
+#include "plugin_memory.h"
 #include <utility>
 #include "inner_api/common/log.h"
 #include "surface_allocator.h"
@@ -68,7 +68,7 @@ void SurfaceMemory::AllocSurfaceBuffer()
 
 sptr<SurfaceBuffer> SurfaceMemory::GetSurfaceBuffer()
 {
-    OSAL::ScopedLock l(memMutex_);
+    OHOS::Media::AutoLock l(memMutex_);
     if (!surfaceBuffer_ || needRender_) {
         // request surface buffer again when old buffer flush to nullptr
         surfaceBuffer_ = nullptr;
@@ -80,7 +80,7 @@ sptr<SurfaceBuffer> SurfaceMemory::GetSurfaceBuffer()
 
 void SurfaceMemory::ReleaseSurfaceBuffer()
 {
-    OSAL::ScopedLock l(memMutex_);
+    OHOS::Media::AutoLock l(memMutex_);
     if (surfaceBuffer_ != nullptr && surfaceAllocator_) {
         surfaceAllocator_->ReleaseSurfaceBuffer(surfaceBuffer_, needRender_);
     }
@@ -88,13 +88,13 @@ void SurfaceMemory::ReleaseSurfaceBuffer()
 
 int32_t SurfaceMemory::GetFlushFence()
 {
-    OSAL::ScopedLock l(memMutex_);
+    OHOS::Media::AutoLock l(memMutex_);
     return fence_;
 }
 
 BufferHandle *SurfaceMemory::GetBufferHandle()
 {
-    OSAL::ScopedLock l(memMutex_);
+    OHOS::Media::AutoLock l(memMutex_);
     if (surfaceBuffer_) {
         return surfaceBuffer_->GetBufferHandle();
     }
@@ -103,19 +103,19 @@ BufferHandle *SurfaceMemory::GetBufferHandle()
 
 void SurfaceMemory::SetNeedRender(bool needRender)
 {
-    OSAL::ScopedLock l(memMutex_);
+    OHOS::Media::AutoLock l(memMutex_);
     needRender_ = needRender;
 }
 
 uint32_t SurfaceMemory::GetSurfaceBufferStride()
 {
-    OSAL::ScopedLock l(memMutex_);
+    OHOS::Media::AutoLock l(memMutex_);
     return stride_;
 }
 
 uint8_t* SurfaceMemory::GetRealAddr() const
 {
-    OSAL::ScopedLock l(memMutex_);
+    OHOS::Media::AutoLock l(memMutex_);
     if (surfaceBuffer_) {
         return static_cast<uint8_t *>(surfaceBuffer_->GetVirAddr());
     }
