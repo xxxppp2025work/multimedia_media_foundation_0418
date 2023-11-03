@@ -52,6 +52,18 @@ include_directories(
 )
 
 ######################################################
+file(GLOB_RECURSE FOUNDATION_SRCS
+        ${TOP_DIR}/histreamer/src/buffer/*.cpp
+        ${TOP_DIR}/histreamer/src/common/*.cpp
+        ${TOP_DIR}/histreamer/src/common/cpp_ext/*.cpp
+        ${TOP_DIR}/histreamer/src/meta/*.cpp
+        ${TOP_DIR}/histreamer/src/osal/base/*.cpp
+        ${TOP_DIR}/histreamer/src/osal/filesystem/*.cpp
+        ${TOP_DIR}/histreamer/src/osal/task/pthread/*.cpp
+        ${TOP_DIR}/histreamer/src/osal/utils/*.cpp
+        ${TOP_DIR}/histreamer/src/pipeline/*.cpp
+        ${TOP_DIR}/histreamer/src/plugin/*.cpp
+        )
 
 file(GLOB_RECURSE AV_CODEC_SRCS
         # ${TOP_DIR}/histreamer/avcodec/src/*.cpp
@@ -95,5 +107,5 @@ set(LIBRARY_OUTPUT_PATH ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_SHARED_LIBRARY_PREFIX "libmedia_engine_")
 set(CMAKE_SHARED_LIBRARY_SUFFIX ".z.so")
 
-add_library(oh_avcodec SHARED ${OH_AVCODEC_SRCS}
+add_library(oh_avcodec SHARED ${OH_AVCODEC_SRCS} ${FOUNDATION_SRCS}
         ${3RDPARTY_SRCS})

@@ -28,8 +28,8 @@ namespace OHOS {
 namespace Media {
 class AudioSink : public std::enable_shared_from_this<AudioSink> {
 public:
-    explicit AudioSink();
-    ~AudioSink();
+    explicit AudioSink() {}
+    ~AudioSink() {}
     Status Init(std::shared_ptr<Meta>& meta);
     sptr<AVBufferQueueProducer> GetInputBufferQueue();
     Status SetParameter(std::shared_ptr<Meta>& meta);
