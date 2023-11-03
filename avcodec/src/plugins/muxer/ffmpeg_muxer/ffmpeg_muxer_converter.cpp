@@ -133,37 +133,6 @@ void ReplaceDelimiter(const std::string &delimiters, char newDelimiter, std::str
         }
     }
 }
-
-std::string AVStrError(int errNum)
-{
-    char errBuf[AV_ERROR_MAX_STRING_SIZE] = {0};
-    av_strerror(errNum, errBuf, AV_ERROR_MAX_STRING_SIZE);
-    return errBuf;
-}
-
-int64_t ConvertTimeFromFFmpeg(int64_t pts, AVRational base)
-{
-    int64_t out;
-    if (pts == AV_NOPTS_VALUE) {
-        out = -1;
-    } else {
-        AVRational bq = {1, TIME_SCALE_US};
-        out = av_rescale_q(pts, base, bq);
-    }
-    return out;
-}
-
-int64_t ConvertTimeToFFmpeg(int64_t timestampUs, AVRational base)
-{
-    int64_t result;
-    if (base.num == 0) {
-        result = AV_NOPTS_VALUE;
-    } else {
-        AVRational bq = {1, TIME_SCALE_US};
-        result = av_rescale_q(timestampUs, bq, base);
-    }
-    return result;
-}
 } // namespace Ffmpeg
 } // namespace Plugin
 } // namespace Media
