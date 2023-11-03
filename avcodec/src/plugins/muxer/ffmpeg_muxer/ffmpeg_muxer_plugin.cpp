@@ -68,10 +68,12 @@ bool CodecId2Cap(AVCodecID codecId, bool encoder, Capability& cap)
 bool FormatName2OutCapability(const std::string& fmtName, MuxerPluginDef& pluginDef)
 {
     if (fmtName == "mp4") {
-        pluginDef.AddOutCaps(Capability(MimeType::CONTAINER_MP4));
+        auto cap = Capability(MimeType::CONTAINER_MP4);
+        pluginDef.AddOutCaps(cap);
         return true;
     } else if (fmtName == "ipod") {
-        pluginDef.AddOutCaps(Capability(MimeType::CONTAINER_M4A));
+        auto cap = Capability(MimeType::CONTAINER_M4A);
+        pluginDef.AddOutCaps(cap);
         return true;
     }
     return false;
