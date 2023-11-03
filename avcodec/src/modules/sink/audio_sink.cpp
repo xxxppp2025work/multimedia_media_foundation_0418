@@ -122,7 +122,7 @@ Status AudioSink::PrepareInputBufferQueue()
     }
     int inputBufferSize = 5;
     inputBufferQueue_ = AVBufferQueue::Create(inputBufferSize, MemoryType::SHARED_MEMORY, INPUT_BUFFER_QUEUE_NAME);
-    inputBufferQueueProducer_ = inputBufferQueue_->GetRemoteProducer()();
+    inputBufferQueueProducer_ = inputBufferQueue_->GetRemoteProducer();
     inputBufferQueueConsumer_ = inputBufferQueue_->GetRemoteConsumer();
     auto audioSink = std::make_shared<AudioSink>();
     sptr<IConsumerListener> listener = new AVBufferAvailableListener(shared_from_this());
@@ -149,22 +149,22 @@ std::shared_ptr<Plugin::AudioSinkPlugin> AudioSink::CreatePlugin(std::shared_ptr
     return nullptr;
 }
 
-void AudioSink::ProcessOutputBuffer(sptr<AVBufferQueueConsumer> outBufferQueueConsumer) {
+void AudioSink::ProcessOutputBuffer() {
     Status ret;
     std::shared_ptr<AVBuffer> filledOutputBuffer = nullptr;
-    if (plugin_ == nullptr || outBufferQueueConsumer == nullptr) {
+    if (plugin_ == nullptr || inputBufferQueueConsumer_ == nullptr) {
         return;
     }
-    ret = outBufferQueueConsumer->AcquireBuffer(filledOutputBuffer);
+    ret = inputBufferQueueConsumer_->AcquireBuffer(filledOutputBuffer);
     if (ret != Status::OK) {
         return;
     }
     if (state_ != Pipeline::FilterState::RUNNING) {
-        outBufferQueueConsumer->ReleaseBuffer(filledOutputBuffer);
+        inputBufferQueueConsumer_->ReleaseBuffer(filledOutputBuffer);
         return;
     }
     plugin_->Write(filledOutputBuffer);
-    outBufferQueueConsumer->ReleaseBuffer(filledOutputBuffer);
+    inputBufferQueueConsumer_->ReleaseBuffer(filledOutputBuffer);
 }
 
 
