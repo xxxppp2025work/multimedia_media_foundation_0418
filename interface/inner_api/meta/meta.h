@@ -100,8 +100,9 @@ public:
     DECLARE_INFO_CLASS
 
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::SRC_INPUT_TYPE), Plugin::SrcInputType, ValueType::UINT32_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::MEDIA_CODEC_CONFIG) or !strcmp(tagCharSeq, Tag::MEDIA_COVER), std::vector<uint8_t>,
-                           ValueType::VECTOR_UINT8);
+    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::MEDIA_CODEC_CONFIG) or
+                           !strcmp(tagCharSeq, Tag::MEDIA_COVER),
+                           std::vector<uint8_t>, ValueType::VECTOR_UINT8);
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_CHANNEL_LAYOUT) or
                            !strcmp(tagCharSeq, Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT),
                            Plugin::AudioChannelLayout, ValueType::UINT64_T);
@@ -126,6 +127,7 @@ public:
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_COLOR_MATRIX_COEFF), Plugin::MatrixCoefficient,
                            ValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_COLOR_RANGE), bool, ValueType::BOOL);
+    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::MEDIA_CODEC_MIME), Plugin::MimeType, ValueType::UINT32_T);
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_IS_HDR_VIVID), bool, ValueType::BOOL);
 
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_AAC_IS_ADTS), uint32_t, ValueType::UINT32_T);
@@ -161,6 +163,11 @@ public:
         !strcmp(tagCharSeq, Tag::VIDEO_DELAY) or
         !strcmp(tagCharSeq, Tag::VIDEO_MAX_SURFACE_NUM) or
         !strcmp(tagCharSeq, Tag::VIDEO_H264_LEVEL) or
+        !strcmp(tagCharSeq, Tag::MEDIA_TRACK_COUNT) or
+        !strcmp(tagCharSeq, Tag::MEDIA_HAS_VIDEO) or
+        !strcmp(tagCharSeq, Tag::MEDIA_HAS_AUDIO) or
+        !strcmp(tagCharSeq, Tag::AUDIO_AAC_IS_ADTS) or
+        !strcmp(tagCharSeq, Tag::AUDIO_COMPRESSION_LEVEL) or
         !strcmp(tagCharSeq, Tag::BITS_PER_CODED_SAMPLE), uint32_t, ValueType::UINT32_T);
 //        !strcmp(tagCharSeq, Tag::USER_FRAME_NUMBER
     DEFINE_INSERT_GET_FUNC(
@@ -187,7 +194,7 @@ public:
     DEFINE_INSERT_GET_FUNC(
         !strcmp(tagCharSeq, Tag::MIME_TYPE) or
         !strcmp(tagCharSeq, Tag::MEDIA_FILE_URI) or
-//        !strcmp(tagCharSeq, Tag::MEDIA_TITLE) or
+        !strcmp(tagCharSeq, Tag::MEDIA_TITLE) or
         !strcmp(tagCharSeq, Tag::MEDIA_ARTIST) or
         !strcmp(tagCharSeq, Tag::MEDIA_LYRICIST) or
         !strcmp(tagCharSeq, Tag::MEDIA_ALBUM) or
@@ -201,6 +208,8 @@ public:
         !strcmp(tagCharSeq, Tag::USER_TIME_SYNC_RESULT) or
         !strcmp(tagCharSeq, Tag::USER_AV_SYNC_GROUP_INFO) or
         !strcmp(tagCharSeq, Tag::USER_SHARED_MEMORY_FD) or
+        !strcmp(tagCharSeq, Tag::MEDIA_AUTHOR) or
+        !strcmp(tagCharSeq, Tag::MEDIA_COMPOSER) or
         !strcmp(tagCharSeq, Tag::MEDIA_LYRICS), std::string, ValueType::STRING);
     Meta& operator=(const Meta& other)
     {

@@ -22,7 +22,7 @@
 #include "plugin/plugin_caps.h"
 #include "plugin/plugin_base.h"
 #include "plugin/plugin_definition.h"
-#include "buffer/avbuffer.h"
+#include "common/plugin_buffer.h"
 
 namespace OHOS {
 namespace Media {
@@ -65,7 +65,7 @@ struct SourcePlugin : public PluginBase {
      *  @retval ERROR_NOT_ENOUGH_DATA: Data not enough
      *  @retval END_OF_STREAM: End of stream
      */
-    virtual Status Read(std::shared_ptr<AVBuffer>& buffer, uint64_t offset, size_t expectedLen) = 0;
+    virtual Status Read(std::shared_ptr<Buffer>& buffer, uint64_t offset, size_t expectedLen) = 0;
 
     /**
      * @brief Get data source size.

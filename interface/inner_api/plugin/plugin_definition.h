@@ -21,7 +21,7 @@
 #include <memory>
 #include "plugin_caps.h"
 #include "plugin_base.h"
-#include "buffer/avbuffer.h"
+#include "common/plugin_buffer.h"
 
 namespace OHOS {
 namespace Media {
@@ -104,7 +104,7 @@ struct DataSource {
      *  @retval ERROR_NOT_ENOUGH_DATA: Data not enough
      *  @retval END_OF_STREAM: End of stream
      */
-    virtual Status ReadAt(int64_t offset, std::shared_ptr<AVBuffer>& buffer, size_t expectedLen) = 0;
+    virtual Status ReadAt(int64_t offset, std::shared_ptr<Buffer>& buffer, size_t expectedLen) = 0;
 
     /**
      * @brief Get data source size.

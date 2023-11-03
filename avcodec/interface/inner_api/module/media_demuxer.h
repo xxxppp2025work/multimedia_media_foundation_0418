@@ -113,8 +113,8 @@ private:
     MediaMetaData mediaMetaData_;
 
     std::function<bool(uint64_t, size_t)> checkRange_;
-    std::function<bool(uint64_t, size_t, std::shared_ptr<AVBuffer>&)> peekRange_;
-    std::function<bool(uint64_t, size_t, std::shared_ptr<AVBuffer>&)> getRange_;
+    std::function<bool(uint64_t, size_t, std::shared_ptr<Buffer>&)> peekRange_;
+    std::function<bool(uint64_t, size_t, std::shared_ptr<Buffer>&)> getRange_;
 };
 } // namespace Media
 } // namespace OHOS

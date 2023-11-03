@@ -18,15 +18,17 @@
 #include "inner_api/module/media_demuxer.h"
 #include "src/modules/source/source.h"
 #include <algorithm>
-#include "inner_api/cpp_ext/type_traits_ext.h"
-#include "inner_api/common/log.h"
-#include "inner_api/osal/utils/dump_buffer.h"
+#include "cpp_ext/type_traits_ext.h"
+#include "buffer/avallocator.h"
+#include "common/log.h"
+#include "osal/utils/dump_buffer.h"
 #include "plugin/plugin_info.h"
 #include "meta/media_types.h"
 #include "meta/meta.h"
 #include "plugin/plugin_manager.h"
 #include "plugin/demuxer_plugin.h"
 #include "common/event.h"
+#include "common/plugin_buffer.h"
 
 namespace OHOS {
 namespace Media {
@@ -34,7 +36,7 @@ class MediaDemuxer::DataSourceImpl : public Plugin::DataSource {
 public:
     explicit DataSourceImpl(const MediaDemuxer& demuxer);
     ~DataSourceImpl() override = default;
-    Status ReadAt(int64_t offset, std::shared_ptr<AVBuffer>& buffer, size_t expectedLen) override;
+    Status ReadAt(int64_t offset, std::shared_ptr<Buffer>& buffer, size_t expectedLen) override;
     Status GetSize(uint64_t& size) override;
     Plugin::Seekable GetSeekable() override;
 
@@ -53,7 +55,7 @@ MediaDemuxer::DataSourceImpl::DataSourceImpl(const MediaDemuxer& demuxer) : demu
 * @param expectedLen buffer size wanted to read.
 * @return read result.
 */
-Status MediaDemuxer::DataSourceImpl::ReadAt(int64_t offset, std::shared_ptr<AVBuffer>& buffer,
+Status MediaDemuxer::DataSourceImpl::ReadAt(int64_t offset, std::shared_ptr<Buffer>& buffer,
     size_t expectedLen)
 {
     if (!buffer || expectedLen == 0 || !demuxer.IsOffsetValid(offset)) {
@@ -105,7 +107,7 @@ class MediaDemuxer::PushDataImpl {
 public:
     explicit PushDataImpl(const MediaDemuxer& demuxer);
     ~PushDataImpl() = default;
-    Status PushData(std::shared_ptr<AVBuffer>& buffer, int64_t offset);
+    Status PushData(std::shared_ptr<Buffer>& buffer, int64_t offset);
 private:
     const MediaDemuxer& demuxer;
 };
@@ -114,9 +116,9 @@ MediaDemuxer::PushDataImpl::PushDataImpl(const MediaDemuxer& demuxer) : demuxer(
 {
 }
 
-Status MediaDemuxer::PushDataImpl::PushData(std::shared_ptr<AVBuffer>& buffer, int64_t offset)
+Status MediaDemuxer::PushDataImpl::PushData(std::shared_ptr<Buffer>& buffer, int64_t offset)
 {
-    if (buffer->flag_ & BUFFER_FLAG_EOS) {
+    if (buffer->flag & BUFFER_FLAG_EOS) {
         demuxer.dataPacker_->SetEos();
     } else {
         demuxer.dataPacker_->PushData(buffer, offset);
@@ -253,7 +255,7 @@ void MediaDemuxer::ActivatePullMode()
         }
         MEDIA_LOG_DD("IsDataAvailable false, require offset " PUBLIC_LOG_D64 ", DataPacker data offset end - curOffset "
                              PUBLIC_LOG_D64, offset, curOffset);
-        std::shared_ptr<AVBuffer> bufferPtr = AVBuffer::CreateAVBuffer(); //std::make_shared<AVBuffer>();
+        std::shared_ptr<Buffer> bufferPtr = std::make_shared<Buffer>();
         auto ret = source_->PullData(curOffset, size, bufferPtr);
         if (ret == Status::OK) {
             dataPacker_->PushData(bufferPtr, curOffset);
@@ -272,13 +274,13 @@ void MediaDemuxer::ActivatePullMode()
         }
         return false;
     };
-    peekRange_ = [this](uint64_t offset, size_t size, std::shared_ptr<AVBuffer>& bufferPtr) -> bool {
+    peekRange_ = [this](uint64_t offset, size_t size, std::shared_ptr<Buffer>& bufferPtr) -> bool {
         if (checkRange_(offset, size)) {
             return dataPacker_->PeekRange(offset, size, bufferPtr);
         }
         return false;
     };
-    getRange_ = [this](uint64_t offset, size_t size, std::shared_ptr<AVBuffer>& bufferPtr) -> bool {
+    getRange_ = [this](uint64_t offset, size_t size, std::shared_ptr<Buffer>& bufferPtr) -> bool {
         if (checkRange_(offset, size)) {
             auto ret = dataPacker_->GetRange(offset, size, bufferPtr);
             return ret;
@@ -299,10 +301,10 @@ void MediaDemuxer::ActivatePushMode()
     checkRange_ = [this](uint64_t offset, uint32_t size) {
         return !dataPacker_->IsEmpty(); // True if there is some data
     };
-    peekRange_ = [this](uint64_t offset, size_t size, std::shared_ptr<AVBuffer>& bufferPtr) -> bool {
+    peekRange_ = [this](uint64_t offset, size_t size, std::shared_ptr<Buffer>& bufferPtr) -> bool {
         return dataPacker_->PeekRange(offset, size, bufferPtr);
     };
-    getRange_ = [this](uint64_t offset, size_t size, std::shared_ptr<AVBuffer>& bufferPtr) -> bool {
+    getRange_ = [this](uint64_t offset, size_t size, std::shared_ptr<Buffer>& bufferPtr) -> bool {
         // In push mode, ignore offset, always get data from the start of the data packer.
         return dataPacker_->GetRange(size, bufferPtr);
     };

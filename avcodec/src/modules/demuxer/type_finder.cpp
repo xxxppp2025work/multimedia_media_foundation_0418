@@ -24,6 +24,7 @@
 
 namespace OHOS {
 namespace Media {
+using namespace Plugin;
 namespace {
 std::string GetUriSuffix(const std::string& uri)
 {
@@ -94,7 +95,7 @@ bool TypeFinder::IsSniffNeeded(std::string uri)
 }
 
 void TypeFinder::Init(std::string uri, uint64_t mediaDataSize, std::function<bool(uint64_t, size_t)> checkRange,
-                      std::function<bool(uint64_t, size_t, std::shared_ptr<AVBuffer>&)> peekRange)
+                      std::function<bool(uint64_t, size_t, std::shared_ptr<Buffer>&)> peekRange)
 {
     mediaDataSize_ = mediaDataSize;
     checkRange_ = std::move(checkRange);
@@ -139,7 +140,7 @@ void TypeFinder::FindMediaTypeAsync(std::function<void(std::string)> typeFound)
     task_->Start();
 }
 
-Status TypeFinder::ReadAt(int64_t offset, std::shared_ptr<AVBuffer>& buffer, size_t expectedLen)
+Status TypeFinder::ReadAt(int64_t offset, std::shared_ptr<Buffer>& buffer, size_t expectedLen)
 {
     if (!buffer || expectedLen == 0 || !IsOffsetValid(offset)) {
         MEDIA_LOG_E("ReadAt failed, buffer empty: " PUBLIC_LOG_D32 ", expectedLen: " PUBLIC_LOG_ZU ", offset: "

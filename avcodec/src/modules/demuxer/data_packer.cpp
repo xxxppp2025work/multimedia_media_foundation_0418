@@ -18,9 +18,12 @@
 #include <cstring>
 #include "inner_api/common/log.h"
 #include "osal/task/autolock.h"
+#include "securec.h"
 
 namespace OHOS {
 namespace Media {
+using namespace Plugin;
+using AVBufferPtr = std::shared_ptr<Buffer>;
 #define EXEC_WHEN_GET(isGet, exec)     \
     do {                               \
         if (isGet) {                   \
@@ -44,22 +47,22 @@ DataPacker::~DataPacker()
     cvFull_.NotifyAll();
 }
 
-inline static size_t GetBufferSize(std::shared_ptr<AVBuffer>& ptr)
+inline static size_t GetBufferSize(std::shared_ptr<Buffer>& ptr)
 {
-    return ptr->memory_->GetSize();
+    return ptr->GetMemory()->GetSize();
 }
 
-inline static uint8_t* GetBufferWritableData(std::shared_ptr<AVBuffer>& ptr, size_t size, size_t position = 0)
+inline static uint8_t* GetBufferWritableData(AVBufferPtr& ptr, size_t size, size_t position = 0)
 {
-    return ptr->memory_->GetAddr();
+    return ptr->GetMemory()->GetWritableAddr(size, position);
 }
 
-inline static const uint8_t* GetBufferReadOnlyData(std::shared_ptr<AVBuffer>& ptr)
+inline static const uint8_t* GetBufferReadOnlyData(AVBufferPtr& ptr)
 {
-    return ptr->memory_->GetAddr();
+    return ptr->GetMemory()->GetReadOnlyData();
 }
 
-void DataPacker::PushData(std::shared_ptr<AVBuffer>& bufferPtr, uint64_t offset)
+void DataPacker::PushData(std::shared_ptr<Buffer>& bufferPtr, uint64_t offset)
 {
     size_t bufferSize = GetBufferSize(bufferPtr);
     MEDIA_LOG_DD("DataPacker PushData begin... buffer (offset " PUBLIC_LOG_U64 ", size " PUBLIC_LOG_ZU ")",
@@ -82,8 +85,8 @@ void DataPacker::PushData(std::shared_ptr<AVBuffer>& bufferPtr, uint64_t offset)
     size_ += GetBufferSize(bufferPtr);
     if (que_.empty()) {
         mediaOffset_ = offset;
-        dts_ = bufferPtr->dts_;
-        pts_ = bufferPtr->pts_;
+        dts_ = bufferPtr->dts;
+        pts_ = bufferPtr->pts;
     }
     que_.emplace_back(std::move(bufferPtr));
     cvEmpty_.NotifyOne();
@@ -134,7 +137,7 @@ bool DataPacker::IsDataAvailable(uint64_t offset, uint32_t size, uint64_t &curOf
     return false;
 }
 
-bool DataPacker::PeekRange(uint64_t offset, uint32_t size, std::shared_ptr<AVBuffer>& bufferPtr)
+bool DataPacker::PeekRange(uint64_t offset, uint32_t size, std::shared_ptr<Buffer>& bufferPtr)
 {
     AutoLock lock(mutex_);
     if (que_.empty()) {
@@ -150,7 +153,7 @@ bool DataPacker::PeekRange(uint64_t offset, uint32_t size, std::shared_ptr<AVBuf
 // size : the size of data to peek
 // bufferPtr : out buffer
 // isGet : is it called from GetRange.
-bool DataPacker::PeekRangeInternal(uint64_t offset, uint32_t size, std::shared_ptr<AVBuffer>& bufferPtr, bool isGet)
+bool DataPacker::PeekRangeInternal(uint64_t offset, uint32_t size, AVBufferPtr &bufferPtr, bool isGet)
 {
     MEDIA_LOG_DD("PeekRangeInternal (offset, size) = (" PUBLIC_LOG_U64 ", " PUBLIC_LOG_U32 ")...", offset, size);
     int32_t startIndex = 0; // The index of buffer that we first use
@@ -195,16 +198,16 @@ bool DataPacker::PeekRangeInternal(uint64_t offset, uint32_t size, std::shared_p
     EXEC_WHEN_GET(isGet, currentGet_ = Position(startIndex, firstBufferOffset, offset));
 
     // Update to the real size, especially at the end.
-    bufferPtr->memory_->SetSize(size - needCopySize);
+    bufferPtr->GetMemory()->UpdateDataSize(size - needCopySize);
     return true;
 }
 
 // Call IsDataAvailable() first before call GetRange
-bool DataPacker::GetRange(uint64_t offset, uint32_t size, std::shared_ptr<AVBuffer>& bufferPtr)
+bool DataPacker::GetRange(uint64_t offset, uint32_t size, std::shared_ptr<Buffer>& bufferPtr)
 {
     MEDIA_LOG_DD("DataPacker GetRange(offset, size) = (" PUBLIC_LOG_U64 ", "
                  PUBLIC_LOG_U32 ")...", offset, size);
-    FALSE_RETURN_V_MSG_E(bufferPtr && (!bufferPtr->memory_) && bufferPtr->memory_->GetCapacity() >= size, false,
+    FALSE_RETURN_V_MSG_E(bufferPtr && (!bufferPtr->IsEmpty()) && bufferPtr->GetMemory()->GetCapacity() >= size, false,
         "GetRange input bufferPtr empty or capacity not enough.");
 
     AutoLock lock(mutex_);
@@ -234,10 +237,10 @@ bool DataPacker::GetRange(uint64_t offset, uint32_t size, std::shared_ptr<AVBuff
 // GetRange in live play mode
 //  1. not use offset
 //  2. remove the data have been read
-bool DataPacker::GetRange(uint32_t size, std::shared_ptr<AVBuffer>& bufferPtr)
+bool DataPacker::GetRange(uint32_t size, std::shared_ptr<Buffer>& bufferPtr)
 {
     MEDIA_LOG_D("DataPacker live play GetRange(size) = (" PUBLIC_LOG_U32 ")...", size);
-    FALSE_RETURN_V_MSG_E(bufferPtr && (!bufferPtr->memory_) && bufferPtr->memory_->GetCapacity() >= size, false,
+    FALSE_RETURN_V_MSG_E(bufferPtr && (!bufferPtr->IsEmpty()) && bufferPtr->GetMemory()->GetCapacity() >= size, false,
         "Live play GetRange input bufferPtr empty or capacity not enough.");
 
     AutoLock lock(mutex_);
@@ -262,7 +265,7 @@ bool DataPacker::GetRange(uint32_t size, std::shared_ptr<AVBuffer>& bufferPtr)
     FALSE_RETURN_V(dstPtr != nullptr, false);
 
     while (static_cast<uint32_t>(index) < que_.size()) {
-        std::shared_ptr<AVBuffer>& buffer = que_[index];
+        std::shared_ptr<Buffer>& buffer = que_[index];
         size_t bufferSize = GetBufferSize(buffer);
         currCopySize = std::min(static_cast<int32_t>(bufferSize), needCopySize);
         currCopySize = CopyFirstBuffer(currCopySize, index, dstPtr, bufferPtr, 0);
@@ -279,7 +282,7 @@ bool DataPacker::GetRange(uint32_t size, std::shared_ptr<AVBuffer>& bufferPtr)
     if (needCopySize < 0) {
         needCopySize = 0;
     }
-    bufferPtr->memory_->SetSize(size - needCopySize);
+    bufferPtr->GetMemory()->UpdateDataSize(size - needCopySize);
 
     auto endPosition = Position(index, lastBufferOffsetEnd, mediaOffset_ + size - needCopySize);
     RemoveOldData(endPosition); // Live play, remove the got data
@@ -338,16 +341,16 @@ void DataPacker::FlushInternal()
 }
 
 // Remove first removeSize data in the buffer
-void DataPacker::RemoveBufferContent(std::shared_ptr<AVBuffer> &buffer, size_t removeSize)
+void DataPacker::RemoveBufferContent(std::shared_ptr<Buffer> &buffer, size_t removeSize)
 {
     if (removeSize == 0) {
         return;
     }
-    auto memory = buffer->memory_;
+    auto memory = buffer->GetMemory();
     FALSE_RETURN(removeSize < memory->GetSize());
     auto copySize = memory->GetSize() - removeSize;
-    FALSE_LOG_MSG(memmove_s(memory->GetAddr(), memory->GetCapacity(),
-        memory->GetAddr() + removeSize, copySize) == 0, "memmove failed.");
+    FALSE_LOG_MSG(memmove_s(memory->GetWritableAddr(copySize), memory->GetCapacity(),
+        memory->GetReadOnlyData(removeSize), copySize) == EOK, "memmove failed.");
     FALSE_RETURN(UpdateWhenFrontDataRemoved(removeSize));
 }
 
@@ -365,8 +368,8 @@ void DataPacker::RemoveOldData(const Position& position)
         pts_ = 0;
         dts_ = 0;
     } else {
-        pts_ = que_.front()->pts_;
-        dts_ = que_.front()->dts_;
+        pts_ = que_.front()->pts;
+        dts_ = que_.front()->dts;
     }
     MEDIA_LOG_DD("After RemoveOldData " PUBLIC_LOG_S, ToString().c_str());
 }
@@ -425,9 +428,9 @@ bool DataPacker::FindFirstBufferToCopy(uint64_t offset, int32_t &startIndex, uin
 
 // size : the GetRange size
 // dstPtr : copy data to here
-// dstBufferPtr : the AVBuffer contains dstPtr, pass this parameter to update pts / dts.
+// dstBufferPtr : the Buffer contains dstPtr, pass this parameter to update pts / dts.
 // bufferOffset : the buffer offset that we start copy
-size_t DataPacker::CopyFirstBuffer(size_t size, int32_t index, uint8_t *dstPtr, std::shared_ptr<AVBuffer>& dstBufferPtr,
+size_t DataPacker::CopyFirstBuffer(size_t size, int32_t index, uint8_t *dstPtr, std::shared_ptr<Buffer>& dstBufferPtr,
                                    int32_t bufferOffset)
 {
     auto remainSize = static_cast<int32_t>(GetBufferSize(que_[index]) - bufferOffset);
@@ -436,8 +439,8 @@ size_t DataPacker::CopyFirstBuffer(size_t size, int32_t index, uint8_t *dstPtr, 
     NZERO_LOG(memcpy_s(dstPtr, copySize,
                        GetBufferReadOnlyData(que_[index]) + bufferOffset, copySize));
 
-    dstBufferPtr->pts_ = que_[index]->pts_;
-    dstBufferPtr->dts_ = que_[index]->dts_;
+    dstBufferPtr->pts = que_[index]->pts;
+    dstBufferPtr->dts = que_[index]->dts;
     return copySize;
 }
 

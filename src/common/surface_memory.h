@@ -18,7 +18,8 @@
 
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
 
-#include "inner_api/osal/task/task.h"
+#include "osal/task/task.h"
+#include "osal/task/mutex.h"
 #include "common/plugin_buffer.h"
 #include "common/surface_allocator.h"
 #include "refbase.h"

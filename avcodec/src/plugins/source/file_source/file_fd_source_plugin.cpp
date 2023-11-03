@@ -86,31 +86,24 @@ Status FileFdSourcePlugin::SetSource(std::shared_ptr<MediaSource> source)
     return err;
 }
 
-Status FileFdSourcePlugin::Read(std::shared_ptr<AVBuffer>& buffer, uint64_t offset, size_t expectedLen)
+Status FileFdSourcePlugin::Read(std::shared_ptr<Buffer>& buffer, uint64_t offset, size_t expectedLen)
 {
-    // if (!buffer) {
-    //     buffer = std::make_shared<AVBuffer>();
-    // }
-    // std::shared_ptr<Memory> bufData;
-    // if (buffer->IsEmpty()) {
-    //     bufData = buffer->AllocMemory(GetAllocator(), expectedLen);
-    // } else {
-    //     bufData = buffer->GetMemory();
-    // }
     if (!buffer) {
-        buffer = AVBuffer::CreateAVBuffer();
+        buffer = std::make_shared<Buffer>();
     }
-    std::shared_ptr<AVMemory> bufData = buffer->memory_;
-
+    std::shared_ptr<Memory> bufData;
+    if (buffer->IsEmpty()) {
+        bufData = buffer->AllocMemory(nullptr, expectedLen);
+    } else {
+        bufData = buffer->GetMemory();
+    }
     expectedLen = std::min(static_cast<size_t>(size_ + offset_ - position_), expectedLen);
-    expectedLen = std::min((size_t)(bufData->GetCapacity()), expectedLen);
+    expectedLen = std::min(bufData->GetCapacity(), expectedLen);
     MEDIA_LOG_DD("buffer position " PUBLIC_LOG_U64 ", expectedLen " PUBLIC_LOG_ZU, position_, expectedLen);
-    // auto size = read(fd_, bufData->GetWritableAddr(expectedLen), expectedLen);
-    auto size = read(fd_, bufData->GetAddr(), expectedLen);
-    // bufData->UpdateDataSize(size);
-    bufData->SetSize(size);
+    auto size = read(fd_, bufData->GetWritableAddr(expectedLen), expectedLen);
+    bufData->UpdateDataSize(size);
     position_ += bufData->GetSize();
-    MEDIA_LOG_DD("position_: " PUBLIC_LOG_U64 ", readSize: " PUBLIC_LOG_ZU, position_, bufData->GetSize());
+    MEDIA_LOG_DD("position_: " PUBLIC_LOG_U64 ", readSize: " PUBLIC_LOG_ZU, position_, buffer->memory_->GetSize());
     return Status::OK;
 }
 

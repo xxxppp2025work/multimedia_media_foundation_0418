@@ -19,6 +19,7 @@
 #include <cstdio>
 #include <string>
 #include "interface/plugin/source_plugin.h"
+#include "common/plugin_buffer.h"
 
 namespace OHOS {
 namespace Media {
@@ -30,7 +31,7 @@ public:
     ~FileFdSourcePlugin() = default;
     Status SetCallback(Callback* cb) override;
     Status SetSource(std::shared_ptr<MediaSource> source) override;
-    Status Read(std::shared_ptr<AVBuffer>& buffer, uint64_t offset, size_t expectedLen) override;
+    Status Read(std::shared_ptr<Buffer>& buffer, uint64_t offset, size_t expectedLen) override;
     Status GetSize(uint64_t& size) override;
     Seekable GetSeekable() override;
     Status SeekTo(uint64_t offset) override;

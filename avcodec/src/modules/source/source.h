@@ -19,16 +19,15 @@
 #include <memory>
 #include <string>
 
-#include "inner_api/osal/task/task.h"
+#include "osal/task/task.h"
 #include "osal/utils/util.h"
-#include "inner_api/common/media_source.h"
-#include "inner_api/buffer/avbuffer.h"
-#include "inner_api/buffer/avbuffer_queue_producer.h"
-#include "inner_api/plugin/plugin_info.h"
-#include "inner_api/plugin/plugin_base.h"
-#include "inner_api/plugin/plugin_manager.h"
-#include "interface/plugin/demuxer_plugin.h"
-#include "inner_api/plugin/plugin_event.h"
+#include "common/media_source.h"
+#include "common/plugin_buffer.h"
+#include "plugin/plugin_info.h"
+#include "plugin/plugin_base.h"
+#include "plugin/plugin_manager.h"
+#include "plugin/demuxer_plugin.h"
+#include "plugin/plugin_event.h"
 #include "plugin/source_plugin.h"
 
 namespace OHOS {
@@ -57,7 +56,7 @@ public:
     explicit Source();
     ~Source() override;
 
-    Status PullData(uint64_t offset, size_t size, std::shared_ptr<AVBuffer>& data);
+    Status PullData(uint64_t offset, size_t size, std::shared_ptr<Buffer>& data);
     virtual Status SetSource(const std::shared_ptr<MediaSource>& source);
     Status Prepare();
     Status Start();
@@ -90,8 +89,6 @@ private:
     int64_t mediaOffset_ {0}; // offset used in push mode
 
     std::shared_ptr<Plugin::SourcePlugin> plugin_;
-
-    std::shared_ptr<AVBufferQueueProducer> pluginAllocator_;
 
     std::shared_ptr<Plugin::PluginInfo> pluginInfo_{};
 };

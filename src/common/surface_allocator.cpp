@@ -43,7 +43,7 @@ constexpr int32_t DEFAULT_SURFACE_HEIGHT = 480;
 constexpr int32_t DEFAULT_SURFACE_STRIDE_ALIGN = 8;
 
 SurfaceAllocator::SurfaceAllocator(sptr<Surface> surface)
-    : Allocator(MemoryType::SURFACE_BUFFER),
+    : Allocator(MemoryType::SURFACE_MEMORY),
       surface_(surface)
 {
     requestConfig_ = {

@@ -22,10 +22,13 @@
 #include <string>
 #include "inner_api/osal/task/task.h"
 #include "buffer/avbuffer.h"
+#include "common/plugin_buffer.h"
 #include "plugin/plugin_manager.h"
+#include "plugin/plugin_info.h"
 
 namespace OHOS {
 namespace Media {
+using namespace Plugin;
 class TypeFinder : public std::enable_shared_from_this<TypeFinder>, public Plugin::DataSource {
 public:
     TypeFinder();
@@ -33,13 +36,13 @@ public:
     ~TypeFinder() override;
 
     void Init(std::string uri, uint64_t mediaDataSize, std::function<bool(uint64_t, size_t)> checkRange,
-              std::function<bool(uint64_t, size_t, std::shared_ptr<AVBuffer>&)> peekRange);
+              std::function<bool(uint64_t, size_t, std::shared_ptr<Buffer>&)> peekRange);
 
     std::string FindMediaType();
 
     void FindMediaTypeAsync(std::function<void(std::string)> typeFound);
 
-    Status ReadAt(int64_t offset, std::shared_ptr<AVBuffer>& buffer, size_t expectedLen) override;
+    Status ReadAt(int64_t offset, std::shared_ptr<Buffer>& buffer, size_t expectedLen) override;
 
     Status GetSize(uint64_t& size) override;
 
@@ -68,7 +71,7 @@ private:
     std::atomic<bool> pluginRegistryChanged_;
     std::shared_ptr<Task> task_;
     std::function<bool(uint64_t, size_t)> checkRange_;
-    std::function<bool(uint64_t, size_t, std::shared_ptr<AVBuffer>&)> peekRange_;
+    std::function<bool(uint64_t, size_t, std::shared_ptr<Buffer>&)> peekRange_;
     std::function<void(std::string)> typeFound_;
 };
 } // namespace Media

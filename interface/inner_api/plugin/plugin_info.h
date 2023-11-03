@@ -19,7 +19,6 @@
 #include "meta/meta.h"
 #include "plugin_caps.h"
 #include "plugin_definition.h"
-#include "buffer/avbuffer.h"
 
 namespace OHOS {
 namespace Media {
