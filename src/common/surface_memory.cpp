@@ -70,7 +70,7 @@ void SurfaceMemory::AllocSurfaceBuffer()
 
 sptr<SurfaceBuffer> SurfaceMemory::GetSurfaceBuffer()
 {
-    AutoLock l(memMutex_);
+    OHOS::Media::AutoLock l(memMutex_);
     if (!surfaceBuffer_ || needRender_) {
         // request surface buffer again when old buffer flush to nullptr
         surfaceBuffer_ = nullptr;
@@ -82,7 +82,7 @@ sptr<SurfaceBuffer> SurfaceMemory::GetSurfaceBuffer()
 
 void SurfaceMemory::ReleaseSurfaceBuffer()
 {
-    AutoLock l(memMutex_);
+    OHOS::Media::AutoLock l(memMutex_);
     if (surfaceBuffer_ != nullptr && surfaceAllocator_) {
         surfaceAllocator_->ReleaseSurfaceBuffer(surfaceBuffer_, needRender_);
     }
@@ -90,13 +90,13 @@ void SurfaceMemory::ReleaseSurfaceBuffer()
 
 int32_t SurfaceMemory::GetFlushFence()
 {
-    AutoLock l(memMutex_);
+    OHOS::Media::AutoLock l(memMutex_);
     return fence_;
 }
 
 BufferHandle *SurfaceMemory::GetBufferHandle()
 {
-    AutoLock l(memMutex_);
+    OHOS::Media::AutoLock l(memMutex_);
     if (surfaceBuffer_) {
         return surfaceBuffer_->GetBufferHandle();
     }
@@ -105,19 +105,19 @@ BufferHandle *SurfaceMemory::GetBufferHandle()
 
 void SurfaceMemory::SetNeedRender(bool needRender)
 {
-    AutoLock l(memMutex_);
+    OHOS::Media::AutoLock l(memMutex_);
     needRender_ = needRender;
 }
 
 uint32_t SurfaceMemory::GetSurfaceBufferStride()
 {
-    AutoLock l(memMutex_);
+    OHOS::Media::AutoLock l(memMutex_);
     return stride_;
 }
 
 uint8_t* SurfaceMemory::GetRealAddr() const
 {
-    AutoLock l(memMutex_);
+    OHOS::Media::AutoLock l(memMutex_);
     if (surfaceBuffer_) {
         return static_cast<uint8_t *>(surfaceBuffer_->GetVirAddr());
     }

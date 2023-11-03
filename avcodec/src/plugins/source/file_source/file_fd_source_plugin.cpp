@@ -103,7 +103,7 @@ Status FileFdSourcePlugin::Read(std::shared_ptr<Buffer>& buffer, uint64_t offset
     auto size = read(fd_, bufData->GetWritableAddr(expectedLen), expectedLen);
     bufData->UpdateDataSize(size);
     position_ += bufData->GetSize();
-    MEDIA_LOG_DD("position_: " PUBLIC_LOG_U64 ", readSize: " PUBLIC_LOG_ZU, position_, buffer->memory_->GetSize());
+    MEDIA_LOG_DD("position_: " PUBLIC_LOG_U64 ", readSize: " PUBLIC_LOG_ZU, position_, buffer->GetMemory()->GetSize());
     return Status::OK;
 }
 
