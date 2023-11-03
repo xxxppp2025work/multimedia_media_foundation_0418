@@ -38,25 +38,21 @@ void SDLAudioCallback(void* userdata, uint8_t* stream, int len) // NOLINT: void*
 AVSampleFormat TranslateFormat(AudioSampleFormat format)
 {
     switch (format) {
-        case AudioSampleFormat::U8:
+        case AudioSampleFormat::SAMPLE_U8:
             return AV_SAMPLE_FMT_U8;
-        case AudioSampleFormat::U8P:
+        case AudioSampleFormat::SAMPLE_U8P:
             return AV_SAMPLE_FMT_U8P;
-        case AudioSampleFormat::F32:
+        case AudioSampleFormat::SAMPLE_F32LE:
             return AV_SAMPLE_FMT_FLT;
-        case AudioSampleFormat::F32P:
+        case AudioSampleFormat::SAMPLE_F32P:
             return AV_SAMPLE_FMT_FLTP;
-        case AudioSampleFormat::F64:
-            return AV_SAMPLE_FMT_DBL;
-        case AudioSampleFormat::F64P:
-            return AV_SAMPLE_FMT_DBLP;
-        case AudioSampleFormat::S32:
+        case AudioSampleFormat::SAMPLE_S32LE:
             return AV_SAMPLE_FMT_S32;
-        case AudioSampleFormat::S32P:
+        case AudioSampleFormat::SAMPLE_S32P:
             return AV_SAMPLE_FMT_S32P;
-        case AudioSampleFormat::S16:
+        case AudioSampleFormat::SAMPLE_S16LE:
             return AV_SAMPLE_FMT_S16;
-        case AudioSampleFormat::S16P:
+        case AudioSampleFormat::SAMPLE_S16P:
             return AV_SAMPLE_FMT_S16P;
         default:
             return AV_SAMPLE_FMT_NONE;
@@ -66,10 +62,9 @@ AVSampleFormat TranslateFormat(AudioSampleFormat format)
 bool IsPlanes(AudioSampleFormat format)
 {
     switch (format) {
-        case AudioSampleFormat::F32P:
-        case AudioSampleFormat::F64P:
-        case AudioSampleFormat::S32P:
-        case AudioSampleFormat::S16P:
+        case AudioSampleFormat::SAMPLE_F32P:
+        case AudioSampleFormat::SAMPLE_S32P:
+        case AudioSampleFormat::SAMPLE_S16P:
             return true;
         default:
             return false;
