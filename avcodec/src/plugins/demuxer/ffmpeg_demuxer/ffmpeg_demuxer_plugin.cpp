@@ -976,8 +976,8 @@ int Sniff(const std::string& pluginName, std::shared_ptr<DataSource> dataSource)
     }
     // fix ffmpeg probe crash,refer to ffmpeg/tools/probetest.c
     std::vector<uint8_t> buff(bufferSize + AVPROBE_PADDING_SIZE);
-     auto bufferInfo = std::make_shared<AVBuffer>();
-     auto bufData = bufferInfo->WrapMemory(buff.data(), bufferSize, bufferSize);
+     auto bufferInfo = AVBuffer::CreateAVBuffer(buff.data(), bufferSize, bufferSize);
+     auto bufData = bufferInfo->memory_;
      FALSE_RETURN_V_MSG_E(bufData != nullptr, ERR_INVALID_VALUE, "Sniff failed due to alloc buffer failed.");
      MEDIA_LOG_D("Prepare buffer for probe, input param bufferSize=" PUBLIC_LOG_D32 ", real buffer size=" PUBLIC_LOG_D32 ".",
          bufferSize + AVPROBE_PADDING_SIZE, bufferSize);

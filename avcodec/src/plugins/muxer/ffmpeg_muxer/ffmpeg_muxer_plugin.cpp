@@ -44,8 +44,8 @@ bool CodecId2Cap(AVCodecID codecId, bool encoder, Capability& cap)
     switch (codecId) {
         case AV_CODEC_ID_MP3:
             cap.SetMime(MimeType::AUDIO_MPEG)
-                .AppendFixedKey<uint32_t>(Capability::Key::AUDIO_MPEG_VERSION, 1)
-                .AppendIntervalKey<uint32_t>(Capability::Key::AUDIO_MPEG_LAYER, 1, 3); // 3
+                .AppendFixedKey<uint32_t>(Tag::AUDIO_MPEG_VERSION, 1)
+                .AppendIntervalKey<uint32_t>(Tag::AUDIO_MPEG_LAYER, 1, 3); // 3
             return true;
         case AV_CODEC_ID_AAC:
             cap.SetMime(MimeType::AUDIO_AAC);
@@ -92,13 +92,14 @@ bool UpdatePluginInCapability(AVCodecID codecId, CapabilitySet& capSet)
 
 bool UpdatePluginCapability(const AVOutputFormat* oFmt, MuxerPluginDef& pluginDef)
 {
-    if (!FormatName2Cap(oFmt->name, pluginDef.outCaps)) {
-        MEDIA_LOG_D(PUBLIC_LOG_S " is not supported now", oFmt->name);
-        return false;
-    }
-    UpdatePluginInCapability(oFmt->audio_codec, pluginDef.inCaps);
-    UpdatePluginInCapability(oFmt->video_codec, pluginDef.inCaps);
-    UpdatePluginInCapability(oFmt->subtitle_codec, pluginDef.inCaps);
+    // TODO: outCaps is private, need call addOutCaps
+//    if (!FormatName2Cap(oFmt->name, pluginDef.outCaps)) {
+//        MEDIA_LOG_D(PUBLIC_LOG_S " is not supported now", oFmt->name);
+//        return false;
+//    }
+//    UpdatePluginInCapability(oFmt->audio_codec, pluginDef.inCaps);
+//    UpdatePluginInCapability(oFmt->video_codec, pluginDef.inCaps);
+//    UpdatePluginInCapability(oFmt->subtitle_codec, pluginDef.inCaps);
     return true;
 }
 
@@ -124,9 +125,9 @@ Status RegisterMuxerPlugins(const std::shared_ptr<Register>& reg)
         def.name = pluginName;
         def.description = "ffmpeg muxer";
         def.rank = 60; // 60
-        def.creator = [](const std::string& name) -> std::shared_ptr<MuxerPlugin> {
+        def.SetCreator([](const std::string& name) -> std::shared_ptr<MuxerPlugin> {
             return std::make_shared<FFmpegMuxerPlugin>(name);
-        };
+        });
         if (reg->AddPlugin(def) != Status::OK) {
             MEDIA_LOG_W("fail to add plugin " PUBLIC_LOG_S, pluginName.c_str());
             continue;

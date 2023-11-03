@@ -129,10 +129,11 @@ public:
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_HDR_TYPE), Plugin::VideoHdrType, ValueType::INT32_T);
 
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_AAC_IS_ADTS), uint32_t, ValueType::UINT32_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_CHANNEL_COUNT), uint32_t, ValueType::UINT32_T);
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_MAX_INPUT_SIZE), uint32_t, ValueType::UINT32_T);
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_MAX_OUTPUT_SIZE), uint32_t, ValueType::UINT32_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_SAMPLE_RATE), uint32_t, ValueType::UINT32_T);
+    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_H265_PROFILE), HEVCProfile, ValueType::INT32_T);
+    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_H265_LEVEL), HEVCLevel, ValueType::INT32_T);
+    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_CHROMA_LOCATION), ChromaLocation, ValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(
         //!strcmp(tagCharSeq, Tag::TRACK_ID) or
         !strcmp(tagCharSeq, Tag::APP_UID) or
