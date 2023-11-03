@@ -203,7 +203,7 @@ Status MediaMuxer::Stop()
         "The state is not STARTED. The current state is %{public}s.", StateConvert(state_).c_str());
     state_ = State::STOPPED;
     for (auto& track : tracks_) { // Stop the producer first
-        std::shared_ptr<IAVBufferAvailableListener> listener = nullptr;
+        sptr<IConsumerListener> listener = nullptr;
         track->consumer_->SetBufferAvailableListener(listener);
     }
     for (auto& track : tracks_) { // Stop the consumer second (all data needs to be consumed)
@@ -291,7 +291,7 @@ void MediaMuxer::Track::ThreadProcessor()
         std::unique_lock<std::mutex> lock(mutex_);
         condBufferAvailable_.wait(lock, [this] { return isBufferAvailable_.load(); });
         std::shared_ptr<AVBuffer> buffer = nullptr;
-        if (consumer_->AcquireBuffer(buffer) == 0 && buffer != nullptr) {
+        if (consumer_->AcquireBuffer(buffer) == Status::OK && buffer != nullptr) {
             muxer_->WriteSample(trackId_, buffer);
             consumer_->ReleaseBuffer(buffer);
         } else {

@@ -253,7 +253,7 @@ void MediaDemuxer::ActivatePullMode()
         }
         MEDIA_LOG_DD("IsDataAvailable false, require offset " PUBLIC_LOG_D64 ", DataPacker data offset end - curOffset "
                              PUBLIC_LOG_D64, offset, curOffset);
-        std::shared_ptr<AVBuffer> bufferPtr = std::make_shared<AVBuffer>();
+        std::shared_ptr<AVBuffer> bufferPtr = AVBuffer::CreateAVBuffer(); //std::make_shared<AVBuffer>();
         auto ret = source_->PullData(curOffset, size, bufferPtr);
         if (ret == Status::OK) {
             dataPacker_->PushData(bufferPtr, curOffset);
