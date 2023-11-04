@@ -32,10 +32,7 @@ std::shared_ptr<AVBufferQueueProducer> AVBufferQueueImpl::GetLocalProducer()
     std::shared_ptr<AVBufferQueueProducerImpl> producer = nullptr;
     if (producer_.expired()) {
         auto shared_this = shared_from_this();
-        if (shared_this == nullptr) {
-            MEDIA_LOG_E("shared_this is null");
-            return nullptr;
-        }
+        FALSE_RETURN_V(shared_this != nullptr, nullptr);
         producer = std::make_shared<AVBufferQueueProducerImpl>(shared_this);
         producer_ = producer;
     }
@@ -49,10 +46,7 @@ std::shared_ptr<AVBufferQueueConsumer> AVBufferQueueImpl::GetLocalConsumer()
     std::shared_ptr<AVBufferQueueConsumerImpl> consumer = nullptr;
     if (consumer_.expired()) {
         auto shared_this = shared_from_this();
-        if (shared_this == nullptr) {
-            MEDIA_LOG_E("shared_this is null");
-            return nullptr;
-        }
+        FALSE_RETURN_V(shared_this != nullptr, nullptr);
         consumer = std::make_shared<AVBufferQueueConsumerImpl>(shared_this);
         consumer_ = consumer;
     }
@@ -65,10 +59,7 @@ sptr<AVBufferQueueProducer> AVBufferQueueImpl::GetProducer()
     sptr<AVBufferQueueProducerImpl> producer = nullptr;
     if (remoteProducer_ == nullptr || remoteProducer_->GetSptrRefCount() <= 0) {
         auto shared_this = shared_from_this();
-        if (shared_this == nullptr) {
-            MEDIA_LOG_E("shared_this is null");
-            return nullptr;
-        }
+        FALSE_RETURN_V(shared_this != nullptr, nullptr);
         producer = new AVBufferQueueProducerImpl(shared_this);
         remoteProducer_ = producer;
     }
@@ -82,10 +73,7 @@ sptr<AVBufferQueueConsumer> AVBufferQueueImpl::GetConsumer()
     sptr<AVBufferQueueConsumerImpl> consumer = nullptr;
     if (remoteConsumer_ == nullptr || remoteConsumer_->GetSptrRefCount() <= 0) {
         auto shared_this = shared_from_this();
-        if (shared_this == nullptr) {
-            MEDIA_LOG_E("shared_this is null");
-            return nullptr;
-        }
+        FALSE_RETURN_V(shared_this != nullptr, nullptr);
         consumer = new AVBufferQueueConsumerImpl(shared_this);
         remoteConsumer_ = consumer;
     }
@@ -273,11 +261,6 @@ void AVBufferQueueImpl::DeleteCachedBufferById(uint64_t uniqueId_)
 
 Status AVBufferQueueImpl::CheckConfig(const AVBufferConfig& config)
 {
-    if (config.size <= 0) {
-        MEDIA_LOG_E("config bufferSize <= 0");
-        return Status::ERROR_INVALID_BUFFER_SIZE;
-    }
-
     if (config.memoryType == MemoryType::UNKNOWN_MEMORY) {
         MEDIA_LOG_E("unknown memory type not support");
         return Status::ERROR_UNEXPECTED_MEMORY_TYPE;
@@ -466,11 +449,11 @@ Status AVBufferQueueImpl::ReturnBuffer(uint64_t uniqueId, bool available)
         }
 
         if (!available) {
-            auto ret = CancelBuffer(uniqueId);
-            if (ret != Status::OK) {
-                return ret;
-            }
+            NOK_RETURN(CancelBuffer(uniqueId));
         } else {
+            auto& config = cachedBufferMap_[uniqueId].buffer->GetConfig();
+            FALSE_RETURN_V(config.size > 0, Status::ERROR_INVALID_BUFFER_SIZE);
+            cachedBufferMap_[uniqueId].config = config;
             cachedBufferMap_[uniqueId].state = AVBUFFER_STATE_RETURNED;
             dirtyBufferList_.push_back(uniqueId);
         }
