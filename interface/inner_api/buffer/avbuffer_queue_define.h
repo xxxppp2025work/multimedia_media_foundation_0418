@@ -23,11 +23,6 @@
 namespace OHOS {
 namespace Media {
 
-#define LOG_D(msg, ...)
-#define LOG_I(msg, ...)
-#define LOG_W(msg, ...)
-#define LOG_E(msg, ...)
-
 #define AVBUFFER_QUEUE_MAX_QUEUE_SIZE 32
 
 class AVBufferQueueProducer;
@@ -47,7 +42,6 @@ public:
     IProducerListener() = default;
     ~IProducerListener() noexcept override = default;
     virtual void OnBufferAvailable() = 0;
-
     DECLARE_INTERFACE_DESCRIPTOR(u"Media.IProducerListener")
 };
 

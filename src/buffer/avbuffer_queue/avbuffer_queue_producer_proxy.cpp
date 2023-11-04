@@ -15,6 +15,7 @@
 
 #include "buffer/avbuffer_queue_producer_proxy.h"
 #include "buffer/avbuffer/include/avbuffer_utils.h"
+#include "common/log.h"
 
 namespace OHOS {
 namespace Media {
@@ -24,7 +25,7 @@ namespace Media {
     MessageParcel reply;                                    \
     MessageOption option;                                   \
     if (!arguments.WriteInterfaceToken(GetDescriptor())) {  \
-        LOG_E("write interface token failed")               \
+        MEDIA_LOG_E("write interface token failed");        \
         return Status::ERROR_IPC_WRITE_INTERFACE_TOKEN;     \
     }
 
@@ -32,12 +33,12 @@ namespace Media {
     do {                                                                       \
         auto ret = Remote()->SendRequest(command, arguments, reply, option);   \
         if (ret != 0) {                                                        \
-            LOG_E("SendRequest return %d", ret);                               \
+            MEDIA_LOG_E("SendRequest return %d", ret);                         \
             return Status::ERROR_IPC_SEND_REQUEST;                             \
         }                                                                      \
         auto replyRet = static_cast<Status>(reply.ReadInt32());                \
         if (replyRet != Status::OK) {                                          \
-            LOG_E("Remote return failed %d", ret);                             \
+            MEDIA_LOG_E("Remote return failed %d", ret);                       \
             return replyRet;                                                   \
         }                                                                      \
     } while (0)
@@ -53,8 +54,8 @@ public:
 
     Status RequestBuffer(std::shared_ptr<AVBuffer>& outBuffer,
                           const AVBufferConfig& config, int32_t timeoutMs) override;
-    Status PushBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool cancel) override;
-    Status ReturnBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool cancel) override;
+    Status PushBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool available) override;
+    Status ReturnBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool available) override;
 
     Status AttachBuffer(std::shared_ptr<AVBuffer>& inBuffer, bool isFilled) override;
     Status DetachBuffer(const std::shared_ptr<AVBuffer>& outBuffer) override;
@@ -85,41 +86,41 @@ Status AVBufferQueueProducerProxyImpl::RequestBuffer(std::shared_ptr<AVBuffer>& 
 
     outBuffer = AVBuffer::CreateAVBuffer(reply);
     if (outBuffer == nullptr) {
-        LOG_E("CreateAVBuffer failed")
+        MEDIA_LOG_E("CreateAVBuffer failed");
         return Status::ERROR_CREATE_BUFFER;
     }
 
     return Status::OK;
 }
 
-Status AVBufferQueueProducerProxyImpl::PushBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool cancel)
+Status AVBufferQueueProducerProxyImpl::PushBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool available)
 {
     ABQ_IPC_DEFINE_VARIABLES
 
     if (inBuffer == nullptr) {
-        LOG_E("inBuffer is null")
+        MEDIA_LOG_E("inBuffer is null");
         return Status::ERROR_NULL_POINT_BUFFER;
     }
 
     arguments.WriteUint64(inBuffer->GetUniqueId());
-    arguments.WriteBool(cancel);
+    arguments.WriteBool(available);
 
     ABQ_IPC_SEND_REQUEST(PRODUCER_PUSH_BUFFER);
 
     return Status::OK;
 }
 
-Status AVBufferQueueProducerProxyImpl::ReturnBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool cancel)
+Status AVBufferQueueProducerProxyImpl::ReturnBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool available)
 {
     ABQ_IPC_DEFINE_VARIABLES
 
     if (inBuffer == nullptr) {
-        LOG_E("inBuffer is null")
+        MEDIA_LOG_E("inBuffer is null");
         return Status::ERROR_NULL_POINT_BUFFER;
     }
 
     arguments.WriteUint64(inBuffer->GetUniqueId());
-    arguments.WriteBool(cancel);
+    arguments.WriteBool(available);
 
     ABQ_IPC_SEND_REQUEST(PRODUCER_RETURN_BUFFER);
 
@@ -131,7 +132,7 @@ Status AVBufferQueueProducerProxyImpl::AttachBuffer(std::shared_ptr<AVBuffer>& i
     ABQ_IPC_DEFINE_VARIABLES
 
     if (inBuffer == nullptr) {
-        LOG_E("inBuffer is null")
+        MEDIA_LOG_E("inBuffer is null");
         return Status::ERROR_NULL_POINT_BUFFER;
     }
 
@@ -148,7 +149,7 @@ Status AVBufferQueueProducerProxyImpl::DetachBuffer(const std::shared_ptr<AVBuff
     ABQ_IPC_DEFINE_VARIABLES
 
     if (outBuffer == nullptr) {
-        LOG_E("inBuffer is null")
+        MEDIA_LOG_E("inBuffer is null");
         return Status::ERROR_NULL_POINT_BUFFER;
     }
 

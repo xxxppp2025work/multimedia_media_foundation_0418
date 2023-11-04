@@ -18,6 +18,7 @@
 
 #include "buffer/avbuffer_queue_producer_interface.h"
 #include "iremote_stub.h"
+#include "surface.h"
 
 namespace OHOS {
 namespace Media {
@@ -29,8 +30,8 @@ public:
 
     Status RequestBuffer(std::shared_ptr<AVBuffer>& outBuffer,
                                   const AVBufferConfig& config, int32_t timeoutMs) override = 0;
-    Status PushBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool cancel) override = 0;
-    Status ReturnBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool cancel) override = 0;
+    Status PushBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool available) override = 0;
+    Status ReturnBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool available) override = 0;
 
     Status AttachBuffer(std::shared_ptr<AVBuffer>& inBuffer, bool isFilled) override = 0;
     Status DetachBuffer(const std::shared_ptr<AVBuffer>& outBuffer) override = 0;
@@ -40,6 +41,25 @@ public:
 
 protected:
     AVBufferQueueProducer() = default;
+};
+
+class AVSurfaceWrapperProducer: public virtual AVBufferQueueProducer {
+public:
+    static sptr<AVSurfaceWrapperProducer> CreateSurfaceWrapperProducer(
+            sptr<Surface>& surface, const std::string& name="");
+
+    virtual sptr<Surface> GetConsumerSurface() = 0;
+
+    Status RequestBuffer(std::shared_ptr<AVBuffer>& outBuffer,
+                         const AVBufferConfig& config, int32_t timeoutMs) override = 0;
+    Status PushBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool available) override = 0;
+    Status ReturnBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool available) override = 0;
+
+    Status AttachBuffer(std::shared_ptr<AVBuffer>& inBuffer, bool isFilled) override = 0;
+    Status DetachBuffer(const std::shared_ptr<AVBuffer>& outBuffer) override = 0;
+
+    Status SetBufferFilledListener(sptr<IBrokerListener>& listener) override = 0;
+    Status SetBufferAvailableListener(sptr<IProducerListener>& listener) override = 0;
 };
 
 } // namespace Media

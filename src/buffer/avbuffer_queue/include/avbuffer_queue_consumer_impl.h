@@ -17,7 +17,6 @@
 #define HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_CONSUMER_IMPL_H
 
 #include "buffer/avbuffer_queue/include/avbuffer_queue_impl.h"
-#include "buffer/avbuffer_queue_consumer.h"
 
 namespace OHOS {
 namespace Media {
@@ -39,6 +38,26 @@ public:
 
 private:
     std::shared_ptr<AVBufferQueueImpl> bufferQueue_;
+};
+
+class AVSurfaceWrapperConsumerImpl: public AVSurfaceWrapperConsumer {
+public:
+    explicit AVSurfaceWrapperConsumerImpl(
+            std::shared_ptr<AVBufferQueueSurfaceWrapper>& bufferQueue):
+                bufferQueue_(bufferQueue) { }
+
+    sptr<Surface> GetProducerSurface() override;
+
+    Status AcquireBuffer(std::shared_ptr<AVBuffer>& buffer) override;
+    Status ReleaseBuffer(const std::shared_ptr<AVBuffer>& buffer) override;
+
+    Status AttachBuffer(std::shared_ptr<AVBuffer>& buffer, bool isFilled) override;
+    Status DetachBuffer(const std::shared_ptr<AVBuffer>& buffer) override;
+
+    Status SetBufferAvailableListener(sptr<IConsumerListener>& listener) override;
+
+private:
+    std::shared_ptr<AVBufferQueueSurfaceWrapper> bufferQueue_;
 };
 
 }

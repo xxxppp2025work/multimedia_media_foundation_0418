@@ -14,113 +14,62 @@
  */
 
 #include "buffer/avbuffer_queue/include/avbuffer_queue_producer_impl.h"
-#include "buffer/avbuffer_queue/include/avbuffer_queue_impl.h"
 
 namespace OHOS {
 namespace Media {
 
 AVBufferQueueProducerImpl::AVBufferQueueProducerImpl(std::shared_ptr<AVBufferQueueImpl>& bufferQueue)
-    : AVBufferQueueProducerStub(), bufferQueue_(bufferQueue) {
+    : AVBufferQueueProducerStub(), bufferQueue_(bufferQueue) {  // 由内部调用保证bufferQueue_不可能为空
 }
 
 Status AVBufferQueueProducerImpl::RequestBuffer(std::shared_ptr<AVBuffer>& buffer,
                                                  const AVBufferConfig& config, int32_t timeoutMs)
 {
-    if (bufferQueue_ == nullptr) {
-        LOG_E("buffer queue is null")
-        return Status::ERROR_NULL_BUFFER_QUEUE;
-    }
-
     return bufferQueue_->RequestBuffer(buffer, config, timeoutMs);
 }
 
-Status AVBufferQueueProducerImpl::PushBuffer(uint64_t uniqueId, bool cancel)
+Status AVBufferQueueProducerImpl::PushBuffer(uint64_t uniqueId, bool available)
 {
-    if (bufferQueue_ == nullptr) {
-        LOG_E("buffer queue is null")
-        return Status::ERROR_NULL_BUFFER_QUEUE;
-    }
-
-    return bufferQueue_->PushBuffer(uniqueId, cancel);
+    return bufferQueue_->PushBuffer(uniqueId, available);
 }
 
-Status AVBufferQueueProducerImpl::PushBuffer(const std::shared_ptr<AVBuffer>& buffer, bool cancel)
+Status AVBufferQueueProducerImpl::PushBuffer(const std::shared_ptr<AVBuffer>& buffer, bool available)
 {
-    if (bufferQueue_ == nullptr) {
-        LOG_E("buffer queue is null")
-        return Status::ERROR_NULL_BUFFER_QUEUE;
-    }
-
-    return bufferQueue_->PushBuffer(buffer, cancel);
+    return bufferQueue_->PushBuffer(buffer, available);
 }
 
-Status AVBufferQueueProducerImpl::ReturnBuffer(uint64_t uniqueId, bool cancel)
+Status AVBufferQueueProducerImpl::ReturnBuffer(uint64_t uniqueId, bool available)
 {
-    if (bufferQueue_ == nullptr) {
-        LOG_E("buffer queue is null")
-        return Status::ERROR_NULL_BUFFER_QUEUE;
-    }
-
-    return bufferQueue_->ReturnBuffer(uniqueId, cancel);
+    return bufferQueue_->ReturnBuffer(uniqueId, available);
 }
 
-Status AVBufferQueueProducerImpl::ReturnBuffer(const std::shared_ptr<AVBuffer>& buffer, bool cancel)
+Status AVBufferQueueProducerImpl::ReturnBuffer(const std::shared_ptr<AVBuffer>& buffer, bool available)
 {
-    if (bufferQueue_ == nullptr) {
-        LOG_E("buffer queue is null")
-        return Status::ERROR_NULL_BUFFER_QUEUE;
-    }
-
-    return bufferQueue_->ReturnBuffer(buffer, cancel);
+    return bufferQueue_->ReturnBuffer(buffer, available);
 }
 
 Status AVBufferQueueProducerImpl::AttachBuffer(std::shared_ptr<AVBuffer>& buffer, bool isFilled)
 {
-    if (bufferQueue_ == nullptr) {
-        LOG_E("buffer queue is null")
-        return Status::ERROR_NULL_BUFFER_QUEUE;
-    }
-
     return bufferQueue_->AttachBuffer(buffer, isFilled);
 }
 
 Status AVBufferQueueProducerImpl::DetachBuffer(uint64_t uniqueId)
 {
-    if (bufferQueue_ == nullptr) {
-        LOG_E("buffer queue is null")
-        return Status::ERROR_NULL_BUFFER_QUEUE;
-    }
-
     return bufferQueue_->DetachBuffer(uniqueId);
 }
 
 Status AVBufferQueueProducerImpl::DetachBuffer(const std::shared_ptr<AVBuffer>& buffer)
 {
-    if (bufferQueue_ == nullptr) {
-        LOG_E("buffer queue is null")
-        return Status::ERROR_NULL_BUFFER_QUEUE;
-    }
-
     return bufferQueue_->DetachBuffer(buffer);
 }
 
 Status AVBufferQueueProducerImpl::SetBufferFilledListener(sptr<IBrokerListener>& listener)
 {
-    if (bufferQueue_ == nullptr) {
-        LOG_E("buffer queue is null")
-        return Status::ERROR_NULL_BUFFER_QUEUE;
-    }
-
-    return bufferQueue_->SetBufferFilledListener(listener);
+    return bufferQueue_->SetBrokerListener(listener);
 }
 
 Status AVBufferQueueProducerImpl::SetBufferAvailableListener(sptr<IProducerListener>& listener)
 {
-    if (bufferQueue_ == nullptr) {
-        LOG_E("buffer queue is null")
-        return Status::ERROR_NULL_BUFFER_QUEUE;
-    }
-
     return bufferQueue_->SetProducerListener(listener);
 }
 

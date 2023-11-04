@@ -16,11 +16,6 @@
 #ifndef HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_H
 #define HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_H
 
-#include <functional>
-#include <list>
-#include <map>
-#include <memory>
-#include <string>
 #include "buffer/avbuffer_queue_define.h"
 #include "buffer/avbuffer_queue_producer.h"
 #include "buffer/avbuffer_queue_consumer.h"
@@ -28,24 +23,21 @@
 
 namespace OHOS {
 namespace Media {
-// 当前调试版本，错误码统一用int32_t表示，0表示返回正确，非0表示返回错误。
+
 class AVBufferQueue {
 public:
     static std::shared_ptr<AVBufferQueue> Create(int32_t size, MemoryType type=MemoryType::UNKNOWN_MEMORY,
                                                  const std::string& name="");
-    static std::shared_ptr<AVBufferQueue> Create(sptr<Surface>& surface, const std::string& name="");
-    static std::shared_ptr<AVBufferQueue> CreateSurfaceWrapper(sptr<Surface>& surface, const std::string& name="");
-
     AVBufferQueue() = default;
     virtual ~AVBufferQueue() = default;
     AVBufferQueue(const AVBufferQueue&) = delete;
 
-    virtual std::shared_ptr<AVBufferQueueProducer> GetProducer() = 0;
-    virtual std::shared_ptr<AVBufferQueueConsumer> GetConsumer() = 0;
+    virtual std::shared_ptr<AVBufferQueueProducer> GetLocalProducer() = 0;
+    virtual std::shared_ptr<AVBufferQueueConsumer> GetLocalConsumer() = 0;
 
-    // 获取跨进程智能指针对象
-    virtual sptr<AVBufferQueueProducer> GetRemoteProducer() = 0;
-    virtual sptr<AVBufferQueueConsumer> GetRemoteConsumer() = 0;
+    // 跨进程对象智能指针
+    virtual sptr<AVBufferQueueProducer> GetProducer() = 0;
+    virtual sptr<AVBufferQueueConsumer> GetConsumer() = 0;
 
     virtual uint32_t GetQueueSize() const = 0;
     virtual Status SetQueueSize(uint32_t size) = 0;

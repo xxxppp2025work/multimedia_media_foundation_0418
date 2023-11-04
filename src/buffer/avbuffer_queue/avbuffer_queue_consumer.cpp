@@ -19,56 +19,31 @@ namespace OHOS {
 namespace Media {
 
 AVBufferQueueConsumerImpl::AVBufferQueueConsumerImpl(std::shared_ptr<AVBufferQueueImpl>& bufferQueue)
-    : AVBufferQueueConsumer(), bufferQueue_(bufferQueue) {
+    : AVBufferQueueConsumer(), bufferQueue_(bufferQueue) {  // 由内部调用保证bufferQueue_不可能为空
 }
 
 Status AVBufferQueueConsumerImpl::AcquireBuffer(std::shared_ptr<AVBuffer>& buffer)
 {
-    if (bufferQueue_ == nullptr) {
-        LOG_E("buffer queue is null")
-        return Status::ERROR_NULL_BUFFER_QUEUE;
-    }
-
     return bufferQueue_->AcquireBuffer(buffer);
 }
 
 Status AVBufferQueueConsumerImpl::ReleaseBuffer(const std::shared_ptr<AVBuffer>& buffer)
 {
-    if (bufferQueue_ == nullptr) {
-        LOG_E("buffer queue is null")
-        return Status::ERROR_NULL_BUFFER_QUEUE;
-    }
-
     return bufferQueue_->ReleaseBuffer(buffer);
 }
 
 Status AVBufferQueueConsumerImpl::AttachBuffer(std::shared_ptr<AVBuffer>& buffer, bool isFilled)
 {
-    if (bufferQueue_ == nullptr) {
-        LOG_E("buffer queue is null")
-        return Status::ERROR_NULL_BUFFER_QUEUE;
-    }
-
     return bufferQueue_->AttachBuffer(buffer, isFilled);
 }
 
 Status AVBufferQueueConsumerImpl::DetachBuffer(const std::shared_ptr<AVBuffer>& buffer)
 {
-    if (bufferQueue_ == nullptr) {
-        LOG_E("buffer queue is null")
-        return Status::ERROR_NULL_BUFFER_QUEUE;
-    }
-
     return bufferQueue_->DetachBuffer(buffer);
 }
 
 Status AVBufferQueueConsumerImpl::SetBufferAvailableListener(sptr<IConsumerListener>& listener)
 {
-    if (bufferQueue_ == nullptr) {
-        LOG_E("buffer queue is null")
-        return Status::ERROR_NULL_BUFFER_QUEUE;
-    }
-
     return bufferQueue_->SetConsumerListener(listener);
 }
 
