@@ -15,8 +15,8 @@ class AVBufferQueueProducerInterface: public IRemoteBroker {
 public:
     virtual Status RequestBuffer(std::shared_ptr<AVBuffer>& outBuffer,
                                   const AVBufferConfig& config, int32_t timeoutMs) = 0;
-    virtual Status PushBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool cancel) = 0;
-    virtual Status ReturnBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool cancel) = 0;
+    virtual Status PushBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool available) = 0;
+    virtual Status ReturnBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool available) = 0;
 
     virtual Status AttachBuffer(std::shared_ptr<AVBuffer>& inBuffer, bool isFilled) = 0;
     virtual Status DetachBuffer(const std::shared_ptr<AVBuffer>& outBuffer) = 0;

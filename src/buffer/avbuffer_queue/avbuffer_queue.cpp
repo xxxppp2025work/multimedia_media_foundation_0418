@@ -16,27 +16,26 @@
 #include "buffer/avbuffer_queue/include/avbuffer_queue_impl.h"
 #include "buffer/avbuffer_queue/include/avbuffer_queue_producer_impl.h"
 #include "buffer/avbuffer_queue/include/avbuffer_queue_consumer_impl.h"
+#include "common/log.h"
 
 namespace OHOS {
 namespace Media {
 
 std::shared_ptr<AVBufferQueue> AVBufferQueue::Create(int32_t size, MemoryType type, const std::string& name)
 {
-    sptr<Surface> surface = nullptr;
-    return std::make_shared<AVBufferQueueImpl>(size, type, surface, name);
+    return std::make_shared<AVBufferQueueImpl>(size, type, name);
 }
 
-std::shared_ptr<AVBufferQueue> AVBufferQueue::Create(sptr<Surface>& surface, const std::string& name)
-{
-    return nullptr;
-}
-
-std::shared_ptr<AVBufferQueueProducer> AVBufferQueueImpl::GetProducer()
+std::shared_ptr<AVBufferQueueProducer> AVBufferQueueImpl::GetLocalProducer()
 {
     std::lock_guard<std::mutex> lockGuard(producerCreatorMutex_);
     std::shared_ptr<AVBufferQueueProducerImpl> producer = nullptr;
     if (producer_.expired()) {
         auto shared_this = shared_from_this();
+        if (shared_this == nullptr) {
+            MEDIA_LOG_E("shared_this is null");
+            return nullptr;
+        }
         producer = std::make_shared<AVBufferQueueProducerImpl>(shared_this);
         producer_ = producer;
     }
@@ -44,24 +43,32 @@ std::shared_ptr<AVBufferQueueProducer> AVBufferQueueImpl::GetProducer()
     return producer_.lock();
 }
 
-std::shared_ptr<AVBufferQueueConsumer> AVBufferQueueImpl::GetConsumer()
+std::shared_ptr<AVBufferQueueConsumer> AVBufferQueueImpl::GetLocalConsumer()
 {
     std::lock_guard<std::mutex> lockGuard(consumerCreatorMutex_);
     std::shared_ptr<AVBufferQueueConsumerImpl> consumer = nullptr;
     if (consumer_.expired()) {
         auto shared_this = shared_from_this();
+        if (shared_this == nullptr) {
+            MEDIA_LOG_E("shared_this is null");
+            return nullptr;
+        }
         consumer = std::make_shared<AVBufferQueueConsumerImpl>(shared_this);
         consumer_ = consumer;
     }
     return consumer_.lock();
 }
 
-sptr<AVBufferQueueProducer> AVBufferQueueImpl::GetRemoteProducer()
+sptr<AVBufferQueueProducer> AVBufferQueueImpl::GetProducer()
 {
     std::lock_guard<std::mutex> lockGuard(producerCreatorMutex_);
     sptr<AVBufferQueueProducerImpl> producer = nullptr;
     if (remoteProducer_ == nullptr || remoteProducer_->GetSptrRefCount() <= 0) {
         auto shared_this = shared_from_this();
+        if (shared_this == nullptr) {
+            MEDIA_LOG_E("shared_this is null");
+            return nullptr;
+        }
         producer = new AVBufferQueueProducerImpl(shared_this);
         remoteProducer_ = producer;
     }
@@ -69,14 +76,14 @@ sptr<AVBufferQueueProducer> AVBufferQueueImpl::GetRemoteProducer()
     return remoteProducer_.promote();
 }
 
-sptr<AVBufferQueueConsumer> AVBufferQueueImpl::GetRemoteConsumer()
+sptr<AVBufferQueueConsumer> AVBufferQueueImpl::GetConsumer()
 {
     std::lock_guard<std::mutex> lockGuard(consumerCreatorMutex_);
     sptr<AVBufferQueueConsumerImpl> consumer = nullptr;
     if (remoteConsumer_ == nullptr || remoteConsumer_->GetSptrRefCount() <= 0) {
         auto shared_this = shared_from_this();
         if (shared_this == nullptr) {
-            LOG_E("shared_this is null")
+            MEDIA_LOG_E("shared_this is null");
             return nullptr;
         }
         consumer = new AVBufferQueueConsumerImpl(shared_this);
@@ -86,8 +93,13 @@ sptr<AVBufferQueueConsumer> AVBufferQueueImpl::GetRemoteConsumer()
     return remoteConsumer_.promote();
 }
 
-AVBufferQueueImpl::AVBufferQueueImpl(int32_t size, MemoryType type, sptr<Surface>& surface, const std::string& name):
-        AVBufferQueue(), name_(name), surface_(surface), size_(size), memoryType_(type) {
+AVBufferQueueImpl::AVBufferQueueImpl(const std::string& name):
+        AVBufferQueue(), name_(name), size_(0), memoryType_(MemoryType::UNKNOWN_MEMORY)
+{
+}
+
+AVBufferQueueImpl::AVBufferQueueImpl(uint32_t size, MemoryType type, const std::string& name):
+        AVBufferQueue(), name_(name), size_(size), memoryType_(type) {
     if (size_ > AVBUFFER_QUEUE_MAX_QUEUE_SIZE) {
         size_ = AVBUFFER_QUEUE_MAX_QUEUE_SIZE;
     }
@@ -101,13 +113,13 @@ uint32_t AVBufferQueueImpl::GetQueueSize() const
 Status AVBufferQueueImpl::SetQueueSize(uint32_t size)
 {
     if (size <= 0) {
-        LOG_E("size <= 0")
+        MEDIA_LOG_E("size <= 0");
         return Status::ERROR_INVALID_BUFFER_SIZE;
     }
 
     if (size > AVBUFFER_QUEUE_MAX_QUEUE_SIZE) {
-        LOG_E("invalid queueSize[%{public}d] > AVBUFFER_QUEUE_MAX_QUEUE_SIZE[%{public}d]",
-                      size, AVBUFFER_QUEUE_MAX_QUEUE_SIZE)
+        MEDIA_LOG_E("invalid queueSize[%u] > AVBUFFER_QUEUE_MAX_QUEUE_SIZE[%u]",
+                      size, AVBUFFER_QUEUE_MAX_QUEUE_SIZE);
         return Status::ERROR_INVALID_BUFFER_SIZE;
     }
 
@@ -153,7 +165,7 @@ Status AVBufferQueueImpl::PopFromFreeBufferList(std::shared_ptr<AVBuffer>& buffe
 Status AVBufferQueueImpl::PopFromDirtyBufferList(std::shared_ptr<AVBuffer>& buffer)
 {
     if (dirtyBufferList_.empty()) {
-        LOG_W("dirty bufferList is empty")
+        MEDIA_LOG_W("dirty bufferList is empty");
         return Status::ERROR_NO_DIRTY_BUFFER;
     }
 
@@ -166,7 +178,7 @@ Status AVBufferQueueImpl::AllocBuffer(std::shared_ptr<AVBuffer>& buffer, const A
 {
     auto bufferImpl = AVBuffer::CreateAVBuffer(config);
     if (bufferImpl == nullptr) {
-        LOG_E("CreateAVBuffer failed")
+        MEDIA_LOG_E("CreateAVBuffer failed");
         return Status::ERROR_CREATE_BUFFER;
     }
 
@@ -187,13 +199,13 @@ Status AVBufferQueueImpl::AllocBuffer(std::shared_ptr<AVBuffer>& buffer, const A
 Status AVBufferQueueImpl::RequestReuseBuffer(std::shared_ptr<AVBuffer>& buffer, const AVBufferConfig& config)
 {
     if (buffer == nullptr) {
-        LOG_E("buffer is null")
+        MEDIA_LOG_E("buffer is null");
         return Status::ERROR_NULL_POINT_BUFFER;
     }
 
     auto uniqueId = buffer->GetUniqueId();
     if (cachedBufferMap_.find(uniqueId) == cachedBufferMap_.end()) {
-        LOG_E("can not find uniqueId in cachedBufferMap_")
+        MEDIA_LOG_E("can not find uniqueId in cachedBufferMap_");
         return Status::ERROR_INVALID_BUFFER_ID;
     }
 
@@ -205,7 +217,7 @@ Status AVBufferQueueImpl::RequestReuseBuffer(std::shared_ptr<AVBuffer>& buffer, 
         DeleteCachedBufferById(uniqueId);
         auto ret = AllocBuffer(buffer, config);
         if (ret != Status::OK) {
-            LOG_E("re alloc buffer failed")
+            MEDIA_LOG_E("re alloc buffer failed");
             return ret;
         }
     }
@@ -262,18 +274,18 @@ void AVBufferQueueImpl::DeleteCachedBufferById(uint64_t uniqueId_)
 Status AVBufferQueueImpl::CheckConfig(const AVBufferConfig& config)
 {
     if (config.size <= 0) {
-        LOG_E("config bufferSize <= 0")
+        MEDIA_LOG_E("config bufferSize <= 0");
         return Status::ERROR_INVALID_BUFFER_SIZE;
     }
 
     if (config.memoryType == MemoryType::UNKNOWN_MEMORY) {
-        LOG_E("unknown memory type not support")
+        MEDIA_LOG_E("unknown memory type not support");
         return Status::ERROR_UNEXPECTED_MEMORY_TYPE;
     }
 
     // memoryType_初始化之后将无法改变。
     if (memoryType_ != MemoryType::UNKNOWN_MEMORY && config.memoryType != memoryType_) {
-        LOG_E("config memory type (%s) != buffer queue memory type (%s)", config.memoryType, memoryType_)
+        MEDIA_LOG_E("config memory type (%hhu) != buffer queue memory type (%hhu)", config.memoryType, memoryType_);
         return Status::ERROR_UNEXPECTED_MEMORY_TYPE;
     }
 
@@ -286,7 +298,7 @@ Status AVBufferQueueImpl::CheckConfig(const AVBufferConfig& config)
 
 bool AVBufferQueueImpl::wait_for(std::unique_lock<std::mutex>& lock, int32_t timeoutMs)
 {
-    LOG_D("wait for free buffer, timeout = %d", timeoutMs)
+    MEDIA_LOG_D("wait for free buffer, timeout = %d", timeoutMs);
     if (timeoutMs > 0) {
        return requestCondition.wait_for(
            lock, std::chrono::milliseconds(timeoutMs), [this]() {
@@ -301,53 +313,48 @@ bool AVBufferQueueImpl::wait_for(std::unique_lock<std::mutex>& lock, int32_t tim
 Status AVBufferQueueImpl::RequestBuffer(
         std::shared_ptr<AVBuffer>& buffer, const AVBufferConfig& config, int32_t timeoutMs)
 {
-    {
-        std::lock_guard<std::mutex> lockGuard(consumerListenerMutex_);
-        // 在消费者注册监听之前不允许请求生产者buffer，否则会出现丢数据
-        if (consumerListener_ == nullptr) {
-            LOG_E("consumerListener is null")
-            return Status::ERROR_NO_CONSUMER_LISTENER;
-        }
+    auto configCopy = config;
+    if (config.memoryType == MemoryType::UNKNOWN_MEMORY) {
+        configCopy.memoryType = memoryType_;
     }
 
     // check param
     std::unique_lock<std::mutex> lock(queueMutex_);
-    auto ret = CheckConfig(config);
+    auto ret = CheckConfig(configCopy);
     if (ret != Status::OK) {
-        LOG_E("Request CheckConfig failed")
+        MEDIA_LOG_E("Request CheckConfig failed");
         return ret;
     }
 
     // dequeue from free list
-    ret = PopFromFreeBufferList(buffer, config);
+    ret = PopFromFreeBufferList(buffer, configCopy);
     if (ret == Status::OK) {
-        return RequestReuseBuffer(buffer, config);
+        return RequestReuseBuffer(buffer, configCopy);
     }
 
     // check queue size
     if (GetCachedBufferCount() >= GetQueueSize()) {
         if (!wait_for(lock, timeoutMs)) {
-            LOG_W("request wait timeout")
+            MEDIA_LOG_W("request wait timeout");
             return Status::ERROR_WAIT_TIMEOUT;
         }
 
         // 被条件唤醒后，再次尝试从freeBufferList中取buffer
-        ret = PopFromFreeBufferList(buffer, config);
+        ret = PopFromFreeBufferList(buffer, configCopy);
         if (ret == Status::OK) {
-            return RequestReuseBuffer(buffer, config);
+            return RequestReuseBuffer(buffer, configCopy);
         } else if (GetCachedBufferCount() >= GetQueueSize()) {
-            // 这个分支是否能走到？
-            LOG_E("all buffer are using, Queue id: %u", uniqueId_)
+            MEDIA_LOG_E("all buffer are using");
             return Status::ERROR_NO_FREE_BUFFER;
         }
     }
 
-    ret = AllocBuffer(buffer, config);
+    ret = AllocBuffer(buffer, configCopy);
     if (ret == Status::OK) {
         cachedBufferMap_[buffer->GetUniqueId()].state = AVBUFFER_STATE_REQUESTED;
-        LOG_I("Success alloc Buffer id: %u" , uniqueId_)
+        MEDIA_LOG_I("Success alloc Buffer id: %llu" , buffer->GetUniqueId());
     } else {
-        LOG_E("Fail to alloc or map Buffer id: %u" uniqueId_)
+        MEDIA_LOG_E("Fail to alloc buffer");
     }
 
     return ret;
@@ -367,13 +374,13 @@ void AVBufferQueueImpl::InsertFreeBufferInOrder(uint64_t uniqueId) {
 Status AVBufferQueueImpl::CancelBuffer(uint64_t uniqueId)
 {
     if (cachedBufferMap_.find(uniqueId) == cachedBufferMap_.end()) {
-        LOG_E("uniqueId(%u) not found in cache", uniqueId)
+        MEDIA_LOG_E("uniqueId(%llu) not found in cache", uniqueId);
         return Status::ERROR_INVALID_BUFFER_ID;
     }
 
     if (cachedBufferMap_[uniqueId].state != AVBUFFER_STATE_REQUESTED &&
         cachedBufferMap_[uniqueId].state != AVBUFFER_STATE_PUSHED) {
-        LOG_E("uniqueId(%u) state is not AVBUFFER_STATE_REQUESTED or AVBUFFER_STATE_PUSHED", uniqueId)
+        MEDIA_LOG_E("uniqueId(%llu) state is not AVBUFFER_STATE_REQUESTED or AVBUFFER_STATE_PUSHED", uniqueId);
         return Status::ERROR_INVALID_BUFFER_STATE;
     }
 
@@ -383,102 +390,103 @@ Status AVBufferQueueImpl::CancelBuffer(uint64_t uniqueId)
 
     requestCondition.notify_all();
 
-    LOG_D("buffer(%u) queue", uniqueId)
+    MEDIA_LOG_D("cancel buffer id = %llu", uniqueId);
 
     return Status::OK;
 }
 
-Status AVBufferQueueImpl::PushBuffer(uint64_t uniqueId, bool cancel)
+Status AVBufferQueueImpl::PushBuffer(uint64_t uniqueId, bool available)
 {
+    std::shared_ptr<AVBuffer> buffer = nullptr;
     {
         std::lock_guard<std::mutex> lockGuard(queueMutex_);
         if (cachedBufferMap_.find(uniqueId) == cachedBufferMap_.end()) {
-            LOG_E("uniqueId(%u) not found in cache", uniqueId)
+            MEDIA_LOG_E("uniqueId(%llu) not found in cache", uniqueId);
             return Status::ERROR_INVALID_BUFFER_ID;
         }
 
         auto& ele = cachedBufferMap_[uniqueId];
         if (ele.isDeleting) {
             DeleteCachedBufferById(uniqueId);
-            LOG_D("delete push buffer uniqueId(%d)", uniqueId)
+            MEDIA_LOG_D("delete push buffer uniqueId(%llu)", uniqueId);
             return Status::OK;
         }
 
         if (ele.state != AVBUFFER_STATE_REQUESTED &&
             ele.state != AVBUFFER_STATE_ATTACHED) {
-            LOG_E("push buffer(%u) on error state(%d)", uniqueId, ele.state)
+            MEDIA_LOG_E("push buffer(%llu) on error state(%d)", uniqueId, ele.state);
             return Status::ERROR_INVALID_BUFFER_STATE;
         }
 
-        if (ele.state == AVBUFFER_STATE_REQUESTED && cancel) {
-            return CancelBuffer(uniqueId);
+        if (available) {
+            ele.state = AVBUFFER_STATE_PUSHED;
+            buffer = cachedBufferMap_[uniqueId].buffer;
         }
-
-        ele.state = AVBUFFER_STATE_PUSHED;
     }
 
-    {
-        std::lock_guard<std::mutex> lockGuard(bufferFilledListenerMutex_);
+    if (available) {
+        std::lock_guard<std::mutex> lockGuard(brokerListenerMutex_);
         if (brokerListener_ != nullptr) {
-            brokerListener_->OnBufferFilled(cachedBufferMap_[uniqueId].buffer);
+            brokerListener_->OnBufferFilled(buffer);
             return Status::OK;
         }
     }
 
-    return ReturnBuffer(uniqueId, false);
+    return ReturnBuffer(uniqueId, available);
 }
 
-Status AVBufferQueueImpl::PushBuffer(const std::shared_ptr<AVBuffer>& buffer, bool cancel)
+Status AVBufferQueueImpl::PushBuffer(const std::shared_ptr<AVBuffer>& buffer, bool available)
 {
     if (buffer == nullptr) {
-        LOG_E("buffer is null")
+        MEDIA_LOG_E("buffer is null");
         return Status::ERROR_NULL_POINT_BUFFER;
     }
 
-    return PushBuffer(buffer->GetUniqueId(), cancel);
+    return PushBuffer(buffer->GetUniqueId(), available);
 }
 
-Status AVBufferQueueImpl:: ReturnBufferWithoutNotify(uint64_t uniqueId, bool cancel)
-{
-    if (cachedBufferMap_.find(uniqueId) == cachedBufferMap_.end()) {
-        LOG_E("uniqueId(%u) not found in cache", uniqueId)
-        return Status::ERROR_INVALID_BUFFER_ID;
-    }
-
-    if (cachedBufferMap_[uniqueId].isDeleting) {
-        DeleteCachedBufferById(uniqueId);
-        LOG_D("delete return buffer uniqueId(%u)", uniqueId)
-        return Status::OK;
-    }
-
-    if (cachedBufferMap_[uniqueId].state != AVBUFFER_STATE_PUSHED) {
-        LOG_E("return on error state(%u)", cachedBufferMap_[uniqueId].state)
-        return Status::ERROR_INVALID_BUFFER_STATE;
-    }
-
-    if (cancel) {
-        return CancelBuffer(uniqueId);
-    }
-
-    cachedBufferMap_[uniqueId].state = AVBUFFER_STATE_RETURNED;
-    dirtyBufferList_.push_back(uniqueId);
-
-    return Status::OK;
-}
-
-Status AVBufferQueueImpl::ReturnBuffer(uint64_t uniqueId, bool cancel)
+Status AVBufferQueueImpl::ReturnBuffer(uint64_t uniqueId, bool available)
 {
     {
         std::lock_guard<std::mutex> lockGuard(queueMutex_);
-        auto ret = ReturnBufferWithoutNotify(uniqueId, cancel);
-        if (cancel || ret != Status::OK) {
-            return ret;
+        if (cachedBufferMap_.find(uniqueId) == cachedBufferMap_.end()) {
+            MEDIA_LOG_E("uniqueId(%llu) not found in cache", uniqueId);
+            return Status::ERROR_INVALID_BUFFER_ID;
         }
+
+        if (cachedBufferMap_[uniqueId].isDeleting) {
+            DeleteCachedBufferById(uniqueId);
+            MEDIA_LOG_D("delete return buffer uniqueId(%llu)", uniqueId);
+            return Status::OK;
+        }
+
+        if (cachedBufferMap_[uniqueId].state != AVBUFFER_STATE_PUSHED) {
+            MEDIA_LOG_E("return on error state(%d)", cachedBufferMap_[uniqueId].state);
+            return Status::ERROR_INVALID_BUFFER_STATE;
+        }
+
+        if (!available) {
+            auto ret = CancelBuffer(uniqueId);
+            if (ret != Status::OK) {
+                return ret;
+            }
+        } else {
+            cachedBufferMap_[uniqueId].state = AVBUFFER_STATE_RETURNED;
+            dirtyBufferList_.push_back(uniqueId);
+        }
+    }
+
+    if (!available) {
+        std::lock_guard<std::mutex> lockGuard(producerListenerMutex_);
+        if (producerListener_ != nullptr) {
+            producerListener_->OnBufferAvailable();
+        }
+        return Status::OK;
     }
 
     std::lock_guard<std::mutex> lockGuard(consumerListenerMutex_);
     if (consumerListener_ == nullptr) {
-        LOG_E("has no consumer listener")
+        MEDIA_LOG_E("has no consumer listener");
         return Status::ERROR_NO_CONSUMER_LISTENER;
     }
     consumerListener_->OnBufferAvailable();
@@ -486,19 +494,20 @@ Status AVBufferQueueImpl::ReturnBuffer(uint64_t uniqueId, bool cancel)
     return Status::OK;
 }
 
-Status AVBufferQueueImpl::ReturnBuffer(const std::shared_ptr<AVBuffer>& buffer, bool cancel)
+Status AVBufferQueueImpl::ReturnBuffer(const std::shared_ptr<AVBuffer>& buffer, bool available)
 {
     if (buffer == nullptr) {
-        LOG_E("buffer is null")
+        MEDIA_LOG_E("buffer is null");
         return Status::ERROR_NULL_POINT_BUFFER;
     }
 
-    return ReturnBuffer(buffer->GetUniqueId(), cancel);
+    return ReturnBuffer(buffer->GetUniqueId(), available);
 }
 
 Status AVBufferQueueImpl::AttachBuffer(std::shared_ptr<AVBuffer>& buffer, bool isFilled) {
     if (buffer == nullptr) {
-        LOG_E("buffer is null")
+        MEDIA_LOG_E("buffer is null");
+        return Status::ERROR_NULL_POINT_BUFFER;
     }
 
     auto config = buffer->GetConfig();
@@ -527,19 +536,19 @@ Status AVBufferQueueImpl::AttachBuffer(std::shared_ptr<AVBuffer>& buffer, bool i
                 // 在什么场景下需要在此处删除buffer？
                 DeleteBuffers(toBeDeleteCount + 1); // 多删除一个，用于attach当前buffer
                 cachedBufferMap_[uniqueId] = ele;
-                LOG_I("uniqueId(%u) attached with delete", uniqueId)
+                MEDIA_LOG_I("uniqueId(%llu) attached with delete", uniqueId);
             } else {
-                LOG_E("attach failed, out of range")
+                MEDIA_LOG_E("attach failed, out of range");
                 return Status::ERROR_OUT_OF_RANGE;
             }
         } else {
             cachedBufferMap_[uniqueId] = ele;
-            LOG_I("uniqueId(%u) attached without delete", uniqueId)
+            MEDIA_LOG_I("uniqueId(%llu) attached without delete", uniqueId);
         }
     }
 
     if (isFilled) {
-        auto ret = PushBuffer(uniqueId, false);
+        auto ret = PushBuffer(uniqueId, isFilled);
         if (ret != Status::OK) {
             // PushBuffer失败，强制Detach
             DetachBuffer(uniqueId, true);
@@ -553,7 +562,7 @@ Status AVBufferQueueImpl::AttachBuffer(std::shared_ptr<AVBuffer>& buffer, bool i
 Status AVBufferQueueImpl::DetachBuffer(uint64_t uniqueId, bool force)
 {
     if (cachedBufferMap_.find(uniqueId) == cachedBufferMap_.end()) {
-        LOG_W("can not find buffer(%u) to detach", uniqueId)
+        MEDIA_LOG_W("can not find buffer(%llu) to detach", uniqueId);
         return Status::ERROR_INVALID_BUFFER_ID;
     }
 
@@ -562,11 +571,11 @@ Status AVBufferQueueImpl::DetachBuffer(uint64_t uniqueId, bool force)
     if (!force) {
         // 只有生产者或消费者在获取到buffer后才能detach
         if (ele.state == AVBUFFER_STATE_REQUESTED) {
-            LOG_D("detach buffer(%u) on state requested", uniqueId)
+            MEDIA_LOG_D("detach buffer(%llu) on state requested", uniqueId);
         } else if (ele.state == AVBUFFER_STATE_ACQUIRED) {
-            LOG_D("detach buffer(%u) on state acquired", uniqueId)
+            MEDIA_LOG_D("detach buffer(%llu) on state acquired", uniqueId);
         } else {
-            LOG_W("can not detach buffer(%u) on state(%d)", uniqueId, ele.state)
+            MEDIA_LOG_W("can not detach buffer(%llu) on state(%d)", uniqueId, ele.state);
             return Status::ERROR_INVALID_BUFFER_STATE;
         }
     }
@@ -585,7 +594,7 @@ Status AVBufferQueueImpl::DetachBuffer(uint64_t uniqueId)
 Status AVBufferQueueImpl::DetachBuffer(const std::shared_ptr<AVBuffer>& buffer)
 {
     if (buffer == nullptr) {
-        LOG_E("buffer is null")
+        MEDIA_LOG_E("buffer is null");
         return Status::ERROR_NULL_POINT_BUFFER;
     }
 
@@ -597,7 +606,7 @@ Status AVBufferQueueImpl::AcquireBuffer(std::shared_ptr<AVBuffer>& buffer)
     std::lock_guard<std::mutex> lockGuard(queueMutex_);
     auto ret = PopFromDirtyBufferList(buffer);
     if (ret != Status::OK) {
-        LOG_E("acquire buffer failed")
+        MEDIA_LOG_E("acquire buffer failed");
         return ret;
     }
 
@@ -610,7 +619,7 @@ Status AVBufferQueueImpl::ReleaseBuffer(uint64_t uniqueId)
     {
         std::lock_guard<std::mutex> lockGuard(queueMutex_);
         if (cachedBufferMap_.find(uniqueId) == cachedBufferMap_.end()) {
-            LOG_E("release buffer(%u) not in cache", uniqueId)
+            MEDIA_LOG_E("release buffer(%llu) not in cache", uniqueId);
             return Status::ERROR_INVALID_BUFFER_ID;
         }
 
@@ -637,16 +646,16 @@ Status AVBufferQueueImpl::ReleaseBuffer(uint64_t uniqueId)
 Status AVBufferQueueImpl::ReleaseBuffer(const std::shared_ptr<AVBuffer>& buffer)
 {
     if (buffer == nullptr) {
-        LOG_E("buffer is null")
+        MEDIA_LOG_E("buffer is null");
         return Status::ERROR_NULL_POINT_BUFFER;
     }
 
     return ReleaseBuffer(buffer->GetUniqueId());
 }
 
-Status AVBufferQueueImpl::SetBufferFilledListener(sptr<IBrokerListener>& listener)
+Status AVBufferQueueImpl::SetBrokerListener(sptr<IBrokerListener>& listener)
 {
-    std::lock_guard<std::mutex> lockGuard(bufferFilledListenerMutex_);
+    std::lock_guard<std::mutex> lockGuard(brokerListenerMutex_);
     brokerListener_ = listener;
 
     return Status::OK;

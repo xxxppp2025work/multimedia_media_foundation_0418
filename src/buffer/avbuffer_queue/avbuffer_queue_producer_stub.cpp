@@ -15,6 +15,7 @@
 
 #include "buffer/avbuffer_queue/include/avbuffer_queue_producer_impl.h"
 #include "buffer/avbuffer/include/avbuffer_utils.h"
+#include "common/log.h"
 
 namespace OHOS {
 namespace Media {
@@ -35,12 +36,12 @@ int AVBufferQueueProducerStub::OnRemoteRequest(
 {
     auto it = stubFuncMap_.find(code);
     if (it == stubFuncMap_.end()) {
-        LOG_E("cannot process code %u", code)
+        MEDIA_LOG_E("cannot process code %u", code);
         return 0;
     }
 
     if (it->second == nullptr) {
-        LOG_E("stubFuncMap_[%u] is null", code)
+        MEDIA_LOG_E("stubFuncMap_[%u] is null", code);
         return 0;
     }
 
@@ -74,9 +75,9 @@ int32_t AVBufferQueueProducerStub::OnPushBuffer(
         MessageParcel& arguments, MessageParcel& reply, MessageOption& option)
 {
     auto uniqueId = arguments.ReadUint64();
-    auto cancel = arguments.ReadBool();
+    auto available = arguments.ReadBool();
 
-    auto ret = PushBuffer(uniqueId, cancel);
+    auto ret = PushBuffer(uniqueId, available);
     reply.WriteInt32(static_cast<int32_t>(ret));
 
     return 0;
@@ -86,9 +87,9 @@ int32_t AVBufferQueueProducerStub::OnReturnBuffer(
         MessageParcel& arguments, MessageParcel& reply, MessageOption& option)
 {
     auto uniqueId = arguments.ReadUint64();
-    auto cancel = arguments.ReadBool();
+    auto available = arguments.ReadBool();
 
-    auto ret = ReturnBuffer(uniqueId, cancel);
+    auto ret = ReturnBuffer(uniqueId, available);
     reply.WriteInt32(static_cast<int32_t>(ret));
 
     return 0;

@@ -29,13 +29,29 @@ public:
     virtual Status AcquireBuffer(std::shared_ptr<AVBuffer>& outBuffer) = 0;
     virtual Status ReleaseBuffer(const std::shared_ptr<AVBuffer>& inBuffer) = 0;
 
-    virtual Status AttachBuffer(std::shared_ptr<AVBuffer>& inBuffer, bool isFilled=false) = 0;
+    virtual Status AttachBuffer(std::shared_ptr<AVBuffer>& inBuffer, bool isFilled) = 0;
     virtual Status DetachBuffer(const std::shared_ptr<AVBuffer>& outBuffer) = 0;
 
     virtual Status SetBufferAvailableListener(sptr<IConsumerListener>& listener) = 0;
 
 protected:
     AVBufferQueueConsumer() = default;
+};
+
+class AVSurfaceWrapperConsumer: public AVBufferQueueConsumer {
+public:
+    static sptr<AVSurfaceWrapperConsumer> CreateSurfaceWrapperConsumer(
+            sptr<Surface>& surface, const std::string& name="");
+
+    virtual sptr<Surface> GetProducerSurface() = 0;
+
+    Status AcquireBuffer(std::shared_ptr<AVBuffer>& outBuffer) override = 0;
+    Status ReleaseBuffer(const std::shared_ptr<AVBuffer>& inBuffer) override = 0;
+
+    Status AttachBuffer(std::shared_ptr<AVBuffer>& inBuffer, bool isFilled) override = 0;
+    Status DetachBuffer(const std::shared_ptr<AVBuffer>& outBuffer) override = 0;
+
+    Status SetBufferAvailableListener(sptr<IConsumerListener>& listener) override = 0;
 };
 
 } // namespace Media
