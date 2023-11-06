@@ -51,7 +51,7 @@ public:
     Status GetMediaInfo(MediaInfo& mediaInfo) override;
     Status SelectTrack(uint32_t trackId) override;
     Status UnselectTrack(uint32_t trackId) override;
-    Status SetOutputBufferQueue(uint32_t trackId, sptr<AVBufferQueueProducer>& bufferQueue) override;
+    Status SetOutputBufferQueue(uint32_t trackId, const sptr<AVBufferQueueProducer>& bufferQueue) override;
     Status SeekTo(int32_t trackId, int64_t seekTime, SeekMode mode, int64_t& realSeekTime) override;
 private:
     static int AVReadPacket(void* opaque, uint8_t* buf, int bufSize);

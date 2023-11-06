@@ -62,7 +62,7 @@ public:
     Status Start();
     Status Stop();
 
-    Plugin::Seekable GetSeekable() const;
+    Plugin::Seekable GetSeekable();
 
     Status GetSize(uint64_t &fileSize);
 

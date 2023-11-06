@@ -70,13 +70,12 @@ struct Capability {
     }
 
     template<typename T>
-    const T& GetFixedValue(TagType key)
+    void GetFixedValue(TagType key, T& val)
     {
         auto it = keys.find(key);
         if (it != keys.end()) {
-            return it->second;
+            val = it->second;
         }
-        return nullptr;
     }
 
     /**

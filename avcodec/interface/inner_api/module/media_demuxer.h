@@ -40,11 +40,11 @@ class MediaDemuxer : public Plugin::Callback {
 public:
     explicit MediaDemuxer();
 
-    ~MediaDemuxer();
+    ~MediaDemuxer() override;
 
     Status SetDataSource(const std::shared_ptr<MediaSource> &source);
 
-    Status SetOutputBufferQueue(int32_t trackId, sptr<AVBufferQueueProducer>& producer);
+    Status SetOutputBufferQueue(int32_t trackId, const sptr<AVBufferQueueProducer>& producer);
 
     std::shared_ptr<Meta> GetGlobalMetaInfo() const;
 
