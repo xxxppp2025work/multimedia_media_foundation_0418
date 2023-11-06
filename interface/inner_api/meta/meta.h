@@ -333,12 +333,12 @@ public:
         for (auto it = begin(); it != end(); ++it) {
             ++metaSize;
             ret &= metaParcel.WriteString(it->first);
-            ret &= it->second->ToParcel(metaParcel);
+            ret &= it->second.ToParcel(metaParcel);
             if (!ret) {
-                MEDIA_LOG_E("fail to Marshalling Key: " PUBLIC_LOG_S, it->first.c_str());
+                // MEDIA_LOG_E("fail to Marshalling Key: " PUBLIC_LOG_S, it->first.c_str());
                 return false;
             }
-            MEDIA_LOG_D("success to Marshalling Key: " PUBLIC_LOG_S, it->first.c_str());
+            // MEDIA_LOG_D("success to Marshalling Key: " PUBLIC_LOG_S, it->first.c_str());
         }
         if (ret) {
             ret &= parcel.WriteUint32(metaSize);
@@ -346,7 +346,7 @@ public:
         }
         return ret;
     }
-    bool FromParcel(MessageParcel &parcel) const
+    bool FromParcel(MessageParcel &parcel)
     {
         map_.clear();
         uint32_t size = parcel.ReadUint32();
@@ -357,10 +357,10 @@ public:
             if (value.FromParcel(parcel)) {
                 map_[key] = value;
             } else {
-                MEDIA_LOG_E("fail to Unmarshalling Key: %{public}s", key.c_str());
+                // MEDIA_LOG_E("fail to Unmarshalling Key: %{public}s", key.c_str());
                 return false;
             }
-            MEDIA_LOG_D("success to Unmarshalling Key: %{public}s", key.c_str());
+            // MEDIA_LOG_D("success to Unmarshalling Key: %{public}s", key.c_str());
         }
         return true;
     }

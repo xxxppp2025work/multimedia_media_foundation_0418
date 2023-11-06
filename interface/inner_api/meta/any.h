@@ -26,9 +26,13 @@
 
 #include <array>
 #include <cstring>
-#include <type_traits>
 #include "inner_api/cpp_ext/type_cast_ext.h"
 #include "securec.h"
+#include <type_traits>
+
+#ifdef MEDIA_OHOS
+#include "message_parcel.h"
+#endif
 
 namespace {
 template <typename T>
@@ -79,7 +83,16 @@ public:
         return "bad any cast";
     }
 };
-
+// #ifdef MEDIA_OHOS
+// template <typename T>
+// inline typename std::enable_if<std::is_enum(T)::value, bool>::type MakeAnyFromParcel(Any& value, MessageParcel& parcel);
+// template <typename T>
+// inline typename std::enable_if<!std::is_enum(T)::value, bool>::type MakeAnyFromParcel(Any& value, MessageParcel& parcel)
+// {
+//     // current only support enum from parcel
+//     return false;
+// }
+// #endif
 /**
  * @brief This class describes a type-safe container for arbitrary type values which are copy constructible.
  *
@@ -285,7 +298,7 @@ public:
     }
     bool FromParcel(MessageParcel &parcel) const noexcept
     {
-        return functionTable_->fromParcel(this, parcel);
+        return functionTable_->fromParcel(const_cast<Any *>(this), parcel);
     }
 #endif
 
@@ -338,8 +351,8 @@ private:
         const std::type_info& (*type)() noexcept;
 #else
         std::string_view (*type_name)() noexcept;
-        bool (*toParcel)(const Any* operand, MessageParcel &parcel) noexcept;
-        bool (*fromParcel)(Any* operand, MessageParcel &parcel) noexcept;
+        bool (*toParcel)(const Any *operand, MessageParcel& parcel) noexcept;
+        bool (*fromParcel)(Any *operand, MessageParcel& parcel) noexcept;
 #endif
         void (*destroy)(Storage&) noexcept;
         void (*copy)(Storage&, const Storage&) noexcept;
@@ -348,60 +361,10 @@ private:
         const void* (*getConstPtr)(const Storage&) noexcept;
     };
 #ifdef MEDIA_OHOS
-    static bool BaseTypesToParcel(const Any* operand, MessageParcel &parcel) noexcept
-    {
-        bool ret = false;
-        const auto &type = operand->TypeName();
-        ret &= parcel.WriteString(std::string(type));
-        if (Any::IsSameTypeWith<int32_t>(operand)) {
-            ret &= parcel.WriteInt32(AnyCast<int32_t>(operand));
-        } else if (Any::IsSameTypeWith<int64_t>(operand)) {
-            ret &= parcel.WriteInt64(AnyCast<int64_t>(operand));
-        } else if (Any::IsSameTypeWith<float>(operand)) {
-            ret &= parcel.WriteFloat(AnyCast<float>(operand));
-        } else if (Any::IsSameTypeWith<double>(operand)) {
-            ret &= parcel.WriteDouble(AnyCast<double>(operand));
-        } else if (Any::IsSameTypeWith<std::string>(operand)) {
-            ret &= parcel.WriteString(AnyCast<std::string>(operand));
-        } else if (Any::IsSameTypeWith<AVBuffer::MetaData>(operand)) {
-            ret &= parcel.WriteInt32(static_cast<int32_t>(AnyCast<AVBuffer::MetaData>(operand).size()));
-            ret &= parcel.WriteUnpadBuffer(
-                    reinterpret_cast<const void *>(AnyCast<AVBuffer::MetaData>(operand).data()),
-                    AnyCast<AVBuffer::MetaData>(operand).size());
-        }
-        return ret;
-    }
+    static bool BaseTypesToParcel(const Any *operand, MessageParcel& parcel) noexcept;
     // returnValue : 0 -- success; 1 -- retry enum; 2 -- failed no retry
     // TODO: 这种方式，必须把类型字符串序列化，如果针对基本类型特化 ToParcel，则有可能不用传类型字符串
-    static int BaseTypesFromParcel(const Any* operand, MessageParcel &parcel) noexcept
-    {
-        std::string type = parcel.ReadString();
-        if (type == "int32_t") {
-            operand->Swap(parcel.ReadInt32());
-            return 0;
-        } else if (type == "int64_t") {
-            operand->Swap(parcel.ReadInt64());
-            return 0;
-        } else if (type == "float") {
-            operand->Swap(parcel.ReadFloat());
-            return 0;
-        } else if (type == "double") {
-            operand->Swap(parcel.ReadDouble());
-            return 0;
-        } else if (type == "std::string") {
-            operand->Swap(parcel.ReadString());
-            return 0;
-        } else if (type == "AVBuffer::MetaData") {
-            int32_t addrSize = parcel.ReadInt32();
-            auto addr = parcel.ReadUnpadBuffer(static_cast<size_t>(addrSize));
-            if (addr == nullptr) {
-                return 2;
-            }
-            operand->Swap(AVBuffer::MetaData(addr, addr + addrSize));
-        } else {
-            return 1;
-        }
-    }
+    static int BaseTypesFromParcel(Any *operand, MessageParcel& parcel) noexcept;
 #endif
 
     template <typename T>
@@ -418,7 +381,7 @@ private:
         }
 #ifdef MEDIA_OHOS
         // Only support parcel enum value to int32_t except base types
-        static bool ToParcel(const Any* operand, MessageParcel &parcel) noexcept
+        static bool ToParcel(const Any *operand, MessageParcel& parcel) noexcept
         {
             if (BaseTypesToParcel(operand, parcel)) {
                 return true;
@@ -434,16 +397,18 @@ private:
             return false;
         }
 
-        static bool FromParcel(Any* operand, MessageParcel &parcel) {
+        static bool FromParcel(Any *operand, MessageParcel& parcel) noexcept
+        {
             int ret = BaseTypesFromParcel(operand, parcel);
             if (ret == 0) {
                 return true;
             } else if (ret == 2) {
                 return false;
             }
-            int32_t val = parcel.ReadInt32();
-            Any v = MakeAny(static_cast<T>(val));
-            operand->Swap(v);
+            // int32_t val = parcel.ReadInt32();
+            // Any tmp;
+            // MakeAnyFromParcel(tmp, parcel); // TODO
+            // operand->Swap(tmp);
             return true;
         }
 #endif
@@ -468,12 +433,12 @@ private:
 
         static const void* GetConstPtr(const Storage& storage) noexcept
         {
-            return reinterpret_cast<const void*>(storage.trivialStack_.data());
+            return reinterpret_cast<const void *>(storage.trivialStack_.data());
         }
 
         static void* GetPtr(Storage& storage) noexcept
         {
-            return reinterpret_cast<void*>(storage.trivialStack_.data());
+            return reinterpret_cast<void *>(storage.trivialStack_.data());
         }
     };
 
@@ -491,7 +456,7 @@ private:
         }
 #ifdef MEDIA_OHOS
         // Only support parcel enum value to int32_t except base types
-        static bool ToParcel(const Any* operand, MessageParcel &parcel) noexcept
+        static bool ToParcel(const Any *operand, MessageParcel& parcel) noexcept
         {
             if (BaseTypesToParcel(operand, parcel)) {
                 return true;
@@ -507,16 +472,18 @@ private:
             return false;
         }
 
-        static bool FromParcel(Any* operand, MessageParcel &parcel) {
+        static bool FromParcel(Any *operand, MessageParcel& parcel) noexcept
+        {
             int ret = BaseTypesFromParcel(operand, parcel);
             if (ret == 0) {
                 return true;
             } else if (ret == 2) {
                 return false;
             }
-            int32_t val = parcel.ReadInt32();
-            Any v = MakeAny(static_cast<T>(val));
-            operand->Swap(v);
+            // int32_t val = parcel.ReadInt32();
+            // Any tmp;
+            // MakeAnyFromParcel(tmp, parcel); // TODO
+            // operand->Swap(tmp);
             return true;
         }
 #endif
@@ -565,7 +532,7 @@ private:
         }
 #ifdef MEDIA_OHOS
         // Only support parcel enum value to int32_t except base types
-        static bool ToParcel(const Any* operand, MessageParcel &parcel) noexcept
+        static bool ToParcel(const Any *operand, MessageParcel& parcel) noexcept
         {
             if (BaseTypesToParcel(operand, parcel)) {
                 return true;
@@ -573,24 +540,28 @@ private:
             if (sizeof(T) > 4) { // Only support enum
                 return false;
             }
-            T value;
-            if (AnyCast(operand, value)) {
-                parcel.WriteInt32(static_cast<int32_t>(value));
-                return true;
-            }
+            // T value;
+            // if (AnyCast(operand, value)) {
+            //     parcel.WriteInt32(static_cast<int32_t>(value));
+            //     return true;
+            // }
+            // TODO
             return false;
         }
 
-        static bool FromParcel(Any* operand, MessageParcel &parcel) {
+        static bool FromParcel(Any *operand, MessageParcel& parcel) noexcept
+        {
             int ret = BaseTypesFromParcel(operand, parcel);
             if (ret == 0) {
                 return true;
             } else if (ret == 2) {
                 return false;
             }
-            int32_t val = parcel.ReadInt32();
-            Any v = MakeAny(static_cast<T>(val));
-            operand->Swap(v);
+
+            // int32_t val = parcel.ReadInt32();
+            // Any tmp;
+            // MakeAnyFromParcel(tmp, parcel); // TODO
+            // operand->Swap(tmp);
             return true;
         }
 #endif
@@ -893,11 +864,21 @@ Any MakeAny(std::initializer_list<U> il, Args&&... args)
     tmp.Emplace<T, U, Args...>(il, std::forward<Args>(args)...);
     return tmp;
 }
+
+// #ifdef MEDIA_OHOS
+// template <typename T>
+// inline typename std::enable_if<std::is_enum(T)::value, bool>::type MakeAnyFromParcel(Any& value, MessageParcel
+//& parcel)
+// {
+//     value.Emplace<T>(static_cast<T>(parcel.ReadInt32()));
+//     return true;
+// }
+// #endif
 } // namespace Media
 } // namespace OHOS
 #endif
 namespace std {
-    inline void swap(OHOS::Media::Any& lhs, OHOS::Media::Any& rhs) noexcept
+inline void swap(OHOS::Media::Any& lhs, OHOS::Media::Any& rhs) noexcept
 {
     lhs.Swap(rhs);
 }
