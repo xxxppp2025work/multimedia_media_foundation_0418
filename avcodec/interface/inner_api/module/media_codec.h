@@ -59,6 +59,8 @@ public:
 
 class MediaCodec : public DataCallback {
 public:
+    MediaCodec() = default;
+
     Status Init(const std::string &mime, bool isEncoder);
 
     Status Init(const std::string &name);
@@ -100,11 +102,11 @@ private:
 
     Status PrepareOutputBufferQueue();
 
-    void OnInputBufferDone(const std::shared_ptr<AVBuffer> &inputBuffer);
+    void OnInputBufferDone(const std::shared_ptr<AVBuffer> &inputBuffer) override;
 
-    void OnOutputBufferDone(const std::shared_ptr<AVBuffer> &outputBuffer);
+    void OnOutputBufferDone(const std::shared_ptr<AVBuffer> &outputBuffer) override;
 
-    void OnEvent(const std::shared_ptr<Plugin::PluginEvent> &event);
+    void OnEvent(const std::shared_ptr<Plugin::PluginEvent> event) override;
 
     std::shared_ptr<CodecPlugin> codecPlugin_;
     std::shared_ptr<AVBufferQueue> inputBufferQueue_;
@@ -113,7 +115,7 @@ private:
     sptr<AVBufferQueueProducer> outputBufferQueueProducer_;
     std::shared_ptr<CodecCallback> codecCallback_;
     AVBufferConfig outputBufferConfig;
-    bool isEncoder_;
+    bool isEncoder_ = false;
     bool isSurfaceMode_ = false;
     bool isBufferMode_ = false;
 

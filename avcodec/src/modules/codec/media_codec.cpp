@@ -225,7 +225,7 @@ namespace Media {
             int inputBufferNum = DEFAULT_BUFFER_NUM;
             inputBufferQueue_ = AVBufferQueue::Create(inputBufferNum, MemoryType::SHARED_MEMORY,
                                                       INPUT_BUFFER_QUEUE_NAME);
-            inputBufferQueueProducer_ = inputBufferQueue_->GetRemoteProducer();
+            inputBufferQueueProducer_ = inputBufferQueue_->GetProducer();
             std::shared_ptr<Meta> inputBufferConfig = std::make_shared<Meta>();
             ret = codecPlugin_->GetParameter(inputBufferConfig);
             if (ret != Status::OK) {
@@ -243,12 +243,12 @@ namespace Media {
         } else {
             inputBufferQueue_ = AVBufferQueue::Create(inputBuffers.size(), MemoryType::HARDWARE_MEMORY,
                                                       INPUT_BUFFER_QUEUE_NAME);
-            inputBufferQueueProducer_ = inputBufferQueue_->GetRemoteProducer();
+            inputBufferQueueProducer_ = inputBufferQueue_->GetProducer();
             for (int i = 0; i < inputBuffers.size(); i++) {
                 inputBufferQueueProducer_->AttachBuffer(inputBuffers[i], false);
             }
         }
-        inputBufferQueueConsumer_ = inputBufferQueue_->GetRemoteConsumer();
+        inputBufferQueueConsumer_ = inputBufferQueue_->GetConsumer();
         sptr<IConsumerListener> listener = new InputBufferAvailableListener(this);
         inputBufferQueueConsumer_->SetBufferAvailableListener(listener);
         return ret;
@@ -328,7 +328,7 @@ namespace Media {
         outputBufferQueueProducer_->PushBuffer(outputBuffer, false);
     }
 
-    void MediaCodec::OnEvent(const std::shared_ptr<Plugin::PluginEvent> &event) {
+    void MediaCodec::OnEvent(const std::shared_ptr<Plugin::PluginEvent> event) {
     }
 } //namespace Media
 } //namespace OHOS
