@@ -122,8 +122,8 @@ Status AudioSink::PrepareInputBufferQueue()
     }
     int inputBufferSize = 5;
     inputBufferQueue_ = AVBufferQueue::Create(inputBufferSize, MemoryType::SHARED_MEMORY, INPUT_BUFFER_QUEUE_NAME);
-    inputBufferQueueProducer_ = inputBufferQueue_->GetRemoteProducer();
-    inputBufferQueueConsumer_ = inputBufferQueue_->GetRemoteConsumer();
+    inputBufferQueueProducer_ = inputBufferQueue_->GetProducer();
+    inputBufferQueueConsumer_ = inputBufferQueue_->GetConsumer();
     auto audioSink = std::make_shared<AudioSink>();
     sptr<IConsumerListener> listener = new AVBufferAvailableListener(shared_from_this());
     inputBufferQueueConsumer_->SetBufferAvailableListener(listener);
