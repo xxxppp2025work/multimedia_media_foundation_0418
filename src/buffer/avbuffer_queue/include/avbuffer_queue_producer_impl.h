@@ -21,7 +21,7 @@
 namespace OHOS {
 namespace Media {
 
-class AVBufferQueueProducerStub: public virtual AVBufferQueueProducer {
+class AVBufferQueueProducerStub: public IRemoteStub<AVBufferQueueProducer> {
 public:
     AVBufferQueueProducerStub();
     ~AVBufferQueueProducerStub() override = default;
@@ -85,7 +85,7 @@ private:
     Status DetachBuffer(uint64_t uniqueId) override;
 };
 
-class AVSurfaceWrapperProducerImpl: public AVSurfaceWrapperProducer, public AVBufferQueueProducerStub {
+class AVSurfaceWrapperProducerImpl: public AVBufferQueueProducerStub, public AVSurfaceWrapperProducer {
 public:
     explicit AVSurfaceWrapperProducerImpl(
             std::shared_ptr<AVBufferQueueSurfaceWrapper>& bufferQueue):

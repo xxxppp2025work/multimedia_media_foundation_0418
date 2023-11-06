@@ -73,7 +73,7 @@ std::shared_ptr<AVBufferQueueProducerProxy> AVBufferQueueProducerProxy::Create(c
 }
 
 AVBufferQueueProducerProxy::AVBufferQueueProducerProxy(const sptr<IRemoteObject>& object):
-        IRemoteProxy<AVBufferQueueProducerInterface>(object) { }
+        IRemoteProxy<AVBufferQueueProducer>(object) { }
 
 Status AVBufferQueueProducerProxyImpl::RequestBuffer(std::shared_ptr<AVBuffer>& outBuffer,
                       const AVBufferConfig& config, int32_t timeoutMs)

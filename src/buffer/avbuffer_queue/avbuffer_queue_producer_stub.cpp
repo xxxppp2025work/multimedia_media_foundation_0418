@@ -20,7 +20,7 @@
 namespace OHOS {
 namespace Media {
 
-AVBufferQueueProducerStub::AVBufferQueueProducerStub(): AVBufferQueueProducer()
+AVBufferQueueProducerStub::AVBufferQueueProducerStub()
 {
     stubFuncMap_[PRODUCER_REQUEST_BUFFER] = &AVBufferQueueProducerStub::OnRequestBuffer;
     stubFuncMap_[PRODUCER_PUSH_BUFFER] = &AVBufferQueueProducerStub::OnPushBuffer;
