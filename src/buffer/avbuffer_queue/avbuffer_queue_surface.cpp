@@ -99,7 +99,7 @@ Status AVBufferQueueSurfaceWrapper::SetQueueSize(uint32_t size)
 
     auto curSize = cachedBufferMap_.size();
     if (size > curSize) {
-        for (uint32_t i = 0; i < size - curSize; ++i) {
+        for (auto i = curSize; i < size; ++i) {
             auto buffer = AVBuffer::CreateAVBuffer();
             cachedBufferMap_[buffer->GetUniqueId()] = buffer;
             freeBufferList_.emplace_back(buffer->GetUniqueId());

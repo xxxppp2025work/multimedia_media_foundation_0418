@@ -5,13 +5,13 @@
 #ifndef HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_PRODUCER_PROXY_H
 #define HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_PRODUCER_PROXY_H
 
-#include "buffer/avbuffer_queue_producer_interface.h"
+#include "buffer/avbuffer_queue_producer.h"
 #include "iremote_proxy.h"
 
 namespace OHOS {
 namespace Media {
 
-class AVBufferQueueProducerProxy: public IRemoteProxy<AVBufferQueueProducerInterface> {
+class AVBufferQueueProducerProxy: public IRemoteProxy<AVBufferQueueProducer> {
 public:
     static std::shared_ptr<AVBufferQueueProducerProxy> Create(const sptr<IRemoteObject>& object);
 

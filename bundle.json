@@ -115,7 +115,6 @@
                     "avbuffer_queue_define.h",
                     "avbuffer_queue_consumer.h",
                     "avbuffer_queue_producer.h",
-                    "avbuffer_queue_producer_interface.h",
                     "avbuffer_queue_producer_proxy.h",
                     "native_avbuffer.h",
                     "native_avformat.h",

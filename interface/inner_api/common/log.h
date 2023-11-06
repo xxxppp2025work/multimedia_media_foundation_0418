@@ -151,19 +151,19 @@ inline std::string HstGetFileName(const std::string& file)
     do {                                                                                                               \
         int returnValue = (exec);                                                                                      \
         if (returnValue != 0) {                                                                                        \
-            MEDIA_LOG_E("NZERO_RETURN when call (" #exec "), return " PUBLIC_LOG_D32, returnValue);                       \
+            MEDIA_LOG_E("NZERO_RETURN when call (" #exec "), return " PUBLIC_LOG_D32, returnValue);                    \
             return returnValue;                                                                                        \
         }                                                                                                              \
     } while (0)
 #endif
 
 #ifndef NZERO_RETURN_V
-#define NZERO_RETURN_V(exec, ret)                                                                                             \
+#define NZERO_RETURN_V(exec, ret)                                                                                      \
     do {                                                                                                               \
         int returnValue = (exec);                                                                                      \
         if (returnValue != 0) {                                                                                        \
-            MEDIA_LOG_E("NZERO_RETURN_V when call (" #exec "), return " PUBLIC_LOG_D32, returnValue);                       \
-            return ret;                                                                                        \
+            MEDIA_LOG_E("NZERO_RETURN_V when call (" #exec "), return " PUBLIC_LOG_D32, returnValue);                  \
+            return ret;                                                                                                \
         }                                                                                                              \
     } while (0)
 #endif
