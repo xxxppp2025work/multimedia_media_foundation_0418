@@ -26,8 +26,8 @@ enum class MFMagic {
 };
 
 struct MFObjectMagic : public OHOS::RefBase {
-    explicit AVObjectMagic(enum MFMagic m) : magic_(m) {}
-    virtual ~AVObjectMagic() = default;
+    explicit MFObjectMagic(enum MFMagic m) : magic_(m) {}
+    virtual ~MFObjectMagic() = default;
     enum MFMagic magic_;
 };
 
