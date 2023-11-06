@@ -214,6 +214,7 @@ struct PluginBase {
      */
     virtual Status SetCallback(Callback* cb)
     {
+        return Status::OK;
     }
 
 protected:

@@ -878,7 +878,7 @@ Status FFmpegDemuxerPlugin::UnselectTrack(uint32_t trackId)
     return Status::OK;
 }
 
-Status FFmpegDemuxerPlugin::SetOutputBufferQueue(uint32_t trackId, sptr<AVBufferQueueProducer>& bufferQueue)
+Status FFmpegDemuxerPlugin::SetOutputBufferQueue(uint32_t trackId, const sptr<AVBufferQueueProducer>& bufferQueue)
 {
     std::unique_lock<std::mutex> lock(mutex_);
     MEDIA_LOG_I("Set bufferQueue for track " PUBLIC_LOG_D32 ".", trackId);

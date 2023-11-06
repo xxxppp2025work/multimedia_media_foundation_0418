@@ -153,7 +153,6 @@ MediaDemuxer::~MediaDemuxer()
 Status MediaDemuxer::SetDataSource(const std::shared_ptr<MediaSource> &source)
 {
     source_->SetSource(source);
-    dataPacker_->Start();
 
     seekable_ = source_->GetSeekable();
     if (seekable_ == Plugin::Seekable::SEEKABLE) {
@@ -162,11 +161,12 @@ Status MediaDemuxer::SetDataSource(const std::shared_ptr<MediaSource> &source)
     } else {
         ActivatePushMode();
     }
+    return Status::OK;
 }
 
-Status MediaDemuxer::SetOutputBufferQueue(int32_t trackId, sptr<AVBufferQueueProducer>& producer)
+Status MediaDemuxer::SetOutputBufferQueue(int32_t trackId, const sptr<AVBufferQueueProducer>& producer)
 {
-    plugin_->SetOutputBufferQueue(trackId, producer);
+    return plugin_->SetOutputBufferQueue(trackId, producer);
 }
 
 Status MediaDemuxer::SeekTo(int64_t seekTime, Plugin::SeekMode mode, int64_t& realSeekTime)
@@ -192,10 +192,29 @@ std::shared_ptr<Meta> MediaDemuxer::GetGlobalMetaInfo() const
     return mediaMetaData_.globalMeta;
 }
 
+Status MediaDemuxer::Flush()
+{
+    dataPacker_->Flush();
+    return Status::OK;
+}
+
 Status MediaDemuxer::Reset()
 {
     mediaMetaData_.globalMeta.reset();
     mediaMetaData_.trackMetas.clear();
+    return Status::OK;
+}
+
+Status MediaDemuxer::Start()
+{
+    dataPacker_->Start();
+    return Status::OK;
+}
+
+Status MediaDemuxer::Stop()
+{
+    dataPacker_->Stop();
+    return Status::OK;
 }
 
 void MediaDemuxer::InitTypeFinder()
@@ -339,18 +358,6 @@ bool MediaDemuxer::IsOffsetValid(int64_t offset) const
         return mediaDataSize_ == 0 || offset <= static_cast<int64_t>(mediaDataSize_);
     }
     return true;
-}
-
-Status MediaDemuxer::Flush()
-{
-    dataPacker_->Flush();
-    return Status::OK;
-}
-
-Status MediaDemuxer::Stop()
-{
-    dataPacker_->Stop();
-    return Status::OK;
 }
 } // namespace Media
 } // namespace OHOS

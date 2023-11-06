@@ -151,13 +151,15 @@ Status PluginRegister::RegisterImpl::InitSourceInfo(std::shared_ptr<PluginRegInf
     auto capSet = def.GetInCaps();
     FALSE_RETURN_V_MSG_E(capSet.size() == 1, Status::ERROR_INVALID_PARAMETER, "capSet size is not 1");
 
-    auto protocol = capSet[0].GetFixedValue<Any>(Tag::MEDIA_PROTOCOL_TYPE);
+    Any protocol;
+    capSet[0].GetFixedValue<Any>(Tag::MEDIA_PROTOCOL_TYPE, protocol);
     FALSE_RETURN_V_MSG_E(Any::IsSameTypeWith<ProtocolType>(protocol),
                          Status::ERROR_INVALID_PARAMETER, "protocol param type error");
     auto type = AnyCast<ProtocolType>(protocol);
     info->extra.insert({PLUGIN_INFO_EXTRA_PROTOCOL, type});
 
-    auto input = capSet[0].GetFixedValue<Any>(Tag::SRC_INPUT_TYPE);
+    Any input;
+    capSet[0].GetFixedValue<Any>(Tag::SRC_INPUT_TYPE, input);
     FALSE_RETURN_V_MSG_E(Any::IsSameTypeWith<SrcInputType>(input),
                          Status::ERROR_INVALID_PARAMETER, "input type param type error");
     auto inputType = AnyCast<SrcInputType>(input);
@@ -201,13 +203,15 @@ Status PluginRegister::RegisterImpl::InitCodecInfo(std::shared_ptr<PluginRegInfo
     auto capSet = def.GetInCaps();
     FALSE_RETURN_V_MSG_E(capSet.size() == 1, Status::ERROR_INVALID_PARAMETER, "capSet size is not 1");
 
-    auto protocol = capSet[0].GetFixedValue<Any>(Tag::MEDIA_PROTOCOL_TYPE);
+    Any protocol;
+    capSet[0].GetFixedValue<Any>(Tag::MEDIA_PROTOCOL_TYPE, protocol);
     FALSE_RETURN_V_MSG_E(Any::IsSameTypeWith<ProtocolType>(protocol),
                          Status::ERROR_INVALID_PARAMETER, "protocol type error");
     auto protocolType = AnyCast<ProtocolType>(protocol);
     info->extra.insert({PLUGIN_INFO_EXTRA_PROTOCOL, protocolType});
 
-    auto mode = capSet[0].GetFixedValue<Any>(Tag::MEDIA_CODEC_MODE);
+    Any mode;
+    capSet[0].GetFixedValue<Any>(Tag::MEDIA_CODEC_MODE, mode);
     FALSE_RETURN_V_MSG_E(Any::IsSameTypeWith<CodecMode>(mode),
                          Status::ERROR_INVALID_PARAMETER, "codec mode param type error");
     auto codecMode = AnyCast<CodecMode>(mode);
@@ -248,7 +252,8 @@ Status PluginRegister::RegisterImpl::InitOutputSinkInfo(std::shared_ptr<PluginRe
     auto capSet = def.GetInCaps();
     FALSE_RETURN_V_MSG_E(capSet.size() == 1, Status::ERROR_INVALID_PARAMETER, "capSet size is not 1");
 
-    auto protocol = capSet[0].GetFixedValue<Any>(Tag::MEDIA_PROTOCOL_TYPE);
+    Any protocol;
+    capSet[0].GetFixedValue<Any>(Tag::MEDIA_PROTOCOL_TYPE, protocol);
     FALSE_RETURN_V_MSG_E(Any::IsSameTypeWith<ProtocolType>(protocol),
                          Status::ERROR_INVALID_PARAMETER, "protocol type error");
     auto protocolType = AnyCast<ProtocolType>(protocol);

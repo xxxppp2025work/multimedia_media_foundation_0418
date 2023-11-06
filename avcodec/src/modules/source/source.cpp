@@ -192,7 +192,7 @@ void Source::ActivateMode()
     }
 }
 
-Plugin::Seekable Source::GetSeekable() const
+Plugin::Seekable Source::GetSeekable()
 {
     return plugin_->GetSeekable();
 }
