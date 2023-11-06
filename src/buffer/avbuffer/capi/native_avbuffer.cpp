@@ -70,7 +70,7 @@ OH_AVBuffer *OH_AVBuffer_Create(int32_t capacity)
 uint8_t *OH_AVBuffer_GetAddr(OH_AVBuffer *buf)
 {
     FALSE_RETURN_V_MSG_E(buf != nullptr, nullptr, "input buf is nullptr!");
-    FALSE_RETURN_V_MSG_E(buf->magic_ == AVMagic::AVCODEC_MAGIC_AVBUFFER, nullptr, "magic error!");
+    FALSE_RETURN_V_MSG_E(buf->magic_ == MFMagic::AVCODEC_MAGIC_AVBUFFER, nullptr, "magic error!");
     FALSE_RETURN_V_MSG_E(buf->buffer_ != nullptr, nullptr, "buffer is nullptr!");
     FALSE_RETURN_V_MSG_E(buf->buffer_->memory_ != nullptr, nullptr, "buffer's memory is nullptr!");
     return buf->buffer_->memory_->GetAddr();
@@ -79,7 +79,7 @@ uint8_t *OH_AVBuffer_GetAddr(OH_AVBuffer *buf)
 int32_t OH_AVBuffer_GetCapacity(OH_AVBuffer *buf)
 {
     FALSE_RETURN_V_MSG_E(buf != nullptr, -1, "input buf is nullptr!");
-    FALSE_RETURN_V_MSG_E(buf->magic_ == AVMagic::AVCODEC_MAGIC_AVBUFFER, -1, "magic error!");
+    FALSE_RETURN_V_MSG_E(buf->magic_ == MFMagic::AVCODEC_MAGIC_AVBUFFER, -1, "magic error!");
     FALSE_RETURN_V_MSG_E(buf->buffer_ != nullptr, -1, "buffer is nullptr!");
     FALSE_RETURN_V_MSG_E(buf->buffer_->memory_ != nullptr, -1, "buffer's memory is nullptr!");
     return buf->buffer_->memory_->GetCapacity();
