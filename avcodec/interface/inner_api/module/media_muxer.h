@@ -64,7 +64,7 @@ private:
     public:
         int32_t trackId_ = -1;
         std::string mimeType_ = {};
-        std::shared_ptr<Meta> trackDesc_;
+        std::shared_ptr<Meta> trackDesc_ = nullptr;
         sptr<AVBufferQueueProducer> producer_ = nullptr;
         sptr<AVBufferQueueConsumer> consumer_ = nullptr;
         std::shared_ptr<AVBufferQueue> bufferQ_ = nullptr;
@@ -85,7 +85,7 @@ private:
     Plugin::OutputFormat format_;
     std::atomic<State> state_ = State::UNINITIALIZED;
     std::shared_ptr<Plugin::MuxerPlugin> muxer_ = nullptr;
-    std::vector<std::shared_ptr<Track>> tracks_;
+    std::vector<sptr<Track>> tracks_;
     std::mutex mutex_;
 };
 } // namespace Media
