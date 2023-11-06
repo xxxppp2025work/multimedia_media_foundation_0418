@@ -53,7 +53,7 @@ sptr<AVSurfaceWrapperProducer> AVBufferQueueSurfaceWrapper::GetSurfaceWrapperPro
     std::lock_guard<std::mutex> lockGuard(producerCreatorMutex_);
     sptr<AVSurfaceWrapperProducerImpl> producer = nullptr;
     if (producer_ == nullptr || producer_->GetSptrRefCount() <= 0) {
-        auto shared_this = std::dynamic_pointer_cast<AVBufferQueueSurfaceWrapper>(shared_from_this());
+        auto shared_this = std::static_pointer_cast<AVBufferQueueSurfaceWrapper>(shared_from_this());
         if (shared_this == nullptr) {
             MEDIA_LOG_E("dynamic_pointer_cast failed");
             return nullptr;
@@ -70,7 +70,7 @@ sptr<AVSurfaceWrapperConsumer> AVBufferQueueSurfaceWrapper::GetSurfaceWrapperCon
     std::lock_guard<std::mutex> lockGuard(consumerCreatorMutex_);
     sptr<AVSurfaceWrapperConsumerImpl> consumer = nullptr;
     if (consumer_ == nullptr || consumer_->GetSptrRefCount() <= 0) {
-        auto shared_this = std::dynamic_pointer_cast<AVBufferQueueSurfaceWrapper>(shared_from_this());
+        auto shared_this = std::static_pointer_cast<AVBufferQueueSurfaceWrapper>(shared_from_this());
         if (shared_this == nullptr) {
             MEDIA_LOG_E("dynamic_pointer_cast failed");
             return nullptr;
@@ -99,7 +99,7 @@ Status AVBufferQueueSurfaceWrapper::SetQueueSize(uint32_t size)
 
     auto curSize = cachedBufferMap_.size();
     if (size > curSize) {
-        for (int i = 0; i < size - curSize; i++) {
+        for (uint32_t i = 0; i < size - curSize; ++i) {
             auto buffer = AVBuffer::CreateAVBuffer();
             cachedBufferMap_[buffer->GetUniqueId()] = buffer;
             freeBufferList_.emplace_back(buffer->GetUniqueId());
