@@ -144,13 +144,13 @@ Status MediaMuxer::AddTrack(int32_t &trackIndex, const std::shared_ptr<Meta> &tr
     FALSE_RETURN_V_MSG_E(trackId >= 0, Status::ERROR_INVALID_DATA,
         "The track index is greater than or equal to 0.");
     trackIndex = tracks_.size();
-    auto track = std::make_shared<Track>();
+    sptr<Track> track = new Track();
     track->trackId_ = trackId;
     track->mimeType_ = mimeType;
     track->trackDesc_ = trackDesc;
     track->bufferQ_ = AVBufferQueue::Create(10,MemoryType::UNKNOWN_MEMORY, mimeType);
-    track->producer_ = track->bufferQ_->GetRemoteProducer();
-    track->consumer_ = track->bufferQ_->GetRemoteConsumer();
+    track->producer_ = track->bufferQ_->GetProducer();
+    track->consumer_ = track->bufferQ_->GetConsumer();
     track->muxer_ = muxer_;
     tracks_.emplace_back(track);
     return Status::NO_ERROR;
@@ -183,7 +183,7 @@ Status MediaMuxer::Start()
     FALSE_RETURN_V_MSG_E(ret == Status::NO_ERROR, ret, "Start failed!");
     state_ = State::STARTED;
     for (auto& track : tracks_) {
-        sptr<IConsumerListener> listener = track.get();
+        sptr<IConsumerListener> listener = track;
         track->consumer_->SetBufferAvailableListener(listener);
         track->Start();
     }
