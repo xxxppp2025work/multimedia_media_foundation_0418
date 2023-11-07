@@ -268,8 +268,8 @@ bool MediaDemuxer::InitPlugin(std::string pluginName)
         }
     }
     MEDIA_LOG_I("InitPlugin, " PUBLIC_LOG_S " used.", pluginName_.c_str());
-    Status st = plugin_->SetDataSource(dataSource_);
     pluginState_ = DemuxerState::DEMUXER_STATE_PARSE_HEADER;
+    Status st = plugin_->SetDataSource(dataSource_);
     return st == Status::OK;
 }
 
