@@ -159,10 +159,10 @@ Status PluginRegister::RegisterImpl::InitSourceInfo(std::shared_ptr<PluginRegInf
 
     Any input;
     capSet[0].GetFixedValue<Any>(Tag::SRC_INPUT_TYPE, input);
-    FALSE_RETURN_V_MSG_E(Any::IsSameTypeWith<SrcInputType>(input),
-                         Status::ERROR_INVALID_PARAMETER, "input type param type error");
-    auto inputType = AnyCast<SrcInputType>(input);
-    info->extra.insert({PLUGIN_INFO_EXTRA_INPUT_TYPE, inputType});
+    if (Any::IsSameTypeWith<SrcInputType>(input)) {
+        auto inputType = AnyCast<SrcInputType>(input);
+        info->extra.insert({PLUGIN_INFO_EXTRA_INPUT_TYPE, inputType});
+    }
 
     info->outCaps = def.GetOutCaps();
     reg->info = info;
