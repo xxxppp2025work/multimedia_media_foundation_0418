@@ -34,6 +34,10 @@ public:
         static PluginManager impl;
         return impl;
     }
+    std::shared_ptr<PluginRegister> GetPluginRegister()
+    {
+        return pluginRegister_;
+    }
 
     std::vector<std::string> ListPlugins(PluginType pluginType, CodecMode preferredCodecMode = CodecMode::HARDWARE);
 
