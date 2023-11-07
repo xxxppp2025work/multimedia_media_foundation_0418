@@ -18,10 +18,10 @@
 
 #include <memory>
 #include "plugin_event.h"
-#include "inner_api/meta/meta_key.h"
-#include "inner_api/meta/media_types.h"
+#include "meta/meta_key.h"
+#include "meta/media_types.h"
 #include "../meta/meta.h"
-#include "inner_api/common/status.h"
+#include "common/status.h"
 
 namespace OHOS {
 namespace Media {

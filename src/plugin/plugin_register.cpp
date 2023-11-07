@@ -12,12 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "plugin_register.h"
+#include "plugin/plugin_register.h"
 
 #include <algorithm>
 #include <dirent.h>
 
-//#include "all_plugin_static.h"
 #include "common/log.h"
 #include "common/status.h"
 #include "meta/meta_key.h"
