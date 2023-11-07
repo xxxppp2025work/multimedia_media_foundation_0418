@@ -16,7 +16,7 @@
 #define HST_LOG_TAG "Thread"
 
 #include "osal/task/thread.h"
-#include "inner_api/common/log.h"
+#include "common/log.h"
 
 namespace OHOS {
 namespace Media {

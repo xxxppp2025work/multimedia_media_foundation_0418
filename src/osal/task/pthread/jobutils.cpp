@@ -16,7 +16,7 @@
 #define HST_LOG_TAG "JobUtils"
 #include "osal/task/jobutils.h"
 #include <unistd.h>
-#include "inner_api/common/log.h"
+#include "common/log.h"
 
 namespace OHOS {
 namespace Media {
@@ -41,7 +41,7 @@ JobHandle SubmitJobOnceAsync(std::function<void()> job)
 {
     // pthread async submit has not been implemented
     job();
-    JobHandle h;
+    JobHandle h = 0;
     return h;
 }
 } // namespace Media

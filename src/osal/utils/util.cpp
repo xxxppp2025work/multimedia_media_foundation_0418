@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "inner_api/osal/utils/util.h"
+#include "osal/utils/util.h"
 #include <climits>
 
 #ifdef WIN32
@@ -43,6 +43,7 @@ int access(const char *name, int type)
 }
 #else
 #include <unistd.h>
+#include "libavutil/error.h"
 #endif
 
 #define ERROR_MAX_STRING_SIZE 64

@@ -20,10 +20,10 @@
 #include <map>
 #include <set>
 #include <utility>
-#include "inner_api/meta/any.h"
+#include "meta/any.h"
 #include "plugin_loader.h"
-#include "inner_api/plugin/plugin_info.h"
-#include "inner_api/plugin/generic_plugin.h"
+#include "plugin/plugin_info.h"
+#include "plugin/generic_plugin.h"
 
 namespace OHOS {
 namespace Media {

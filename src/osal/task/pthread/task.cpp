@@ -14,8 +14,8 @@
  */
 #define HST_LOG_TAG "Task"
 #include "osal/task/task.h"
-#include "inner_api/cpp_ext/memory_ext.h"
-#include "inner_api/common/log.h"
+#include "cpp_ext/memory_ext.h"
+#include "common/log.h"
 
 namespace OHOS {
 namespace Media {
