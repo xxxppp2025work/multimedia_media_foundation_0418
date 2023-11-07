@@ -15,7 +15,7 @@
 
 #include "plugin/plugin_manager.h"
 #include <utility>
-#include "plugin_register.h"
+#include "plugin/plugin_register.h"
 
 namespace OHOS {
 namespace Media {
