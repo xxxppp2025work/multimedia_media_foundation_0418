@@ -21,7 +21,7 @@
 #include <set>
 #include <utility>
 #include "meta/any.h"
-#include "plugin_loader.h"
+#include "plugin/plugin_loader.h"
 #include "plugin/plugin_info.h"
 #include "plugin/generic_plugin.h"
 
