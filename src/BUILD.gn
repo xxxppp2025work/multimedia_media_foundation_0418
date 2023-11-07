@@ -189,6 +189,7 @@ config("media_foundation_pipeline_config") {
     "-Wno-unused-but-set-variable",
     "-Wno-format",
   ]
+  cflags_cc = cflags
 }
 
 ohos_shared_library("media_foundation_pipeline") {
@@ -242,6 +243,7 @@ config("media_foundation_plugin_config") {
     "-Wno-unused-but-set-variable",
     "-Wno-format",
   ]
+  cflags_cc = cflags
 }
 
 ohos_shared_library("media_foundation_plugin") {

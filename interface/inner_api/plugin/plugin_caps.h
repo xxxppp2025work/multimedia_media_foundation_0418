@@ -19,8 +19,8 @@
 #include <utility>
 #include <map> // NOLINT: used it
 #include <vector> // NOLINT: used it
-#include "inner_api/meta/meta_key.h"
-#include "inner_api/meta/any.h"
+#include "meta/meta_key.h"
+#include "meta/any.h"
 
 namespace OHOS {
 namespace Media {
