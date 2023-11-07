@@ -18,47 +18,59 @@
 
 #include <atomic>
 
-#include "pipeline/filters/sink/media_synchronous_sink.h"
+#include "module/media_synchronous_sink.h"
+#include "module/audio_sink.h"
 #include "inner_api/plugin/plugin_info.h"
+#include "inner_api/filter/filter.h"
 
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
-class AudioSinkFilter : public std::enable_shared_from_this<AudioSinkFilter>, public MediaSynchronousSink{
+    class AudioSinkFilter : public Filter, public MediaSynchronousSink, public std::enable_shared_from_this<AudioSinkFilter> {
 public:
     explicit AudioSinkFilter(const std::string& name);
     ~AudioSinkFilter() override;
 
-    void Init(EventReceiver* receiver, FilterCallback* callback) override;
+    void Init(const std::shared_ptr<EventReceiver>& receiver, const std::shared_ptr<FilterCallback>& callback) override;
 
-    ErrorCode SetParameter(std::shared_ptr<Plugin::Meta>& meta) override;
+    Status Prepare() override;
 
-    ErrorCode GetParameter(std::shared_ptr<Plugin::Meta>& meta) override;
+    Status Start() override;
 
-    std::shared_ptr<AVBufferQueueProducer> GetInputBufferQueue();
+    Status Pause() override;
 
-    ErrorCode Prepare() override;
-    ErrorCode Start() override;
-    ErrorCode Stop() override;
+    Status Resume() override;
 
-    ErrorCode Pause() override;
-    ErrorCode Resume() override;
+    Status Stop() override;
 
-    void FlushStart() override;
-    void FlushEnd() override;
-    ErrorCode SetVolume(float volume);
+    Status Release() override;
+
+    void SetParameter(const std::shared_ptr<Meta>& meta) override;
+
+    void GetParameter(std::shared_ptr<Meta>& meta) override;
+
+// meta include stream id, used in multiple audio track muxer.
+    Status OnLinked(StreamType inType, std::shared_ptr<Meta>& meta, std::shared_ptr<FilterLinkCallback>& callback) override;
+
+    Status SetVolume(float volume);
 
 protected:
-    void ResetSyncInfo() override;
+    Status OnUpdated(StreamType inType, std::shared_ptr<Meta>& meta, std::shared_ptr<FilterLinkCallback>& callback) override;
+
+    Status OnUnLinked(StreamType inType, std::shared_ptr<FilterLinkCallback>& callback) override;
 
 private:
-    ErrorCode SetPluginParameter(const std::shared_ptr<const Plugin::Meta>& meta);
-    ErrorCode ConfigureToPreparePlugin(const std::shared_ptr<const Plugin::Meta>& meta);
-    ErrorCode SetVolumeToPlugin();
-    void OnEvent(const Plugin::PluginEvent& event) override;
-
     std::shared_ptr<AudioSink> audioSink_;
-    int64_t latestBufferPts_ {HST_TIME_NONE};
+    std::string name_;
+    FilterType filterType_;
+    FilterState state_;
+
+    std::shared_ptr<EventReceiver> eventReceiver_;
+    std::shared_ptr<FilterCallback> filterCallback_;
+
+    std::shared_ptr<FilterLinkCallback> onLinkedResultCallback_;
+    std::shared_ptr<AVBufferQueueProducer> inputBufferQueueProducer_;
+    int64_t latestBufferPts_ {0};
     int64_t latestBufferDuration_ {0};
     int64_t frameCnt_ {0};
     int32_t appPid_ {};
@@ -69,11 +81,11 @@ private:
 
     std::atomic<bool> pushThreadIsBlocking {false};
     bool isFlushing {false};
-    OSAL::ConditionVariable startWorkingCondition_ {};
-    OSAL::Mutex mutex_ {};
+    OHOS::Media::ConditionVariable startWorkingCondition_ {};
+    OHOS::Media::Mutex mutex_ {};
     float volume_ {-1.0f}; // default invalid value
     int64_t reportAnchorDuration_ {0};
-    int64_t lastReportedClockTime_ {HST_TIME_NONE};
+    int64_t lastReportedClockTime_ {0};
 
     bool forceUpdateTimeAnchorNextTime_ {false};
 };

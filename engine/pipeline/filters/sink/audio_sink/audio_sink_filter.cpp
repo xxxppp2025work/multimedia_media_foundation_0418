@@ -25,6 +25,8 @@
 #include "plugin/common/plugin_attr_desc.h"
 #include "plugin/common/plugin_time.h"
 #include "plugin/common/plugin_types.h"
+#include "../../../../../avcodec/interface/inner_api/filter/audio_sink_filter.h"
+
 
 namespace OHOS {
 namespace Media {
@@ -335,50 +337,8 @@ ErrorCode AudioSinkFilter::SetVolume(float volume)
     return SetVolumeToPlugin();
 }
 
-ErrorCode AudioSinkFilter::DoSyncWrite(const AVBufferPtr &buffer)
-{
-    bool render = true;
-    if ((buffer->flag & BUFFER_FLAG_EOS) == 0) { // only need to update when not eos
-        // audio sink always report time anchor and do not drop
-        int64_t nowCt = 0;
-        auto syncCenter = syncCenter_.lock();
-        if (syncCenter) {
-            nowCt = syncCenter->GetClockTimeNow();
-        }
-        if (lastReportedClockTime_ == HST_TIME_NONE || lastReportedClockTime_ + reportAnchorDuration_ <= nowCt ||
-            forceUpdateTimeAnchorNextTime_) {
-            uint64_t latency = 0;
-            if (plugin_->GetLatency(latency) != Plugin::Status::OK) {
-                MEDIA_LOG_W("failed to get latency");
-            }
-            if (syncCenter) {
-                render = syncCenter->UpdateTimeAnchor(nowCt + latency, buffer->pts, this);
-            }
-            lastReportedClockTime_ = nowCt;
-            forceUpdateTimeAnchorNextTime_ = true;
-        }
-        latestBufferPts_ = buffer->pts;
-        latestBufferDuration_ = buffer->duration;
-    }
-    if (!render) {
-        MEDIA_LOG_DD("drop buffer with pts " PUBLIC_LOG_D64 " due to seek not need to render", buffer->pts);
-        return ErrorCode::SUCCESS;
-    } else {
-        return TranslatePluginStatus(plugin_->Write(buffer));
-    }
-}
-
-void AudioSinkFilter::ResetSyncInfo()
-{
-    ResetPrerollReported();
-    lastReportedClockTime_ = HST_TIME_NONE;
-    latestBufferPts_ = HST_TIME_NONE;
-    latestBufferDuration_ = HST_TIME_NONE;
-}
-
-void AudioSinkFilter::OnEvent(const Plugin::PluginEvent& event)
-{
-    FilterBase::OnEvent(Event{name_, EventType::EVENT_PLUGIN_EVENT, event});
+Status AudioSinkFilter::OnUnLinked(StreamType inType, std::shared_ptr<FilterLinkCallback> &callback) {
+    return Filter::OnUnLinked(inType, callback);
 }
 } // namespace Pipeline
 } // namespace Media

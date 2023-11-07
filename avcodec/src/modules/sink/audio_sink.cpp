@@ -15,17 +15,13 @@
 
 #include "inner_api/module/audio_sink.h"
 
-
 #define INPUT_BUFFER_QUEUE_NAME "AudioSinkInputBufferQueue"
 
 namespace OHOS {
 namespace Media {
 
-
-
 Status AudioSink::Init(std::shared_ptr<Meta>& meta)
 {
-
     state_ = Pipeline::FilterState::INITIALIZED;
     return Status::OK;
 }
@@ -38,7 +34,7 @@ sptr<AVBufferQueueProducer> AudioSink::GetInputBufferQueue()
     return inputBufferQueueProducer_;
 }
 
-Status AudioSink::SetParameter(std::shared_ptr<Meta>& meta)
+Status AudioSink::SetParameter(const std::shared_ptr<Meta>& meta)
 {
     plugin_->SetParameter(meta);
     return Status::OK;
@@ -100,6 +96,16 @@ Status AudioSink::Pause() {
         return ret;
     }
     state_ = Pipeline::FilterState::PAUSED;
+    return ret;
+}
+
+Status AudioSink::Release() {
+    Status ret;
+    FALSE_RETURN_V(state_ == Pipeline::FilterState::CREATED, Status::OK);
+    if (ret != Status::OK) {
+        return ret;
+    }
+    state_ = Pipeline::FilterState::CREATED;
     return ret;
 }
 

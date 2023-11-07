@@ -81,7 +81,7 @@ public:
 
 class FilterLinkCallback {
 public:
-    virtual void OnLinkedResult(const std::shared_ptr<AVBufferQueueProducer>& queue, std::shared_ptr<Meta>& meta) = 0;
+    virtual void OnLinkedResult(const sptr<AVBufferQueueProducer>& queue, std::shared_ptr<Meta>& meta) = 0;
     virtual void OnUnlinkedResult(std::shared_ptr<Meta>& meta) = 0;
     virtual void OnUpdatedResult(std::shared_ptr<Meta>& meta) = 0;
 };

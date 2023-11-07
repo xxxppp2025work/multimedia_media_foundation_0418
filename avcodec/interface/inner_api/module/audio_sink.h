@@ -32,13 +32,13 @@ public:
     ~AudioSink() {}
     Status Init(std::shared_ptr<Meta>& meta);
     sptr<AVBufferQueueProducer> GetInputBufferQueue();
-    Status SetParameter(std::shared_ptr<Meta>& meta);
+    Status SetParameter(const std::shared_ptr<Meta>& meta);
     Status GetParameter(std::shared_ptr<Meta>& meta);
     Status Prepare();
     Status Start();
     Status Stop();
-
     Status Pause();
+    Status Release();
     Status SetVolume(float volume);
     void ProcessOutputBuffer();
 
