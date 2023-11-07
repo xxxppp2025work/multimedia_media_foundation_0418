@@ -71,7 +71,6 @@ public:
     static constexpr const char MEDIA_SEEKABLE[] = "media.seekable";                 ///< enum Seekable: Seekable status of the media
     static constexpr const char MEDIA_PLAYBACK_SPEED[] = "media.playback.speed";     ///< double, playback speed
     static constexpr const char MEDIA_TYPE[] = "media.type";                         ///< enum MediaType: Audio Video Subtitle...
-    static constexpr const char MEDIA_CODEC_MIME[] = "media.codec.mime";             ///< @see CodecMimeType, track mime type
     static constexpr const char MEDIA_TRACK_COUNT[] = "media.track.conut";           ///< track count in file
     static constexpr const char MEDIA_FILE_TYPE[] = "media.file.type";               ///< @see FileType, track type
     static constexpr const char MEDIA_HAS_VIDEO[] = "media.has.video";               ///< has video track in file

@@ -54,6 +54,10 @@ public:
     Status SetOutputBufferQueue(uint32_t trackId, const sptr<AVBufferQueueProducer>& bufferQueue) override;
     Status SeekTo(int32_t trackId, int64_t seekTime, SeekMode mode, int64_t& realSeekTime) override;
 private:
+    Status InnerStop();
+    Status InnerSelectTrack(uint32_t trackId);
+    Status InnerUnselectTrack(uint32_t trackId);
+
     static int AVReadPacket(void* opaque, uint8_t* buf, int bufSize);
     static int AVWritePacket(void* opaque, uint8_t* buf, int bufSize);
     static int64_t AVSeek(void* opaque, int64_t offset, int whence);
@@ -63,7 +67,7 @@ private:
     void InitBitStreamContext(const AVStream& avStream);
     Status ConvertAvcOrHevcToAnnexb(AVPacket& pkt);
     Status ConvertAVPacketToFrameInfo(std::shared_ptr<SamplePacket> samplePacket);
-    bool GetBufferFromUserQueue(uint32_t queueIndex);
+    bool GetBufferFromUserQueue(uint32_t queueIndex, int32_t size = 0);
     void PushEosBufferToUserQueue();
     void PushEosBufferToCacheQueue();
     Status ReadFrameToCacheQueue();

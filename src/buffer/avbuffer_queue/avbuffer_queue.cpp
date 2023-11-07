@@ -17,6 +17,7 @@
 #include "buffer/avbuffer_queue/include/avbuffer_queue_producer_impl.h"
 #include "buffer/avbuffer_queue/include/avbuffer_queue_consumer_impl.h"
 #include "common/log.h"
+#include "meta/media_types.h"
 
 namespace OHOS {
 namespace Media {
@@ -452,7 +453,10 @@ Status AVBufferQueueImpl::ReturnBuffer(uint64_t uniqueId, bool available)
             NOK_RETURN(CancelBuffer(uniqueId));
         } else {
             auto& config = cachedBufferMap_[uniqueId].buffer->GetConfig();
-            FALSE_RETURN_V(config.size > 0, Status::ERROR_INVALID_BUFFER_SIZE);
+            bool isEosBuffer = cachedBufferMap_[uniqueId].buffer->flag_ & (uint32_t)(Plugin::AVBufferFlag::EOS);
+            if (!isEosBuffer) {
+                FALSE_RETURN_V(config.size > 0, Status::ERROR_INVALID_BUFFER_SIZE);
+            }
             cachedBufferMap_[uniqueId].config = config;
             cachedBufferMap_[uniqueId].state = AVBUFFER_STATE_RETURNED;
             dirtyBufferList_.push_back(uniqueId);

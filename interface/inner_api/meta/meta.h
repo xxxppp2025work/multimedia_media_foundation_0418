@@ -127,7 +127,6 @@ public:
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_COLOR_MATRIX_COEFF), Plugin::MatrixCoefficient,
                            ValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_COLOR_RANGE), bool, ValueType::BOOL);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::MEDIA_CODEC_MIME), Plugin::MimeType, ValueType::UINT32_T);
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_IS_HDR_VIVID), bool, ValueType::BOOL);
 
     DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_AAC_IS_ADTS), uint32_t, ValueType::UINT32_T);
