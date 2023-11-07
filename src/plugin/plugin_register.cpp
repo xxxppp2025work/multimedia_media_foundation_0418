@@ -17,7 +17,7 @@
 #include <algorithm>
 #include <dirent.h>
 
-#include "all_plugin_static.h"
+//#include "all_plugin_static.h"
 #include "inner_api/common/log.h"
 #include "inner_api/common/status.h"
 #include "inner_api/meta/meta_key.h"
@@ -29,7 +29,7 @@ namespace Plugin {
 
 PluginRegister::~PluginRegister()
 {
-    UnregisterAllPlugins();
+//    UnregisterAllPlugins();
     registerData_->registerNames.clear();
     registerData_->registerTable.clear();
 }
@@ -329,7 +329,7 @@ void PluginRegister::RegisterGenericPlugins(const std::vector<GenericPluginDef>&
 
 void PluginRegister::RegisterStaticPlugins()
 {
-    RegisterPluginStatic(staticPluginRegister_);
+//    RegisterPluginStatic(staticPluginRegister_);
 }
 
 void PluginRegister::RegisterDynamicPlugins()
@@ -376,7 +376,7 @@ void PluginRegister::RegisterPluginsFromPath(const char* libDirPath)
 
 void PluginRegister::UnregisterAllPlugins()
 {
-    UnregisterPluginStatic();
+//    UnregisterPluginStatic();
 #ifdef DYNAMIC_PLUGINS
     for (auto& loader : registeredLoaders_) {
         EraseRegisteredPluginsByLoader(loader);

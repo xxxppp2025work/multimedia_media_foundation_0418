@@ -118,6 +118,10 @@ private:
     std::shared_ptr<RegisterData> registerData_ = std::make_shared<RegisterData>();
     std::vector<std::shared_ptr<PluginLoader>> registeredLoaders_;
     std::shared_ptr<RegisterImpl> staticPluginRegister_ = std::make_shared<RegisterImpl>(registerData_);
+public:
+    std::shared_ptr<RegisterImpl> GetStaticPluginRegister() {
+        return staticPluginRegister_;
+    }
 };
 } // namespace Plugin
 } // namespace Media
