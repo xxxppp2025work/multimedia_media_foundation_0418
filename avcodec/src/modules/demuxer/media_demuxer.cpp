@@ -161,7 +161,15 @@ Status MediaDemuxer::SetDataSource(const std::shared_ptr<MediaSource> &source)
     } else {
         ActivatePushMode();
     }
-    return Status::OK;
+    MediaInfo mediaInfo;
+    Status ret = plugin_->GetMediaInfo(mediaInfo);
+    if (ret == Status::OK) {
+        InitMediaMetaData(mediaInfo);
+        pluginState_ = DemuxerState::DEMUXER_STATE_PARSE_FRAME;
+    } else {
+        MEDIA_LOG_E("demuxer filter parse meta failed, ret=" PUBLIC_LOG_D32, (int32_t)(ret));
+    }
+    return ret;
 }
 
 Status MediaDemuxer::SetOutputBufferQueue(int32_t trackId, const sptr<AVBufferQueueProducer>& producer)
@@ -208,12 +216,14 @@ Status MediaDemuxer::Reset()
 Status MediaDemuxer::Start()
 {
     dataPacker_->Start();
+    plugin_->Start();
     return Status::OK;
 }
 
 Status MediaDemuxer::Stop()
 {
     dataPacker_->Stop();
+    plugin_->Stop();
     return Status::OK;
 }
 
@@ -338,12 +348,12 @@ void MediaDemuxer::MediaTypeFound(std::string pluginName)
     }
 }
 
-void MediaDemuxer::InitMediaMetaData(const Plugin::MediaInfoHelper& mediaInfo)
+void MediaDemuxer::InitMediaMetaData(const Plugin::MediaInfo& mediaInfo)
 {
-    mediaMetaData_.globalMeta = std::make_shared<Meta>(mediaInfo.globalMeta);
+    mediaMetaData_.globalMeta = std::make_shared<Meta>(mediaInfo.general);
     mediaMetaData_.trackMetas.clear();
     int trackCnt = 0;
-    for (auto& trackMeta : mediaInfo.trackMeta) {
+    for (auto& trackMeta : mediaInfo.tracks) {
         mediaMetaData_.trackMetas.push_back(std::make_shared<Meta>(trackMeta));
         if (!trackMeta.Empty()) {
             ++trackCnt;

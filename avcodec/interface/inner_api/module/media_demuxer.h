@@ -88,7 +88,7 @@ private:
 
     void MediaTypeFound(std::string pluginName);
 
-    void InitMediaMetaData(const Plugin::MediaInfoHelper& mediaInfo);
+    void InitMediaMetaData(const Plugin::MediaInfo& mediaInfo);
 
     bool IsOffsetValid(int64_t offset) const;
 

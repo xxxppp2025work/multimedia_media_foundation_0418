@@ -57,6 +57,10 @@ int Sniff(const std::string& pluginName, std::shared_ptr<DataSource> dataSource)
 
 Status RegisterPlugins(const std::shared_ptr<Register>& reg);
 
+bool IsInputFormatSupported(const char* name);
+
+void ReplaceDelimiter(const std::string& delmiters, char newDelimiter, std::string& str);
+
 inline int64_t AvTime2Us(int64_t hTime)
 {
     return hTime / AV_CODEC_USECOND;
@@ -232,7 +236,7 @@ FFmpegDemuxerPlugin::~FFmpegDemuxerPlugin()
     std::unique_lock<std::mutex> lock(mutex_);
     MEDIA_LOG_I("Destroy FFmpeg Demuxer Plugin.");
     if (!isThreadExit_) {
-        Stop();
+        InnerStop();
     }
 #ifndef _WIN32
     (void)mallopt(M_FLUSH_THREAD_CACHE, 0);
@@ -267,6 +271,7 @@ Status FFmpegDemuxerPlugin::Reset()
     copyThread_.reset();
     isThreadExit_ = true;
     isFileEOS_ = false;
+    isInited_ = false;
     MEDIA_LOG_D("Reset FFmpeg Demuxer Plugin successfully.");
     return Status::OK;
 }
@@ -336,15 +341,22 @@ Status FFmpegDemuxerPlugin::ConvertAvcOrHevcToAnnexb(AVPacket& pkt)
     return Status::OK;
 }
 
-bool FFmpegDemuxerPlugin::GetBufferFromUserQueue(uint32_t queueIndex)
+bool FFmpegDemuxerPlugin::GetBufferFromUserQueue(uint32_t queueIndex, int32_t size)
 {
     MEDIA_LOG_D("Get buffer from user queue " PUBLIC_LOG_D32 ".", queueIndex);
     FALSE_RETURN_V_MSG_E(IsInSelectedTrack(queueIndex) && bufferQueueMap_.count(queueIndex) > 0, false,
         "Get buffer failed due to track index has not been selected.");
 
-    std::shared_ptr<AVBufferConfig> avBufferConfig = std::make_shared<AVBufferConfig>();
-    Status ret = bufferQueueMap_[queueIndex]->RequestBuffer(buffer_, *avBufferConfig.get(), 10);
-    FALSE_RETURN_V_MSG_E(ret == Status::OK, false, "Get buffer failed due to get buffer from bufferQueue failed.");
+    AVBufferConfig avBufferConfig;
+    avBufferConfig.capacity = size;
+    Status ret = bufferQueueMap_[queueIndex]->RequestBuffer(buffer_, avBufferConfig, 100);
+    if (ret == Status::ERROR_WAIT_TIMEOUT) {
+        MEDIA_LOG_D("Get buffer failed due to not more buffer, consume firstly");
+    }
+    if (ret != Status::OK) {
+        MEDIA_LOG_D("Get buffer failed due to get buffer from bufferQueue failed.");
+        return false;
+    }
     FALSE_RETURN_V_MSG_E(buffer_->memory_ != nullptr, false, "Get buffer failed due to inner memory is nullptr.");
     FALSE_RETURN_V_MSG_E(buffer_->memory_->GetCapacity() > 0, false,
         "Get buffer failed due to capacity of memory in buffer is nonpositive.");
@@ -356,15 +368,12 @@ Status FFmpegDemuxerPlugin::WriteBuffer(
 {
     buffer_->pts_ = pts;
     buffer_->flag_ = flag;
-    int32_t ret = buffer_->memory_->SetSize(writeSize);
-    FALSE_RETURN_V_MSG_E(ret >= 0, Status::ERROR_INVALID_OPERATION,
-        "Convert info failed due to set memory size failed.");
     if (writeData != nullptr && writeSize > 0) {
-        ret = buffer_->memory_->Write(writeData, writeSize);
+        int32_t ret = buffer_->memory_->Write(writeData, writeSize, 0);
         FALSE_RETURN_V_MSG_E(ret >= 0, Status::ERROR_INVALID_OPERATION,
             "Convert info failed due to write memory in buffer failed.");
     }
-    Status queRet = bufferQueueMap_[queueIndex]->PushBuffer(buffer_, false);
+    Status queRet = bufferQueueMap_[queueIndex]->PushBuffer(buffer_, true);
     FALSE_RETURN_V_MSG_E(queRet == Status::OK, Status::ERROR_INVALID_OPERATION,
         "Convert info failed due to push buffer to bufferQueue failed.");
     MEDIA_LOG_D("CurrentBuffer:");
@@ -424,23 +433,23 @@ Status FFmpegDemuxerPlugin::ConvertAVPacketToFrameInfo(std::shared_ptr<SamplePac
 
 void FFmpegDemuxerPlugin::PushEosBufferToCacheQueue()
 {
-    MEDIA_LOG_D("Push EOS buffer for all cache buffer queue.");
+    MEDIA_LOG_I("Push EOS buffer for all cache buffer queue.");
     for (size_t i = 0; i < selectedTrackIds_.size(); ++i) {
         auto streamIndex = selectedTrackIds_[i];
-        MEDIA_LOG_D("Cache queue " PUBLIC_LOG_D32 ".", streamIndex);
+        MEDIA_LOG_I("Cache queue " PUBLIC_LOG_D32 ".", streamIndex);
         std::shared_ptr<SamplePacket> eosSample = std::make_shared<SamplePacket>();
         eosSample->isEOS = true;
         cacheQueue_.Push(streamIndex, eosSample);
     }
-    MEDIA_LOG_D("Push EOS buffer for all cache buffer queue finish.");
+    MEDIA_LOG_I("Push EOS buffer for all cache buffer queue finish.");
 }
 
 void FFmpegDemuxerPlugin::PushEosBufferToUserQueue()
 {
-    MEDIA_LOG_D("Push EOS buffer for all user buffer queue.");
+    MEDIA_LOG_I("Push EOS buffer for all user buffer queue.");
     for (auto item : bufferQueueMap_) {
         MEDIA_LOG_D("User queue " PUBLIC_LOG_D32 ".", item.first);
-        bool requestSuccessfully = GetBufferFromUserQueue(item.first);
+        bool requestSuccessfully = GetBufferFromUserQueue(item.first, 1);
         FALSE_RETURN_MSG(requestSuccessfully,
             "Push EOS buffer for track " PUBLIC_LOG_D32 " failed due to request buffer from buffer queue failed.", item.first);
 
@@ -501,14 +510,24 @@ Status FFmpegDemuxerPlugin::ReadFrameToCacheQueue()
 
         time_t startTime = time(nullptr);
         bool pushed = false;
+        bool blockLog = false;
         while (time(nullptr) - startTime < CACHE_BLOCK_LIMIT) {
             if (cacheQueue_.GetValidCacheSize(streamIndex) > 0) {
-                MEDIA_LOG_D("Cache queeu is full, waiting 100us...");
-                usleep(100);
+                if (blockLog) {
+                    MEDIA_LOG_D("[ReadLoop Stop Block] Cache queeu is valid");
+                    blockLog = false;
+                }
                 cacheQueue_.Push(streamIndex, cacheSamplePacket);
                 pkt = nullptr;
                 pushed = true;
                 break;
+            } else {
+                if (!blockLog) {
+                    MEDIA_LOG_D("[ReadLoop Start Block] Cache queeu is full, wait for copying to user buffer queue");
+                    blockLog = true;
+                }
+                MEDIA_LOG_D("Cache queeu is full, waiting 100us...");
+                usleep(100);
             }
         }
         if (!pushed) {
@@ -544,14 +563,15 @@ Status FFmpegDemuxerPlugin::CopyFrameToUserQueue()
 {
     MEDIA_LOG_D("Copy one loop.");
     for (auto item : bufferQueueMap_) {
-        if (!GetBufferFromUserQueue(item.first)) {
-            continue;
-        }
         if (!cacheQueue_.HasCache(item.first)) {
             continue;
         }
 
         std::shared_ptr<SamplePacket> samplePacket = cacheQueue_.Front(item.first);
+
+        if (!GetBufferFromUserQueue(item.first, samplePacket->pkt->size)) {
+            continue;
+        }
         Status ret = ConvertAVPacketToFrameInfo(samplePacket);
         if (ret == Status::OK) {
             cacheQueue_.Pop(item.first);
@@ -593,23 +613,21 @@ Status FFmpegDemuxerPlugin::Start()
     threadCopyName_ = "DemuxerCopyLoop";
     for (auto trackId : selectedTrackIds_) {
         if (bufferQueueMap_.count(trackId) == 0) {
-            UnselectTrack(trackId);
+            InnerUnselectTrack(trackId);
             MEDIA_LOG_W("Track " PUBLIC_LOG_D32 " has not been set buffer queue, will not be demuxed.", trackId);
         }
     }
 
     isThreadExit_ = false;
-    readThread_ = std::make_unique<std::thread>(&FFmpegDemuxerPlugin::ReadLoop, this);
     copyThread_ = std::make_unique<std::thread>(&FFmpegDemuxerPlugin::CopyLoop, this);
+    MEDIA_LOG_I("Demuxer copy thread started.");
+    readThread_ = std::make_unique<std::thread>(&FFmpegDemuxerPlugin::ReadLoop, this);
     MEDIA_LOG_I("Demuxer read thread started.");
     return Status::OK;
 }
 
-Status FFmpegDemuxerPlugin::Stop()
+Status FFmpegDemuxerPlugin::InnerStop()
 {
-    std::unique_lock<std::mutex> lock(mutex_);
-    MEDIA_LOG_I("Prepare to stop FFmpeg Demuxer Plugin");
-
     FALSE_RETURN_V_MSG_E(!isThreadExit_, Status::OK, "Process has been stopped already, need to start if first.");
     FALSE_RETURN_V_MSG_E(std::this_thread::get_id() != readThread_->get_id(),
         Status::ERROR_INVALID_PARAMETER, "Stop at the copy task thread, reject.");
@@ -622,6 +640,13 @@ Status FFmpegDemuxerPlugin::Stop()
     readThread_ = nullptr;
     MEDIA_LOG_I("Demuxer read thread stopped.");
     return Status::OK;
+}
+
+Status FFmpegDemuxerPlugin::Stop()
+{
+    std::unique_lock<std::mutex> lock(mutex_);
+    MEDIA_LOG_I("Prepare to stop FFmpeg Demuxer Plugin");
+    return InnerStop(); 
 }
 
 // Write packet unimplemented, return 0
@@ -765,11 +790,10 @@ Status FFmpegDemuxerPlugin::SetDataSource(const std::shared_ptr<DataSource>& sou
     std::unique_lock<std::mutex> lock(mutex_);
     MEDIA_LOG_I("Set data source for demuxer.");
     FALSE_RETURN_V_MSG_E(isThreadExit_, Status::ERROR_WRONG_STATE, "Process is running, need to stop if first.");
+    FALSE_RETURN_V_MSG_E(!isInited_, Status::ERROR_WRONG_STATE, "DataSource has been inited, need reset first.");
     FALSE_RETURN_V_MSG_E(source != nullptr, Status::ERROR_INVALID_PARAMETER,
         "Set datasource failed due to source is nullptr.");
 
-    Reset();
-    
     ioContext_.dataSource = source;
     seekable_ = source->GetSeekable();
 
@@ -825,13 +849,10 @@ bool FFmpegDemuxerPlugin::IsInSelectedTrack(const uint32_t trackId)
                        [trackId](uint32_t id) { return id == trackId; });
 }
 
-Status FFmpegDemuxerPlugin::SelectTrack(uint32_t trackId)
+Status FFmpegDemuxerPlugin::InnerSelectTrack(uint32_t trackId)
 {
-    std::unique_lock<std::mutex> lock(mutex_);
-    MEDIA_LOG_I("Select track " PUBLIC_LOG_D32 ".", trackId);
     FALSE_RETURN_V_MSG_E(isInited_, Status::ERROR_WRONG_STATE, "Can not call this func before set data source.");
     FALSE_RETURN_V_MSG_E(isThreadExit_, Status::ERROR_WRONG_STATE, "Process is running, need to stop if first.");
-    ShowSelectedTracks();
     FALSE_RETURN_V_MSG_E(formatContext_ != nullptr, Status::ERROR_NULL_POINTER,
         "Select track failed due to AVFormatContext is nullptr.");
     if (trackId >= formatContext_.get()->nb_streams) {
@@ -858,13 +879,18 @@ Status FFmpegDemuxerPlugin::SelectTrack(uint32_t trackId)
     return Status::OK;
 }
 
-Status FFmpegDemuxerPlugin::UnselectTrack(uint32_t trackId)
+Status FFmpegDemuxerPlugin::SelectTrack(uint32_t trackId)
 {
     std::unique_lock<std::mutex> lock(mutex_);
-    MEDIA_LOG_I("Unselect track " PUBLIC_LOG_D32 ".", trackId);
+    MEDIA_LOG_I("Select track " PUBLIC_LOG_D32 ".", trackId);
+    ShowSelectedTracks();
+    return InnerSelectTrack(trackId);
+}
+
+Status FFmpegDemuxerPlugin::InnerUnselectTrack(uint32_t trackId)
+{
     FALSE_RETURN_V_MSG_E(isInited_, Status::ERROR_WRONG_STATE, "Can not call this func before set data source.");
     FALSE_RETURN_V_MSG_E(isThreadExit_, Status::ERROR_WRONG_STATE, "Process is running, need to stop if first.");
-    ShowSelectedTracks();
 
     auto index = std::find_if(selectedTrackIds_.begin(), selectedTrackIds_.end(),
                               [trackId](uint32_t selectedId) {return trackId == selectedId; });
@@ -878,6 +904,14 @@ Status FFmpegDemuxerPlugin::UnselectTrack(uint32_t trackId)
     return Status::OK;
 }
 
+Status FFmpegDemuxerPlugin::UnselectTrack(uint32_t trackId)
+{
+    std::unique_lock<std::mutex> lock(mutex_);
+    MEDIA_LOG_I("Unselect track " PUBLIC_LOG_D32 ".", trackId);
+    ShowSelectedTracks();
+    return InnerUnselectTrack(trackId);
+}
+
 Status FFmpegDemuxerPlugin::SetOutputBufferQueue(uint32_t trackId, const sptr<AVBufferQueueProducer>& bufferQueue)
 {
     std::unique_lock<std::mutex> lock(mutex_);
@@ -889,10 +923,10 @@ Status FFmpegDemuxerPlugin::SetOutputBufferQueue(uint32_t trackId, const sptr<AV
     if (bufferQueueMap_.count(trackId) != 0) {
         MEDIA_LOG_W("BufferQueue has been set already, will be overwritten.");
     }
-    Status ret = SelectTrack(trackId);
+    Status ret = InnerSelectTrack(trackId);
     if (ret == Status::OK) {
         bufferQueueMap_.insert(std::pair<uint32_t, sptr<AVBufferQueueProducer>>(trackId, bufferQueue));
-        MEDIA_LOG_D("Set bufferQueue successfully.");
+        MEDIA_LOG_I("Set bufferQueue successfully.");
     }
     return ret;
 }

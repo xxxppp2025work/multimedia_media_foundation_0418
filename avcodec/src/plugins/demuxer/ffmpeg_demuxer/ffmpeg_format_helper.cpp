@@ -254,9 +254,9 @@ void FFmpegFormatHelper::ParseTrackInfo(const AVStream& avStream, Meta& format)
 void FFmpegFormatHelper::ParseBaseTrackInfo(const AVStream& avStream, Meta &format)
 {
     if (g_codecIdToMime.count(avStream.codecpar->codec_id) != 0) {
-        format.SetData(Tag::MEDIA_CODEC_MIME, g_codecIdToMime[avStream.codecpar->codec_id]);
+        format.SetData(Tag::MIME_TYPE, g_codecIdToMime[avStream.codecpar->codec_id]);
     } else if (IsPCMStream(avStream.codecpar->codec_id)) {
-        format.SetData(Tag::MEDIA_CODEC_MIME, MimeType::AUDIO_RAW);
+        format.SetData(Tag::MIME_TYPE, MimeType::AUDIO_RAW);
     } else {
         MEDIA_LOG_W("Parse mime type info failed: " PUBLIC_LOG_D32 ".", static_cast<int32_t>(avStream.codecpar->codec_id));
     }
@@ -408,7 +408,7 @@ void FFmpegFormatHelper::ParseInfoFromMetadata(const AVDictionary* metadata, con
     if (valPtr == nullptr) {
         valPtr = av_dict_get(metadata, SwitchCase(std::string(key)).c_str(), nullptr, AV_DICT_MATCH_CASE);
     }
-    FALSE_RETURN_MSG(valPtr != nullptr, "Parse " PUBLIC_LOG_S " info failed.", key);
+    FALSE_RETURN_MSG(valPtr != nullptr, "Parse " PUBLIC_LOG_S " info failed.", key.c_str());
 
     if (key == Tag::VIDEO_ROTATION && (g_pFfRotationMap.count(std::string(valPtr->value)) > 0)) {
         format.SetData(key, g_pFfRotationMap[std::string(valPtr->value)]);
