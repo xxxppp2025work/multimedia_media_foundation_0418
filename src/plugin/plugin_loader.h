@@ -16,8 +16,8 @@
 #ifndef HISTREAMER_PLUGIN_LOADER_H
 #define HISTREAMER_PLUGIN_LOADER_H
 
-#include "inner_api/plugin/plugin_base.h"
-#include "inner_api/plugin/plugin_definition.h"
+#include "plugin/plugin_base.h"
+#include "plugin/plugin_definition.h"
 
 namespace OHOS {
 namespace Media {

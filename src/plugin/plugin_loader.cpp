@@ -25,7 +25,7 @@
 #include <dlfcn.h>
 #endif
 
-#include "inner_api/common/log.h"
+#include "common/log.h"
 
 using namespace OHOS::Media::Plugin;
 

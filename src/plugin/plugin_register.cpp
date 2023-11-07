@@ -18,10 +18,10 @@
 #include <dirent.h>
 
 //#include "all_plugin_static.h"
-#include "inner_api/common/log.h"
-#include "inner_api/common/status.h"
-#include "inner_api/meta/meta_key.h"
-#include "inner_api/plugin/plugin_caps.h"
+#include "common/log.h"
+#include "common/status.h"
+#include "meta/meta_key.h"
+#include "plugin/plugin_caps.h"
 
 namespace OHOS {
 namespace Media {

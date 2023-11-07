@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "inner_api/plugin/plugin_manager.h"
+#include "plugin/plugin_manager.h"
 #include <utility>
 #include "plugin_register.h"
 
