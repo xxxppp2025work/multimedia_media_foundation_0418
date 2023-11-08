@@ -177,6 +177,16 @@ Status MediaDemuxer::SetOutputBufferQueue(int32_t trackId, const sptr<AVBufferQu
     return plugin_->SetOutputBufferQueue(trackId, producer);
 }
 
+Status MediaDemuxer::SelectTrack(int32_t trackId)
+{
+    return plugin_->SelectTrack(trackId);
+}
+
+Status MediaDemuxer::UnselectTrack(int32_t trackId)
+{
+    return plugin_->UnselectTrack(trackId);
+}
+
 Status MediaDemuxer::SeekTo(int64_t seekTime, Plugin::SeekMode mode, int64_t& realSeekTime)
 {
     if (!plugin_) {
@@ -210,21 +220,19 @@ Status MediaDemuxer::Reset()
 {
     mediaMetaData_.globalMeta.reset();
     mediaMetaData_.trackMetas.clear();
-    return Status::OK;
+    return plugin_->Reset();
 }
 
 Status MediaDemuxer::Start()
 {
     dataPacker_->Start();
-    plugin_->Start();
-    return Status::OK;
+    return plugin_->Start();
 }
 
 Status MediaDemuxer::Stop()
 {
     dataPacker_->Stop();
-    plugin_->Stop();
-    return Status::OK;
+    return plugin_->Stop();
 }
 
 void MediaDemuxer::InitTypeFinder()

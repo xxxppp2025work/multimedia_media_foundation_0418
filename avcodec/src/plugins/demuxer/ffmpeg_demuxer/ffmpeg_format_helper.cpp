@@ -75,7 +75,6 @@ static std::map<std::string, FileType> g_convertFfmpegFileType = {
 };
 
 static std::map<TagType, std::string> g_formatToString = {
-    {Tag::VIDEO_ROTATION, "rotate"},
     {Tag::MEDIA_TITLE, "title"},
     {Tag::MEDIA_ARTIST, "artist"},
     {Tag::MEDIA_ALBUM, "album"},
@@ -176,7 +175,7 @@ FileType GetFileTypeByName(const AVFormatContext& avFormatContext)
 
 void FFmpegFormatHelper::ParseMediaInfo(const AVFormatContext& avFormatContext, Meta& format)
 {
-    format.SetData(Tag::MEDIA_TRACK_COUNT, static_cast<int32_t>(avFormatContext.nb_streams));
+    format.Set<Tag::MEDIA_TRACK_COUNT>(static_cast<int32_t>(avFormatContext.nb_streams));
     bool hasVideo = false;
     bool hasAudio = false;
     for (uint32_t i = 0; i < avFormatContext.nb_streams; ++i) {
@@ -197,9 +196,9 @@ void FFmpegFormatHelper::ParseMediaInfo(const AVFormatContext& avFormatContext, 
             hasAudio = true;
         }
     }
-    format.SetData(Tag::MEDIA_HAS_VIDEO, static_cast<int32_t>(hasVideo));
-    format.SetData(Tag::MEDIA_HAS_AUDIO, static_cast<int32_t>(hasAudio));
-    format.SetData(Tag::MEDIA_FILE_TYPE, GetFileTypeByName(avFormatContext));
+    format.Set<Tag::MEDIA_HAS_VIDEO>(static_cast<int32_t>(hasVideo));
+    format.Set<Tag::MEDIA_HAS_AUDIO>(static_cast<int32_t>(hasAudio));
+    format.Set<Tag::MEDIA_FILE_TYPE>(GetFileTypeByName(avFormatContext));
     
     int64_t duration = avFormatContext.duration;
     if (duration == AV_NOPTS_VALUE) {
@@ -223,7 +222,7 @@ void FFmpegFormatHelper::ParseMediaInfo(const AVFormatContext& avFormatContext, 
         }
     }
     if (duration > 0) {
-        format.SetData(Tag::MEDIA_DURATION, static_cast<int64_t>(duration));
+        format.Set<Tag::MEDIA_DURATION>(static_cast<int64_t>(duration));
     } else {
         MEDIA_LOG_W("Parse duration info failed.");
     }
@@ -254,16 +253,16 @@ void FFmpegFormatHelper::ParseTrackInfo(const AVStream& avStream, Meta& format)
 void FFmpegFormatHelper::ParseBaseTrackInfo(const AVStream& avStream, Meta &format)
 {
     if (g_codecIdToMime.count(avStream.codecpar->codec_id) != 0) {
-        format.SetData(Tag::MIME_TYPE, g_codecIdToMime[avStream.codecpar->codec_id]);
+        format.Set<Tag::MIME_TYPE>(std::string(g_codecIdToMime[avStream.codecpar->codec_id]));
     } else if (IsPCMStream(avStream.codecpar->codec_id)) {
-        format.SetData(Tag::MIME_TYPE, MimeType::AUDIO_RAW);
+        format.Set<Tag::MIME_TYPE>(std::string(MimeType::AUDIO_RAW));
     } else {
         MEDIA_LOG_W("Parse mime type info failed: " PUBLIC_LOG_D32 ".", static_cast<int32_t>(avStream.codecpar->codec_id));
     }
 
     AVMediaType mediaType = avStream.codecpar->codec_type;
     if (g_convertFfmpegTrackType.count(mediaType) > 0) {
-        format.SetData(Tag::MEDIA_TYPE, g_convertFfmpegTrackType[mediaType]);
+        format.Set<Tag::MEDIA_TYPE>(g_convertFfmpegTrackType[mediaType]);
     } else {
         MEDIA_LOG_W("Parse track type info failed: " PUBLIC_LOG_D32 ".", static_cast<int32_t>(avStream.codecpar->codec_type));
     }
@@ -273,7 +272,7 @@ void FFmpegFormatHelper::ParseAVTrackInfo(const AVStream& avStream, Meta &format
 {
     int64_t bitRate = static_cast<int64_t>(avStream.codecpar->bit_rate);
     if (bitRate > 0) {
-        format.SetData(Tag::MEDIA_BITRATE, bitRate);
+        format.Set<Tag::MEDIA_BITRATE>(bitRate);
     } else {
         MEDIA_LOG_W("Parse bitrate info failed: ." PUBLIC_LOG_D64, bitRate);
     }
@@ -281,7 +280,7 @@ void FFmpegFormatHelper::ParseAVTrackInfo(const AVStream& avStream, Meta &format
     if (avStream.codecpar->extradata_size > 0 && avStream.codecpar->extradata != nullptr) {
         std::vector<uint8_t> extra(avStream.codecpar->extradata_size);
         extra.assign(avStream.codecpar->extradata, avStream.codecpar->extradata + avStream.codecpar->extradata_size);
-        format.SetData(Tag::MEDIA_CODEC_CONFIG, extra);
+        format.Set<Tag::MEDIA_CODEC_CONFIG>(extra);
     } else {
         MEDIA_LOG_W("Parse codec config info failed.");
     }
@@ -289,9 +288,9 @@ void FFmpegFormatHelper::ParseAVTrackInfo(const AVStream& avStream, Meta &format
 
 void FFmpegFormatHelper::ParseVideoTrackInfo(const AVStream& avStream, Meta &format)
 {
-    format.SetData(Tag::VIDEO_WIDTH, static_cast<uint32_t>(avStream.codecpar->width));
-    format.SetData(Tag::VIDEO_HEIGHT, static_cast<uint32_t>(avStream.codecpar->height));
-    format.SetData(Tag::VIDEO_DELAY, static_cast<uint32_t>(avStream.codecpar->video_delay));
+    format.Set<Tag::VIDEO_WIDTH>(static_cast<uint32_t>(avStream.codecpar->width));
+    format.Set<Tag::VIDEO_HEIGHT>(static_cast<uint32_t>(avStream.codecpar->height));
+    format.Set<Tag::VIDEO_DELAY>(static_cast<uint32_t>(avStream.codecpar->video_delay));
 
     double frameRate = 0;
     if (avStream.avg_frame_rate.den == 0 || avStream.avg_frame_rate.num == 0) {
@@ -300,12 +299,23 @@ void FFmpegFormatHelper::ParseVideoTrackInfo(const AVStream& avStream, Meta &for
         frameRate = static_cast<double>(av_q2d(avStream.avg_frame_rate));
     }
     if (frameRate > 0) {
-        format.SetData(Tag::VIDEO_FRAME_RATE, frameRate);
+        format.Set<Tag::VIDEO_FRAME_RATE>(frameRate);
     } else {
         MEDIA_LOG_W("Parse frame rate info failed: " PUBLIC_LOG_F ".", frameRate);
     }
 
-    ParseInfoFromMetadata(avStream.metadata, Tag::VIDEO_ROTATION, format);
+    AVDictionaryEntry *valPtr = nullptr;
+    valPtr = av_dict_get(avStream.metadata, "rotate", nullptr, AV_DICT_MATCH_CASE);
+    if (valPtr == nullptr) {
+        valPtr = av_dict_get(avStream.metadata, "ROTATE", nullptr, AV_DICT_MATCH_CASE);
+    }
+    if (valPtr == nullptr) {
+        MEDIA_LOG_W("Parse rotate info failed.");
+    } else {
+        if (g_pFfRotationMap.count(std::string(valPtr->value)) > 0) {
+            format.Set<Tag::VIDEO_ROTATION>(g_pFfRotationMap[std::string(valPtr->value)]);
+        }
+    }
 
     if (avStream.codecpar->codec_id == AV_CODEC_ID_HEVC) {
         ParseHDRMetadataInfo(avStream, format);
@@ -315,13 +325,13 @@ void FFmpegFormatHelper::ParseVideoTrackInfo(const AVStream& avStream, Meta &for
 
 void FFmpegFormatHelper::ParseImageTrackInfo(const AVStream& avStream, Meta &format)
 {
-    format.SetData(Tag::VIDEO_WIDTH, static_cast<uint32_t>(avStream.codecpar->width));
-    format.SetData(Tag::VIDEO_HEIGHT, static_cast<uint32_t>(avStream.codecpar->height));
+    format.Set<Tag::VIDEO_WIDTH>(static_cast<uint32_t>(avStream.codecpar->width));
+    format.Set<Tag::VIDEO_HEIGHT>(static_cast<uint32_t>(avStream.codecpar->height));
     AVPacket pkt = avStream.attached_pic;
     if (pkt.size > 0 && pkt.data != nullptr) {
         std::vector<uint8_t> cover(pkt.size);
         cover.assign(pkt.data, pkt.data + pkt.size);
-        format.SetData(Tag::MEDIA_COVER, cover);
+        format.Set<Tag::MEDIA_COVER>(cover);
     } else {
         MEDIA_LOG_W("Parse cover info failed: " PUBLIC_LOG_D32 ".", pkt.size);
     }
@@ -333,23 +343,23 @@ void FFmpegFormatHelper::ParseAudioTrackInfo(const AVStream& avStream, Meta &for
     int channels = avStream.codecpar->channels;
     int frameSize = avStream.codecpar->frame_size;
     if (sampelRate > 0) {
-        format.SetData(Tag::AUDIO_SAMPLE_RATE, static_cast<uint32_t>(sampelRate));
+        format.Set<Tag::AUDIO_SAMPLE_RATE>(static_cast<uint32_t>(sampelRate));
     } else {
         MEDIA_LOG_W("Parse sample rate info failed: " PUBLIC_LOG_D32 ".", sampelRate);
     }
     if (channels > 0) {
-        format.SetData(Tag::AUDIO_CHANNEL_COUNT, static_cast<uint32_t>(channels));
+        format.Set<Tag::AUDIO_CHANNEL_COUNT>(static_cast<uint32_t>(channels));
     } else {
         MEDIA_LOG_W("Parse channel count info failed: " PUBLIC_LOG_D32 ".", channels);
     }
     if (frameSize > 0) {
-        format.SetData(Tag::AUDIO_SAMPLE_PER_FRAME, static_cast<uint32_t>(frameSize));
+        format.Set<Tag::AUDIO_SAMPLE_PER_FRAME>(static_cast<uint32_t>(frameSize));
     } else {
         MEDIA_LOG_W("Parse frame rate info failed: " PUBLIC_LOG_D32 ".", frameSize);
     }
     AudioChannelLayout channelLayout = FFMpegConverter::ConvertFFToOHAudioChannelLayoutV2(
         avStream.codecpar->channel_layout, channels);
-    format.SetData(Tag::AUDIO_CHANNEL_LAYOUT, channelLayout);
+    format.Set<Tag::AUDIO_CHANNEL_LAYOUT>(channelLayout);
     
     AudioSampleFormat fmt;
     if (!IsPCMStream(avStream.codecpar->codec_id)) {
@@ -357,12 +367,12 @@ void FFmpegFormatHelper::ParseAudioTrackInfo(const AVStream& avStream, Meta &for
     } else {
         fmt = FFMpegConverter::ConvertFFMpegAVCodecIdToOHAudioFormat(avStream.codecpar->codec_id);
     }
-    format.SetData(Tag::AUDIO_SAMPLE_FORMAT, fmt);
+    format.Set<Tag::AUDIO_SAMPLE_FORMAT>(fmt);
 
     if (avStream.codecpar->codec_id == AV_CODEC_ID_AAC) {
-        format.SetData(Tag::AUDIO_AAC_IS_ADTS, 1);
+        format.Set<Tag::AUDIO_AAC_IS_ADTS>(1);
     } else if (avStream.codecpar->codec_id == AV_CODEC_ID_AAC_LATM) {
-        format.SetData(Tag::AUDIO_AAC_IS_ADTS, 0);
+        format.Set<Tag::AUDIO_AAC_IS_ADTS>(0);
     }
 }
 
@@ -370,13 +380,13 @@ void FFmpegFormatHelper::ParseHDRMetadataInfo(const AVStream& avStream, Meta &fo
 {
     HEVCProfile profile = FFMpegConverter::ConvertFFMpegToOHHEVCProfile(avStream.codecpar->profile);
     if (profile != HEVCProfile::HEVC_PROFILE_UNKNOW) {
-        format.SetData(Tag::VIDEO_H265_PROFILE, profile);
+        format.Set<Tag::VIDEO_H265_PROFILE>(profile);
     } else {
         MEDIA_LOG_W("Parse hevc profile info failed: " PUBLIC_LOG_D32 ".", profile);
     }
     HEVCLevel level = FFMpegConverter::ConvertFFMpegToOHHEVCLevel(avStream.codecpar->level);
     if (level != HEVCLevel::HEVC_LEVEL_UNKNOW) {
-        format.SetData(Tag::VIDEO_H265_LEVEL, level);
+        format.Set<Tag::VIDEO_H265_LEVEL>(level);
     } else {
         MEDIA_LOG_W("Parse hevc level info failed: " PUBLIC_LOG_D32 ".", level);
     }
@@ -385,19 +395,19 @@ void FFmpegFormatHelper::ParseHDRMetadataInfo(const AVStream& avStream, Meta &fo
 void FFmpegFormatHelper::ParseColorSpaceInfo(const AVStream& avStream, Meta &format)
 {
     int colorRange = FFMpegConverter::ConvertFFMpegToOHColorRange(avStream.codecpar->color_range);
-    format.SetData(Tag::VIDEO_COLOR_RANGE, colorRange);
+    format.Set<Tag::VIDEO_COLOR_RANGE>(colorRange);
 
     ColorPrimary colorPrimaries = FFMpegConverter::ConvertFFMpegToOHColorPrimaries(avStream.codecpar->color_primaries);
-    format.SetData(Tag::VIDEO_COLOR_PRIMARIES, colorPrimaries);
+    format.Set<Tag::VIDEO_COLOR_PRIMARIES>(colorPrimaries);
 
     TransferCharacteristic colorTrans = FFMpegConverter::ConvertFFMpegToOHColorTrans(avStream.codecpar->color_trc);
-    format.SetData(Tag::VIDEO_COLOR_TRC, colorTrans);
+    format.Set<Tag::VIDEO_COLOR_TRC>(colorTrans);
 
     MatrixCoefficient colorMatrix = FFMpegConverter::ConvertFFMpegToOHColorMatrix(avStream.codecpar->color_space);
-    format.SetData(Tag::VIDEO_COLOR_RANGE, colorMatrix);
+    format.Set<Tag::VIDEO_COLOR_RANGE>(colorMatrix);
 
     ChromaLocation chromaLoc = FFMpegConverter::ConvertFFMpegToOHChromaLocation(avStream.codecpar->chroma_location);
-    format.SetData(Tag::VIDEO_CHROMA_LOCATION, chromaLoc);
+    format.Set<Tag::VIDEO_CHROMA_LOCATION>(chromaLoc);
 }
 
 void FFmpegFormatHelper::ParseInfoFromMetadata(const AVDictionary* metadata, const TagType key, Meta &format)
@@ -409,12 +419,7 @@ void FFmpegFormatHelper::ParseInfoFromMetadata(const AVDictionary* metadata, con
         valPtr = av_dict_get(metadata, SwitchCase(std::string(key)).c_str(), nullptr, AV_DICT_MATCH_CASE);
     }
     FALSE_RETURN_MSG(valPtr != nullptr, "Parse " PUBLIC_LOG_S " info failed.", key.c_str());
-
-    if (key == Tag::VIDEO_ROTATION && (g_pFfRotationMap.count(std::string(valPtr->value)) > 0)) {
-        format.SetData(key, g_pFfRotationMap[std::string(valPtr->value)]);
-    } else {
-        format.SetData(key, valPtr->value);
-    }
+    format.SetData(key, std::string(valPtr->value));
 }
 } // namespace Ffmpeg
 } // namespace Plugin

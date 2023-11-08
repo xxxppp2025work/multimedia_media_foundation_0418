@@ -129,7 +129,6 @@ public:
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_COLOR_RANGE, bool, ValueType::BOOL);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_IS_HDR_VIVID, bool, ValueType::BOOL);
 
-    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_AAC_IS_ADTS, uint32_t, ValueType::UINT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_MAX_INPUT_SIZE, uint32_t, ValueType::UINT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_MAX_OUTPUT_SIZE, uint32_t, ValueType::UINT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_H265_PROFILE, HEVCProfile, ValueType::INT32_T);
