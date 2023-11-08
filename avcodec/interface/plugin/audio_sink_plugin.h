@@ -208,8 +208,6 @@ struct AudioSinkPlugin : public PluginBase {
  * @version 1.0
  */
 struct AudioSinkPluginDef : public PluginDefBase {
-    CapabilitySet inCaps {};                       ///< Plug-in input capability, For details, @see Capability.
-    PluginCreatorFunc<AudioSinkPlugin> creator {nullptr}; ///< Audio sink plugin create function.
     AudioSinkPluginDef()
     {
         apiVersion = AUDIO_SINK_API_VERSION; ///< Audio sink plugin version.

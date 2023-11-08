@@ -22,6 +22,8 @@
 #include <set>
 #include "osal/utils/util.h"
 
+#include "common/log.h"
+
 namespace {
 using namespace OHOS::Media;
 using namespace OHOS::Media::Plugin;
@@ -106,15 +108,29 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace Ffmpeg {
-AudioFfmpegDecoderPlugin::AudioFfmpegDecoderPlugin(std::string name) {}
+AudioFfmpegDecoderPlugin::AudioFfmpegDecoderPlugin(std::string name) : CodecPlugin(std::move(name)) {}
 
 AudioFfmpegDecoderPlugin::~AudioFfmpegDecoderPlugin()
 {
     DeInitLocked();
 }
-/*
+
 Status AudioFfmpegDecoderPlugin::Init()
 {
+    const AVCodec* codec = nullptr;
+    void* iter = nullptr;
+    while ((codec = av_codec_iterate(&iter))) {
+        if (!av_codec_is_decoder(codec) || codec->type != AVMEDIA_TYPE_AUDIO) {
+            continue;
+        }
+        if (g_supportedCodec.find(codec->id) == g_supportedCodec.end()) {
+            MEDIA_LOG_DD("codec " PUBLIC_LOG_S "(" PUBLIC_LOG_S ") is not supported right now",
+                         codec->name, codec->long_name);
+            continue;
+        }
+
+        codecMap[codec->name] = std::shared_ptr<AVCodec>(const_cast<AVCodec*>(codec), [](void* ptr) {});
+    }
     auto ite = codecMap.find(pluginName_);
     if (ite == codecMap.end()) {
         MEDIA_LOG_W("cannot find codec with name " PUBLIC_LOG_S, pluginName_.c_str());
@@ -135,8 +151,11 @@ Status AudioFfmpegDecoderPlugin::Init()
             return Status::ERROR_UNSUPPORTED_FORMAT;
         }
     }
+    Prepare();
     return Status::OK;
 }
+
+/*
 Status AudioFfmpegDecoderPlugin::Deinit()
 {
     MEDIA_LOG_I("Deinit enter.");
@@ -201,38 +220,14 @@ Status AudioFfmpegDecoderPlugin::GetParameter(std::shared_ptr<Meta> parameter)
         maxInputSize_ = INPUT_BUFFER_SIZE_DEFAULT;
     }
     // add codec parameter
-    audioParameter_.SetData(Tag::AUDIO_MAX_INPUT_SIZE, maxInputSize_);
+    audioParameter_.Set<Tag::AUDIO_MAX_INPUT_SIZE>(maxInputSize_);
+    audioParameter_.Set<Tag::AUDIO_MAX_OUTPUT_SIZE>(maxInputSize_);
     *parameter = audioParameter_;
-    return Status::ERROR_INVALID_PARAMETER;
-}
-/*
-template <typename T>
-Status AudioFfmpegDecoderPlugin::FindInParameterMapThenAssignLocked(Tag tag, T& assign)
-{
-    if (audioParameter_.count(tag) == 0) {
-        MEDIA_LOG_I("tag " PUBLIC_LOG_D32 "is not set", static_cast<int32_t>(tag));
-        return Status::OK;
-    }
-    const auto& item = audioParameter_.at(tag);
-    if (Any::IsSameTypeWith<T>(item)) {
-        assign = Plugin::AnyCast<T>(item);
-        return Status::OK;
-    }
-    MEDIA_LOG_E("type of tag " PUBLIC_LOG_D32 "not matched", static_cast<int32_t>(tag));
-    return Status::ERROR_MISMATCHED_TYPE;
+    return Status::OK;
 }
 
 Status AudioFfmpegDecoderPlugin::Prepare()
 {
-#define FAIL_RET_WHEN_ASSIGN_LOCKED(tag, type, assign) \
-do { \
-    type tmpVal; \
-    auto ret = FindInParameterMapThenAssignLocked(tag, tmpVal); \
-    if (ret != Status::OK) { \
-        return ret; \
-    } \
-    (assign) = tmpVal; \
-} while (0)
     AVCodecContext* context = nullptr;
     {
         std::lock_guard<std::mutex> lock(avMutex_);
@@ -245,19 +240,12 @@ do { \
     });
     {
         std::lock_guard<std::mutex> lock1(parameterMutex_);
-        FAIL_RET_WHEN_ASSIGN_LOCKED(Tag::AUDIO_CHANNELS, uint32_t, tmpCtx->channels);
-        FAIL_RET_WHEN_ASSIGN_LOCKED(Tag::AUDIO_SAMPLE_RATE, uint32_t, tmpCtx->sample_rate);
-        FAIL_RET_WHEN_ASSIGN_LOCKED(Tag::MEDIA_BITRATE, int64_t, tmpCtx->bit_rate);
-        FAIL_RET_WHEN_ASSIGN_LOCKED(Tag::BITS_PER_CODED_SAMPLE, uint32_t, tmpCtx->bits_per_coded_sample);
-        AudioSampleFormat audioSampleFormat = AudioSampleFormat::NONE;
-        auto ret = FindInParameterMapThenAssignLocked(Tag::AUDIO_SAMPLE_FORMAT, audioSampleFormat);
-        FALSE_RETURN_V(ret == Status::OK, ret);
-        auto tmpFmt = ConvP2FfSampleFmt(Plugin::AnyCast<AudioSampleFormat>(audioSampleFormat));
-        FALSE_RETURN_V(tmpFmt != AV_SAMPLE_FMT_NONE, Status::ERROR_INVALID_PARAMETER);
-        tmpCtx->sample_fmt = tmpFmt;
+        tmpCtx->channels = channels_;
+        tmpCtx->sample_rate = sampleRate_;
+        tmpCtx->bit_rate = bit_rate_;
+        tmpCtx->bits_per_coded_sample = 2;
+        tmpCtx->sample_fmt = AVSampleFormat::AV_SAMPLE_FMT_FLT; // need recheck
         tmpCtx->request_sample_fmt = tmpCtx->sample_fmt;
-        ret = AssignExtraDataIfExistsLocked(tmpCtx);
-        FALSE_RETURN_V(ret == Status::OK, ret);
     }
     tmpCtx->workaround_bugs = static_cast<uint32_t>(tmpCtx->workaround_bugs) | static_cast<uint32_t>(FF_BUG_AUTODETECT);
     tmpCtx->err_recognition = 1;
@@ -269,40 +257,7 @@ do { \
         av_packet_free(&ptr);
     });
     return Status::OK;
-#undef FAIL_RET_WHEN_ASSIGN_LOCKED
 }
-
-Status AudioFfmpegDecoderPlugin::AssignExtraDataIfExistsLocked(const std::shared_ptr<AVCodecContext>& ctx)
-{
-    if (!ctx) {
-        return Status::ERROR_INVALID_PARAMETER;
-    }
-    if (audioParameter_.count(Tag::MEDIA_CODEC_CONFIG) == 0) {
-        return Status::OK;
-    }
-    const auto& item = audioParameter_.at(Tag::MEDIA_CODEC_CONFIG);
-    if (!Plugin::Any::IsSameTypeWith<CodecConfig>(item)) {
-        return Status::ERROR_MISMATCHED_TYPE;
-    }
-    const auto* codecConfig = Plugin::AnyCast<CodecConfig>(&item);
-    if (!codecConfig->empty()) {
-        auto configSize = codecConfig->size();
-        auto allocSize = AlignUp(configSize + AV_INPUT_BUFFER_PADDING_SIZE, 16); // 16
-        ctx->extradata = static_cast<uint8_t*>(av_mallocz(allocSize));
-        if (!ctx->extradata) {
-            return Status::ERROR_NO_MEMORY;
-        }
-        if (memcpy_s(ctx->extradata, allocSize, codecConfig->data(), configSize) != EOK) {
-            MEDIA_LOG_E("init codec context extra data error");
-            av_free(ctx->extradata);
-            ctx->extradata = nullptr;
-            return Status::ERROR_UNKNOWN;
-        }
-        ctx->extradata_size = configSize;
-    }
-    return Status::OK;
-}
-*/
 
 Status AudioFfmpegDecoderPlugin::ResetLocked()
 {

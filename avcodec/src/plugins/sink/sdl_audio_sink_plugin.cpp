@@ -82,8 +82,11 @@ const OHOS::Media::Status SdlAudioRegister(const std::shared_ptr<Register>& reg)
     definition.name = "sdl_audio_sink";
     definition.rank = 100; // 100
     Capability cap(MimeType::AUDIO_RAW);
-    definition.inCaps.emplace_back(cap);
-    definition.creator = AudioSinkPluginCreator;
+    definition.AddInCaps(cap);
+    auto func = [](const std::string& name) -> std::shared_ptr<AudioSinkPlugin> {
+        return std::make_shared<SdlAudioSinkPlugin>(name);
+    };
+    definition.SetCreator(func);
     return reg->AddPlugin(definition);
 }
 

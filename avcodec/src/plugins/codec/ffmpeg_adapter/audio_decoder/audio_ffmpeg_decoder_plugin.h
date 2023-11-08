@@ -46,11 +46,11 @@ public:
 
     ~AudioFfmpegDecoderPlugin();
 
-    // Status Init() override;
+     Status Init() override;
 
     // Status Deinit() override;
 
-    // Status Prepare() override;
+    Status Prepare() override;
 
     Status Reset() override;
 
