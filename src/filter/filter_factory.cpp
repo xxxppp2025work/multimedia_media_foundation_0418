@@ -17,22 +17,11 @@
 
 namespace OHOS {
 namespace Media {
+namespace Pipeline {
 FilterFactory& FilterFactory::Instance()
 {
     static FilterFactory instance;
     return instance;
-}
-
-void FilterFactory::RegisterFilterPriv(const std::string& name, const FilterType type,
-    const InstanceGenerator& generator)
-{
-    if (generator == nullptr) {
-        generator = [](const std::string& aliaName) { return std::make_shared<T>(aliaName); };
-    }
-    auto result = generators.emplace(name, generator);
-    if (!result.second) {
-        result.first->second = generator;
-    }
 }
 
 std::shared_ptr<Pipeline::Filter> FilterFactory::CreateFilterPriv(const std::string& filterName, const FilterType type)
@@ -43,5 +32,6 @@ std::shared_ptr<Pipeline::Filter> FilterFactory::CreateFilterPriv(const std::str
     }
     return nullptr;
 }
+} // namespace Pipeline
 } // namespace Media
 } // namespace OHOS

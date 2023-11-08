@@ -19,9 +19,9 @@
 #include <functional>
 #include <list>
 #include <memory>
-#include "inner_api/meta/meta.h"
-#include "inner_api/buffer/avbuffer_queue_producer.h"
-#include "inner_api/common/event.h"
+#include "meta/meta.h"
+#include "buffer/avbuffer_queue_producer.h"
+#include "common/event.h"
 
 namespace OHOS {
 namespace Media {
@@ -79,7 +79,7 @@ public:
     virtual void OnCallback(const std::shared_ptr<Filter>& filter, FilterCallBackCommand cmd, StreamType outType) = 0;
 };
 
-class FilterLinkCallback {
+class FilterLinkCallback : public std::enable_shared_from_this<FilterLinkCallback> {
 public:
     virtual void OnLinkedResult(const sptr<AVBufferQueueProducer>& queue, std::shared_ptr<Meta>& meta) = 0;
     virtual void OnUnlinkedResult(std::shared_ptr<Meta>& meta) = 0;
@@ -118,19 +118,15 @@ public:
 
     FilterType GetFilterType();
 
-// meta include stream id, used in multiple audio track muxer.
-virtual Status OnLinked(StreamType inType, std::shared_ptr<Meta>& meta, std::shared_ptr<FilterLinkCallback>& callback);
+protected:
+    virtual Status OnLinked(StreamType inType, const std::shared_ptr<Meta>& meta, const std::shared_ptr<FilterLinkCallback>& callback);
+
+    virtual Status OnUpdated(StreamType inType, const std::shared_ptr<Meta>& meta, const std::shared_ptr<FilterLinkCallback>& callback);
+
+    virtual Status OnUnLinked(StreamType inType, const std::shared_ptr<FilterLinkCallback>& callback);
 
 protected:
-
-    virtual Status OnUpdated(StreamType inType, std::shared_ptr<Meta>& meta, std::shared_ptr<FilterLinkCallback>& callback);
-
-    virtual Status OnUnLinked(StreamType inType, std::shared_ptr<FilterLinkCallback>& callback);
-
-    virtual void SetOutputBufferQueue(std::shared_ptr<AVBufferQueueProducer>& bufferQue);
-
-protected:
-    std::shared_ptr<AVBufferQueueProducer> bufferQue_;
+    std::string name_;
 
     std::shared_ptr<Meta> meta_;
 
@@ -139,15 +135,15 @@ protected:
     std::vector<StreamType> supportedInStreams_;
     std::vector<StreamType> supportedOutStreams_;
 
-    std::map<StreamType, std::shared_ptr<Filter>> preFiltersMap_;
-
-    std::map<StreamType, std::shared_ptr<Filter>> nextFiltersMap_;
+    std::map<StreamType,std::vector<std::shared_ptr<Filter>>> nextFiltersMap_;
 
     std::shared_ptr<EventReceiver> receiver_;
 
     std::shared_ptr<FilterCallback> callback_;
 
-    std::map<StreamType, std::shared_ptr<FilterLinkCallback>> linkCallbackMaps_;
+    std::map<StreamType, std::vector<std::shared_ptr<FilterLinkCallback>>> linkCallbackMaps_;
+
+    std::shared_ptr<FilterLinkCallback> asFilterLinkCallback_;
 
 };
 } // namespace Pipeline
