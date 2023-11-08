@@ -20,7 +20,7 @@
 
 #include "osal/task/task.h"
 #include "osal/task/mutex.h"
-#include "common/plugin_buffer.h"
+#include "plugin//plugin_buffer.h"
 #include "common/surface_allocator.h"
 #include "refbase.h"
 #include "surface/surface.h"

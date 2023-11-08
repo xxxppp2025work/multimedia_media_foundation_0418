@@ -25,7 +25,7 @@
 #include <cstdint>
 #include <iosfwd>
 #include <memory>
-#include "common/plugin_buffer.h"
+#include "plugin/plugin_buffer.h"
 
 namespace OHOS {
 namespace Media {

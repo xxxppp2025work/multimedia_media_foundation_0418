@@ -22,7 +22,7 @@
 #include "plugin/plugin_caps.h"
 #include "plugin/plugin_base.h"
 #include "plugin/plugin_definition.h"
-#include "common/plugin_buffer.h"
+#include "plugin/plugin_buffer.h"
 
 namespace OHOS {
 namespace Media {

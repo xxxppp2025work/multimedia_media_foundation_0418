@@ -22,7 +22,7 @@
 #include "osal/task/task.h"
 #include "osal/utils/util.h"
 #include "common/media_source.h"
-#include "common/plugin_buffer.h"
+#include "plugin/plugin_buffer.h"
 #include "plugin/plugin_info.h"
 #include "plugin/plugin_base.h"
 #include "plugin/plugin_manager.h"
