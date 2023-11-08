@@ -21,7 +21,7 @@
 #include <memory>
 #include "plugin_caps.h"
 #include "plugin_base.h"
-#include "common/plugin_buffer.h"
+#include "plugin/plugin_buffer.h"
 
 namespace OHOS {
 namespace Media {

@@ -43,7 +43,13 @@ int access(const char *name, int type)
 }
 #else
 #include <unistd.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
 #include "libavutil/error.h"
+#ifdef __cplusplus
+};
+#endif
 #endif
 
 #define ERROR_MAX_STRING_SIZE 64
