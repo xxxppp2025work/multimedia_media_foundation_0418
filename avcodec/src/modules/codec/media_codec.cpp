@@ -43,7 +43,8 @@ namespace Media {
         AutoLock lock(stateMutex_);
         FALSE_RETURN_V(state_ == CodecState::UNINITIALIZED, Status::ERROR_INVALID_STATE);
         isEncoder_ = isEncoder;
-        codecPlugin_ = std::make_shared<Plugin::Ffmpeg::AudioFfmpegDecoderPlugin>("audioFFmpegDecoderPlugin");
+        codecPlugin_ = std::make_shared<Plugin::Ffmpeg::AudioFfmpegDecoderPlugin>("mp3");
+        codecPlugin_->Init();
         state_ = CodecState::INITIALIZED;
         return Status::OK;
     }
@@ -51,7 +52,7 @@ namespace Media {
     Status MediaCodec::Init(const std::string &name) {
         AutoLock lock(stateMutex_);
         FALSE_RETURN_V(state_ == CodecState::UNINITIALIZED, Status::ERROR_INVALID_STATE);
-        codecPlugin_ = std::make_shared<Plugin::Ffmpeg::AudioFfmpegDecoderPlugin>("audioFFmpegDecoderPlugin");
+        codecPlugin_ = std::make_shared<Plugin::Ffmpeg::AudioFfmpegDecoderPlugin>("mp3");
         state_ = CodecState::INITIALIZED;
         return Status::OK;
     }
@@ -223,7 +224,11 @@ namespace Media {
         }
         if (inputBuffers.empty()) {
             int inputBufferNum = DEFAULT_BUFFER_NUM;
-            inputBufferQueue_ = AVBufferQueue::Create(inputBufferNum, MemoryType::SHARED_MEMORY,
+            MemoryType memoryType = MemoryType::SHARED_MEMORY;
+#ifndef MEDIA_OHOS
+            memoryType = MemoryType::VIRTUAL_MEMORY;
+#endif
+            inputBufferQueue_ = AVBufferQueue::Create(inputBufferNum, memoryType,
                                                       INPUT_BUFFER_QUEUE_NAME);
             inputBufferQueueProducer_ = inputBufferQueue_->GetProducer();
             std::shared_ptr<Meta> inputBufferConfig = std::make_shared<Meta>();
@@ -232,11 +237,15 @@ namespace Media {
                 return ret;
             }
             uint32_t capacity = 0;
-            FALSE_RETURN_V(inputBufferConfig->Get<Tag::REQUIRED_IN_BUFFER_SIZE>(capacity),
+            FALSE_RETURN_V(inputBufferConfig->Get<Tag::AUDIO_MAX_INPUT_SIZE>(capacity),
                            Status::ERROR_INVALID_PARAMETER);
             for (int i = 0; i < inputBufferNum; i++) {
-                std::shared_ptr<AVAllocator> avAllocator =
-                        AVAllocatorFactory::CreateSharedAllocator(MemoryFlag::MEMORY_READ_WRITE);
+                std::shared_ptr<AVAllocator> avAllocator;
+#ifndef MEDIA_OHOS
+                avAllocator = AVAllocatorFactory::CreateVirtualAllocator();
+#else
+                avAllocator = AVAllocatorFactory::CreateSharedAllocator(MemoryFlag::MEMORY_READ_WRITE);
+#endif
                 std::shared_ptr<AVBuffer> inputBuffer = AVBuffer::CreateAVBuffer(avAllocator, capacity);
                 inputBufferQueueProducer_->AttachBuffer(inputBuffer, false);
             }
@@ -269,13 +278,18 @@ namespace Media {
                 return ret;
             }
             uint32_t capacity = 0;
-            FALSE_RETURN_V(outputBufferConfig->Get<Tag::REQUIRED_OUT_BUFFER_SIZE>(capacity),
+            FALSE_RETURN_V(outputBufferConfig->Get<Tag::AUDIO_MAX_OUTPUT_SIZE>(capacity),
                            Status::ERROR_INVALID_PARAMETER);
             for (int i = 0; i < outputBufferNum; i++) {
-                std::shared_ptr<AVAllocator> avAllocator =
-                        AVAllocatorFactory::CreateSharedAllocator(MemoryFlag::MEMORY_READ_WRITE);
+                std::shared_ptr<AVAllocator> avAllocator;
+#ifndef MEDIA_OHOS
+                avAllocator = AVAllocatorFactory::CreateVirtualAllocator();
+#else
+                avAllocator = AVAllocatorFactory::CreateSharedAllocator(MemoryFlag::MEMORY_READ_WRITE);
+#endif
                 std::shared_ptr<AVBuffer> outputBuffer = AVBuffer::CreateAVBuffer(avAllocator, capacity);
                 outputBufferQueueProducer_->AttachBuffer(outputBuffer, false);
+
             }
         } else {
             for (int i = 0; i < outputBuffers.size(); i++) {

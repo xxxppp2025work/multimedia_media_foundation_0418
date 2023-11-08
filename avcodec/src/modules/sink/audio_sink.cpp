@@ -23,6 +23,9 @@ namespace Media {
 Status AudioSink::Init(std::shared_ptr<Meta>& meta)
 {
     state_ = Pipeline::FilterState::INITIALIZED;
+    plugin_ = CreatePlugin(meta);
+    plugin_->Init();
+    plugin_->SetParameter(meta);
     return Status::OK;
 }
 
@@ -45,7 +48,7 @@ Status AudioSink::GetParameter(std::shared_ptr<Meta>& meta) {
 }
 
 Status AudioSink::Prepare() {
-    if (state_ != Pipeline::FilterState::INITIALIZED || state_ != Pipeline::FilterState::CREATED) {
+    if (state_ != Pipeline::FilterState::INITIALIZED && state_ != Pipeline::FilterState::CREATED) {
         return Status::ERROR_INVALID_OPERATION;
     }
     state_ = Pipeline::FilterState::PREPARING;
@@ -126,8 +129,12 @@ Status AudioSink::PrepareInputBufferQueue()
         MEDIA_LOG_I("InputBufferQueue already create");
         return Status::ERROR_INVALID_OPERATION;
     }
-    int inputBufferSize = 5;
-    inputBufferQueue_ = AVBufferQueue::Create(inputBufferSize, MemoryType::SHARED_MEMORY, INPUT_BUFFER_QUEUE_NAME);
+    int inputBufferSize = 8;
+    MemoryType memoryType = MemoryType::SHARED_MEMORY;
+#ifndef MEDIA_OHOS
+    memoryType = MemoryType::VIRTUAL_MEMORY;
+#endif
+    inputBufferQueue_ = AVBufferQueue::Create(inputBufferSize, memoryType, INPUT_BUFFER_QUEUE_NAME);
     inputBufferQueueProducer_ = inputBufferQueue_->GetProducer();
     inputBufferQueueConsumer_ = inputBufferQueue_->GetConsumer();
     auto audioSink = std::make_shared<AudioSink>();
@@ -144,6 +151,7 @@ std::shared_ptr<Plugin::AudioSinkPlugin> AudioSink::CreatePlugin(std::shared_ptr
     for (auto& name : names) {
         auto info = Plugin::PluginManager::Instance().GetPluginInfo(pluginType, name);
         pluginName = name;
+        break;
     }
     MEDIA_LOG_I("pluginName %{public}s", pluginName.c_str());
     if (!pluginName.empty()) {
