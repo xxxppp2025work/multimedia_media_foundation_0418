@@ -99,117 +99,116 @@ public:
 
     DECLARE_INFO_CLASS
 
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::SRC_INPUT_TYPE), Plugin::SrcInputType, ValueType::UINT32_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::MEDIA_CODEC_CONFIG) or
-                           !strcmp(tagCharSeq, Tag::MEDIA_COVER),
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::SRC_INPUT_TYPE, Plugin::SrcInputType, ValueType::UINT32_T);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::MEDIA_CODEC_CONFIG or
+                           tagCharSeq == Tag::MEDIA_COVER,
                            std::vector<uint8_t>, ValueType::VECTOR_UINT8);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_CHANNEL_LAYOUT) or
-                           !strcmp(tagCharSeq, Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT),
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_CHANNEL_LAYOUT or
+                           tagCharSeq == Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT,
                            Plugin::AudioChannelLayout, ValueType::UINT64_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_SAMPLE_FORMAT), Plugin::AudioSampleFormat,
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_SAMPLE_FORMAT, Plugin::AudioSampleFormat,
                            ValueType::INT32_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_AAC_PROFILE), Plugin::AudioAacProfile, ValueType::UINT8_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_AAC_STREAM_FORMAT), Plugin::AudioAacStreamFormat,
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_AAC_PROFILE, Plugin::AudioAacProfile, ValueType::UINT8_T);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_AAC_STREAM_FORMAT, Plugin::AudioAacStreamFormat,
                            ValueType::UINT8_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_PIXEL_FORMAT), Plugin::VideoPixelFormat,
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_PIXEL_FORMAT, Plugin::VideoPixelFormat,
                            ValueType::UINT32_T);
-//    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::MEDIA_SEEKABLE), Plugin::Seekable);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::MEDIA_TYPE), Plugin::MediaType, ValueType::UINT32_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_BIT_STREAM_FORMAT), std::vector<Plugin::VideoBitStreamFormat>,
+//    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::MEDIA_SEEKABLE), Plugin::Seekable);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::MEDIA_TYPE, Plugin::MediaType, ValueType::UINT32_T);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_BIT_STREAM_FORMAT, std::vector<Plugin::VideoBitStreamFormat>,
                            ValueType::VECTOR_UINT32);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_H264_PROFILE), Plugin::VideoH264Profile,
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_H264_PROFILE, Plugin::VideoH264Profile,
                            ValueType::UINT32_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_ROTATION), Plugin::VideoRotation, ValueType::UINT32_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_COLOR_PRIMARIES), Plugin::ColorPrimary,
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_ROTATION, Plugin::VideoRotation, ValueType::UINT32_T);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_COLOR_PRIMARIES, Plugin::ColorPrimary,
                            ValueType::INT32_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_COLOR_TRC), Plugin::TransferCharacteristic,
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_COLOR_TRC, Plugin::TransferCharacteristic,
                            ValueType::INT32_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_COLOR_MATRIX_COEFF), Plugin::MatrixCoefficient,
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_COLOR_MATRIX_COEFF, Plugin::MatrixCoefficient,
                            ValueType::INT32_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_COLOR_RANGE), bool, ValueType::BOOL);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_IS_HDR_VIVID), bool, ValueType::BOOL);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_COLOR_RANGE, bool, ValueType::BOOL);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_IS_HDR_VIVID, bool, ValueType::BOOL);
 
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_AAC_IS_ADTS), uint32_t, ValueType::UINT32_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_MAX_INPUT_SIZE), uint32_t, ValueType::UINT32_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::AUDIO_MAX_OUTPUT_SIZE), uint32_t, ValueType::UINT32_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_H265_PROFILE), HEVCProfile, ValueType::INT32_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_H265_LEVEL), HEVCLevel, ValueType::INT32_T);
-    DEFINE_INSERT_GET_FUNC(!strcmp(tagCharSeq, Tag::VIDEO_CHROMA_LOCATION), ChromaLocation, ValueType::INT32_T);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_AAC_IS_ADTS, uint32_t, ValueType::UINT32_T);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_MAX_INPUT_SIZE, uint32_t, ValueType::UINT32_T);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_MAX_OUTPUT_SIZE, uint32_t, ValueType::UINT32_T);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_H265_PROFILE, HEVCProfile, ValueType::INT32_T);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_H265_LEVEL, HEVCLevel, ValueType::INT32_T);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_CHROMA_LOCATION, ChromaLocation, ValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(
-        //!strcmp(tagCharSeq, Tag::TRACK_ID) or
-        !strcmp(tagCharSeq, Tag::APP_UID) or
-        !strcmp(tagCharSeq, Tag::APP_PID) or
-        !strcmp(tagCharSeq, Tag::APP_TOKEN_ID) or
-        !strcmp(tagCharSeq, Tag::REQUIRED_IN_BUFFER_CNT) or
-        !strcmp(tagCharSeq, Tag::REQUIRED_IN_BUFFER_SIZE) or
-        !strcmp(tagCharSeq, Tag::REQUIRED_OUT_BUFFER_CNT) or
-        !strcmp(tagCharSeq, Tag::REQUIRED_OUT_BUFFER_SIZE) or
-        !strcmp(tagCharSeq, Tag::BUFFERING_SIZE) or
-        !strcmp(tagCharSeq, Tag::WATERLINE_HIGH) or
-        !strcmp(tagCharSeq, Tag::WATERLINE_LOW) or
-        !strcmp(tagCharSeq, Tag::AUDIO_CHANNEL_COUNT) or
-        !strcmp(tagCharSeq, Tag::AUDIO_SAMPLE_RATE) or
-        !strcmp(tagCharSeq, Tag::AUDIO_SAMPLE_PER_FRAME) or
-        !strcmp(tagCharSeq, Tag::AUDIO_OUTPUT_CHANNELS) or
-        !strcmp(tagCharSeq, Tag::AUDIO_MPEG_VERSION) or
-        !strcmp(tagCharSeq, Tag::AUDIO_MPEG_LAYER) or
-        !strcmp(tagCharSeq, Tag::AUDIO_AAC_LEVEL) or
-        !strcmp(tagCharSeq, Tag::AUDIO_MAX_INPUT_SIZE) or
-        !strcmp(tagCharSeq, Tag::AUDIO_MAX_OUTPUT_SIZE) or
-        !strcmp(tagCharSeq, Tag::VIDEO_WIDTH) or
-        !strcmp(tagCharSeq, Tag::VIDEO_HEIGHT) or
-        !strcmp(tagCharSeq, Tag::VIDEO_FRAME_RATE) or
-        !strcmp(tagCharSeq, Tag::VIDEO_DELAY) or
-        !strcmp(tagCharSeq, Tag::VIDEO_MAX_SURFACE_NUM) or
-        !strcmp(tagCharSeq, Tag::VIDEO_H264_LEVEL) or
-        !strcmp(tagCharSeq, Tag::MEDIA_TRACK_COUNT) or
-        !strcmp(tagCharSeq, Tag::MEDIA_HAS_VIDEO) or
-        !strcmp(tagCharSeq, Tag::MEDIA_HAS_AUDIO) or
-        !strcmp(tagCharSeq, Tag::AUDIO_AAC_IS_ADTS) or
-        !strcmp(tagCharSeq, Tag::AUDIO_COMPRESSION_LEVEL) or
-        !strcmp(tagCharSeq, Tag::BITS_PER_CODED_SAMPLE), uint32_t, ValueType::UINT32_T);
-//        !strcmp(tagCharSeq, Tag::USER_FRAME_NUMBER
+        //tagCharSeq == Tag::TRACK_ID or
+        tagCharSeq == Tag::APP_UID or
+        tagCharSeq == Tag::APP_PID or
+        tagCharSeq == Tag::APP_TOKEN_ID or
+        tagCharSeq == Tag::REQUIRED_IN_BUFFER_CNT or
+        tagCharSeq == Tag::REQUIRED_IN_BUFFER_SIZE or
+        tagCharSeq == Tag::REQUIRED_OUT_BUFFER_CNT or
+        tagCharSeq == Tag::REQUIRED_OUT_BUFFER_SIZE or
+        tagCharSeq == Tag::BUFFERING_SIZE or
+        tagCharSeq == Tag::WATERLINE_HIGH or
+        tagCharSeq == Tag::WATERLINE_LOW or
+        tagCharSeq == Tag::AUDIO_CHANNEL_COUNT or
+        tagCharSeq == Tag::AUDIO_SAMPLE_RATE or
+        tagCharSeq == Tag::AUDIO_SAMPLE_PER_FRAME or
+        tagCharSeq == Tag::AUDIO_OUTPUT_CHANNELS or
+        tagCharSeq == Tag::AUDIO_MPEG_VERSION or
+        tagCharSeq == Tag::AUDIO_MPEG_LAYER or
+        tagCharSeq == Tag::AUDIO_AAC_LEVEL or
+        tagCharSeq == Tag::AUDIO_MAX_INPUT_SIZE or
+        tagCharSeq == Tag::AUDIO_MAX_OUTPUT_SIZE or
+        tagCharSeq == Tag::VIDEO_WIDTH or
+        tagCharSeq == Tag::VIDEO_HEIGHT or
+        tagCharSeq == Tag::VIDEO_FRAME_RATE or
+        tagCharSeq == Tag::VIDEO_DELAY or
+        tagCharSeq == Tag::VIDEO_MAX_SURFACE_NUM or
+        tagCharSeq == Tag::VIDEO_H264_LEVEL or
+        tagCharSeq == Tag::MEDIA_TRACK_COUNT or
+        tagCharSeq == Tag::MEDIA_HAS_VIDEO or
+        tagCharSeq == Tag::MEDIA_HAS_AUDIO or
+        tagCharSeq == Tag::AUDIO_AAC_IS_ADTS or
+        tagCharSeq == Tag::AUDIO_COMPRESSION_LEVEL or
+        tagCharSeq == Tag::BITS_PER_CODED_SAMPLE, uint32_t, ValueType::UINT32_T);
     DEFINE_INSERT_GET_FUNC(
-                    !strcmp(tagCharSeq, Tag::MEDIA_TRACK_COUNT) or
-                    !strcmp(tagCharSeq, Tag::MEDIA_HAS_VIDEO) or
-                    !strcmp(tagCharSeq, Tag::MEDIA_HAS_AUDIO),
+                    tagCharSeq == Tag::MEDIA_TRACK_COUNT or
+                    tagCharSeq == Tag::MEDIA_HAS_VIDEO or
+                    tagCharSeq == Tag::MEDIA_HAS_AUDIO,
                     int32_t, ValueType::INT32_T);
 
     DEFINE_INSERT_GET_FUNC(
-        !strcmp(tagCharSeq, Tag::APP_FULL_TOKEN_ID) or
-        !strcmp(tagCharSeq, Tag::MEDIA_DURATION) or
-        !strcmp(tagCharSeq, Tag::MEDIA_BITRATE) or
-        !strcmp(tagCharSeq, Tag::MEDIA_START_TIME) or
-        !strcmp(tagCharSeq, Tag::USER_FRAME_PTS) or
-        !strcmp(tagCharSeq, Tag::USER_PUSH_DATA_TIME), int64_t, ValueType::INT64_T);
+        tagCharSeq == Tag::APP_FULL_TOKEN_ID or
+        tagCharSeq == Tag::MEDIA_DURATION or
+        tagCharSeq == Tag::MEDIA_BITRATE or
+        tagCharSeq == Tag::MEDIA_START_TIME or
+        tagCharSeq == Tag::USER_FRAME_PTS or
+        tagCharSeq == Tag::USER_PUSH_DATA_TIME, int64_t, ValueType::INT64_T);
 
     DEFINE_INSERT_GET_FUNC(
-        !strcmp(tagCharSeq, Tag::MEDIA_FILE_SIZE) or
-        !strcmp(tagCharSeq, Tag::MEDIA_POSITION), uint64_t, ValueType::UINT64_T);
+        tagCharSeq == Tag::MEDIA_FILE_SIZE or
+        tagCharSeq == Tag::MEDIA_POSITION, uint64_t, ValueType::UINT64_T);
     DEFINE_INSERT_GET_FUNC(
-        !strcmp(tagCharSeq, Tag::VIDEO_CAPTURE_RATE), double, ValueType::DOUBLE);
+        tagCharSeq == Tag::VIDEO_CAPTURE_RATE, double, ValueType::DOUBLE);
     DEFINE_INSERT_GET_FUNC(
-            !strcmp(tagCharSeq, Tag::MEDIA_FILE_TYPE), FileType, ValueType::INT32_T);
+            tagCharSeq == Tag::MEDIA_FILE_TYPE, FileType, ValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(
-        !strcmp(tagCharSeq, Tag::MIME_TYPE) or
-        !strcmp(tagCharSeq, Tag::MEDIA_FILE_URI) or
-        !strcmp(tagCharSeq, Tag::MEDIA_TITLE) or
-        !strcmp(tagCharSeq, Tag::MEDIA_ARTIST) or
-        !strcmp(tagCharSeq, Tag::MEDIA_LYRICIST) or
-        !strcmp(tagCharSeq, Tag::MEDIA_ALBUM) or
-        !strcmp(tagCharSeq, Tag::MEDIA_ALBUM_ARTIST) or
-        !strcmp(tagCharSeq, Tag::MEDIA_DATE) or
-        !strcmp(tagCharSeq, Tag::MEDIA_COMMENT) or
-        !strcmp(tagCharSeq, Tag::MEDIA_GENRE) or
-        !strcmp(tagCharSeq, Tag::MEDIA_COPYRIGHT) or
-        !strcmp(tagCharSeq, Tag::MEDIA_LANGUAGE) or
-        !strcmp(tagCharSeq, Tag::MEDIA_DESCRIPTION) or
-        !strcmp(tagCharSeq, Tag::USER_TIME_SYNC_RESULT) or
-        !strcmp(tagCharSeq, Tag::USER_AV_SYNC_GROUP_INFO) or
-        !strcmp(tagCharSeq, Tag::USER_SHARED_MEMORY_FD) or
-        !strcmp(tagCharSeq, Tag::MEDIA_AUTHOR) or
-        !strcmp(tagCharSeq, Tag::MEDIA_COMPOSER) or
-        !strcmp(tagCharSeq, Tag::MEDIA_LYRICS), std::string, ValueType::STRING);
+        tagCharSeq == Tag::MIME_TYPE or
+        tagCharSeq == Tag::MEDIA_FILE_URI or
+        tagCharSeq == Tag::MEDIA_TITLE or
+        tagCharSeq == Tag::MEDIA_ARTIST or
+        tagCharSeq == Tag::MEDIA_LYRICIST or
+        tagCharSeq == Tag::MEDIA_ALBUM or
+        tagCharSeq == Tag::MEDIA_ALBUM_ARTIST or
+        tagCharSeq == Tag::MEDIA_DATE or
+        tagCharSeq == Tag::MEDIA_COMMENT or
+        tagCharSeq == Tag::MEDIA_GENRE or
+        tagCharSeq == Tag::MEDIA_COPYRIGHT or
+        tagCharSeq == Tag::MEDIA_LANGUAGE or
+        tagCharSeq == Tag::MEDIA_DESCRIPTION or
+        tagCharSeq == Tag::USER_TIME_SYNC_RESULT or
+        tagCharSeq == Tag::USER_AV_SYNC_GROUP_INFO or
+        tagCharSeq == Tag::USER_SHARED_MEMORY_FD or
+        tagCharSeq == Tag::MEDIA_AUTHOR or
+        tagCharSeq == Tag::MEDIA_COMPOSER or
+        tagCharSeq == Tag::MEDIA_LYRICS, std::string, ValueType::STRING);
     Meta& operator=(const Meta& other)
     {
         map_ = other.map_;
