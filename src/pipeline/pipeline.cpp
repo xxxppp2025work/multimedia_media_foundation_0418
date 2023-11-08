@@ -54,7 +54,7 @@ Status Pipeline::Start()
         AutoLock lock(mutex_);
         for (auto it = filters_.begin(); it != filters_.end(); ++it) {
             auto rtv = (*it)->Start();
-            // FALSE_RETURN_V((*it)->Start() == Status::OK, rtv);
+            FALSE_RETURN_V(rtv == Status::OK, rtv);
         }
         return Status::OK;
     });
@@ -89,7 +89,7 @@ Status Pipeline::Resume()
         for (auto it = filters_.begin(); it != filters_.end(); ++it) {
             // MEDIA_LOG_I("Resume filter: " PUBLIC_LOG_S, (*it)->GetName().c_str());
             auto rtv = (*it)->Resume();
-            // FALSE_RETURN_V((*it)->Resume() == Status::OK, rtv);
+            FALSE_RETURN_V(rtv == Status::OK, rtv);
         }
         state_ = FilterState::RUNNING;
         return Status::OK;
@@ -121,7 +121,7 @@ Status Pipeline::Stop()
 
 Status Pipeline::Flush()
 {
-    SYNC_TRACER();
+    // SYNC_TRACER();
     SubmitJobOnce([&] {
         AutoLock lock(mutex_);
         for (auto it = filters_.begin(); it != filters_.end(); ++it) {

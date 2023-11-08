@@ -127,6 +127,8 @@ ohos_shared_library("media_foundation_pipeline") {
     "hitrace:hitrace_meter",
   ]
 
+  deps = [":media_foundation_osal"]
+
   subsystem_name = "multimedia"
   part_name = "histreamer"
 }

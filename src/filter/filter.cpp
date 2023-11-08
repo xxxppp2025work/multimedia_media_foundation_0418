@@ -16,6 +16,7 @@
 #define HST_LOG_TAG "Filter"
 
 #include "filter/filter.h"
+#include <algorithm>
 
 namespace OHOS {
 namespace Media {
@@ -29,6 +30,7 @@ void Filter::Init(const std::shared_ptr<EventReceiver>& receiver, const std::sha
 {
     receiver_ = receiver;
     callback_ = callback;
+    asFilterLinkCallback_ = std::dynamic_pointer_cast<FilterLinkCallback>(shared_from_this());
 }
 
 Status Filter::Prepare()
@@ -63,12 +65,12 @@ Status Filter::Flush()
 
 Status Filter::Release()
 {
-    preFiltersMap_.clear();
     for (auto iter : nextFiltersMap_) {
-        for (auto filter : *(iter.second)) {
-            return (*filter)->Release();
+        for (auto filter : iter.second) {
+            return filter->Release();
         }
     }
+    nextFiltersMap_.clear();
     return Status::OK;
 }
 
@@ -84,27 +86,33 @@ void Filter::GetParameter(std::shared_ptr<Meta>& meta)
 
 Status Filter::LinkNext(const std::shared_ptr<Filter>& nextFilter, StreamType outType)
 {
-    nextFilter->OnLinked(outType, meta_, this);
+    nextFilter->OnLinked(outType, meta_, asFilterLinkCallback_);
+    auto iter = nextFiltersMap_.find(outType);
+    if (iter != nextFiltersMap_.end()) {
+        iter->second.emplace_back(nextFilter);
+    } else {
+        std::vector<std::shared_ptr<Filter>> filters { nextFilter };
+        nextFiltersMap_[outType] = filters;
+    }
     return Status::OK;
 }
 
 Status Filter::UpdateNext(const std::shared_ptr<Filter>& nextFilter, StreamType outType)
 {
-    nextFilter->OnUpdated(outType, meta_, this);
+    nextFilter->OnUpdated(outType, meta_, asFilterLinkCallback_);
     return Status::OK;
 }
 
 Status Filter::UnLinkNext(const std::shared_ptr<Filter>& nextFilter, StreamType outType)
 {
-    nextFilter->OnUnLinked(this, outType);
-    /*
-    Codes below may be implemented in [this->OnUnlinkedResult]
-        auto iter = nextFiltersMap_.find(outType);
-        if (iter != nextFiltersMap_.end()) {
-            std::vector<std::shared_ptr<Filter>> filters = iter->second;
-            filters.erase(nextFilter);
-        }
-    */
+    nextFilter->OnUnLinked(outType, asFilterLinkCallback_);
+
+    auto iter = nextFiltersMap_.find(outType);
+    if (iter != nextFiltersMap_.end()) {
+        auto toRemove = std::find(iter->second.begin(), iter->second.end(), nextFilter);
+        iter->second.erase(toRemove);
+    }
+
     return Status::OK;
 }
 
@@ -115,17 +123,14 @@ FilterType Filter::GetFilterType()
 
 Status Filter::OnLinked(StreamType inType, const std::shared_ptr<Meta>& meta, const std::shared_ptr<FilterLinkCallback>& callback)
 {
-    auto iter = preFiltersMap_.find(inType);
-    if (iter != preFiltersMap_.end()) {
-        std::vector<std::shared_ptr<Filter>> filters = iter->second;
-        filters.emplace_back(preFilter);
+    auto iter = linkCallbackMaps_.find(inType);
+    if (iter != linkCallbackMaps_.end()) {
+        linkCallbackMaps_[inType].emplace_back(callback);
     } else {
-        std::vector<std::shared_ptr<Filter>> filters { preFilter };
-        preFiltersMap_.emplace_back(inType, filters);
+        std::vector<std::shared_ptr<FilterLinkCallback>> callbacks {callback};
+        linkCallbackMaps_[inType] = callbacks;
     }
     meta_ = meta;
-
-    linkCallbackMaps_[inType] = callback;
 
     return Status::OK;
 };
@@ -134,28 +139,18 @@ Status Filter::OnUpdated(StreamType inType, const std::shared_ptr<Meta>& meta, c
 {
     meta_ = meta;
 
-    linkCallbackMaps_[inType] = callback;
+    // linkCallbackMaps_[inType] = callback;
 
     return Status::OK;
 }
 
 Status Filter::OnUnLinked(StreamType inType, const std::shared_ptr<FilterLinkCallback>& callback)
 {
-    auto iter = preFiltersMap_.find(inType);
-    if (iter != preFiltersMap_.end()) {
-        std::vector<std::shared_ptr<Filter>> filters = iter->second;
-        filters.erase(preFilter);
-    }
-
-    linkCallbackMaps_[inType] = callback;
+    // linkCallbackMaps_[inType] = callback;
 
     return Status::OK;
 }
 
-void Filter::SetOutputBufferQueue(const std::shared_ptr<BufferQueueProducer>& bufferQue)
-{
-    bufferQue_ = bufferQue
-}
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS
