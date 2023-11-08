@@ -28,7 +28,7 @@
 #include "plugin/plugin_manager.h"
 #include "plugin/demuxer_plugin.h"
 #include "common/event.h"
-#include "common/plugin_buffer.h"
+#include "plugin/plugin_buffer.h"
 
 namespace OHOS {
 namespace Media {

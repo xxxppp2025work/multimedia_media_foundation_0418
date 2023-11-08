@@ -22,7 +22,7 @@
 #include "ffmpeg_format_helper.h"
 #include "ffmpeg_utils.h"
 #include "buffer/avbuffer.h"
-#include "common/plugin_buffer.h"
+#include "plugin/plugin_buffer.h"
 #include "plugin/plugin_definition.h"
 #include "common/log.h"
 

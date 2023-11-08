@@ -18,7 +18,7 @@
 
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
 
-#include "common/plugin_memory.h"
+#include "plugin/plugin_memory.h"
 #include "refbase.h"
 #include "surface/surface.h"
 #include "meta/video_types.h"

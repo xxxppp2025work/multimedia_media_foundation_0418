@@ -18,7 +18,7 @@
 
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
 
-#include "plugin_buffer.h"
+#include "plugin/plugin_buffer.h"
 #include "share_allocator.h"
 
 namespace OHOS {

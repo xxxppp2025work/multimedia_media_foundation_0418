@@ -15,7 +15,7 @@
 
 #if !defined(OHOS_LITE) && defined(VIDEO_SUPPORT)
 #include "common/surface_memory.h"
-#include "common/plugin_memory.h"
+#include "plugin/plugin_memory.h"
 #include <utility>
 #include "inner_api/common/log.h"
 #include "surface_allocator.h"

@@ -19,7 +19,7 @@
 #include <cstdio>
 #include <string>
 #include "interface/plugin/source_plugin.h"
-#include "common/plugin_buffer.h"
+#include "plugin/plugin_buffer.h"
 
 namespace OHOS {
 namespace Media {

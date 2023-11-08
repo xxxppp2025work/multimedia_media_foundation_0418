@@ -19,7 +19,7 @@
 #include <atomic>
 #include <deque>
 #include <vector>
-#include "common/plugin_buffer.h"
+#include "plugin/plugin_buffer.h"
 #include "osal/task/mutex.h"
 #include "osal/task/condition_variable.h"
 
