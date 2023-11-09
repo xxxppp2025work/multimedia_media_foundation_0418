@@ -347,7 +347,7 @@ public:
         for (uint32_t index = 0; index < size; index++) {
             std::string key = parcel.ReadString();
             std::string type = parcel.ReadString();
-            Any value;
+            Any value; // TODO: functionTable是空
             if (value.FromParcel(parcel)) {
                 map_[key] = value;
             } else {
