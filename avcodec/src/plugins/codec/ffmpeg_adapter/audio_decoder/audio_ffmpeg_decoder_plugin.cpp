@@ -108,7 +108,10 @@ namespace OHOS {
 namespace Media {
 namespace Plugin {
 namespace Ffmpeg {
-AudioFfmpegDecoderPlugin::AudioFfmpegDecoderPlugin(std::string name) : CodecPlugin(std::move(name)) {}
+AudioFfmpegDecoderPlugin::AudioFfmpegDecoderPlugin(std::string name) : CodecPlugin(std::move(name)),
+    channels_(0), sampleRate_(0), bit_rate_(0), maxInputSize_(INPUT_BUFFER_SIZE_DEFAULT)
+{
+}
 
 AudioFfmpegDecoderPlugin::~AudioFfmpegDecoderPlugin()
 {
@@ -151,7 +154,6 @@ Status AudioFfmpegDecoderPlugin::Init()
             return Status::ERROR_UNSUPPORTED_FORMAT;
         }
     }
-    Prepare();
     return Status::OK;
 }
 
@@ -181,8 +183,6 @@ Status AudioFfmpegDecoderPlugin::SetParameter(const std::shared_ptr<Meta> parame
     if (parameter->Find(Tag::AUDIO_AAC_IS_ADTS) != parameter->end()) {
         parameter->Get<Tag::AUDIO_AAC_IS_ADTS>(type);
         aacName_ = (type == 1 ? "aac" : "aac_latm");
-    } else {
-        return Status::ERROR_UNKNOWN;
     }
 
     if (parameter->Find(Tag::AUDIO_CHANNEL_COUNT) != parameter->end()) {
@@ -240,11 +240,10 @@ Status AudioFfmpegDecoderPlugin::Prepare()
     });
     {
         std::lock_guard<std::mutex> lock1(parameterMutex_);
-        tmpCtx->channels = 2; //channels_;
-        tmpCtx->sample_rate = 48000; //sampleRate_;
-        tmpCtx->bit_rate = 128000; //bit_rate_;
-        tmpCtx->bits_per_coded_sample = 2;
-        tmpCtx->sample_fmt = AVSampleFormat::AV_SAMPLE_FMT_S16P; // need recheck
+        tmpCtx->channels = channels_;
+        tmpCtx->sample_rate = sampleRate_;
+        tmpCtx->bit_rate = bit_rate_;
+        tmpCtx->sample_fmt = AVSampleFormat::AV_SAMPLE_FMT_S16; // need recheck
         tmpCtx->request_sample_fmt = tmpCtx->sample_fmt;
     }
     tmpCtx->workaround_bugs = static_cast<uint32_t>(tmpCtx->workaround_bugs) | static_cast<uint32_t>(FF_BUG_AUTODETECT);
@@ -281,6 +280,7 @@ Status AudioFfmpegDecoderPlugin::Reset()
 
 Status AudioFfmpegDecoderPlugin::OpenCtxLocked()
 {
+    std::lock_guard<std::mutex> lock(avMutex_);
     if (avCodecContext_ == nullptr) {
         return Status::ERROR_WRONG_STATE;
     }
@@ -294,7 +294,7 @@ Status AudioFfmpegDecoderPlugin::OpenCtxLocked()
 
 Status AudioFfmpegDecoderPlugin::Start()
 {
-    std::lock_guard<std::mutex> lock(avMutex_);
+    Prepare();
     return OpenCtxLocked();
 }
 
