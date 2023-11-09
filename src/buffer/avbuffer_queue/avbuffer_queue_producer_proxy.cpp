@@ -14,7 +14,7 @@
  */
 
 #include "buffer/avbuffer_queue_producer_proxy.h"
-#include "buffer/avbuffer/include/avbuffer_utils.h"
+#include "avbuffer_utils.h"
 #include "common/log.h"
 
 namespace OHOS {

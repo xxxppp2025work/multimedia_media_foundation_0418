@@ -32,6 +32,7 @@
 #include "surface_type.h"
 #include "unittest_log.h"
 
+
 using namespace std;
 using namespace testing::ext;
 using namespace OHOS;

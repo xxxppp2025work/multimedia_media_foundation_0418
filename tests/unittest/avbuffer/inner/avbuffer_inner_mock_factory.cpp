@@ -18,6 +18,7 @@
 #include "buffer/avbuffer_common.h"
 #include "unittest_log.h"
 
+
 namespace OHOS {
 namespace MediaAVCodec {
 std::shared_ptr<AVBufferMock> AVBufferMockFactory::CreateAVBuffer(const int32_t &capacity)

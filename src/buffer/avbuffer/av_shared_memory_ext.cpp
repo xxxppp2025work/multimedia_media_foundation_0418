@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "include/av_shared_memory_ext.h"
+#include "av_shared_memory_ext.h"
 #include <unistd.h>
 #include "ashmem.h"
 #include "av_shared_allocator.h"
@@ -23,7 +23,6 @@
 #include "common/status.h"
 #include "message_parcel.h"
 #include "scope_guard.h"
-
 
 #ifdef MEDIA_OHOS
 #include "sys/mman.h"

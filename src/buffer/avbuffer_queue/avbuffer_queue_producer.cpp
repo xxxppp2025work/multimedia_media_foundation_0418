@@ -13,7 +13,8 @@
  * limitations under the License.
  */
 
-#include "buffer/avbuffer_queue/include/avbuffer_queue_producer_impl.h"
+#include "avbuffer_queue_producer_impl.h"
+
 
 namespace OHOS {
 namespace Media {

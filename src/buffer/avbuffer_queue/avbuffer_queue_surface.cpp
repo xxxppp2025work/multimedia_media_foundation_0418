@@ -12,10 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
-#include "buffer/avbuffer_queue/include/avbuffer_queue_producer_impl.h"
-#include "buffer/avbuffer_queue/include/avbuffer_queue_consumer_impl.h"
+
+#include "avbuffer_queue_consumer_impl.h"
+#include "avbuffer_queue_producer_impl.h"
 #include "common/log.h"
+
 
 namespace OHOS {
 namespace Media {
@@ -124,7 +125,7 @@ Status AVBufferQueueSurfaceWrapper::RequestBuffer(
 {
     sptr<SurfaceBuffer> surfaceBuffer = nullptr;
     int32_t fence;
-    BufferRequestConfig surfaceBufferConfig = config.surfaceBufferConfig;
+    BufferRequestConfig surfaceBufferConfig = *(config.surfaceBufferConfig);
     NZERO_RETURN_V(surface_->RequestBuffer(surfaceBuffer, fence, surfaceBufferConfig),
                    Status::ERROR_SURFACE_INNER);
 

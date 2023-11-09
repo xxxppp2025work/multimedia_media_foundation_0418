@@ -106,7 +106,6 @@ public:
     uint32_t flag_;
     std::shared_ptr<Meta> meta_;
     std::shared_ptr<AVMemory> memory_;
-    // TODO: 包装SurfaceBuffer的时候，需要 保存 fence 等参数
 
 private:
     explicit AVBuffer();

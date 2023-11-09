@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "include/av_surface_memory.h"
+#include "av_surface_memory.h"
 #include <unistd.h>
 #include "av_surface_allocator.h"
 #include "common/log.h"
@@ -22,7 +22,6 @@
 #include "scope_guard.h"
 #include "surface_buffer.h"
 #include "surface_type.h"
-
 
 namespace OHOS {
 namespace Media {

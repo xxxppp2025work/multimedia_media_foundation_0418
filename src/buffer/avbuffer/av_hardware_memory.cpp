@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "include/av_hardware_memory.h"
+#include "av_hardware_memory.h"
 #include <unistd.h>
 #include <unordered_map>
 #include "ashmem.h"
