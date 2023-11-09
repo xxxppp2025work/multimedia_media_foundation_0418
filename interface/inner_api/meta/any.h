@@ -83,16 +83,35 @@ public:
         return "bad any cast";
     }
 };
-// #ifdef MEDIA_OHOS
-// template <typename T>
-// inline typename std::enable_if<std::is_enum(T)::value, bool>::type MakeAnyFromParcel(Any& value, MessageParcel& parcel);
-// template <typename T>
-// inline typename std::enable_if<!std::is_enum(T)::value, bool>::type MakeAnyFromParcel(Any& value, MessageParcel& parcel)
-// {
-//     // current only support enum from parcel
-//     return false;
-// }
-// #endif
+#ifdef MEDIA_OHOS
+class Any;
+template <typename T>
+inline typename std::enable_if<std::is_enum<T>::value, bool>::type MakeAnyFromParcel(Any& value, MessageParcel& parcel);
+template <typename T>
+inline typename std::enable_if<!std::is_enum<T>::value, bool>::type MakeAnyFromParcel(Any& value, MessageParcel& parcel)
+{
+    (void)value;
+    (void)parcel;
+    // current only support enum from parcel
+    return false;
+}
+template <typename T>
+inline typename std::enable_if<std::is_enum<T>::value, bool>::type WriteValueToParcel(const T &value,
+                                                                                      MessageParcel &parcel)
+{
+    parcel.WriteInt32(static_cast<int32_t>(value));
+    return true;
+}
+template <typename T>
+inline typename std::enable_if<!std::is_enum<T>::value, bool>::type WriteValueToParcel(const T &value,
+                                                                                       MessageParcel &parcel)
+{
+    (void)value;
+    (void)parcel;
+    // current only support write enum to parcel
+    return false;
+}
+#endif
 /**
  * @brief This class describes a type-safe container for arbitrary type values which are copy constructible.
  *
@@ -405,10 +424,9 @@ private:
             } else if (ret == 2) {
                 return false;
             }
-            // int32_t val = parcel.ReadInt32();
-            // Any tmp;
-            // MakeAnyFromParcel(tmp, parcel); // TODO
-            // operand->Swap(tmp);
+            Any tmp;
+            MakeAnyFromParcel<T>(tmp, parcel);
+            operand->Swap(tmp);
             return true;
         }
 #endif
@@ -480,10 +498,9 @@ private:
             } else if (ret == 2) {
                 return false;
             }
-            // int32_t val = parcel.ReadInt32();
-            // Any tmp;
-            // MakeAnyFromParcel(tmp, parcel); // TODO
-            // operand->Swap(tmp);
+            Any tmp;
+            MakeAnyFromParcel<T>(tmp, parcel);
+            operand->Swap(tmp);
             return true;
         }
 #endif
@@ -540,12 +557,11 @@ private:
             if (sizeof(T) > 4) { // Only support enum
                 return false;
             }
-            // T value;
-            // if (AnyCast(operand, value)) {
-            //     parcel.WriteInt32(static_cast<int32_t>(value));
-            //     return true;
-            // }
-            // TODO
+            T value;
+            if (AnyCast(operand, value)) {
+                WriteValueToParcel(value, parcel);
+                return true;
+            }
             return false;
         }
 
@@ -558,10 +574,9 @@ private:
                 return false;
             }
 
-            // int32_t val = parcel.ReadInt32();
-            // Any tmp;
-            // MakeAnyFromParcel(tmp, parcel); // TODO
-            // operand->Swap(tmp);
+            Any tmp;
+            MakeAnyFromParcel<T>(tmp, parcel);
+            operand->Swap(tmp);
             return true;
         }
 #endif
@@ -865,15 +880,15 @@ Any MakeAny(std::initializer_list<U> il, Args&&... args)
     return tmp;
 }
 
-// #ifdef MEDIA_OHOS
-// template <typename T>
-// inline typename std::enable_if<std::is_enum(T)::value, bool>::type MakeAnyFromParcel(Any& value, MessageParcel
-//& parcel)
-// {
-//     value.Emplace<T>(static_cast<T>(parcel.ReadInt32()));
-//     return true;
-// }
-// #endif
+#ifdef MEDIA_OHOS
+template <typename T>
+inline typename std::enable_if<std::is_enum<T>::value, bool>::type MakeAnyFromParcel(Any& value, MessageParcel
+& parcel)
+{
+    value.Emplace<T>(static_cast<T>(parcel.ReadInt32()));
+    return true;
+}
+#endif
 } // namespace Media
 } // namespace OHOS
 #endif
