@@ -22,6 +22,16 @@ AVBufferQueueProducerImpl::AVBufferQueueProducerImpl(std::shared_ptr<AVBufferQue
     : AVBufferQueueProducerStub(), bufferQueue_(bufferQueue) {  // 由内部调用保证bufferQueue_不可能为空
 }
 
+uint32_t AVBufferQueueProducerImpl::GetQueueSize()
+{
+    return bufferQueue_->GetQueueSize();
+}
+
+Status AVBufferQueueProducerImpl::SetQueueSize(uint32_t size)
+{
+    return bufferQueue_->SetQueueSize(size);
+}
+
 Status AVBufferQueueProducerImpl::RequestBuffer(std::shared_ptr<AVBuffer>& buffer,
                                                  const AVBufferConfig& config, int32_t timeoutMs)
 {

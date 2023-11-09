@@ -22,64 +22,83 @@
 namespace OHOS {
 namespace Media {
 
-std::shared_ptr<AVBufferQueue> AVBufferQueue::Create(int32_t size, MemoryType type, const std::string& name)
+std::shared_ptr<AVBufferQueue> AVBufferQueue::Create(
+        uint32_t size, MemoryType type, const std::string& name)
 {
     return std::make_shared<AVBufferQueueImpl>(size, type, name);
+}
+
+std::shared_ptr<AVBufferQueue> AVBufferQueue::CreateAsSurfaceProducer(
+        sptr<Surface>& surface, const std::string& name)
+{
+    FALSE_RETURN_V(surface != nullptr, nullptr);
+
+    return std::make_shared<AVBufferQueueSurfaceWrapper>(
+            surface, name, AVBufferQueueSurfaceWrapper::PRODUCER_WRAPPER);
+}
+
+std::shared_ptr<AVBufferQueue> AVBufferQueue::CreateAsSurfaceConsumer(
+        sptr<Surface>& surface, const std::string& name)
+{
+    FALSE_RETURN_V(surface != nullptr, nullptr);
+
+    return std::make_shared<AVBufferQueueSurfaceWrapper>(
+            surface, name, AVBufferQueueSurfaceWrapper::CONSUMER_WRAPPER);
 }
 
 std::shared_ptr<AVBufferQueueProducer> AVBufferQueueImpl::GetLocalProducer()
 {
     std::lock_guard<std::mutex> lockGuard(producerCreatorMutex_);
     std::shared_ptr<AVBufferQueueProducerImpl> producer = nullptr;
-    if (producer_.expired()) {
+    if (localProducer_.expired()) {
         auto shared_this = shared_from_this();
         FALSE_RETURN_V(shared_this != nullptr, nullptr);
         producer = std::make_shared<AVBufferQueueProducerImpl>(shared_this);
-        producer_ = producer;
+        localProducer_ = producer;
     }
 
-    return producer_.lock();
+    return localProducer_.lock();
 }
 
 std::shared_ptr<AVBufferQueueConsumer> AVBufferQueueImpl::GetLocalConsumer()
 {
     std::lock_guard<std::mutex> lockGuard(consumerCreatorMutex_);
     std::shared_ptr<AVBufferQueueConsumerImpl> consumer = nullptr;
-    if (consumer_.expired()) {
+    if (localConsumer_.expired()) {
         auto shared_this = shared_from_this();
         FALSE_RETURN_V(shared_this != nullptr, nullptr);
         consumer = std::make_shared<AVBufferQueueConsumerImpl>(shared_this);
-        consumer_ = consumer;
+        localConsumer_ = consumer;
     }
-    return consumer_.lock();
+    return localConsumer_.lock();
 }
 
 sptr<AVBufferQueueProducer> AVBufferQueueImpl::GetProducer()
 {
     std::lock_guard<std::mutex> lockGuard(producerCreatorMutex_);
     sptr<AVBufferQueueProducerImpl> producer = nullptr;
-    if (remoteProducer_ == nullptr || remoteProducer_->GetSptrRefCount() <= 0) {
+    if (producer_ == nullptr || producer_->GetSptrRefCount() <= 0) {
         auto shared_this = shared_from_this();
         FALSE_RETURN_V(shared_this != nullptr, nullptr);
         producer = new AVBufferQueueProducerImpl(shared_this);
-        remoteProducer_ = producer;
+        producer_ = producer;
     }
 
-    return remoteProducer_.promote();
+    return producer_.promote();
 }
 
 sptr<AVBufferQueueConsumer> AVBufferQueueImpl::GetConsumer()
 {
     std::lock_guard<std::mutex> lockGuard(consumerCreatorMutex_);
     sptr<AVBufferQueueConsumerImpl> consumer = nullptr;
-    if (remoteConsumer_ == nullptr || remoteConsumer_->GetSptrRefCount() <= 0) {
+    if (consumer_ == nullptr || consumer_->GetSptrRefCount() <= 0) {
         auto shared_this = shared_from_this();
         FALSE_RETURN_V(shared_this != nullptr, nullptr);
         consumer = new AVBufferQueueConsumerImpl(shared_this);
-        remoteConsumer_ = consumer;
+        consumer_ = consumer;
     }
 
-    return remoteConsumer_.promote();
+    return consumer_.promote();
 }
 
 AVBufferQueueImpl::AVBufferQueueImpl(const std::string& name):
@@ -94,7 +113,7 @@ AVBufferQueueImpl::AVBufferQueueImpl(uint32_t size, MemoryType type, const std::
     }
 }
 
-uint32_t AVBufferQueueImpl::GetQueueSize() const
+uint32_t AVBufferQueueImpl::GetQueueSize()
 {
     return size_;
 }

@@ -26,6 +26,9 @@ public:
     ~AVBufferQueueConsumer() override = default;
     AVBufferQueueConsumer(const AVBufferQueueConsumer&) = delete;
 
+    virtual uint32_t GetQueueSize() = 0;
+    virtual Status SetQueueSize(uint32_t size) = 0;
+
     virtual Status AcquireBuffer(std::shared_ptr<AVBuffer>& outBuffer) = 0;
     virtual Status ReleaseBuffer(const std::shared_ptr<AVBuffer>& inBuffer) = 0;
 
@@ -36,22 +39,6 @@ public:
 
 protected:
     AVBufferQueueConsumer() = default;
-};
-
-class AVSurfaceWrapperConsumer: public AVBufferQueueConsumer {
-public:
-    static sptr<AVSurfaceWrapperConsumer> CreateSurfaceWrapperConsumer(
-            sptr<Surface>& surface, const std::string& name="");
-
-    virtual sptr<Surface> GetProducerSurface() = 0;
-
-    Status AcquireBuffer(std::shared_ptr<AVBuffer>& outBuffer) override = 0;
-    Status ReleaseBuffer(const std::shared_ptr<AVBuffer>& inBuffer) override = 0;
-
-    Status AttachBuffer(std::shared_ptr<AVBuffer>& inBuffer, bool isFilled) override = 0;
-    Status DetachBuffer(const std::shared_ptr<AVBuffer>& outBuffer) override = 0;
-
-    Status SetBufferAvailableListener(sptr<IConsumerListener>& listener) override = 0;
 };
 
 } // namespace Media

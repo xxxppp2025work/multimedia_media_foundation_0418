@@ -22,6 +22,8 @@ namespace Media {
 
 AVBufferQueueProducerStub::AVBufferQueueProducerStub()
 {
+    stubFuncMap_[PRODUCER_GET_QUEUE_SIZE] = &AVBufferQueueProducerStub::OnGetQueueSize;
+    stubFuncMap_[PRODUCER_SET_QUEUE_SIZE] = &AVBufferQueueProducerStub::OnSetQueueSize;
     stubFuncMap_[PRODUCER_REQUEST_BUFFER] = &AVBufferQueueProducerStub::OnRequestBuffer;
     stubFuncMap_[PRODUCER_PUSH_BUFFER] = &AVBufferQueueProducerStub::OnPushBuffer;
     stubFuncMap_[PRODUCER_RETURN_BUFFER] = &AVBufferQueueProducerStub::OnReturnBuffer;
@@ -51,6 +53,28 @@ int AVBufferQueueProducerStub::OnRemoteRequest(
     }
 
     return (this->*(it->second))(arguments, reply, option);
+}
+
+int32_t AVBufferQueueProducerStub::OnGetQueueSize(
+        MessageParcel& arguments, MessageParcel& reply, MessageOption& option)
+{
+    auto size = GetQueueSize();
+
+    reply.WriteInt32(0);
+    reply.WriteUint32(size);
+
+    return 0;
+}
+
+int32_t AVBufferQueueProducerStub::OnSetQueueSize(
+        MessageParcel& arguments, MessageParcel& reply, MessageOption& option)
+{
+    auto size = arguments.ReadUint32();
+    auto ret = SetQueueSize(size);
+
+    reply.WriteInt32(static_cast<int32_t>(ret));
+
+    return 0;
 }
 
 int32_t AVBufferQueueProducerStub::OnRequestBuffer(

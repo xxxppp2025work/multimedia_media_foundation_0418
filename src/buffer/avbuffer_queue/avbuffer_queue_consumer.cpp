@@ -22,6 +22,16 @@ AVBufferQueueConsumerImpl::AVBufferQueueConsumerImpl(std::shared_ptr<AVBufferQue
     : AVBufferQueueConsumer(), bufferQueue_(bufferQueue) {  // 由内部调用保证bufferQueue_不可能为空
 }
 
+uint32_t AVBufferQueueConsumerImpl::GetQueueSize()
+{
+    return bufferQueue_->GetQueueSize();
+}
+
+Status AVBufferQueueConsumerImpl::SetQueueSize(uint32_t size)
+{
+    return bufferQueue_->SetQueueSize(size);
+}
+
 Status AVBufferQueueConsumerImpl::AcquireBuffer(std::shared_ptr<AVBuffer>& buffer)
 {
     return bufferQueue_->AcquireBuffer(buffer);

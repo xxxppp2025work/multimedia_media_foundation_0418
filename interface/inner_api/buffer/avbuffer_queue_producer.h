@@ -25,6 +25,9 @@ namespace Media {
 
 class AVBufferQueueProducer: public virtual IRemoteBroker {
 public:
+    virtual uint32_t GetQueueSize() = 0;
+    virtual Status SetQueueSize(uint32_t size) = 0;
+
     virtual Status RequestBuffer(std::shared_ptr<AVBuffer>& outBuffer,
                                  const AVBufferConfig& config, int32_t timeoutMs) = 0;
     virtual Status PushBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool available) = 0;
@@ -39,34 +42,17 @@ public:
     DECLARE_INTERFACE_DESCRIPTOR(u"Media.AVBufferQueueProducer");
 
 protected:
-    enum {
-        PRODUCER_REQUEST_BUFFER = 0,
-        PRODUCER_PUSH_BUFFER = 1,
-        PRODUCER_RETURN_BUFFER = 2,
-        PRODUCER_ATTACH_BUFFER = 3,
-        PRODUCER_DETACH_BUFFER = 4,
-        PRODUCER_SET_FILLED_LISTENER = 5,
-        PRODUCER_SET_AVAILABLE_LISTENER = 6
+    enum: uint32_t {
+        PRODUCER_GET_QUEUE_SIZE = 0,
+        PRODUCER_SET_QUEUE_SIZE = 1,
+        PRODUCER_REQUEST_BUFFER = 2,
+        PRODUCER_PUSH_BUFFER = 3,
+        PRODUCER_RETURN_BUFFER = 4,
+        PRODUCER_ATTACH_BUFFER = 5,
+        PRODUCER_DETACH_BUFFER = 6,
+        PRODUCER_SET_FILLED_LISTENER = 7,
+        PRODUCER_SET_AVAILABLE_LISTENER = 8
     };
-};
-
-class AVSurfaceWrapperProducer: public AVBufferQueueProducer {
-public:
-    static sptr<AVSurfaceWrapperProducer> CreateSurfaceWrapperProducer(
-            sptr<Surface>& surface, const std::string& name="");
-
-    virtual sptr<Surface> GetConsumerSurface() = 0;
-
-    Status RequestBuffer(std::shared_ptr<AVBuffer>& outBuffer,
-                         const AVBufferConfig& config, int32_t timeoutMs) override = 0;
-    Status PushBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool available) override = 0;
-    Status ReturnBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool available) override = 0;
-
-    Status AttachBuffer(std::shared_ptr<AVBuffer>& inBuffer, bool isFilled) override = 0;
-    Status DetachBuffer(const std::shared_ptr<AVBuffer>& outBuffer) override = 0;
-
-    Status SetBufferFilledListener(sptr<IBrokerListener>& listener) override = 0;
-    Status SetBufferAvailableListener(sptr<IProducerListener>& listener) override = 0;
 };
 
 } // namespace Media
