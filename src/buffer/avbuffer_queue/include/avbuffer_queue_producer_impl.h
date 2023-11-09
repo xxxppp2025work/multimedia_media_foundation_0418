@@ -28,6 +28,9 @@ public:
 
     int OnRemoteRequest(uint32_t code, MessageParcel &arguments, MessageParcel &reply, MessageOption &option) override;
 
+    uint32_t GetQueueSize() override = 0;
+    Status SetQueueSize(uint32_t size) override = 0;
+
     Status RequestBuffer(std::shared_ptr<AVBuffer>& outBuffer,
                          const AVBufferConfig& config, int32_t timeoutMs) override = 0;
     Status PushBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool available) override = 0;
@@ -48,6 +51,9 @@ private:
 
     std::map<uint32_t, StubFunc>  stubFuncMap_;
 
+    int32_t OnGetQueueSize(MessageParcel& arguments, MessageParcel& reply, MessageOption& option);
+    int32_t OnSetQueueSize(MessageParcel& arguments, MessageParcel& reply, MessageOption& option);
+
     int32_t OnRequestBuffer(MessageParcel& arguments, MessageParcel& reply, MessageOption& option);
     int32_t OnPushBuffer(MessageParcel& arguments, MessageParcel& reply, MessageOption& option);
     int32_t OnReturnBuffer(MessageParcel& arguments, MessageParcel& reply, MessageOption& option);
@@ -66,6 +72,9 @@ public:
     AVBufferQueueProducerImpl(const AVBufferQueueProducerImpl&) = delete;
     AVBufferQueueProducerImpl operator= (const AVBufferQueueProducerImpl&) = delete;
 
+    uint32_t GetQueueSize() override;
+    Status SetQueueSize(uint32_t size) override;
+
     Status RequestBuffer(std::shared_ptr<AVBuffer>& buffer,
                           const AVBufferConfig& config, int32_t timeoutMs) override;
     Status PushBuffer(const std::shared_ptr<AVBuffer>& buffer, bool available) override;
@@ -77,42 +86,12 @@ public:
     Status SetBufferFilledListener(sptr<IBrokerListener>& listener) override;
     Status SetBufferAvailableListener(sptr<IProducerListener>& listener) override;
 
-private:
+protected:
     std::shared_ptr<AVBufferQueueImpl> bufferQueue_;
 
     Status PushBuffer(uint64_t uniqueId, bool available) override;
     Status ReturnBuffer(uint64_t uniqueId, bool available) override;
     Status DetachBuffer(uint64_t uniqueId) override;
-};
-
-class AVSurfaceWrapperProducerImpl: public AVBufferQueueProducerStub, public AVSurfaceWrapperProducer {
-public:
-    explicit AVSurfaceWrapperProducerImpl(
-            std::shared_ptr<AVBufferQueueSurfaceWrapper>& bufferQueue):
-                bufferQueue_(bufferQueue) { }
-    ~AVSurfaceWrapperProducerImpl() override = default;
-    AVSurfaceWrapperProducerImpl(const AVSurfaceWrapperProducerImpl&) = delete;
-    AVSurfaceWrapperProducerImpl operator= (const AVSurfaceWrapperProducerImpl&) = delete;
-
-    sptr<Surface> GetConsumerSurface() override;
-
-    Status RequestBuffer(std::shared_ptr<AVBuffer>& buffer,
-                         const AVBufferConfig& config, int32_t timeoutMs) override;
-    Status PushBuffer(const std::shared_ptr<AVBuffer>& buffer, bool available) override;
-    Status ReturnBuffer(const std::shared_ptr<AVBuffer>& buffer, bool available) override;
-
-    Status AttachBuffer(std::shared_ptr<AVBuffer>& buffer, bool isFilled) override;
-    Status DetachBuffer(const std::shared_ptr<AVBuffer>& buffer) override;
-
-    Status SetBufferFilledListener(sptr<IBrokerListener>& listener) override;
-    Status SetBufferAvailableListener(sptr<IProducerListener>& listener) override;
-
-    Status PushBuffer(uint64_t uniqueId, bool available) override;
-    Status ReturnBuffer(uint64_t uniqueId, bool available) override;
-    Status DetachBuffer(uint64_t uniqueId) override;
-
-private:
-    std::shared_ptr<AVBufferQueueSurfaceWrapper> bufferQueue_;
 };
 
 } // namespace Media

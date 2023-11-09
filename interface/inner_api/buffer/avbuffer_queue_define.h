@@ -23,7 +23,7 @@
 namespace OHOS {
 namespace Media {
 
-#define AVBUFFER_QUEUE_MAX_QUEUE_SIZE 32
+constexpr uint32_t AVBUFFER_QUEUE_MAX_QUEUE_SIZE = 32;
 
 class AVBufferQueueProducer;
 class AVBufferQueueConsumer;

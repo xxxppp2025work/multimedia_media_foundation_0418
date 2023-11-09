@@ -28,6 +28,9 @@ public:
     AVBufferQueueConsumerImpl(const AVBufferQueueConsumerImpl&) = delete;
     AVBufferQueueConsumerImpl operator=(const AVBufferQueueConsumerImpl&) = delete;
 
+    uint32_t GetQueueSize() override;
+    Status SetQueueSize(uint32_t size) override;
+
     Status AcquireBuffer(std::shared_ptr<AVBuffer>& buffer) override;
     Status ReleaseBuffer(const std::shared_ptr<AVBuffer>& buffer) override;
 
@@ -38,26 +41,6 @@ public:
 
 private:
     std::shared_ptr<AVBufferQueueImpl> bufferQueue_;
-};
-
-class AVSurfaceWrapperConsumerImpl: public AVSurfaceWrapperConsumer {
-public:
-    explicit AVSurfaceWrapperConsumerImpl(
-            std::shared_ptr<AVBufferQueueSurfaceWrapper>& bufferQueue):
-                bufferQueue_(bufferQueue) { }
-
-    sptr<Surface> GetProducerSurface() override;
-
-    Status AcquireBuffer(std::shared_ptr<AVBuffer>& buffer) override;
-    Status ReleaseBuffer(const std::shared_ptr<AVBuffer>& buffer) override;
-
-    Status AttachBuffer(std::shared_ptr<AVBuffer>& buffer, bool isFilled) override;
-    Status DetachBuffer(const std::shared_ptr<AVBuffer>& buffer) override;
-
-    Status SetBufferAvailableListener(sptr<IConsumerListener>& listener) override;
-
-private:
-    std::shared_ptr<AVBufferQueueSurfaceWrapper> bufferQueue_;
 };
 
 }

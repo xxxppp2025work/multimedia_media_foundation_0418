@@ -20,26 +20,10 @@
 namespace OHOS {
 namespace Media {
 
-sptr<AVSurfaceWrapperProducer> AVSurfaceWrapperProducer::CreateSurfaceWrapperProducer(
-        sptr<Surface>& surface, const std::string& name)
-{
-    FALSE_RETURN_V(surface != nullptr, nullptr);
-
-    auto bufferQueue = std::make_shared<AVBufferQueueSurfaceWrapper>(surface, name);
-    return bufferQueue->GetSurfaceWrapperProducer();
-}
-
-sptr<AVSurfaceWrapperConsumer> AVSurfaceWrapperConsumer::CreateSurfaceWrapperConsumer(
-        sptr<Surface>& surface, const std::string& name)
-{
-    FALSE_RETURN_V(surface != nullptr, nullptr);
-
-    auto bufferQueue = std::make_shared<AVBufferQueueSurfaceWrapper>(surface, name);
-    return bufferQueue->GetSurfaceWrapperConsumer();
-}
-
-AVBufferQueueSurfaceWrapper::AVBufferQueueSurfaceWrapper(sptr<Surface>& surface, const std::string& name):
-        AVBufferQueueImpl(surface->GetQueueSize(), MemoryType::UNKNOWN_MEMORY, name), surface_(surface)
+AVBufferQueueSurfaceWrapper::AVBufferQueueSurfaceWrapper(
+        sptr<Surface>& surface, const std::string& name, uint8_t wrapperType):
+        AVBufferQueueImpl(surface->GetQueueSize(), MemoryType::UNKNOWN_MEMORY, name),
+        surface_(surface), wrapperType_(wrapperType)
 {
     for (uint32_t i = 0; i < surface->GetQueueSize(); i++) {
         auto buffer = AVBuffer::CreateAVBuffer();
@@ -48,52 +32,43 @@ AVBufferQueueSurfaceWrapper::AVBufferQueueSurfaceWrapper(sptr<Surface>& surface,
     }
 }
 
-sptr<AVSurfaceWrapperProducer> AVBufferQueueSurfaceWrapper::GetSurfaceWrapperProducer()
+sptr<AVBufferQueueProducer> AVBufferQueueSurfaceWrapper::GetProducer()
 {
-    std::lock_guard<std::mutex> lockGuard(producerCreatorMutex_);
-    sptr<AVSurfaceWrapperProducerImpl> producer = nullptr;
-    if (producer_ == nullptr || producer_->GetSptrRefCount() <= 0) {
-        auto shared_this = std::static_pointer_cast<AVBufferQueueSurfaceWrapper>(shared_from_this());
-        if (shared_this == nullptr) {
-            MEDIA_LOG_E("dynamic_pointer_cast failed");
-            return nullptr;
-        }
-        producer = new AVSurfaceWrapperProducerImpl(shared_this);
-        producer_ = producer;
-    }
-
-    return producer_.promote();
+    return AVBufferQueueImpl::GetProducer();
 }
 
-sptr<AVSurfaceWrapperConsumer> AVBufferQueueSurfaceWrapper::GetSurfaceWrapperConsumer()
+sptr<AVBufferQueueConsumer> AVBufferQueueSurfaceWrapper::GetConsumer()
 {
-    std::lock_guard<std::mutex> lockGuard(consumerCreatorMutex_);
-    sptr<AVSurfaceWrapperConsumerImpl> consumer = nullptr;
-    if (consumer_ == nullptr || consumer_->GetSptrRefCount() <= 0) {
-        auto shared_this = std::static_pointer_cast<AVBufferQueueSurfaceWrapper>(shared_from_this());
-        if (shared_this == nullptr) {
-            MEDIA_LOG_E("dynamic_pointer_cast failed");
-            return nullptr;
-        }
-        consumer = new AVSurfaceWrapperConsumerImpl(shared_this);
-        consumer_ = consumer;
+    if (wrapperType_ == PRODUCER_WRAPPER) {
+        return nullptr;
     }
-
-    return consumer_.promote();
+    return AVBufferQueueImpl::GetConsumer();
 }
 
-uint32_t AVBufferQueueSurfaceWrapper::GetQueueSize() const
+sptr<Surface> AVBufferQueueSurfaceWrapper::GetSurfaceAsProducer()
+{
+    if (wrapperType_ == PRODUCER_WRAPPER || wrapperType_ == BOTH_WRAPPER) {
+        return nullptr;
+    }
+    return surface_;
+}
+
+sptr<Surface> AVBufferQueueSurfaceWrapper::GetSurfaceAsConsumer()
+{
+    if (wrapperType_ == CONSUMER_WRAPPER || wrapperType_ == BOTH_WRAPPER) {
+        return nullptr;
+    }
+    return surface_;
+}
+
+uint32_t AVBufferQueueSurfaceWrapper::GetQueueSize()
 {
     return surface_->GetQueueSize();
 }
 
 Status AVBufferQueueSurfaceWrapper::SetQueueSize(uint32_t size)
 {
-    auto ret = surface_->SetQueueSize(size);
-    if (ret != 0) {
-        MEDIA_LOG_E("set queue size failed, ret = %d", ret);
-        return Status::ERROR_SURFACE_INNER;
-    }
+    NZERO_RETURN_V(surface_->SetQueueSize(size), Status::ERROR_SURFACE_INNER);
 
     std::lock_guard<std::mutex> lockGuard(queueMutex_);
 
@@ -134,12 +109,7 @@ Status AVBufferQueueSurfaceWrapper::UnbindSurface(uint64_t uniqueId, sptr<Surfac
                                                   BufferFlushConfig& config)
 {
     std::lock_guard<std::mutex> lockGuard(queueMutex_);
-
-    auto it = cachedBufferMap_.find(uniqueId);
-    if (it == cachedBufferMap_.end()) {
-        MEDIA_LOG_E("cannot find buffer id = %llu", uniqueId);
-        return Status::ERROR_INVALID_BUFFER_ID;
-    }
+    FALSE_RETURN_V(cachedBufferMap_.find(uniqueId) != cachedBufferMap_.end(), Status::ERROR_INVALID_BUFFER_ID);
 
     // todo:需要AVBuffer实现对SurfaceBuffer的封装
 //    surfaceBuffer = cachedBufferMap_[uniqueId]->surfaceBuffer_;
@@ -204,11 +174,7 @@ Status AVBufferQueueSurfaceWrapper::ReturnBuffer(uint64_t uniqueId, bool availab
     BufferFlushConfig config;
     NOK_RETURN(UnbindSurface(uniqueId, surfaceBuffer, fence, config));
 
-    auto res = surface_->FlushBuffer(surfaceBuffer, fence, config);
-    if (res != 0) {
-        MEDIA_LOG_E("surface buffer flush failed %d", res);
-        return Status::ERROR_SURFACE_INNER;
-    }
+    NZERO_RETURN_V(surface_->FlushBuffer(surfaceBuffer, fence, config), Status::ERROR_SURFACE_INNER);
 
     return Status::OK;
 }
@@ -338,93 +304,6 @@ Status AVBufferQueueSurfaceWrapper::SetConsumerListener(sptr<IConsumerListener>&
     consumerListener_ = listener;
 
     return Status::OK;
-}
-
-sptr<Surface> AVSurfaceWrapperProducerImpl::GetConsumerSurface()
-{
-    return bufferQueue_->GetSurface();
-}
-
-Status AVSurfaceWrapperProducerImpl::RequestBuffer(
-        std::shared_ptr<AVBuffer>& buffer, const AVBufferConfig& config, int32_t timeoutMs)
-{
-    return bufferQueue_->RequestBuffer(buffer, config, timeoutMs);
-}
-
-Status AVSurfaceWrapperProducerImpl::PushBuffer(const std::shared_ptr<AVBuffer>& buffer, bool available)
-{
-    return bufferQueue_->PushBuffer(buffer, available);
-}
-
-Status AVSurfaceWrapperProducerImpl::ReturnBuffer(const std::shared_ptr<AVBuffer>& buffer, bool available)
-{
-    return bufferQueue_->ReturnBuffer(buffer, available);
-}
-
-Status AVSurfaceWrapperProducerImpl::AttachBuffer(std::shared_ptr<AVBuffer>& buffer, bool isFilled)
-{
-    return bufferQueue_->AttachBuffer(buffer, isFilled);
-}
-
-Status AVSurfaceWrapperProducerImpl::DetachBuffer(const std::shared_ptr<AVBuffer>& buffer)
-{
-    return bufferQueue_->DetachBuffer(buffer);
-}
-
-Status AVSurfaceWrapperProducerImpl::SetBufferFilledListener(sptr<IBrokerListener>& listener)
-{
-    return bufferQueue_->SetBrokerListener(listener);
-}
-
-Status AVSurfaceWrapperProducerImpl::SetBufferAvailableListener(sptr<IProducerListener>& listener)
-{
-    return bufferQueue_->SetProducerListener(listener);
-}
-
-Status AVSurfaceWrapperProducerImpl::PushBuffer(uint64_t uniqueId, bool available)
-{
-    return bufferQueue_->PushBuffer(uniqueId, available);
-}
-
-Status AVSurfaceWrapperProducerImpl::ReturnBuffer(uint64_t uniqueId, bool available)
-{
-    return bufferQueue_->ReturnBuffer(uniqueId, available);
-}
-
-Status AVSurfaceWrapperProducerImpl::DetachBuffer(uint64_t uniqueId)
-{
-    return bufferQueue_->DetachBuffer(uniqueId);
-}
-
-sptr<Surface> AVSurfaceWrapperConsumerImpl::GetProducerSurface() {
-    FALSE_RETURN_V(bufferQueue_ != nullptr, nullptr);
-
-    return bufferQueue_->GetSurface();
-}
-
-Status AVSurfaceWrapperConsumerImpl::AcquireBuffer(std::shared_ptr<AVBuffer>& buffer)
-{
-    return bufferQueue_->AcquireBuffer(buffer);
-}
-
-Status AVSurfaceWrapperConsumerImpl::ReleaseBuffer(const std::shared_ptr<AVBuffer>& buffer)
-{
-    return bufferQueue_->ReleaseBuffer(buffer);
-}
-
-Status AVSurfaceWrapperConsumerImpl::AttachBuffer(std::shared_ptr<AVBuffer>& buffer, bool isFilled)
-{
-    return bufferQueue_->AttachBuffer(buffer, isFilled);
-}
-
-Status AVSurfaceWrapperConsumerImpl::DetachBuffer(const std::shared_ptr<AVBuffer>& buffer)
-{
-    return bufferQueue_->DetachBuffer(buffer);
-}
-
-Status AVSurfaceWrapperConsumerImpl::SetBufferAvailableListener(sptr<IConsumerListener>& listener)
-{
-    return bufferQueue_->SetConsumerListener(listener);
 }
 
 }

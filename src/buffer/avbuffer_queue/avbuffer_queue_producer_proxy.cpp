@@ -20,27 +20,18 @@
 namespace OHOS {
 namespace Media {
 
-#define ABQ_IPC_DEFINE_VARIABLES                            \
-    MessageParcel arguments;                                \
-    MessageParcel reply;                                    \
-    MessageOption option;                                   \
-    if (!arguments.WriteInterfaceToken(GetDescriptor())) {  \
-        MEDIA_LOG_E("write interface token failed");        \
-        return Status::ERROR_IPC_WRITE_INTERFACE_TOKEN;     \
-    }
+#define ABQ_IPC_DEFINE_VARIABLES                                                  \
+    MessageParcel arguments;                                                      \
+    MessageParcel reply;                                                          \
+    MessageOption option;                                                         \
+    FALSE_RETURN_V(arguments.WriteInterfaceToken(GetDescriptor()),                \
+        Status::ERROR_IPC_WRITE_INTERFACE_TOKEN);
 
-#define ABQ_IPC_SEND_REQUEST(command)                                          \
-    do {                                                                       \
-        auto ret = Remote()->SendRequest(command, arguments, reply, option);   \
-        if (ret != 0) {                                                        \
-            MEDIA_LOG_E("SendRequest return %d", ret);                         \
-            return Status::ERROR_IPC_SEND_REQUEST;                             \
-        }                                                                      \
-        auto replyRet = static_cast<Status>(reply.ReadInt32());                \
-        if (replyRet != Status::OK) {                                          \
-            MEDIA_LOG_E("Remote return failed %d", ret);                       \
-            return replyRet;                                                   \
-        }                                                                      \
+#define ABQ_IPC_SEND_REQUEST(command)                                             \
+    do {                                                                          \
+        NZERO_RETURN_V(Remote()->SendRequest(command, arguments, reply, option),  \
+            Status::ERROR_IPC_SEND_REQUEST);                                      \
+        NOK_RETURN(static_cast<Status>(reply.ReadInt32()));                       \
     } while (0)
 
 
@@ -51,6 +42,9 @@ public:
     ~AVBufferQueueProducerProxyImpl() override = default;
     AVBufferQueueProducerProxyImpl(const AVBufferQueueProducerProxyImpl&) = delete;
     AVBufferQueueProducerProxyImpl operator=(const AVBufferQueueProducerProxyImpl&) = delete;
+
+    uint32_t GetQueueSize() override;
+    Status SetQueueSize(uint32_t size) override;
 
     Status RequestBuffer(std::shared_ptr<AVBuffer>& outBuffer,
                           const AVBufferConfig& config, int32_t timeoutMs) override;
@@ -69,11 +63,34 @@ private:
 
 std::shared_ptr<AVBufferQueueProducerProxy> AVBufferQueueProducerProxy::Create(const sptr<IRemoteObject>& object)
 {
+    FALSE_RETURN_V(object != nullptr, nullptr);
     return std::make_shared<AVBufferQueueProducerProxyImpl>(object);
 }
 
 AVBufferQueueProducerProxy::AVBufferQueueProducerProxy(const sptr<IRemoteObject>& object):
         IRemoteProxy<AVBufferQueueProducer>(object) { }
+
+uint32_t AVBufferQueueProducerProxyImpl::GetQueueSize()
+{
+    MessageParcel arguments;
+    MessageParcel reply;
+    MessageOption option;
+    FALSE_RETURN_V(arguments.WriteInterfaceToken(GetDescriptor()), 0);
+    NZERO_RETURN_V(Remote()->SendRequest(PRODUCER_GET_QUEUE_SIZE, arguments, reply, option), 0);
+
+    return reply.ReadUint32();
+}
+
+Status AVBufferQueueProducerProxyImpl::SetQueueSize(uint32_t size)
+{
+    ABQ_IPC_DEFINE_VARIABLES
+
+    arguments.WriteUint32(size);
+
+    ABQ_IPC_SEND_REQUEST(PRODUCER_SET_QUEUE_SIZE);
+
+    return Status::OK;
+}
 
 Status AVBufferQueueProducerProxyImpl::RequestBuffer(std::shared_ptr<AVBuffer>& outBuffer,
                       const AVBufferConfig& config, int32_t timeoutMs)

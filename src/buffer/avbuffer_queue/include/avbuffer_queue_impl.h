@@ -60,7 +60,10 @@ public:
     sptr<AVBufferQueueProducer> GetProducer() override;
     sptr<AVBufferQueueConsumer> GetConsumer() override;
 
-    uint32_t GetQueueSize() const override;
+    inline sptr<Surface> GetSurfaceAsProducer() override { return nullptr; }
+    inline sptr<Surface> GetSurfaceAsConsumer() override { return nullptr; }
+
+    uint32_t GetQueueSize() override;
     Status SetQueueSize(uint32_t size) override;
 
     virtual Status RequestBuffer(std::shared_ptr<AVBuffer>& buffer,
@@ -97,6 +100,12 @@ protected:
 
     std::mutex queueMutex_;
 
+    std::weak_ptr<AVBufferQueueProducerImpl> localProducer_;
+    std::weak_ptr<AVBufferQueueConsumerImpl> localConsumer_;
+
+    wptr<AVBufferQueueProducerImpl> producer_;
+    wptr<AVBufferQueueConsumerImpl> consumer_;
+
 private:
     uint32_t size_;
     MemoryType memoryType_;
@@ -105,12 +114,6 @@ private:
 
     std::list<uint64_t> freeBufferList_;  // 记录已分配的且处于空闲状态的buffer uniqueId，按bufferSize升序排列
     std::list<uint64_t> dirtyBufferList_;
-
-    std::weak_ptr<AVBufferQueueProducerImpl> producer_;
-    std::weak_ptr<AVBufferQueueConsumerImpl> consumer_;
-
-    wptr<AVBufferQueueProducerImpl> remoteProducer_;
-    wptr<AVBufferQueueConsumerImpl> remoteConsumer_;
 
     std::condition_variable requestCondition;
 
@@ -134,14 +137,21 @@ private:
 
 class AVBufferQueueSurfaceWrapper: public AVBufferQueueImpl {
 public:
-    AVBufferQueueSurfaceWrapper(sptr<Surface>& surface, const std::string& name);
+    enum: uint8_t {
+        PRODUCER_WRAPPER,
+        CONSUMER_WRAPPER,
+        BOTH_WRAPPER
+    };
 
-    inline sptr<Surface> GetSurface() { return surface_; }
+    AVBufferQueueSurfaceWrapper(sptr<Surface>& surface, const std::string& name, uint8_t wrapperType);
 
-    sptr<AVSurfaceWrapperProducer> GetSurfaceWrapperProducer();
-    sptr<AVSurfaceWrapperConsumer> GetSurfaceWrapperConsumer();
+    sptr<AVBufferQueueProducer> GetProducer() override;
+    sptr<AVBufferQueueConsumer> GetConsumer() override;
 
-    uint32_t GetQueueSize() const override;
+    sptr<Surface> GetSurfaceAsProducer() override;
+    sptr<Surface> GetSurfaceAsConsumer() override;
+
+    uint32_t GetQueueSize() override;
     Status SetQueueSize(uint32_t size) override;
 
     Status RequestBuffer(std::shared_ptr<AVBuffer>& buffer,
@@ -164,9 +174,7 @@ public:
 
 private:
     sptr<Surface> surface_;
-
-    wptr<AVSurfaceWrapperProducer> producer_;
-    wptr<AVSurfaceWrapperConsumer> consumer_;
+    uint8_t wrapperType_;
 
     std::list<uint64_t> freeBufferList_;
     std::map<uint64_t, std::shared_ptr<AVBuffer>> cachedBufferMap_;
