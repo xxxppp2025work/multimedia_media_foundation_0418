@@ -62,6 +62,7 @@ namespace Media {
         AutoLock lock(stateMutex_);
         FALSE_RETURN_V(state_ == CodecState::INITIALIZED, Status::ERROR_INVALID_STATE);
         codecPlugin_->SetParameter(meta);
+        codecPlugin_->SetDataCallback(this);
         state_ = CodecState::CONFIGURED;
         return Status::OK;
     }
@@ -78,7 +79,6 @@ namespace Media {
         AutoLock lock(stateMutex_);
         FALSE_RETURN_V(state_ == CodecState::INITIALIZED || state_ == CodecState::CONFIGURED, Status::ERROR_INVALID_STATE);
         codecCallback_ = codecCallback;
-        codecPlugin_->SetDataCallback(this);
         return Status::OK;
     }
 
@@ -339,7 +339,7 @@ namespace Media {
     }
 
     void MediaCodec::OnOutputBufferDone(const std::shared_ptr<AVBuffer> &outputBuffer) {
-        outputBufferQueueProducer_->PushBuffer(outputBuffer, false);
+        outputBufferQueueProducer_->PushBuffer(outputBuffer, true);
     }
 
     void MediaCodec::OnEvent(const std::shared_ptr<Plugin::PluginEvent> event) {
