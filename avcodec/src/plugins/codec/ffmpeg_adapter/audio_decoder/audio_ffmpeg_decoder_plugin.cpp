@@ -179,14 +179,14 @@ Status AudioFfmpegDecoderPlugin::SetParameter(const std::shared_ptr<Meta> parame
     std::lock_guard<std::mutex> lock(parameterMutex_);
     uint32_t type;
     if (parameter->Find(Tag::AUDIO_AAC_IS_ADTS) != parameter->end()) {
-        parameter->GetData(Tag::AUDIO_AAC_IS_ADTS, type);
+        parameter->Get<Tag::AUDIO_AAC_IS_ADTS>(type);
         aacName_ = (type == 1 ? "aac" : "aac_latm");
     } else {
         return Status::ERROR_UNKNOWN;
     }
 
     if (parameter->Find(Tag::AUDIO_CHANNEL_COUNT) != parameter->end()) {
-        parameter->GetData(Tag::AUDIO_CHANNEL_COUNT, channels_);
+        parameter->Get<Tag::AUDIO_CHANNEL_COUNT>(channels_);
         if (channels_ < MIN_CHANNELS || channels_ > MAX_CHANNELS) {
             return Status::ERROR_UNKNOWN;
         }
@@ -195,19 +195,19 @@ Status AudioFfmpegDecoderPlugin::SetParameter(const std::shared_ptr<Meta> parame
     }
 
     if (parameter->Find(Tag::AUDIO_SAMPLE_RATE) != parameter->end()) {
-        parameter->GetData(Tag::AUDIO_SAMPLE_RATE, sampleRate_);
+        parameter->Get<Tag::AUDIO_SAMPLE_RATE>(sampleRate_);
     } else {
         return Status::ERROR_UNKNOWN;
     }
 
     if (parameter->Find(Tag::MEDIA_BITRATE) != parameter->end()) {
-        parameter->GetData(Tag::MEDIA_BITRATE, bit_rate_);
+        parameter->Get<Tag::MEDIA_BITRATE>(bit_rate_);
     } else {
         return Status::ERROR_UNKNOWN;
     }
 
     if (parameter->Find(Tag::AUDIO_MAX_INPUT_SIZE) != parameter->end()) {
-        parameter->GetData(Tag::AUDIO_MAX_INPUT_SIZE, maxInputSize_);
+        parameter->Get<Tag::AUDIO_MAX_INPUT_SIZE>(maxInputSize_);
     }
     audioParameter_ = *parameter;
     return Status::OK;
@@ -240,11 +240,11 @@ Status AudioFfmpegDecoderPlugin::Prepare()
     });
     {
         std::lock_guard<std::mutex> lock1(parameterMutex_);
-        tmpCtx->channels = channels_;
-        tmpCtx->sample_rate = sampleRate_;
-        tmpCtx->bit_rate = bit_rate_;
+        tmpCtx->channels = 2; //channels_;
+        tmpCtx->sample_rate = 48000; //sampleRate_;
+        tmpCtx->bit_rate = 128000; //bit_rate_;
         tmpCtx->bits_per_coded_sample = 2;
-        tmpCtx->sample_fmt = AVSampleFormat::AV_SAMPLE_FMT_FLT; // need recheck
+        tmpCtx->sample_fmt = AVSampleFormat::AV_SAMPLE_FMT_S16P; // need recheck
         tmpCtx->request_sample_fmt = tmpCtx->sample_fmt;
     }
     tmpCtx->workaround_bugs = static_cast<uint32_t>(tmpCtx->workaround_bugs) | static_cast<uint32_t>(FF_BUG_AUTODETECT);
