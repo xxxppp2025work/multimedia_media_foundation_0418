@@ -16,7 +16,7 @@
 #ifndef HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_PRODUCER_IMPL_H
 #define HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_PRODUCER_IMPL_H
 
-#include "buffer/avbuffer_queue/include/avbuffer_queue_impl.h"
+#include "avbuffer_queue_impl.h"
 
 namespace OHOS {
 namespace Media {

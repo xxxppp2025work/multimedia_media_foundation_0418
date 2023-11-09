@@ -13,14 +13,15 @@
  * limitations under the License.
  */
 
-#include "include/av_hardware_memory.h"
-#include "include/av_shared_memory_ext.h"
-#include "include/av_surface_memory.h"
-#include "include/av_virtual_memory.h"
-#include "inner_api/buffer/avallocator.h"
-#include "inner_api/buffer/avbuffer.h"
-#include "inner_api/common/log.h"
-#include "inner_api/common/status.h"
+#include "av_hardware_memory.h"
+#include "av_shared_memory_ext.h"
+#include "av_surface_memory.h"
+#include "av_virtual_memory.h"
+#include "buffer/avallocator.h"
+#include "buffer/avbuffer.h"
+#include "buffer/avbuffer_common.h"
+#include "common/log.h"
+#include "common/status.h"
 #include "message_parcel.h"
 #include "securec.h"
 #include "surface_buffer.h"
@@ -170,8 +171,8 @@ bool AVMemory::WriteCommonToMessageParcel(MessageParcel &parcel)
     bool ret = true;
 #ifdef MEDIA_OHOS
     MessageParcel bufferParcel;
-    ret = bufferParcel.WriteString(name_) && bufferParcel.WriteInt32(capacity_) &&
-               bufferParcel.WriteInt32(align_) && bufferParcel.WriteInt32(offset_) && bufferParcel.WriteInt32(size_);
+    ret = bufferParcel.WriteString(name_) && bufferParcel.WriteInt32(capacity_) && bufferParcel.WriteInt32(align_) &&
+          bufferParcel.WriteInt32(offset_) && bufferParcel.WriteInt32(size_);
     if (ret) {
         parcel.Append(bufferParcel);
     }

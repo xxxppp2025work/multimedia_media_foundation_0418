@@ -13,13 +13,14 @@
  * limitations under the License.
  */
 
-#include "include/avbuffer_utils.h"
-#include "inner_api/buffer/avbuffer.h"
-#include "inner_api/common/log.h"
-#include "inner_api/cpp_ext/type_cast_ext.h"
-#include "inner_api/meta/any.h"
-#include "inner_api/meta/meta.h"
-#include "inner_api/meta/meta_key.h"
+#include "avbuffer_utils.h"
+#include "buffer/avbuffer.h"
+#include "buffer/avbuffer_common.h"
+#include "common/log.h"
+#include "cpp_ext/type_cast_ext.h"
+#include "meta/any.h"
+#include "meta/meta.h"
+#include "meta/meta_key.h"
 #include "surface_type.h"
 #include <unordered_map>
 
@@ -55,28 +56,6 @@ void ReadSurfaceBufferConfig(MessageParcel &parcel, BufferRequestConfig &config)
 } // namespace
 namespace OHOS {
 namespace Media {
-bool Marshalling(MessageParcel &parcel, const Meta &meta)
-{
-#ifndef HST_ANY_WITH_NO_RTTI
-    (void)parcel;
-    (void)meta;
-    return false;
-#else
-    return meta.ToParcel(parcel);
-#endif
-}
-
-bool Unmarshalling(MessageParcel &parcel, Meta &meta)
-{
-#ifndef HST_ANY_WITH_NO_RTTI
-    (void)parcel;
-    (void)meta;
-    return false;
-#else
-    return meta.FromParcel(parcel);
-#endif
-}
-
 bool MarshallingConfig(MessageParcel &parcel, const AVBufferConfig &config)
 {
 #ifdef MEDIA_OHOS

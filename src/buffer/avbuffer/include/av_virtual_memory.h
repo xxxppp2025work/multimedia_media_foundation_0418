@@ -16,8 +16,9 @@
 #ifndef AV_VIRTUAL_MEMORY_H
 #define AV_VIRTUAL_MEMORY_H
 
-#include "inner_api/buffer/avallocator.h"
-#include "inner_api/buffer/avbuffer.h"
+#include "buffer/avallocator.h"
+#include "buffer/avbuffer.h"
+#include "buffer/avbuffer_common.h"
 
 namespace OHOS {
 namespace Media {

@@ -16,7 +16,8 @@
 #ifndef AV_SURFACE_ALLOCATOR_H
 #define AV_SURFACE_ALLOCATOR_H
 
-#include "inner_api/buffer/avallocator.h"
+#include "buffer/avallocator.h"
+#include "surface_type.h"
 
 namespace OHOS {
 namespace Media {
