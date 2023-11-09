@@ -382,6 +382,7 @@ Status AudioFfmpegDecoderPlugin::QueueInputBuffer(const std::shared_ptr<AVBuffer
             }
             bufferMeta_ = inputAvBuffer->meta_;
         }
+        dataCallback_->OnInputBufferDone(inputAvBuffer);
     }
     return ret;
 }
@@ -547,7 +548,11 @@ Status AudioFfmpegDecoderPlugin::ReceiveBuffer()
     std::shared_ptr<AVBuffer> ioInfo {outBuffer_};
     if ((ioInfo == nullptr) || ioInfo->memory_->GetSize() == 0 || ioInfo->meta_ == nullptr ||
         std::cout << "cannot fetch valid buffer to output"<< std::endl;
+#ifndef MEDIA_OHOS
+        (ioInfo->memory_->GetMemoryType() != MemoryType::VIRTUAL_MEMORY)) {
+#else
         (ioInfo->memory_->GetMemoryType() != MemoryType::SHARED_MEMORY)) {
+#endif
         return Status::ERROR_NO_MEMORY;
     }
     Status status;
