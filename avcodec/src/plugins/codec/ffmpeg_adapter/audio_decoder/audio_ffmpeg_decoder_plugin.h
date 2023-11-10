@@ -24,6 +24,10 @@
 #include <vector>
 #include <memory>
 
+#ifdef DUMP_RAW_DATA
+#include <fstream>
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -127,6 +131,11 @@ private:
     int64_t bufferGroupPtsDistance {0};
     mutable std::mutex bufferMetaMutex_ {};
     std::shared_ptr<Meta> bufferMeta_ {nullptr};
+
+#ifdef DUMP_RAW_DATA
+    std::shared_ptr<std::ofstream> dumpDataOutputAVFrameFs_;
+    std::shared_ptr<std::ofstream> dumpDataOutputAVBufferFs_;
+#endif
 
     std::string aacName_;
     uint32_t channels_;

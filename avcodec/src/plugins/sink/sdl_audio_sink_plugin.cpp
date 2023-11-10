@@ -18,6 +18,7 @@
 #include "sdl_audio_sink_plugin.h"
 #include "common/plugin_time.h"
 #include "inner_api/common/log.h"
+#include "osal/utils/util.h"
 
 namespace {
 using namespace OHOS::Media::Plugin;
@@ -111,6 +112,12 @@ Status SdlAudioSinkPlugin::Init()
             ptr->AudioCallback(userdata, stream, len);
         }
     });
+    if (SDL_Init(SDL_INIT_AUDIO)) {
+        MEDIA_LOG_E("Init SDL fail: " PUBLIC_LOG_S, SDL_GetError());
+        return Status::ERROR_UNKNOWN;
+    }
+    SDL_EventState(SDL_SYSWMEVENT, SDL_IGNORE);
+    SDL_EventState(SDL_USEREVENT, SDL_IGNORE);
     return Status::OK;
 }
 
@@ -305,26 +312,32 @@ Status SdlAudioSinkPlugin::Write(const std::shared_ptr<AVBuffer>& buffer)
     auto srcBuffer = mem->GetAddr();
     auto destBuffer = const_cast<uint8_t*>(srcBuffer);
     auto srcLength = mem->GetSize();
-    auto destLength = srcLength;
-    if (needResample_ && resample_) {
-        MEDIA_LOG_D("SdlSink needResample");
-    }
+    auto destLength = (size_t)srcLength;
+    // On the standard device the audio framework is able to do resample, so there is no need to resample at here.
+    // The output data format of the audio decoder is already the target format, so no need to resample at here.
+    // if (needResample_ && resample_) {
+    //     FALSE_LOG(resample_->Convert(srcBuffer, srcLength, destBuffer, destLength) == Status::OK);
+    // }
     MEDIA_LOG_DD("SdlSink Write before ring buffer");
     rb->WriteBuffer(destBuffer, destLength);
-    MEDIA_LOG_DD("SdlSink Write end");
+    MEDIA_LOG_DD("SdlSink Write end, destLength: " PUBLIC_LOG_ZU, destLength);
     return Status::OK;
 }
 
 Status SdlAudioSinkPlugin::Flush()
 {
     SDL_ClearQueuedAudio(1);
-    rb->SetActive(true);
+    rb->SetActive(false);
     return Status::OK;
 }
 
 Status SdlAudioSinkPlugin::Drain()
 {
     MEDIA_LOG_I("Drain begin");
+    while (rb->GetSize()) {
+        OSAL::SleepFor(10);  // 10ms
+    }
+    MEDIA_LOG_I("Drain end");
     return Status::OK;
 }
 

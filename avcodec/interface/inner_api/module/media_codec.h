@@ -16,7 +16,6 @@
 #ifndef MODULES_MEDIA_CODEC_H
 #define MODULES_MEDIA_CODEC_H
 
-#include <string>
 #include <surface.h>
 #include <meta/meta.h>
 #include <buffer/avbuffer.h>
@@ -29,6 +28,11 @@
 #include <plugin/plugin_event.h>
 #include <plugins/codec/ffmpeg_adapter/audio_decoder/audio_ffmpeg_decoder_plugin.h>
 #include <osal/task/mutex.h>
+
+#include <string>
+#ifdef DUMP_RAW_DATA
+#include <fstream>
+#endif
 
 namespace OHOS {
 namespace Media {
@@ -118,7 +122,10 @@ private:
     bool isEncoder_ = false;
     bool isSurfaceMode_ = false;
     bool isBufferMode_ = false;
-
+#ifdef DUMP_RAW_DATA
+    std::shared_ptr<std::ofstream> dumpDataOutputFs_;
+    std::shared_ptr<std::ofstream> dumpDataInputFs_;
+#endif
     std::atomic<CodecState> state_ = CodecState::UNINITIALIZED;
     Mutex stateMutex_;
 };
