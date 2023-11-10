@@ -76,11 +76,13 @@ public:
 
 class FilterCallback {
 public:
+    virtual ~FilterCallback() = default;
     virtual void OnCallback(const std::shared_ptr<Filter>& filter, FilterCallBackCommand cmd, StreamType outType) = 0;
 };
 
 class FilterLinkCallback {
 public:
+    virtual ~FilterLinkCallback() = default;
     virtual void OnLinkedResult(const sptr<AVBufferQueueProducer>& queue, std::shared_ptr<Meta>& meta) = 0;
     virtual void OnUnlinkedResult(std::shared_ptr<Meta>& meta) = 0;
     virtual void OnUpdatedResult(std::shared_ptr<Meta>& meta) = 0;
