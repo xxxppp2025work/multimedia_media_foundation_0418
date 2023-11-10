@@ -79,14 +79,14 @@ public:
     virtual void OnCallback(const std::shared_ptr<Filter>& filter, FilterCallBackCommand cmd, StreamType outType) = 0;
 };
 
-class FilterLinkCallback : public std::enable_shared_from_this<FilterLinkCallback> {
+class FilterLinkCallback {
 public:
     virtual void OnLinkedResult(const sptr<AVBufferQueueProducer>& queue, std::shared_ptr<Meta>& meta) = 0;
     virtual void OnUnlinkedResult(std::shared_ptr<Meta>& meta) = 0;
     virtual void OnUpdatedResult(std::shared_ptr<Meta>& meta) = 0;
 };
 
-class Filter : public FilterLinkCallback {
+class Filter {
 public:
     explicit Filter(std::string name, FilterType type);
     virtual ~Filter() = default;
@@ -118,7 +118,6 @@ public:
 
     FilterType GetFilterType();
 
-protected:
     virtual Status OnLinked(StreamType inType, const std::shared_ptr<Meta>& meta, const std::shared_ptr<FilterLinkCallback>& callback);
 
     virtual Status OnUpdated(StreamType inType, const std::shared_ptr<Meta>& meta, const std::shared_ptr<FilterLinkCallback>& callback);
@@ -142,9 +141,6 @@ protected:
     std::shared_ptr<FilterCallback> callback_;
 
     std::map<StreamType, std::vector<std::shared_ptr<FilterLinkCallback>>> linkCallbackMaps_;
-
-    std::shared_ptr<FilterLinkCallback> asFilterLinkCallback_;
-
 };
 } // namespace Pipeline
 } // namespace Media
