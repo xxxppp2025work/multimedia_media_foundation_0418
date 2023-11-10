@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(CodecPlugins)
+project(CodecDecPlugins)
 
 # 设置编译选项
 set(CMAKE_CXX_STANDARD 17)
@@ -41,7 +41,7 @@ set(LIBRARY_OUTPUT_PATH ${PROJECT_BINARY_DIR}/libso)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_PATH})
 
 # 生成动态库
-add_library(CodecPlugins SHARED ${lib_src})  # 将${SOURCES}替换为实际的源文件列表
+add_library(CodecDecPlugins SHARED ${lib_src})  # 将${SOURCES}替换为实际的源文件列表
 
 # 链接其他库（如果需要）
-target_link_libraries(CodecPlugins ffmpeg_adapter plugin)
+target_link_libraries(CodecDecPlugins ffmpeg_adapter plugin)
