@@ -348,6 +348,7 @@ void FFmpegFormatHelper::ParseAudioTrackInfo(const AVStream& avStream, Meta &for
         MEDIA_LOG_W("Parse sample rate info failed: " PUBLIC_LOG_D32 ".", sampelRate);
     }
     if (channels > 0) {
+        format.Set<Tag::AUDIO_OUTPUT_CHANNELS>(static_cast<uint32_t>(channels));
         format.Set<Tag::AUDIO_CHANNEL_COUNT>(static_cast<uint32_t>(channels));
     } else {
         MEDIA_LOG_W("Parse channel count info failed: " PUBLIC_LOG_D32 ".", channels);
@@ -359,6 +360,7 @@ void FFmpegFormatHelper::ParseAudioTrackInfo(const AVStream& avStream, Meta &for
     }
     AudioChannelLayout channelLayout = FFMpegConverter::ConvertFFToOHAudioChannelLayoutV2(
         avStream.codecpar->channel_layout, channels);
+    format.Set<Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT>(channelLayout);
     format.Set<Tag::AUDIO_CHANNEL_LAYOUT>(channelLayout);
     
     AudioSampleFormat fmt;
@@ -374,6 +376,7 @@ void FFmpegFormatHelper::ParseAudioTrackInfo(const AVStream& avStream, Meta &for
     } else if (avStream.codecpar->codec_id == AV_CODEC_ID_AAC_LATM) {
         format.Set<Tag::AUDIO_AAC_IS_ADTS>(0);
     }
+    format.Set<Tag::BITS_PER_CODED_SAMPLE>(avStream.codecpar->bits_per_coded_sample);
 }
 
 void FFmpegFormatHelper::ParseHDRMetadataInfo(const AVStream& avStream, Meta &format)

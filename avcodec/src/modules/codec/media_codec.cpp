@@ -13,9 +13,14 @@
  * limitations under the License.
  */
 
+#include "inner_api/module/media_codec.h"
+#include "osal/task/autolock.h"
+
+#ifdef DUMP_RAW_DATA
+#include <fstream>
+#endif
 #include <shared_mutex>
-#include <inner_api/module/media_codec.h>
-#include <osal/task/autolock.h>
+
 
 #define INPUT_BUFFER_QUEUE_NAME "MediaCodecInputBufferQueue"
 #define DEFAULT_BUFFER_NUM 8
@@ -23,7 +28,6 @@
 
 namespace OHOS {
 namespace Media {
-
     class InputBufferAvailableListener : public IConsumerListener {
     public:
         InputBufferAvailableListener(MediaCodec *mediaCodec) {
@@ -46,6 +50,20 @@ namespace Media {
         codecPlugin_ = std::make_shared<Plugin::Ffmpeg::AudioFfmpegDecoderPlugin>("mp3");
         codecPlugin_->Init();
         state_ = CodecState::INITIALIZED;
+#ifdef DUMP_RAW_DATA
+        auto deleter = [](std::ofstream* fs){
+            if (fs != nullptr) {
+                if(fs->is_open()) {
+                    fs->flush();
+                    fs->close();
+                }
+                fs->close();
+            }};
+        dumpDataOutputFs_ = std::shared_ptr<std::ofstream>(new std::ofstream("./mediacodec_dump_data_output",
+                                                           std::ios::binary | std::ios::trunc), deleter);
+        dumpDataInputFs_ = std::shared_ptr<std::ofstream>(new std::ofstream("./mediacodec_dump_data_input",
+                                                          std::ios::binary | std::ios::trunc), deleter);
+#endif
         return Status::OK;
     }
 
@@ -311,6 +329,12 @@ namespace Media {
             return;
         }
         ret = codecPlugin_->QueueInputBuffer(filledInputBuffer);
+#ifdef DUMP_RAW_DATA
+        if (dumpDataInputFs_ && filledInputBuffer->memory_->GetAddr()) {
+            dumpDataInputFs_->write(reinterpret_cast<const char*>(filledInputBuffer->memory_->GetAddr() +
+                                    filledInputBuffer->memory_->GetOffset()), filledInputBuffer->memory_->GetSize());
+        }
+#endif
         if (ret != Status::OK) {
             inputBufferQueueConsumer_->ReleaseBuffer(filledInputBuffer);
             return;
@@ -335,10 +359,22 @@ namespace Media {
     }
 
     void MediaCodec::OnInputBufferDone(const std::shared_ptr<AVBuffer> &inputBuffer) {
+        MEDIA_LOG_DD("OnInputBufferDone, pts_=" PUBLIC_LOG_D64 ", dts=" PUBLIC_LOG_D64 ", duration=" PUBLIC_LOG_D64
+                    ", offset=" PUBLIC_LOG_D32 ", size=" PUBLIC_LOG_D32, inputBuffer->pts_, inputBuffer->dts_,
+                    inputBuffer->duration_, inputBuffer->memory_->GetOffset(), inputBuffer->memory_->GetSize());
         inputBufferQueueConsumer_->ReleaseBuffer(inputBuffer);
     }
 
     void MediaCodec::OnOutputBufferDone(const std::shared_ptr<AVBuffer> &outputBuffer) {
+        MEDIA_LOG_DD("OnOutputBufferDone, pts_=" PUBLIC_LOG_D64 ", dts=" PUBLIC_LOG_D64 ", duration=" PUBLIC_LOG_D64
+                     ", offset=" PUBLIC_LOG_D32 ", size=" PUBLIC_LOG_D32, outputBuffer->pts_, outputBuffer->dts_,
+                     outputBuffer->duration_, outputBuffer->memory_->GetOffset(), outputBuffer->memory_->GetSize());
+#ifdef DUMP_RAW_DATA
+        if (dumpDataOutputFs_ && outputBuffer->memory_->GetAddr()) {
+            dumpDataOutputFs_->write(reinterpret_cast<const char*>(outputBuffer->memory_->GetAddr() +
+                                     outputBuffer->memory_->GetOffset()),outputBuffer->memory_->GetSize());
+        }
+#endif
         outputBufferQueueProducer_->PushBuffer(outputBuffer, true);
     }
 

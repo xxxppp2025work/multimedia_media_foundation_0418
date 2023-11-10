@@ -154,6 +154,20 @@ Status AudioFfmpegDecoderPlugin::Init()
             return Status::ERROR_UNSUPPORTED_FORMAT;
         }
     }
+#ifdef DUMP_RAW_DATA
+    auto deleter = [](std::ofstream* fs){
+            if (fs != nullptr) {
+                if(fs->is_open()) {
+                    fs->flush();
+                    fs->close();
+                }
+                fs->close();
+            }};
+        dumpDataOutputAVFrameFs_ = std::shared_ptr<std::ofstream>(
+            new std::ofstream("./ffmpeg_adecoder_dumpoutput_avframe", std::ios::binary | std::ios::trunc), deleter);
+        dumpDataOutputAVBufferFs_ = std::shared_ptr<std::ofstream>(
+            new std::ofstream("./ffmpeg_adecoder_dumpoutput_avbuffer", std::ios::binary | std::ios::trunc), deleter);
+#endif
     return Status::OK;
 }
 
@@ -470,11 +484,20 @@ Status AudioFfmpegDecoderPlugin::ReceiveFrameSucc(const std::shared_ptr<AVBuffer
     if (av_sample_fmt_is_planar(avCodecContext_->sample_fmt)) {
         size_t planarSize = outputSize / channels;
         for (int32_t idx = 0; idx < channels; idx++) {
-            ioInfoMem->Write(cachedFrame_->extended_data[idx], planarSize);
+            ioInfoMem->Write(cachedFrame_->extended_data[idx], planarSize, 0);
         }
     } else {
-        ioInfoMem->Write(cachedFrame_->data[0], outputSize);
+        ioInfoMem->Write(cachedFrame_->data[0], outputSize, 0);
     }
+#ifdef DUMP_RAW_DATA
+    if (dumpDataOutputAVFrameFs_ && ioInfoMem->GetAddr()) {
+        dumpDataOutputAVFrameFs_->write(reinterpret_cast<const char*>(cachedFrame_->data[0]), outputSize);
+    }
+    if (dumpDataOutputAVBufferFs_ && ioInfoMem->GetAddr()) {
+        dumpDataOutputAVBufferFs_->write(reinterpret_cast<const char*>(ioInfoMem->GetAddr() + ioInfoMem->GetOffset()),
+                                         ioInfoMem->GetSize());
+    }
+#endif
     ioInfo->pts_ = static_cast<uint64_t>(cachedFrame_->pts);
     return Status::OK;
 }
@@ -499,6 +522,7 @@ Status AudioFfmpegDecoderPlugin::ReceiveFrameSucc(const std::shared_ptr<AVBuffer
  */
 Status AudioFfmpegDecoderPlugin::ReceiveBufferLocked(const std::shared_ptr<AVBuffer>& ioInfo)
 {
+    MEDIA_LOG_DD("AudioFfmpegDecoderPlugin::ReceiveBufferLocked begin");
     if (ioInfo == nullptr) {
         return Status::ERROR_INVALID_PARAMETER;
     }
@@ -540,19 +564,21 @@ Status AudioFfmpegDecoderPlugin::ReceiveBufferLocked(const std::shared_ptr<AVBuf
         status = Status::ERROR_UNKNOWN;
     }
     av_frame_unref(cachedFrame_.get());
+
+    MEDIA_LOG_DD("AudioFfmpegDecoderPlugin::ReceiveBufferLocked end");
     return status;
 }
 
 Status AudioFfmpegDecoderPlugin::ReceiveBuffer()
 {
     std::shared_ptr<AVBuffer> ioInfo {outBuffer_};
-    if ((ioInfo == nullptr) || ioInfo->memory_->GetSize() == 0 || ioInfo->meta_ == nullptr ||
-        std::cout << "cannot fetch valid buffer to output"<< std::endl;
+    if ((ioInfo == nullptr) || ioInfo->memory_->GetCapacity() == 0 || ioInfo->meta_ == nullptr ||
 #ifndef MEDIA_OHOS
         (ioInfo->memory_->GetMemoryType() != MemoryType::VIRTUAL_MEMORY)) {
 #else
         (ioInfo->memory_->GetMemoryType() != MemoryType::SHARED_MEMORY)) {
 #endif
+        MEDIA_LOG_E("cannot fetch valid buffer to output");
         return Status::ERROR_NO_MEMORY;
     }
     Status status;
