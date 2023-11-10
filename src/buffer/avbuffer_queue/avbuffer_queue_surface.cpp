@@ -125,6 +125,7 @@ Status AVBufferQueueSurfaceWrapper::RequestBuffer(
 {
     sptr<SurfaceBuffer> surfaceBuffer = nullptr;
     int32_t fence;
+    FALSE_RETURN_V(config.surfaceBufferConfig != nullptr, Status::ERROR_INVALID_PARAMETER);
     BufferRequestConfig surfaceBufferConfig = *(config.surfaceBufferConfig);
     NZERO_RETURN_V(surface_->RequestBuffer(surfaceBuffer, fence, surfaceBufferConfig),
                    Status::ERROR_SURFACE_INNER);
