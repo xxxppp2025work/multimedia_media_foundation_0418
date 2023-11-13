@@ -187,6 +187,11 @@ MemoryType AVHardwareMemory::GetMemoryType()
     return MemoryType::HARDWARE_MEMORY;
 }
 
+MemoryFlag AVHardwareMemory::GetMemoryFlag()
+{
+    return memFlag_;
+}
+
 int32_t AVHardwareMemory::GetFileDescriptor()
 {
     return fd_;
@@ -214,11 +219,6 @@ int32_t AVHardwareMemory::SyncEnd()
 #else
     return 0;
 #endif
-}
-
-MemoryFlag AVHardwareMemory::GetMemFlag()
-{
-    return memFlag_;
 }
 } // namespace Media
 } // namespace OHOS

@@ -17,7 +17,7 @@
 #define NATIVE_AVMEMORY_H
 
 #include <stdint.h>
-#include "native_averrors.h"
+#include "native_mferrors.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -55,14 +55,15 @@ uint8_t *OH_AVMemory_GetAddr(struct OH_AVMemory *mem);
 int32_t OH_AVMemory_GetSize(struct OH_AVMemory *mem);
 
 /**
- * @brief Clear the internal resources of the memory and destroy the memory instance
+ * @brief Clear the internal resources of the memory and destroy the memory
+ * instance
  * @syscap SystemCapability.Multimedia.Media.Core
  * @param mem Encapsulate OH_AVMemory structure instance pointer
  * @return Returns AV_ERR_OK if the execution is successful,
- * otherwise returns a specific error code, refer to {@link OH_AVErrCode}
+ * otherwise returns a specific error code, refer to {@link OH_MFErrorCode}
  * @since 10
  */
-OH_AVErrCode OH_AVMemory_Destroy(struct OH_AVMemory *mem);
+OH_MFErrorCode OH_AVMemory_Destroy(struct OH_AVMemory *mem);
 
 #ifdef __cplusplus
 }
