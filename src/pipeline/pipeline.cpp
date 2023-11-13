@@ -26,6 +26,7 @@
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
+Pipeline::~Pipeline() {}
 void Pipeline::Init(const std::shared_ptr<EventReceiver>& receiver, const std::shared_ptr<FilterCallback>& callback)
 {
     state_ = FilterState::INITIALIZED;
@@ -214,7 +215,7 @@ Status Pipeline::UnLinkFilters(const std::shared_ptr<Filter>& preFilter, const s
     return Status::OK;
 }
 
-void OnEvent(const Event& event)
+void Pipeline::OnEvent(const Event& event)
 {
 }
 

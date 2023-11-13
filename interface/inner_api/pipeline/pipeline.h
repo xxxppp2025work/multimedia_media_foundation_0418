@@ -30,7 +30,7 @@ class FilterCallback;
 
 class Pipeline : public EventReceiver {
 public:
-    ~Pipeline() = default;
+    ~Pipeline();
 
     void Init(const std::shared_ptr<EventReceiver>& receiver, const std::shared_ptr<FilterCallback>& callback);
 
