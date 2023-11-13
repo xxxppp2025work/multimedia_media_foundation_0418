@@ -15,7 +15,7 @@
 
 #define HST_LOG_TAG "DataSinkFd"
 
-#include "module/data_sink_fd.h"
+#include "data_sink_fd.h"
 #include <fcntl.h>
 #include <unistd.h>
 #include "common/log.h"
