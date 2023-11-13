@@ -384,17 +384,12 @@ Status FFmpegDemuxerPlugin::WriteBuffer(
 
 Status FFmpegDemuxerPlugin::ConvertAVPacketToFrameInfo(std::shared_ptr<SamplePacket> samplePacket)
 {
+    FALSE_RETURN_V_MSG_E((samplePacket != nullptr && samplePacket->pkt != nullptr), Status::ERROR_INVALID_OPERATION,
+        "Convert packet info failed due to input packet is nullptr.");
+
     MEDIA_LOG_D("Convert packet info for track " PUBLIC_LOG_D32 ", copy start offset: " PUBLIC_LOG_D64 ".",
         samplePacket->pkt->stream_index, samplePacket->offset);
     
-    if (samplePacket->isEOS) {
-        MEDIA_LOG_I("File is end, push EOS buffer to user queue.");
-        PushEosBufferToUserQueue();
-        return Status::OK;
-    }
-
-    FALSE_RETURN_V_MSG_E((samplePacket != nullptr && samplePacket->pkt != nullptr), Status::ERROR_INVALID_OPERATION,
-        "Convert packet info failed due to input packet is nullptr.");
     FALSE_RETURN_V_MSG_E((samplePacket->pkt->size >= 0), Status::ERROR_INVALID_OPERATION,
         "Convert packet info failed due to input packet is empty.");
 
@@ -569,7 +564,14 @@ Status FFmpegDemuxerPlugin::CopyFrameToUserQueue()
 
         std::shared_ptr<SamplePacket> samplePacket = cacheQueue_.Front(item.first);
 
-        if (!GetBufferFromUserQueue(item.first, samplePacket->pkt->size)) {
+        if (samplePacket->isEOS) {
+            MEDIA_LOG_I("File is end, push EOS buffer to user queue.");
+            PushEosBufferToUserQueue();
+            cacheQueue_.Pop(item.first);
+            continue;
+        }
+        
+        if (samplePacket->pkt == nullptr || !GetBufferFromUserQueue(item.first, samplePacket->pkt->size)) {
             continue;
         }
         Status ret = ConvertAVPacketToFrameInfo(samplePacket);
