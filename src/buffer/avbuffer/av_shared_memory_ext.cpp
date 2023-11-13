@@ -170,11 +170,6 @@ int32_t AVSharedMemoryExt::GetFileDescriptor()
     return fd_;
 }
 
-MemoryFlag AVSharedMemoryExt::GetMemFlag()
-{
-    return memFlag_;
-}
-
 void AVSharedMemoryExt::Close() noexcept
 {
 #ifdef MEDIA_OHOS

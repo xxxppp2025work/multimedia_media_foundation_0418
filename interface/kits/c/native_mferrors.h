@@ -25,54 +25,58 @@ extern "C" {
  * @since 11
  */
 typedef enum OH_MFErrorCode {
-    /**
-     * the operation completed successfully.
-     */
-    MF_ERROR_OK = 0,
-    /**
-     * permission_denied(AccessToken).
-     */
-    MF_ERROR_NO_PERMISSION = 201,
-    /**
-     * invalid argument.
-     */
-    MF_ERROR_INVALID_VAL = 401,
-    /**
-     * unsupport interface.
-     */
-    MF_ERROR_UNSUPPORT = 801,
-    /**
-     * no memory.
-     */
-    MF_ERROR_NO_MEMORY = 5400101,
-    /**
-     * the state is not support this operation.
-     */
-    MF_ERROR_INVALID_STATE = 5400102,
-    /**
-     * IO error.
-     */
-    MF_ERROR_IO = 5400103,
-    /**
-     * network timeout.
-     */
-    MF_ERROR_TIMEOUT = 5400104,
-    /**
-     * service died.
-     */
-    MF_ERROR_SERVICE_DIED = 5400105,
-    /**
-     * unsupport format.
-     */
-    MF_ERROR_UNSUPPORTED_FORMAT = 5400106,
-    /**
-     * opertation not be permitted.
-     */
-    MF_ERROR_OPERATE_NOT_PERMIT = 5400107,
-    /**
-     * incompatible version.
-     */
-    MF_ERROR_INCOMPATIBLE_VERSION = 00108,
+  /**
+   * the operation completed successfully.
+   */
+  MF_ERROR_OK = 0,
+  /**
+   * permission_denied(AccessToken).
+   */
+  MF_ERROR_NO_PERMISSION = 201,
+  /**
+   * invalid argument.
+   */
+  MF_ERROR_INVALID_VAL = 401,
+  /**
+   * unsupport interface.
+   */
+  MF_ERROR_UNSUPPORT = 801,
+  /**
+   * no memory.
+   */
+  MF_ERROR_NO_MEMORY = 5400101,
+  /**
+   * the state is not support this operation.
+   */
+  MF_ERROR_INVALID_STATE = 5400102,
+  /**
+   * IO error.
+   */
+  MF_ERROR_IO = 5400103,
+  /**
+   * network timeout.
+   */
+  MF_ERROR_TIMEOUT = 5400104,
+  /**
+   * unknown error.
+   */
+  MF_ERROR_UNKNOWN = 5400105,
+  /**
+   * service died.
+   */
+  MF_ERROR_SERVICE_DIED = 5400106,
+  /**
+   * unsupport format.
+   */
+  MF_ERROR_UNSUPPORTED_FORMAT = 5400107,
+  /**
+   * opertation not be permitted.
+   */
+  MF_ERROR_OPERATE_NOT_PERMIT = 5400108,
+  /**
+   * incompatible version.
+   */
+  MF_ERROR_INCOMPATIBLE_VERSION = 5400109
 } OH_MFErrorCode;
 
 #ifdef __cplusplus

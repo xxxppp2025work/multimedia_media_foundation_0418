@@ -55,7 +55,7 @@ struct OH_AVBufferQueue: public NativeAVBufferQueueMagic {
     std::mutex lock_;
 
     OH_AVBuffer* FindAndBindNativeBuffer(std::shared_ptr<OHOS::Media::AVBuffer>& buffer);
-    OH_AVErrCode UnbindNativeBuffer(const OH_AVBuffer* nativeBuffer);
+    OH_MFErrorCode UnbindNativeBuffer(const OH_AVBuffer *nativeBuffer);
 };
 
 struct OH_AVBufferQueueConsumer : public NativeAVBufferQueueMagic {
