@@ -87,11 +87,11 @@ private:
     std::unique_ptr<RingBuffer> rb {};
     size_t srcFrameSize_ {};
     SDL_AudioSpec wantedSpec_ {};
-    uint32_t channels_ {2}; // 2: STEREO
-    uint32_t sampleRate_ {0};
-    uint32_t samplesPerFrame_ {0};
-    uint32_t bitsPerSample_ {0};
-    uint64_t channelLayout_ {0};
+    int32_t channels_ {2}; // 2: STEREO
+    int32_t sampleRate_ {0};
+    int32_t samplesPerFrame_ {0};
+    int32_t bitsPerSample_ {0};
+    int64_t channelLayout_ {0};
     AudioSampleFormat audioFormat_ {AudioSampleFormat::INVALID_WIDTH};
     int volume_;
     const AVSampleFormat reFfDestFmt_ {AV_SAMPLE_FMT_S16};

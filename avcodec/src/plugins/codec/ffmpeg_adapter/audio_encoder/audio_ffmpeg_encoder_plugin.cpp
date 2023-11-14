@@ -155,7 +155,7 @@ Status AudioFfmpegEncoderPlugin::DeInitLocked()
 Status AudioFfmpegEncoderPlugin::SetParameter(const std::shared_ptr<Meta> parameter)
 {
     std::lock_guard<std::mutex> lock(parameterMutex_);
-    uint32_t type;
+    int32_t type;
     if (parameter->Find(Tag::AUDIO_AAC_IS_ADTS) != parameter->end()) {
         parameter->Get<Tag::AUDIO_AAC_IS_ADTS>(type);
         aacName_ = (type == 1 ? "aac" : "aac_latm");
@@ -317,12 +317,12 @@ Status AudioFfmpegEncoderPlugin::Start()
     srcBytesPerSample_ = av_get_bytes_per_sample(srcFmt_) * avCodecContext_->channels;
     if (needReformat_) {
         Ffmpeg::ResamplePara resamplePara = {
-            static_cast<uint32_t>(avCodecContext_->channels),
-            static_cast<uint32_t>(avCodecContext_->sample_rate),
+            static_cast<int32_t>(avCodecContext_->channels),
+            static_cast<int32_t>(avCodecContext_->sample_rate),
             0,
             static_cast<int64_t>(avCodecContext_->channel_layout),
             srcFmt_,
-            static_cast<uint32_t>(avCodecContext_->frame_size),
+            static_cast<int32_t>(avCodecContext_->frame_size),
             avCodecContext_->sample_fmt,
         };
         resample_ = std::make_shared<Ffmpeg::Resample>();

@@ -138,10 +138,10 @@ private:
 #endif
 
     std::string aacName_;
-    uint32_t channels_;
-    uint32_t sampleRate_;
+    int32_t channels_;
+    int32_t sampleRate_;
     int64_t bit_rate_;
-    uint32_t maxInputSize_;
+    int32_t maxInputSize_;
 };
 } // namespace Ffmpeg
 

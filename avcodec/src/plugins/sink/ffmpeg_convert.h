@@ -40,12 +40,12 @@ namespace Media {
 namespace Plugin {
 namespace Ffmpeg {
 struct ResamplePara {
-    uint32_t channels {2}; // 2: STEREO
-    uint32_t sampleRate {0};
-    uint32_t bitsPerSample {0};
+    int32_t channels {2}; // 2: STEREO
+    int32_t sampleRate {0};
+    int32_t bitsPerSample {0};
     int64_t channelLayout {0};
     AVSampleFormat srcFfFmt {AV_SAMPLE_FMT_NONE};
-    uint32_t destSamplesPerFrame {0};
+    int32_t destSamplesPerFrame {0};
     AVSampleFormat destFmt {AV_SAMPLE_FMT_S16};
 };
 
