@@ -156,7 +156,7 @@ std::shared_ptr<Plugin::AudioSinkPlugin> AudioSink::CreatePlugin(std::shared_ptr
     MEDIA_LOG_I("pluginName %{public}s", pluginName.c_str());
     if (!pluginName.empty()) {
         auto plugin = Plugin::PluginManager::Instance().CreatePlugin(pluginName, pluginType);
-        return std::dynamic_pointer_cast<Plugin::AudioSinkPlugin>(plugin);
+        return std::reinterpret_pointer_cast<Plugin::AudioSinkPlugin>(plugin);
     } else {
         MEDIA_LOG_E("No plugins matching output format");
     }
