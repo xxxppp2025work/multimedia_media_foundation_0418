@@ -19,7 +19,6 @@
 #include "common/log.h"
 #include "common/status.h"
 #include "native_mfmagic.h"
-#include "surface_buffer.h"
 
 using namespace OHOS;
 using namespace OHOS::Media;
