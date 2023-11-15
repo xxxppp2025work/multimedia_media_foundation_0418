@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -26,7 +26,6 @@
 #include "meta/audio_types.h"
 #include "ffmpeg_convert.h"
 #include "plugin/audio_sink_plugin.h"
-#include "plugins/demuxer/ffmpeg_demuxer/ffmpeg_utils.h"
 #include "timestamp.h"
 
 namespace OHOS {
@@ -112,7 +111,7 @@ private:
         AudioRendererCallbackImpl(Callback* cb, bool& isPaused);
         void OnInterrupt(const OHOS::AudioStandard::InterruptEvent& interruptEvent) override;
         void OnStateChange(const OHOS::AudioStandard::RendererState state,
-            const OHOS::AudioStandard::StateChangeCmdType cmdType) override;
+                           const OHOS::AudioStandard::StateChangeCmdType cmdType) override;
     private:
         Callback* callback_ {};
         bool isPaused_ {false};
@@ -149,9 +148,7 @@ private:
 
     bool fmtSupported_ {false};
     bool isForcePaused_ {false};
-    AVSampleFormat reSrcFfFmt_ {AV_SAMPLE_FMT_NONE};
     const AudioStandard::AudioSampleFormat reStdDestFmt_ {AudioStandard::AudioSampleFormat::SAMPLE_S16LE};
-    const AVSampleFormat reFfDestFmt_ {AV_SAMPLE_FMT_S16};
     AudioChannelLayout channelLayout_ {};
     uint32_t channels_ {};
     uint32_t samplesPerFrame_ {};
@@ -162,9 +159,8 @@ private:
     int32_t appUid_ {0};
     bool needReformat_ {false};
     Plugin::Seekable seekable_ {Plugin::Seekable::INVALID};
-    std::shared_ptr<Ffmpeg::Resample> resample_ {nullptr};
 
-    std::unordered_map<Tag, std::function<Status(const ValueType& para)>> paramsSetterMap_;
+    std::unordered_map<TagType, std::function<Status(const ValueType& para)>> paramsSetterMap_;
 };
 } // AuSrSinkPlugin
 } // Plugin
