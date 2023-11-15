@@ -63,15 +63,19 @@ private:
     void RegisterFilterPriv(const std::string& name, const FilterType type, const InstanceGenerator& generator)
     {
         if (generator == nullptr) {
-            generator = [](const std::string& aliaName, const FilterType type) { return std::make_shared<T>(aliaName, type); };
-        }
-        auto result = generators.emplace(name, generator);
-        if (!result.second) {
-            result.first->second = generator;
+            auto result = generators.emplace(type,  [](const std::string& aliaName, const FilterType type) { return std::make_shared<T>(aliaName, type); });
+            if (!result.second) {
+                result.first->second = generator;
+            }
+        } else {
+            auto result = generators.emplace(type, generator);
+            if (!result.second) {
+                result.first->second = generator;
+            }
         }
     }
 
-    std::unordered_map<std::string, InstanceGenerator> generators;
+    std::unordered_map<FilterType, InstanceGenerator> generators;
 };
 
 template <typename T>

@@ -26,7 +26,7 @@ FilterFactory& FilterFactory::Instance()
 
 std::shared_ptr<Pipeline::Filter> FilterFactory::CreateFilterPriv(const std::string& filterName, const FilterType type)
 {
-    auto it = generators.find(filterName);
+    auto it = generators.find(type);
     if (it != generators.end()) {
         return it->second(filterName, type);
     }
