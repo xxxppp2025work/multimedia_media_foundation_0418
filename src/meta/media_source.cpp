@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "inner_api/common/media_source.h"
+#include "common/media_source.h"
 #include <type_traits>
 
 namespace OHOS {
@@ -23,11 +23,6 @@ MediaSource::MediaSource(std::string uri)
     : uri_(std::move(uri)), type_(SourceType::SOURCE_TYPE_URI)
 {
 }
-
-//MediaSource::MediaSource(std::shared_ptr<DataConsumer> dataStream)
-//    : type_(SourceType::SOURCE_TYPE_STREAM), dataConsumer_(std::move(dataStream))
-//{
-//}
 
 #ifndef OHOS_LITE
 MediaSource::MediaSource(std::shared_ptr<IMediaDataSource> dataSrc)
@@ -55,11 +50,6 @@ const std::map<std::string, std::string> &MediaSource::GetSourceHeader() const
 {
     return header_;
 }
-
-//std::shared_ptr<DataConsumer> MediaSource::GetDataConsumer() const
-//{
-//    return dataConsumer_;
-//}
 
 #ifndef OHOS_LITE
 std::shared_ptr<IMediaDataSource> MediaSource::GetDataSrc() const

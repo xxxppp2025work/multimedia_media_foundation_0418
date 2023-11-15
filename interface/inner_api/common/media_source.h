@@ -19,10 +19,9 @@
 #include <map>
 #include <memory>
 #ifndef OHOS_LITE
-#include "media_data_source.h"
+#include "common/media_data_source.h"
 #endif
-#include "inner_api/meta/media_types.h"
-//#include "../../../../../../../../3rdparty/ohos/foundation/multimedia/utils/lite/interfaces/kits/data_stream.h"
+#include "meta/media_types.h"
 
 namespace OHOS {
 namespace Media {
