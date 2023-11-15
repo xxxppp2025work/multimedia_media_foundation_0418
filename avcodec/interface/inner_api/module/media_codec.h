@@ -27,6 +27,8 @@
 #include <common/log.h>
 #include <plugin/plugin_event.h>
 #include <plugins/codec/ffmpeg_adapter/audio_decoder/audio_ffmpeg_decoder_plugin.h>
+#include <plugins/codec/ffmpeg_adapter/audio_encoder/audio_ffmpeg_encoder_plugin.h>
+#include "plugin/plugin_manager.h"
 #include <osal/task/mutex.h>
 
 #include <string>
@@ -64,6 +66,8 @@ public:
 class MediaCodec : public DataCallback {
 public:
     MediaCodec() = default;
+
+    bool CreatePlugin(std::string pluginName);
 
     Status Init(const std::string &mime, bool isEncoder);
 

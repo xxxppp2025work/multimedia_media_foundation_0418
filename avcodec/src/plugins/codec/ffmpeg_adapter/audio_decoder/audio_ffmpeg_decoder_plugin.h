@@ -36,7 +36,6 @@ extern "C" {
 };
 #endif
 
-#define CODEC_API_VERSION (1)
 /// End of Stream Buffer Flag
 #define BUFFER_FLAG_EOS 0x00000001
 
@@ -145,20 +144,6 @@ private:
 };
 } // namespace Ffmpeg
 
-/**
- * @brief Describes the codec plugin information.
- *
- * @since 1.0
- * @version 1.0
- */
-struct CodecPluginDef : public PluginDefBase {
-    CodecMode codecMode {CodecMode::SOFTWARE};
-    PluginCreatorFunc<CodecPlugin> creator {nullptr}; ///< Codec plugin create function.
-    CodecPluginDef()
-    {
-        apiVersion = CODEC_API_VERSION; ///< Codec plugin version
-    }
-};
 
 } // namespace Plugin
 } // namespace Media

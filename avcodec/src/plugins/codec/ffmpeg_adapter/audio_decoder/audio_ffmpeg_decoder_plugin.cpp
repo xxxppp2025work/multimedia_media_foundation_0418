@@ -21,8 +21,9 @@
 #include <map>
 #include <set>
 #include "osal/utils/util.h"
-
 #include "common/log.h"
+
+#include "../plugin_caps_builder.h"
 
 namespace {
 using namespace OHOS::Media;
@@ -61,6 +62,90 @@ std::map<AVCodecID, uint32_t> samplesPerFrameMap = {
     {AV_CODEC_ID_OPUS, 960}, // 960
 };
 
+const char* const PORT_NAME_DEFAULT = "default";
+const char* const MEDIA_MIME_AUDIO_MPEG = "audio/mpeg";
+const char* const MEDIA_MIME_AUDIO_FLAC = "audio/flac";
+const char* const MEDIA_MIME_AUDIO_RAW = "audio/raw";
+const char* const MEDIA_MIME_AUDIO_APE = "audio/ape";
+const char* const MEDIA_MIME_AUDIO_AAC = "audio/mp4a-latm";
+const char* const MEDIA_MIME_AUDIO_AAC_ADTS = "audio/aac-adts";
+const char* const MEDIA_MIME_AUDIO_AAC_LATM = "audio/aac-latm";
+const char* const MEDIA_MIME_AUDIO_VORBIS = "audio/vorbis";
+const char* const MEDIA_MIME_AUDIO_OPUS = "audio/opus";
+const char* const MEDIA_MIME_AUDIO_AMR_NB = "audio/3gpp";
+const char* const MEDIA_MIME_AUDIO_AMR_WB = "audio/amr-wb";
+
+void UpdatePluginDefinition(const AVCodec* codec, CodecPluginDef& definition);
+void SetCapMime(const AVCodec* codec, Capability& cap);
+
+void SetCapMime(const AVCodec* codec, Capability& cap)
+{
+    switch (codec->id) {
+        case AV_CODEC_ID_MP3:
+            cap.SetMime(MEDIA_MIME_AUDIO_MPEG);
+            break;
+        case AV_CODEC_ID_AAC:
+            cap.SetMime(MEDIA_MIME_AUDIO_AAC);
+            break;
+        case AV_CODEC_ID_AAC_LATM:
+            cap.SetMime(MEDIA_MIME_AUDIO_AAC_LATM);
+            break;
+        case AV_CODEC_ID_VORBIS:
+            cap.SetMime(MEDIA_MIME_AUDIO_VORBIS);
+            break;
+        case AV_CODEC_ID_APE:
+            cap.SetMime(MEDIA_MIME_AUDIO_APE);
+            break;
+        case AV_CODEC_ID_AMR_NB:
+            cap.SetMime(MEDIA_MIME_AUDIO_AMR_NB);
+            break;
+        case AV_CODEC_ID_AMR_WB:
+            cap.SetMime(MEDIA_MIME_AUDIO_AMR_WB);
+            break;
+        case AV_CODEC_ID_OPUS:
+            cap.SetMime(MEDIA_MIME_AUDIO_OPUS);
+            break;
+        default:
+            MEDIA_LOG_I("codec is not supported right now");
+    }
+}
+
+void UpdateInCaps(const AVCodec* codec, CodecPluginDef& definition)
+{
+    Capability cap;
+    SetCapMime(codec, cap);
+
+    cap.AppendFixedKey<CodecMode>(Tag::MEDIA_CODEC_MODE, CodecMode::SOFTWARE);
+
+    if (codec->supported_samplerates != nullptr) {
+        DiscreteCapability<uint32_t> values;
+        size_t index {0};
+        for (; codec->supported_samplerates[index] != 0; ++index) {
+            values.push_back(codec->supported_samplerates[index]);
+        }
+        if (index) {
+        //    cap.SetAudioSampleRateList(values);
+        }
+    }
+
+    if (codec->channel_layouts != nullptr) {
+        DiscreteCapability<AudioChannelLayout> values;
+        size_t index {0};
+        for (; codec->channel_layouts[index] != 0; ++index) {
+            values.push_back(AudioChannelLayout(codec->channel_layouts[index]));
+        }
+        if (index) {
+          //  cap.SetAudioChannelLayoutList(values);
+        }
+    }
+    definition.AddInCaps(cap);
+}
+
+void UpdatePluginDefinition(const AVCodec* codec, CodecPluginDef& definition)
+{
+    UpdateInCaps(codec, definition);
+}
+
 Status RegisterAudioDecoderPlugins(const std::shared_ptr<Register>& reg)
 {
     const AVCodec* codec = nullptr;
@@ -78,9 +163,10 @@ Status RegisterAudioDecoderPlugins(const std::shared_ptr<Register>& reg)
         definition.name = "ffmpegAuDec_" + std::string(codec->name);
         definition.pluginType = PluginType::AUDIO_DECODER;
         definition.rank = 100; // 100
-        definition.creator = [] (const std::string& name) -> std::shared_ptr<CodecPlugin> {
+        definition.SetCreator([](const std::string& name) -> std::shared_ptr<CodecPlugin> {
             return std::make_shared<AudioFfmpegDecoderPlugin>(name);
-        };
+        });
+        UpdatePluginDefinition(codec, definition);
         // do not delete the codec in the deleter
         codecMap[definition.name] = std::shared_ptr<AVCodec>(const_cast<AVCodec*>(codec), [](void* ptr) {});
         if (reg->AddPlugin(definition) != Status::OK) {
@@ -120,20 +206,6 @@ AudioFfmpegDecoderPlugin::~AudioFfmpegDecoderPlugin()
 
 Status AudioFfmpegDecoderPlugin::Init()
 {
-    const AVCodec* codec = nullptr;
-    void* iter = nullptr;
-    while ((codec = av_codec_iterate(&iter))) {
-        if (!av_codec_is_decoder(codec) || codec->type != AVMEDIA_TYPE_AUDIO) {
-            continue;
-        }
-        if (g_supportedCodec.find(codec->id) == g_supportedCodec.end()) {
-            MEDIA_LOG_DD("codec " PUBLIC_LOG_S "(" PUBLIC_LOG_S ") is not supported right now",
-                         codec->name, codec->long_name);
-            continue;
-        }
-
-        codecMap[codec->name] = std::shared_ptr<AVCodec>(const_cast<AVCodec*>(codec), [](void* ptr) {});
-    }
     auto ite = codecMap.find(pluginName_);
     if (ite == codecMap.end()) {
         MEDIA_LOG_W("cannot find codec with name " PUBLIC_LOG_S, pluginName_.c_str());

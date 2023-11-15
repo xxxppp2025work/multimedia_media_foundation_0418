@@ -43,11 +43,26 @@ namespace Media {
 
     };
 
+    bool MediaCodec::CreatePlugin(std::string pluginName)
+    {
+        if (codecPlugin_) {
+            codecPlugin_->Deinit();
+        }
+        codecPlugin_ = std::static_pointer_cast<Plugin::Ffmpeg::AudioFfmpegDecoderPlugin>(
+                Plugin::PluginManager::Instance().CreatePlugin(pluginName, Plugin::PluginType::AUDIO_DECODER));
+        if (!codecPlugin_ || codecPlugin_->Init() != Status::OK) {
+            MEDIA_LOG_E("CreatePlugin " PUBLIC_LOG_S " failed.", pluginName.c_str());
+            return false;
+        }
+        // codecPlugin_->SetCallback(this);
+        return true;
+    }
+
     Status MediaCodec::Init(const std::string &mime, bool isEncoder) {
         AutoLock lock(stateMutex_);
         FALSE_RETURN_V(state_ == CodecState::UNINITIALIZED, Status::ERROR_INVALID_STATE);
         isEncoder_ = isEncoder;
-        codecPlugin_ = std::make_shared<Plugin::Ffmpeg::AudioFfmpegDecoderPlugin>("mp3");
+        CreatePlugin("ffmpegAuDec_mp3");
         codecPlugin_->Init();
         state_ = CodecState::INITIALIZED;
 #ifdef DUMP_RAW_DATA
@@ -70,7 +85,7 @@ namespace Media {
     Status MediaCodec::Init(const std::string &name) {
         AutoLock lock(stateMutex_);
         FALSE_RETURN_V(state_ == CodecState::UNINITIALIZED, Status::ERROR_INVALID_STATE);
-        codecPlugin_ = std::make_shared<Plugin::Ffmpeg::AudioFfmpegDecoderPlugin>("mp3");
+        CreatePlugin("ffmpegAuDec_mp3");
         state_ = CodecState::INITIALIZED;
         return Status::OK;
     }

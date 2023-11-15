@@ -21,8 +21,8 @@
 #include <map>
 #include <set>
 #include "osal/utils/util.h"
-
 #include "common/log.h"
+#include "../plugin_caps_builder.h"
 
 namespace {
 using namespace OHOS::Media;
@@ -36,6 +36,7 @@ constexpr int32_t INPUT_BUFFER_SIZE_DEFAULT = 8192;
 constexpr int32_t OUTPUT_BUFFER_SIZE_DEFAULT = 4 * 1024 * 8;
 constexpr int32_t MIN_CHANNELS = 1;
 constexpr int32_t MAX_CHANNELS = 8;
+const char* const MEDIA_MIME_AUDIO_RAW = "audio/raw";
 
 
 const std::set<AVCodecID> g_supportedCodec = {
@@ -45,6 +46,42 @@ const std::set<AVCodecID> g_supportedCodec = {
 
 std::map<AVCodecID, uint32_t> samplesPerFrameMap = {
 };
+
+void UpdateInCaps(const AVCodec* codec, CodecPluginDef& definition)
+{
+    Capability cap;
+
+    cap.SetMime(MEDIA_MIME_AUDIO_RAW);
+    cap.AppendFixedKey<CodecMode>(Tag::MEDIA_CODEC_MODE, CodecMode::SOFTWARE);
+
+    if (codec->supported_samplerates != nullptr) {
+        DiscreteCapability<uint32_t> values;
+        size_t index {0};
+        for (; codec->supported_samplerates[index] != 0; ++index) {
+            values.push_back(codec->supported_samplerates[index]);
+        }
+        if (index) {
+        //    cap.SetAudioSampleRateList(values);
+        }
+    }
+
+    if (codec->channel_layouts != nullptr) {
+        DiscreteCapability<AudioChannelLayout> values;
+        size_t index {0};
+        for (; codec->channel_layouts[index] != 0; ++index) {
+            values.push_back(AudioChannelLayout(codec->channel_layouts[index]));
+        }
+        if (index) {
+          //  cap.SetAudioChannelLayoutList(values);
+        }
+    }
+    definition.AddInCaps(cap);
+}
+
+void UpdatePluginDefinition(const AVCodec* codec, CodecPluginDef& definition)
+{
+    UpdateInCaps(codec, definition);
+}
 
 Status RegisterAudioEncoderPlugins(const std::shared_ptr<Register>& reg)
 {
@@ -59,13 +96,14 @@ Status RegisterAudioEncoderPlugins(const std::shared_ptr<Register>& reg)
             std::cout << "codec "<< codec->name << codec->long_name << "is not supported right now" << std::endl;
             continue;
         }
-        CodecEncPluginDef definition;
-        definition.name = "ffmpegAuDec_" + std::string(codec->name);
+        CodecPluginDef definition;
+        definition.name = "ffmpegAuEnc_" + std::string(codec->name);
         definition.pluginType = PluginType::AUDIO_ENCODER;
         definition.rank = 100; // 100
-        definition.creator = [] (const std::string& name) -> std::shared_ptr<CodecPlugin> {
+        definition.SetCreator([](const std::string& name) -> std::shared_ptr<CodecPlugin> {
             return std::make_shared<AudioFfmpegEncoderPlugin>(name);
-        };
+        });
+        UpdatePluginDefinition(codec, definition);
         // do not delete the codec in the deleter
         codecMap[definition.name] = std::shared_ptr<AVCodec>(const_cast<AVCodec*>(codec), [](void* ptr) {});
         if (reg->AddPlugin(definition) != Status::OK) {
@@ -105,20 +143,6 @@ AudioFfmpegEncoderPlugin::~AudioFfmpegEncoderPlugin()
 
 Status AudioFfmpegEncoderPlugin::Init()
 {
-    const AVCodec* codec = nullptr;
-    void* iter = nullptr;
-    while ((codec = av_codec_iterate(&iter))) {
-        if (!av_codec_is_encoder(codec) || codec->type != AVMEDIA_TYPE_AUDIO) {
-            continue;
-        }
-        if (g_supportedCodec.find(codec->id) == g_supportedCodec.end()) {
-            MEDIA_LOG_DD("codec " PUBLIC_LOG_S "(" PUBLIC_LOG_S ") is not supported right now",
-                         codec->name, codec->long_name);
-            continue;
-        }
-
-        codecMap[codec->name] = std::shared_ptr<AVCodec>(const_cast<AVCodec*>(codec), [](void* ptr) {});
-    }
     auto ite = codecMap.find(pluginName_);
     if (ite == codecMap.end()) {
         MEDIA_LOG_W("cannot find codec with name " PUBLIC_LOG_S, pluginName_.c_str());
