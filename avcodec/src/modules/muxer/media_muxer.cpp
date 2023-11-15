@@ -351,7 +351,7 @@ std::shared_ptr<Plugin::MuxerPlugin> MediaMuxer::CreatePlugin(Plugin::OutputForm
 
     auto names = Plugin::PluginManager::Instance().ListPlugins(Plugin::PluginType::MUXER);
     std::string pluginName = "";
-    int32_t maxProb = 0;
+    uint32_t maxProb = 0;
     for (auto& name : names) {
         auto info = Plugin::PluginManager::Instance().GetPluginInfo(Plugin::PluginType::MUXER, name);
         if (info == nullptr) {
