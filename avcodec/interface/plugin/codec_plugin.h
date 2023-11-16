@@ -40,7 +40,7 @@ public:
     virtual void OnEvent(const std::shared_ptr<Plugin::PluginEvent> event) = 0;
 };
 
-class CodecPlugin: public PluginBase {
+class CodecPlugin: public Plugin::PluginBase {
 public:
     explicit CodecPlugin(std::string name) : PluginBase(std::move(name)) {}
     virtual Status GetInputBuffers(std::vector<std::shared_ptr<AVBuffer>> &inputBuffers) = 0;
