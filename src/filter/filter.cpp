@@ -34,31 +34,61 @@ void Filter::Init(const std::shared_ptr<EventReceiver>& receiver, const std::sha
 
 Status Filter::Prepare()
 {
+    for (auto iter : nextFiltersMap_) {
+        for (auto filter : iter.second) {
+            filter->Prepare();
+        }
+    }
     return Status::OK;
 }
 
 Status Filter::Start()
 {
+    for (auto iter : nextFiltersMap_) {
+        for (auto filter : iter.second) {
+            filter->Start();
+        }
+    }
     return Status::OK;
 }
 
 Status Filter::Pause()
 {
+    for (auto iter : nextFiltersMap_) {
+        for (auto filter : iter.second) {
+            filter->Pause();
+        }
+    }
     return Status::OK;
 }
 
 Status Filter::Resume()
 {
+    for (auto iter : nextFiltersMap_) {
+        for (auto filter : iter.second) {
+            filter->Resume();
+        }
+    }
     return Status::OK;
 }
 
 Status Filter::Stop()
 {
+    for (auto iter : nextFiltersMap_) {
+        for (auto filter : iter.second) {
+            filter->Stop();
+        }
+    }
     return Status::OK;
 }
 
 Status Filter::Flush()
 {
+    for (auto iter : nextFiltersMap_) {
+        for (auto filter : iter.second) {
+            filter->Flush();
+        }
+    }
     return Status::OK;
 }
 
@@ -66,7 +96,7 @@ Status Filter::Release()
 {
     for (auto iter : nextFiltersMap_) {
         for (auto filter : iter.second) {
-            return filter->Release();
+            filter->Release();
         }
     }
     nextFiltersMap_.clear();
