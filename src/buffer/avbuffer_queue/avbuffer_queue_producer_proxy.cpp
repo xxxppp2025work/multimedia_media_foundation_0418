@@ -101,7 +101,8 @@ Status AVBufferQueueProducerProxyImpl::RequestBuffer(std::shared_ptr<AVBuffer>& 
 
     ABQ_IPC_SEND_REQUEST(PRODUCER_REQUEST_BUFFER);
 
-    outBuffer = AVBuffer::CreateAVBuffer(reply);
+    outBuffer = AVBuffer::CreateAVBuffer();
+    outBuffer->ReadFromMessageParcel(reply);
     if (outBuffer == nullptr) {
         MEDIA_LOG_E("CreateAVBuffer failed");
         return Status::ERROR_CREATE_BUFFER;

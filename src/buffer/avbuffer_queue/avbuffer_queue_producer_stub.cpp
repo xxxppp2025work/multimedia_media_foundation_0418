@@ -123,7 +123,8 @@ int32_t AVBufferQueueProducerStub::OnReturnBuffer(
 int32_t AVBufferQueueProducerStub::OnAttachBuffer(
         MessageParcel& arguments, MessageParcel& reply, MessageOption& option)
 {
-    auto buffer = AVBuffer::CreateAVBuffer(arguments);
+    auto buffer = AVBuffer::CreateAVBuffer();
+    buffer->ReadFromMessageParcel(arguments);
     auto isFilled = arguments.ReadBool();
 
     auto ret = AttachBuffer(buffer, isFilled);
