@@ -38,9 +38,8 @@ config("hst_plugin_intf_config") {
       include_dirs += [
         "//commonlibrary/c_utils/base/include",
         "//drivers/peripheral/display/interfaces/include",
-        "//foundation/graphic/graphic_2d/frameworks/surface/include",
+        "//foundation/graphic/graphic_surface/frameworks/surface/include",
         "//foundation/graphic/graphic_2d/interfaces/inner_api/",
-        "//foundation/graphic/graphic_2d/utils/sync_fence/export",
       ]
     }
   }
@@ -86,8 +85,8 @@ if (hst_is_lite_sys) {
       ]
       external_deps = [
         "c_utils:utils",
-        "graphic_2d:surface",
-        "graphic_2d:sync_fence",
+        "graphic_surface:surface",
+        "graphic_surface:sync_fence",
         "hilog:libhilog",
       ]
     }
@@ -247,12 +246,11 @@ ohos_source_set("histreamer_plugin_core") {
     ]
     include_dirs += [
       "//commonlibrary/c_utils/base/include",
-      "//foundation/graphic/graphic_2d/frameworks/surface/include",
       "//foundation/graphic/graphic_2d/interfaces/inner_api/",
       "//foundation/multimedia/player_framework/interfaces/inner_api/native",
       "//drivers/peripheral/display/interfaces/include",
     ]
     deps = [ "//third_party/bounds_checking_function:libsec_shared" ]
-    external_deps = [ "graphic_2d:surface" ]
+    external_deps = [ "graphic_surface:surface" ]
   }
 }
