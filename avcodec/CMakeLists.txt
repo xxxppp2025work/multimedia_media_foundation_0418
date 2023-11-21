@@ -69,7 +69,13 @@ file(GLOB_RECURSE AV_CODEC_SRCS
         # ${TOP_DIR}/histreamer/avcodec/src/*.cpp
         # ${TOP_DIR}/histreamer/avcodec/src/filters/*.cpp
         ${TOP_DIR}/histreamer/avcodec/src/modules/*.cpp
-        ${TOP_DIR}/histreamer/avcodec/src/plugins/*.cpp
+        ${TOP_DIR}/histreamer/avcodec/src/plugins/codec/*.cpp
+        ${TOP_DIR}/histreamer/avcodec/src/plugins/demuxer/*.cpp
+        ${TOP_DIR}/histreamer/avcodec/src/plugins/muxer/*.cpp
+        ${TOP_DIR}/histreamer/avcodec/src/plugins/source/*.cpp
+        ${TOP_DIR}/histreamer/avcodec/src/plugins/sink/sdl_audio_sink_plugin.cpp
+        ${TOP_DIR}/histreamer/avcodec/src/plugins/sink/ffmpeg_convert.cpp
+        # ${TOP_DIR}/histreamer/avcodec/src/plugins/*.cpp
 )
 
 set(OH_AVCODEC_SRCS ${AV_CODEC_SRCS})
