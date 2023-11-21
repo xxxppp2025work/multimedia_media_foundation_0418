@@ -137,6 +137,7 @@ private:
     std::shared_ptr<Meta> bufferMeta_ {nullptr};
     std::shared_ptr<Ffmpeg::Resample> resample_ {nullptr};
     AVSampleFormat srcFmt_ {AVSampleFormat::AV_SAMPLE_FMT_NONE};
+    AudioChannelLayout srcLayout_;
     uint32_t fullInputFrameSize_ {0};
     uint32_t srcBytesPerSample_ {0};
 

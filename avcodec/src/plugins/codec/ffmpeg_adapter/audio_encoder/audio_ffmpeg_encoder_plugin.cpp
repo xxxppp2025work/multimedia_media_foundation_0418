@@ -205,7 +205,18 @@ Status AudioFfmpegEncoderPlugin::SetParameter(const std::shared_ptr<Meta> parame
     } else {
         return Status::ERROR_UNKNOWN;
     }
-
+    if (parameter->Find(Tag::AUDIO_CHANNEL_LAYOUT) != parameter->end()) {
+        parameter->Get<Tag::AUDIO_CHANNEL_LAYOUT>(srcLayout_);
+    } else {
+        return Status::ERROR_UNKNOWN;
+    }
+    AudioSampleFormat srcFmt;
+    if (parameter->Find(Tag::AUDIO_SAMPLE_FORMAT) != parameter->end()) {
+        parameter->Get<Tag::AUDIO_SAMPLE_FORMAT>(srcFmt);
+        srcFmt_ = (AVSampleFormat)srcFmt;
+    } else {
+        return Status::ERROR_UNKNOWN;
+    }
     if (parameter->Find(Tag::AUDIO_MAX_INPUT_SIZE) != parameter->end()) {
         parameter->Get<Tag::AUDIO_MAX_INPUT_SIZE>(maxInputSize_);
     }
@@ -249,6 +260,8 @@ Status AudioFfmpegEncoderPlugin::Prepare()
         tmpCtx->channels = channels_;
         tmpCtx->sample_rate = sampleRate_;
         tmpCtx->bit_rate = bit_rate_;
+        tmpCtx->channel_layout = srcLayout_;
+        tmpCtx->sample_fmt = srcFmt_;
 
         if (!tmpCtx->time_base.den) {
             tmpCtx->time_base.den = tmpCtx->sample_rate;
