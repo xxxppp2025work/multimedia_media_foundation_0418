@@ -143,11 +143,13 @@ bool AVSurfaceMemory::ReadFromMessageParcel(MessageParcel &parcel)
 bool AVSurfaceMemory::ReadFromMessageParcel(MessageParcel &parcel)
 {
 #ifdef MEDIA_OHOS
-    GSError gsRet = surfaceBuffer_->ReadFromMessageParcel(parcel);
-    FALSE_RETURN_V_MSG_E(gsRet == GSERROR_OK, false, "Write message parcel failed!, %{public}s",
-                         GSErrorStr(gsRet).c_str());
-#endif
+    uint64_t size = 0;
+    bool ret = parcel.ReadUint64(size);
+    parcel.SkipBytes(static_cast<size_t>(size));
+    return ret;
+#else
     return true;
+#endif
 }
 
 uint8_t *AVSurfaceMemory::GetAddr()

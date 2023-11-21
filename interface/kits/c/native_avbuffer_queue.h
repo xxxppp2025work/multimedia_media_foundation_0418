@@ -16,7 +16,7 @@
 #ifndef NATIVE_AVBUFFER_QUEUE_H
 #define NATIVE_AVBUFFER_QUEUE_H
 
-#include "native_mferrors.h"
+#include "native_averrors.h"
 #include "native_avbuffer.h"
 
 #ifdef __cplusplus
@@ -47,10 +47,10 @@ OH_AVBufferQueueConsumer* OH_AVBufferQueueConsumer_Create(const char* name, uint
  * @brief Destroy an OH_AVBufferQueueConsumer instance.
  * @syscap SystemCapability.Multimedia.Media.Core
  * @param bufferQueue An OH_AVBufferQueueConsumer instance created by OH_AVBufferQueueConsumer_Create.
- * @return MF_ERROR_OK if success, otherwise return error code.
+ * @return AV_ERR_OK if success, otherwise return error code.
  * @since 10
  */
-OH_MFErrorCode OH_AVBufferQueueConsumer_Destroy(OH_AVBufferQueueConsumer* bufferQueue);
+OH_AVErrCode OH_AVBufferQueueConsumer_Destroy(OH_AVBufferQueueConsumer* bufferQueue);
 
 /**
  * @brief Create an OH_AVBufferQueueProducer instance.
@@ -66,10 +66,10 @@ OH_AVBufferQueueProducer* OH_AVBufferQueueProducer_CreateFromConsumer(OH_AVBuffe
  * @brief Destroy an AVBufferQueueProducer instance.
  * @syscap SystemCapability.Multimedia.Media.Core
  * @param bufferQueue An OH_AVBufferQueueProducer instance created by OH_AVBufferQueueProducer_CreateFromConsumer.
- * @return MF_ERROR_OK if success, otherwise return error code.
+ * @return AV_ERR_OK if success, otherwise return error code.
  * @since 10
  */
-OH_MFErrorCode OH_AVBufferQueueProducer_Destroy(OH_AVBufferQueueProducer* bufferQueue);
+OH_AVErrCode OH_AVBufferQueueProducer_Destroy(OH_AVBufferQueueProducer* bufferQueue);
 
 /**
  * @brief Request a free buffer from buffer queue.
@@ -78,10 +78,10 @@ OH_MFErrorCode OH_AVBufferQueueProducer_Destroy(OH_AVBufferQueueProducer* buffer
  * @param buffer Point of output free buffer.
  * @param bufferSize The size of request buffer.
  * @param timeoutMs Timeout time in ms.
- * @return MF_ERROR_OK if success, otherwise return error code.
+ * @return AV_ERR_OK if success, otherwise return error code.
  * @since 10
  */
-OH_MFErrorCode OH_AVBufferQueueProducer_RequestBuffer(
+OH_AVErrCode OH_AVBufferQueueProducer_RequestBuffer(
         OH_AVBufferQueueProducer* bufferQueue, OH_AVBuffer** buffer, int32_t bufferSize, int32_t timeoutMs);
 
 /**
@@ -92,10 +92,10 @@ OH_MFErrorCode OH_AVBufferQueueProducer_RequestBuffer(
  * @param bufferQueue input an OH_AVBufferQueueProducer instance created by OH_AVBufferQueueProducer_CreateFromConsumer.
  * @param buffer The buffer requested earlier.
  * @param available If the buffer was written or not.
- * @return MF_ERROR_OK if success, otherwise return error code.
+ * @return AV_ERR_OK if success, otherwise return error code.
  * @since 10
  */
-OH_MFErrorCode OH_AVBufferQueueProducer_PushBuffer(
+OH_AVErrCode OH_AVBufferQueueProducer_PushBuffer(
         OH_AVBufferQueueProducer* bufferQueue, const OH_AVBuffer* buffer, bool available);
 
 /**
@@ -105,10 +105,10 @@ OH_MFErrorCode OH_AVBufferQueueProducer_PushBuffer(
  * @param bufferQueue An OH_AVBufferQueueProducer instance created by OH_AVBufferQueueProducer_CreateFromConsumer.
  * @param buffer The buffer requested earlier.
  * @param available If the buffer was written or not.
- * @return MF_ERROR_OK if success, otherwise return error code.
+ * @return AV_ERR_OK if success, otherwise return error code.
  * @since 10
  */
-OH_MFErrorCode OH_AVBufferQueueProducer_ReturnBuffer(
+OH_AVErrCode OH_AVBufferQueueProducer_ReturnBuffer(
         OH_AVBufferQueueProducer* bufferQueue, const OH_AVBuffer* buffer, bool available);
 
 /**
@@ -119,10 +119,10 @@ OH_MFErrorCode OH_AVBufferQueueProducer_ReturnBuffer(
  * @param listener The listener of buffer was filled by producer.
  *         If it was null point, the listener will be unregistered.
  * @param userData Which will be transported to user when listener was called.
- * @return MF_ERROR_OK if success, otherwise return error code.
+ * @return AV_ERR_OK if success, otherwise return error code.
  * @since 10
  */
-OH_MFErrorCode OH_AVBufferQueueProducer_SetBufferFilledListener(
+OH_AVErrCode OH_AVBufferQueueProducer_SetBufferFilledListener(
         OH_AVBufferQueueProducer* bufferQueue, OH_AVBufferQueueProducer_OnBufferFilled* listener, void* userData);
 
 /**
@@ -131,30 +131,30 @@ OH_MFErrorCode OH_AVBufferQueueProducer_SetBufferFilledListener(
  * @syscap SystemCapability.Multimedia.Media.Core
  * @param bufferQueue An OH_AVBufferQueueConsumer instance created by OH_AVBufferQueueConsumer_Create.
  * @param buffer The output buffer point, which is filled with available data by producer.
- * @return MF_ERROR_OK if success, otherwise return error code.
+ * @return AV_ERR_OK if success, otherwise return error code.
  * @since 10
  */
-OH_MFErrorCode OH_AVBufferQueueConsumer_AcquireBuffer(OH_AVBufferQueueConsumer* bufferQueue, OH_AVBuffer** buffer);
+OH_AVErrCode OH_AVBufferQueueConsumer_AcquireBuffer(OH_AVBufferQueueConsumer* bufferQueue, OH_AVBuffer** buffer);
 
 /**
  * @brief Release an available buffer to queue when the data was consumed.
  * @syscap SystemCapability.Multimedia.Media.Core
  * @param bufferQueue An OH_AVBufferQueueConsumer instance created by OH_AVBufferQueueConsumer_Create.
  * @param buffer The buffer, which data was consumed.
- * @return MF_ERROR_OK if success, otherwise return error code.
+ * @return AV_ERR_OK if success, otherwise return error code.
  * @since 10
  */
-OH_MFErrorCode OH_AVBufferQueueConsumer_ReleaseBuffer(OH_AVBufferQueueConsumer* bufferQueue, const OH_AVBuffer* buffer);
+OH_AVErrCode OH_AVBufferQueueConsumer_ReleaseBuffer(OH_AVBufferQueueConsumer* bufferQueue, const OH_AVBuffer* buffer);
 
 /**
  * @brief Set the listener of there is an available buffer for consuming.
  * @syscap SystemCapability.Multimedia.Media.Core
  * @param bufferQueue An OH_AVBufferQueueConsumer instance created by OH_AVBufferQueueConsumer_Create.
  * @param listener The listener. If it was null point, the listener will be unregistered.
- * @return MF_ERROR_OK if success, otherwise return error code.
+ * @return AV_ERR_OK if success, otherwise return error code.
  * @since 10
  */
-OH_MFErrorCode OH_AVBufferQueueConsumer_SetBufferAvailableListener(
+OH_AVErrCode OH_AVBufferQueueConsumer_SetBufferAvailableListener(
         OH_AVBufferQueueConsumer* bufferQueue, OH_AVBufferQueueConsumer_OnBufferAvailable* listener, void* userData);
 
 #ifdef __cplusplus

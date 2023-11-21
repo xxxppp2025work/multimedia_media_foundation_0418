@@ -32,7 +32,6 @@
 #include "surface_type.h"
 #include "unittest_log.h"
 
-
 using namespace std;
 using namespace testing::ext;
 using namespace OHOS;
@@ -41,6 +40,7 @@ using namespace OHOS::Media;
 #define INT_TESTKEY Tag::APP_PID
 #define LONG_TESTKEY Tag::MEDIA_DURATION
 #define DOUBLE_TESTKEY Tag::VIDEO_CAPTURE_RATE
+#define FLOAT_TESTKEY "float_key"
 #define STRING_TESTKEY Tag::MEDIA_FILE_URI
 namespace {
 constexpr int32_t MEMSIZE = 1024 * 1024;
@@ -435,6 +435,7 @@ void AVBufferInnerUnitTest::CheckMetaSetAndGet()
     buffer_->meta_->GetData(INT_TESTKEY, getIntValue);
     buffer_->meta_->GetData(LONG_TESTKEY, getLongValue);
     buffer_->meta_->GetData(DOUBLE_TESTKEY, getDoubleValue);
+    buffer_->meta_->GetData(FLOAT_TESTKEY, getFloatValue);
     buffer_->meta_->GetData(STRING_TESTKEY, getStringValue);
 
     EXPECT_EQ(getIntValue, INTVALUE);
@@ -493,18 +494,22 @@ void AVBufferInnerUnitTest::CheckAttrTrans()
     EXPECT_EQ(buffer_->duration_, g_duration);
     EXPECT_EQ(buffer_->flag_, g_flag);
 
-    remoteBuffer_->pts_ = g_pts + 1;
-    remoteBuffer_->dts_ = g_dts + 1;
-    remoteBuffer_->duration_ = g_duration + 1;
-    remoteBuffer_->flag_ = g_flag + 1;
+    for (int32_t i = 0; i < TEST_LOOP_DEPTH; i++) {
+        remoteBuffer_->pts_++;
+        remoteBuffer_->dts_++;
+        remoteBuffer_->duration_++;
+        remoteBuffer_->flag_++;
 
-    ASSERT_TRUE(remoteBuffer_->WriteToMessageParcel(*parcel_));
-    ASSERT_TRUE(buffer_->ReadFromMessageParcel(*parcel_));
+        ASSERT_TRUE(remoteBuffer_->WriteToMessageParcel(*parcel_));
+        ASSERT_TRUE(remoteBuffer_->WriteToMessageParcel(*parcel_));
+        ASSERT_TRUE(buffer_->ReadFromMessageParcel(*parcel_));
+        ASSERT_TRUE(buffer_->ReadFromMessageParcel(*parcel_));
 
-    EXPECT_EQ(buffer_->pts_, g_pts + 1);
-    EXPECT_EQ(buffer_->dts_, g_dts + 1);
-    EXPECT_EQ(buffer_->duration_, g_duration + 1);
-    EXPECT_EQ(buffer_->flag_, g_flag + 1);
+        EXPECT_EQ(buffer_->pts_, remoteBuffer_->pts_);
+        EXPECT_EQ(buffer_->dts_, remoteBuffer_->dts_);
+        EXPECT_EQ(buffer_->duration_, remoteBuffer_->duration_);
+        EXPECT_EQ(buffer_->flag_, remoteBuffer_->flag_);
+    }
 }
 
 void AVBufferInnerUnitTest::CheckMemTrans()
