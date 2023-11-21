@@ -40,7 +40,6 @@ using namespace OHOS::Media;
 #define INT_TESTKEY Tag::APP_PID
 #define LONG_TESTKEY Tag::MEDIA_DURATION
 #define DOUBLE_TESTKEY Tag::VIDEO_CAPTURE_RATE
-#define FLOAT_TESTKEY "float_key"
 #define STRING_TESTKEY Tag::MEDIA_FILE_URI
 namespace {
 constexpr int32_t MEMSIZE = 1024 * 1024;
@@ -435,7 +434,6 @@ void AVBufferInnerUnitTest::CheckMetaSetAndGet()
     buffer_->meta_->GetData(INT_TESTKEY, getIntValue);
     buffer_->meta_->GetData(LONG_TESTKEY, getLongValue);
     buffer_->meta_->GetData(DOUBLE_TESTKEY, getDoubleValue);
-    buffer_->meta_->GetData(FLOAT_TESTKEY, getFloatValue);
     buffer_->meta_->GetData(STRING_TESTKEY, getStringValue);
 
     EXPECT_EQ(getIntValue, INTVALUE);
