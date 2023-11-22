@@ -332,13 +332,14 @@ void PluginRegister::RegisterDynamicPlugins()
 void PluginRegister::RegisterPluginsFromPath(const char* libDirPath)
 {
 #ifdef DYNAMIC_PLUGINS
-    static std::string libFileHead = "libhistreamer_plugin_";
+    static std::string libFileHead = "libmedia_plugin_";
     #if defined(WIN32) || defined(_WIN32) || defined(__WIN32__)
     static std::string fileSeparator = "\\";
     #else
     static std::string fileSeparator = "/";
     #endif
     static std::string libFileTail = HST_PLUGIN_FILE_TAIL;
+    MEDIA_LOG_D("plugin path %{public}s", libDirPath);
     DIR* libDir = opendir(libDirPath);
     if (libDir) {
         struct dirent* lib = nullptr;
@@ -347,6 +348,7 @@ void PluginRegister::RegisterPluginsFromPath(const char* libDirPath)
             if (lib->d_name[0] == '.') {
                 continue;
             }
+            MEDIA_LOG_D("plugin name %{public}s", lib->d_name);
             std::string libName = lib->d_name;
             if (libName.find(libFileHead) ||
                 libName.compare(libName.size() - libFileTail.size(), libFileTail.size(), libFileTail)) {
