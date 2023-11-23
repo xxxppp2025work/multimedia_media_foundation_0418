@@ -478,19 +478,19 @@ void AVBufferInnerUnitTest::CheckAttrTrans()
 
 void AVBufferInnerUnitTest::CheckAttrTrans()
 {
-    remoteBuffer_->pts_ = g_pts;
-    remoteBuffer_->dts_ = g_dts;
-    remoteBuffer_->duration_ = g_duration;
-    remoteBuffer_->flag_ = g_flag;
+    remoteBuffer_->pts_ = DEFAULT_PTS;
+    remoteBuffer_->dts_ = DEFAULT_DTS;
+    remoteBuffer_->duration_ = DEFAULT_DURATION;
+    remoteBuffer_->flag_ = DEFAULT_FLAG;
 
     GetRemoteBuffer();
     ASSERT_EQ(remoteBuffer_->GetUniqueId(), buffer_->GetUniqueId());
     ASSERT_FALSE(buffer_ == nullptr);
 
-    EXPECT_EQ(buffer_->pts_, g_pts);
-    EXPECT_EQ(buffer_->dts_, g_dts);
-    EXPECT_EQ(buffer_->duration_, g_duration);
-    EXPECT_EQ(buffer_->flag_, g_flag);
+    EXPECT_EQ(buffer_->pts_, DEFAULT_PTS);
+    EXPECT_EQ(buffer_->dts_, DEFAULT_DTS);
+    EXPECT_EQ(buffer_->duration_, DEFAULT_DURATION);
+    EXPECT_EQ(buffer_->flag_, DEFAULT_FLAG);
 
     for (int32_t i = 0; i < TEST_LOOP_DEPTH; i++) {
         remoteBuffer_->pts_++;
