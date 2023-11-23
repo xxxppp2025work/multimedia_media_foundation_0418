@@ -354,7 +354,7 @@ Status FFmpegMuxerPlugin::AddVideoTrack(int32_t &trackIndex, const std::shared_p
     if (isCover) {
         st->disposition = AV_DISPOSITION_ATTACHED_PIC;
     }
-    int32_t frameRate = 0;
+    double frameRate = 0;
     if (trackDesc->Find(Tag::VIDEO_FRAME_RATE) != trackDesc->end()) {
         trackDesc->Get<Tag::VIDEO_FRAME_RATE>(frameRate); // video frame rate
         FALSE_RETURN_V_MSG_E(frameRate > 0, Status::ERROR_MISMATCHED_TYPE,
