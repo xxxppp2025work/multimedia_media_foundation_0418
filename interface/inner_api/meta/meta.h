@@ -42,10 +42,10 @@ extern Any GetDefaultAnyValue(const TagType& tag);
             typedef int32_t type;                            \
     };
 
-#define DEFINE_INSERT_GET_FUNC(condition, Any, eValueType)   \
+#define DEFINE_INSERT_GET_FUNC(condition, InternalType, eValueType)   \
     template<TagTypeCharSeq tagCharSeq>                      \
     inline typename std::enable_if<(condition), bool>::type  \
-    Set(Any value)                                           \
+    Set(InternalType value)                                  \
     {                                                        \
         TagType tag = tagCharSeq;                            \
         auto iter = map_.find(tag);                          \
@@ -58,13 +58,13 @@ extern Any GetDefaultAnyValue(const TagType& tag);
                                                              \
     template<TagTypeCharSeq tagCharSeq>                      \
     inline typename std::enable_if<(condition), bool>::type  \
-    Get(Any& value) const                                    \
+    Get(InternalType& value) const                           \
     {                                                        \
         TagType tag = tagCharSeq;                            \
         if (map_.count(tag) == 0) {                          \
             return false;                                    \
         }                                                    \
-        return AnyCast<Any>(&map_.at(tag), value);           \
+        return AnyCast<InternalType>(&map_.at(tag), value);  \
     }                                                        \
                                                              \
     template<TagTypeCharSeq tagCharSeq>                      \
