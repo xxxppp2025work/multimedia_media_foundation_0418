@@ -84,11 +84,11 @@ public:
  * @since 1.0
  * @version 1.0
  */
-    struct CodecPluginDef : public PluginDefBase {
+    struct CodecPluginDef : public Plugin::PluginDefBase {
         CodecPluginDef()
         {
             apiVersion = CODEC_API_VERSION; ///< Codec plugin version
-            pluginType = PluginType::AUDIO_DECODER; ///< Plugin type, MUST be AUDIO_DECODER.
+            pluginType = Plugin::PluginType::AUDIO_DECODER; ///< Plugin type, MUST be AUDIO_DECODER.
         }
     };
 

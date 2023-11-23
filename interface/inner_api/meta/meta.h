@@ -151,6 +151,7 @@ public:
         tagCharSeq == Tag::AUDIO_MAX_OUTPUT_SIZE or
         tagCharSeq == Tag::VIDEO_WIDTH or
         tagCharSeq == Tag::VIDEO_HEIGHT or
+        tagCharSeq == Tag::VIDEO_FRAME_RATE or
         tagCharSeq == Tag::VIDEO_DELAY or
         tagCharSeq == Tag::VIDEO_MAX_SURFACE_NUM or
         tagCharSeq == Tag::VIDEO_H264_LEVEL or

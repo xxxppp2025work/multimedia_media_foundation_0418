@@ -288,7 +288,7 @@ Status Source::FindPlugin(const std::shared_ptr<MediaSource>& source)
         std::shared_ptr<PluginInfo> info = pluginManager.GetPluginInfo(PluginType::SOURCE, name);
         MEDIA_LOG_I("name: " PUBLIC_LOG_S ", info->name: " PUBLIC_LOG_S, name.c_str(), info->name.c_str());
         auto val = info->extra[PLUGIN_INFO_EXTRA_PROTOCOL];
-        if (val.SameTypeWith(typeid(ProtocolType))) {
+        if (Any::IsSameTypeWith<ProtocolType>(val)) {
             auto supportProtocol = AnyCast<ProtocolType>(val);
             if (g_protocolStringToType[protocol_] == supportProtocol &&
                 CreatePlugin(info, name, pluginManager) == Status::OK) {
