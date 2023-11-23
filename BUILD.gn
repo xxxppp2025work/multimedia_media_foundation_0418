@@ -45,8 +45,6 @@ config("histreamer_presets") {
   }
 }
 
-
-
 if (!hst_is_mini_sys) {
   # L1 & std shared and seprated
   group("histreamer") {

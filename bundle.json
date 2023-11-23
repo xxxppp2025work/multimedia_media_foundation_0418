@@ -133,9 +133,7 @@
                     "utils/hitrace_utils.h",
                     "utils/util.h"
                   ],
-                  "header_base": [
-                    "//foundation/multimedia/histreamer/interface/inner_api/osal"
-                  ]
+                  "header_base": "//foundation/multimedia/histreamer/interface/inner_api/osal"
                 }
               },
               {
@@ -167,9 +165,7 @@
                     "plugin_manager.h",
                     "plugin_register.h"
                   ],
-                  "header_base": [
-                    "//foundation/multimedia/histreamer/interface/inner_api/plugin"
-                  ]
+                  "header_base": "//foundation/multimedia/histreamer/interface/inner_api/plugin"
                 }
               }
             ],
