@@ -38,20 +38,9 @@ int AVBufferQueueProducerStub::OnRemoteRequest(
         uint32_t code, MessageParcel& arguments, MessageParcel& reply, MessageOption& option)
 {
     auto it = stubFuncMap_.find(code);
-    if (it == stubFuncMap_.end()) {
-        MEDIA_LOG_E("cannot process code %u", code);
-        return 0;
-    }
-
-    if (it->second == nullptr) {
-        MEDIA_LOG_E("stubFuncMap_[%u] is null", code);
-        return 0;
-    }
-
-    auto remoteDescription = arguments.ReadInterfaceToken();
-    if (GetDescriptor() != remoteDescription) {
-        return ERR_INVALID_STATE;
-    }
+    FALSE_RETURN_V(it != stubFuncMap_.end(), IPC_STUB_INVALID_DATA_ERR);
+    FALSE_RETURN_V(it->second != nullptr, IPC_STUB_ERR);
+    FALSE_RETURN_V(GetDescriptor() == arguments.ReadInterfaceToken(), ERR_INVALID_STATE);
 
     return (this->*(it->second))(arguments, reply, option);
 }

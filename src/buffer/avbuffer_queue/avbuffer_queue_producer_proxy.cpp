@@ -102,23 +102,17 @@ Status AVBufferQueueProducerProxyImpl::RequestBuffer(std::shared_ptr<AVBuffer>& 
     ABQ_IPC_SEND_REQUEST(PRODUCER_REQUEST_BUFFER);
 
     outBuffer = AVBuffer::CreateAVBuffer();
+    FALSE_RETURN_V(outBuffer != nullptr, Status::ERROR_CREATE_BUFFER);
     outBuffer->ReadFromMessageParcel(reply);
-    if (outBuffer == nullptr) {
-        MEDIA_LOG_E("CreateAVBuffer failed");
-        return Status::ERROR_CREATE_BUFFER;
-    }
 
     return Status::OK;
 }
 
 Status AVBufferQueueProducerProxyImpl::PushBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool available)
 {
-    ABQ_IPC_DEFINE_VARIABLES
+    FALSE_RETURN_V(inBuffer != nullptr, Status::ERROR_NULL_POINT_BUFFER);
 
-    if (inBuffer == nullptr) {
-        MEDIA_LOG_E("inBuffer is null");
-        return Status::ERROR_NULL_POINT_BUFFER;
-    }
+    ABQ_IPC_DEFINE_VARIABLES
 
     arguments.WriteUint64(inBuffer->GetUniqueId());
     arguments.WriteBool(available);
@@ -130,12 +124,9 @@ Status AVBufferQueueProducerProxyImpl::PushBuffer(const std::shared_ptr<AVBuffer
 
 Status AVBufferQueueProducerProxyImpl::ReturnBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool available)
 {
-    ABQ_IPC_DEFINE_VARIABLES
+    FALSE_RETURN_V(inBuffer != nullptr, Status::ERROR_NULL_POINT_BUFFER);
 
-    if (inBuffer == nullptr) {
-        MEDIA_LOG_E("inBuffer is null");
-        return Status::ERROR_NULL_POINT_BUFFER;
-    }
+    ABQ_IPC_DEFINE_VARIABLES
 
     arguments.WriteUint64(inBuffer->GetUniqueId());
     arguments.WriteBool(available);
@@ -147,12 +138,9 @@ Status AVBufferQueueProducerProxyImpl::ReturnBuffer(const std::shared_ptr<AVBuff
 
 Status AVBufferQueueProducerProxyImpl::AttachBuffer(std::shared_ptr<AVBuffer>& inBuffer, bool isFilled)
 {
-    ABQ_IPC_DEFINE_VARIABLES
+    FALSE_RETURN_V(inBuffer != nullptr, Status::ERROR_NULL_POINT_BUFFER);
 
-    if (inBuffer == nullptr) {
-        MEDIA_LOG_E("inBuffer is null");
-        return Status::ERROR_NULL_POINT_BUFFER;
-    }
+    ABQ_IPC_DEFINE_VARIABLES
 
     inBuffer->WriteToMessageParcel(arguments);
     arguments.WriteBool(isFilled);
@@ -164,12 +152,9 @@ Status AVBufferQueueProducerProxyImpl::AttachBuffer(std::shared_ptr<AVBuffer>& i
 
 Status AVBufferQueueProducerProxyImpl::DetachBuffer(const std::shared_ptr<AVBuffer>& outBuffer)
 {
-    ABQ_IPC_DEFINE_VARIABLES
+    FALSE_RETURN_V(outBuffer != nullptr, Status::ERROR_NULL_POINT_BUFFER);
 
-    if (outBuffer == nullptr) {
-        MEDIA_LOG_E("inBuffer is null");
-        return Status::ERROR_NULL_POINT_BUFFER;
-    }
+    ABQ_IPC_DEFINE_VARIABLES
 
     arguments.WriteUint64(outBuffer->GetUniqueId());
 
