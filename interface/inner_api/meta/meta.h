@@ -107,6 +107,8 @@ public:
                            Plugin::AudioChannelLayout, ValueType::INT64_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_SAMPLE_FORMAT, Plugin::AudioSampleFormat,
                            ValueType::INT32_T);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_RENDER_INFO, Plugin::AudioRenderInfo,
+                           ValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_AAC_PROFILE, Plugin::AudioAacProfile, ValueType::UINT8_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_AAC_STREAM_FORMAT, Plugin::AudioAacStreamFormat,
                            ValueType::UINT8_T);
@@ -159,6 +161,7 @@ public:
         tagCharSeq == Tag::MEDIA_HAS_AUDIO or
         tagCharSeq == Tag::AUDIO_AAC_IS_ADTS or
         tagCharSeq == Tag::AUDIO_COMPRESSION_LEVEL or
+        tagCharSeq == Tag::AUDIO_INTERRUPT_MODE or
         tagCharSeq == Tag::BITS_PER_CODED_SAMPLE or
         tagCharSeq == Tag::MEDIA_TRACK_COUNT or
         tagCharSeq == Tag::MEDIA_HAS_VIDEO or
@@ -175,7 +178,8 @@ public:
         tagCharSeq == Tag::MEDIA_POSITION, int64_t, ValueType::INT64_T);
 
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_FRAME_RATE or
-        tagCharSeq == Tag::VIDEO_CAPTURE_RATE, double, ValueType::DOUBLE);
+        tagCharSeq == Tag::VIDEO_CAPTURE_RATE or
+        tagCharSeq == Tag::MEDIA_PLAYBACK_SPEED, double, ValueType::DOUBLE);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::MEDIA_FILE_TYPE, Plugin::FileType, ValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(
         tagCharSeq == Tag::MIME_TYPE or
