@@ -32,7 +32,7 @@ enum class VideoScaleType {
  * @since 1.0
  * @version 1.0
  */
-enum struct VideoPixelFormat : uint32_t {
+enum struct VideoPixelFormat : int32_t {
     UNKNOWN,
     YUV410P,   ///< planar YUV 4:1:0, 1 Cr & Cb sample per 4x4 Y samples
     YUV411P,   ///< planar YUV 4:1:1, 1 Cr & Cb sample per 4x1 Y samples
@@ -63,7 +63,7 @@ enum struct VideoPixelFormat : uint32_t {
  * @since 1.0
  * @version 1.0
  */
-enum struct VideoH264Profile : uint32_t {
+enum struct VideoH264Profile : int32_t {
     UNKNOWN,
     BASELINE,  ///< Baseline profile
     MAIN,      ///< Main profile
