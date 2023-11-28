@@ -222,7 +222,7 @@ Status SdlAudioSinkPlugin::SetParameter(std::shared_ptr<Meta> meta)
     }
     MEDIA_LOG_D("Set outputChannelLayout: " PUBLIC_LOG_U64, channelLayout_);
     meta->Get<Tag::AUDIO_SAMPLE_FORMAT>(audioFormat_);
-    meta->Get<Tag::BITS_PER_CODED_SAMPLE>(bitsPerSample_);
+    meta->Get<Tag::AUDIO_BITS_PER_CODED_SAMPLE>(bitsPerSample_);
     return Status::OK;
 }
 
