@@ -27,20 +27,39 @@ extern "C" {
 typedef struct OH_AVBuffer OH_AVBuffer;
 
 /**
- * @brief Define the Buffer description information of OH_AVBuffer
+ * @brief Enumerate the categories of OH_AVCodec's Buffer tags
  * @syscap SystemCapability.Multimedia.Media.Core
- * @since 11
+ * @since 9
+ * @version 1.0
  */
-typedef struct OH_AVBufferAttr {
+typedef enum OH_AVCodecBufferFlags {
+    AVCODEC_BUFFER_FLAGS_NONE = 0,
+    /* Indicates that the Buffer is an End-of-Stream frame */
+    AVCODEC_BUFFER_FLAGS_EOS = 1 << 0,
+    /* Indicates that the Buffer contains keyframes */
+    AVCODEC_BUFFER_FLAGS_SYNC_FRAME = 1 << 1,
+    /* Indicates that the data contained in the Buffer is only part of a frame */
+    AVCODEC_BUFFER_FLAGS_INCOMPLETE_FRAME = 1 << 2,
+    /* Indicates that the Buffer contains Codec-Specific-Data */
+    AVCODEC_BUFFER_FLAGS_CODEC_DATA = 1 << 3,
+} OH_AVCodecBufferFlags;
+
+/**
+ * @brief Define the Buffer description information of OH_AVCodec
+ * @syscap SystemCapability.Multimedia.Media.Core
+ * @since 9
+ * @version 1.0
+ */
+typedef struct OH_AVCodecBufferAttr {
     /* Presentation timestamp of this Buffer in microseconds */
     int64_t pts;
     /* The size of the data contained in the Buffer in bytes */
     int32_t size;
     /* The starting offset of valid data in this Buffer */
     int32_t offset;
-    /* The flags this Buffer has, which is also a combination of multiple {@link OH_AVCodecBufferFlags} */
+    /* The flags this Buffer has, which is also a combination of multiple {@link OH_AVCodecBufferFlags}. */
     uint32_t flags;
-} OH_AVBufferAttr;
+} OH_AVCodecBufferAttr;
 
 /**
  * @brief Create an OH_AVBuffer instance
@@ -65,21 +84,21 @@ OH_AVErrCode OH_AVBuffer_Destroy(struct OH_AVBuffer *buffer);
  * @brief Get the buffer's attribute
  * @syscap SystemCapability.Multimedia.Media.Core
  * @param buffer Encapsulate OH_AVBuffer structure instance pointer
- * @return Returns the description of the buffer, please refer to {@link OH_AVBufferAttr}
+ * @return Returns the description of the buffer, please refer to {@link OH_AVCodecBufferAttr}
  * @since 11
  */
-OH_AVBufferAttr OH_AVBuffer_GetBufferAttr(OH_AVBuffer *buffer);
+OH_AVCodecBufferAttr OH_AVBuffer_GetBufferAttr(OH_AVBuffer *buffer);
 
 /**
  * @brief Set the buffer's attribute
  * @syscap SystemCapability.Multimedia.Media.Core
  * @param buffer Encapsulate OH_AVBuffer structure instance pointer
- * @param attr The description of the buffer, please refer to {@link OH_AVBufferAttr}
+ * @param attr The description of the buffer, please refer to {@link OH_AVCodecBufferAttr}
  * @return Returns Status::OK if the execution is successful, otherwise returns a specific error code, refer to {@link
  * OH_AVErrCode}
  * @since 11
  */
-OH_AVErrCode OH_AVBuffer_SetBufferAttr(OH_AVBuffer *buffer, OH_AVBufferAttr *attr);
+OH_AVErrCode OH_AVBuffer_SetBufferAttr(OH_AVBuffer *buffer, OH_AVCodecBufferAttr *attr);
 
 /**
  * @brief Get the buffer's parameter
