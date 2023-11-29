@@ -25,7 +25,7 @@
 extern "C" {
 #endif
 typedef struct OH_AVBuffer OH_AVBuffer;
-
+typedef struct OH_NativeBuffer OH_NativeBuffer;
 /**
  * @brief Enumerate the categories of OH_AVCodec's Buffer tags
  * @syscap SystemCapability.Multimedia.Media.Core
@@ -76,7 +76,7 @@ OH_AVBuffer *OH_AVBuffer_Create(int32_t capacity);
  * OH_AVErrCode}
  * @since 11
  */
-OH_AVErrCode OH_AVBuffer_Destroy(struct OH_AVBuffer *buffer);
+OH_AVErrCode OH_AVBuffer_Destroy(OH_AVBuffer *buffer);
 
 /**
  * @brief Get the buffer's attribute
