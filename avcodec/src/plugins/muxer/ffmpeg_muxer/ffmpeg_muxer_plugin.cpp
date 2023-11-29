@@ -220,6 +220,7 @@ Status FFmpegMuxerPlugin::SetParameter(std::shared_ptr<Meta> param)
             rotation_ != VIDEO_ROTATION_180 && rotation_ != VIDEO_ROTATION_270) {
             MEDIA_LOG_W("Invalid rotation: %{public}d, keep default 0", rotation_);
             rotation_ = VIDEO_ROTATION_0;
+            return Status::ERROR_INVALID_DATA;
         }
     }
     return Status::NO_ERROR;
@@ -237,6 +238,8 @@ Status FFmpegMuxerPlugin::SetCodecParameterOfTrack(AVStream *stream, const std::
     std::vector<uint8_t> codecConfig;
     if (trackDesc->Find(Tag::MEDIA_CODEC_CONFIG) != trackDesc->end()) {
         trackDesc->Get<Tag::MEDIA_CODEC_CONFIG>(codecConfig); // codec config
+    } else if (par->codec_id == AV_CODEC_ID_AAC || par->codec_id == AV_CODEC_ID_MPEG4) {
+        MEDIA_LOG_W("missing codec config!");
     }
     codecConfigs_.insert(
         { stream->index, { true, codecConfig } }
@@ -358,8 +361,8 @@ Status FFmpegMuxerPlugin::AddVideoTrack(int32_t &trackIndex, const std::shared_p
     if (trackDesc->Find(Tag::VIDEO_FRAME_RATE) != trackDesc->end()) {
         trackDesc->Get<Tag::VIDEO_FRAME_RATE>(frameRate); // video frame rate
         FALSE_RETURN_V_MSG_E(frameRate > 0, Status::ERROR_MISMATCHED_TYPE,
-            "get video frame rate failed! video frame rate:%{public}d", frameRate);
-        st->avg_frame_rate = {static_cast<int>(frameRate), 1};
+            "get video frame rate failed! video frame rate:%{public}lf", frameRate);
+        st->avg_frame_rate = {static_cast<int32_t>(frameRate), 1};
     }
     FALSE_RETURN_V_MSG_E((videoDelay > 0 && videoDelay <= maxVideoDelay && frameRate > 0) || videoDelay == 0,
         Status::ERROR_MISMATCHED_TYPE, "If the video delayed, the frame rate is required. "
