@@ -96,7 +96,7 @@ OH_AVCodecBufferAttr OH_AVBuffer_GetBufferAttr(OH_AVBuffer *buffer);
  * OH_AVErrCode}
  * @since 11
  */
-OH_AVErrCode OH_AVBuffer_SetBufferAttr(OH_AVBuffer *buffer, OH_AVCodecBufferAttr *attr);
+OH_AVErrCode OH_AVBuffer_SetBufferAttr(OH_AVBuffer *buffer, OH_AVCodecBufferAttr attr);
 
 /**
  * @brief Get the buffer's parameter. It should be noted that the life cycle of the OH_AVFormat instance pointed to
