@@ -30,7 +30,6 @@ typedef struct OH_AVBuffer OH_AVBuffer;
  * @brief Enumerate the categories of OH_AVCodec's Buffer tags
  * @syscap SystemCapability.Multimedia.Media.Core
  * @since 9
- * @version 1.0
  */
 typedef enum OH_AVCodecBufferFlags {
     AVCODEC_BUFFER_FLAGS_NONE = 0,
@@ -48,7 +47,6 @@ typedef enum OH_AVCodecBufferFlags {
  * @brief Define the Buffer description information of OH_AVCodec
  * @syscap SystemCapability.Multimedia.Media.Core
  * @since 9
- * @version 1.0
  */
 typedef struct OH_AVCodecBufferAttr {
     /* Presentation timestamp of this Buffer in microseconds */
