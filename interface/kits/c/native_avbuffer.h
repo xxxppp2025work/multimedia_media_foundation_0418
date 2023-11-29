@@ -55,7 +55,7 @@ OH_AVBuffer *OH_AVBuffer_Create(int32_t capacity);
  * @brief Clear the internal resources of the buffer and destroy the buffer instance
  * @syscap SystemCapability.Multimedia.Media.Core
  * @param buffer Encapsulate OH_AVBuffer structure instance pointer
- * @return Returns Status::OK if the execution is successful, otherwise returns a specific error code, refer to {@link
+ * @return Returns AV_ERR_OK if the execution is successful, otherwise returns a specific error code, refer to {@link
  * OH_AVErrCode}
  * @since 11
  */
@@ -75,7 +75,7 @@ OH_AVBufferAttr OH_AVBuffer_GetBufferAttr(OH_AVBuffer *buffer);
  * @syscap SystemCapability.Multimedia.Media.Core
  * @param buffer Encapsulate OH_AVBuffer structure instance pointer
  * @param attr The description of the buffer, please refer to {@link OH_AVBufferAttr}
- * @return Returns Status::OK if the execution is successful, otherwise returns a specific error code, refer to {@link
+ * @return Returns AV_ERR_OK if the execution is successful, otherwise returns a specific error code, refer to {@link
  * OH_AVErrCode}
  * @since 11
  */
@@ -95,7 +95,7 @@ OH_AVFormat *OH_AVBuffer_GetParameter(OH_AVBuffer *buffer);
  * @syscap SystemCapability.Multimedia.Media.Core
  * @param buffer Encapsulate OH_AVBuffer structure instance pointer
  * @param format Encapsulate OH_AVFormat structure instance pointer, refer to {@link OH_AVFormat}
- * @return Returns Status::OK if the execution is successful, otherwise returns a specific error code, refer to {@link
+ * @return Returns AV_ERR_OK if the execution is successful, otherwise returns a specific error code, refer to {@link
  * OH_AVErrCode}
  * @since 11
  */

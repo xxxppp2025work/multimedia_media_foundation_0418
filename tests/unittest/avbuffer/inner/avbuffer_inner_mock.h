@@ -20,7 +20,7 @@
 #include "buffer/avbuffer.h"
 
 namespace OHOS {
-namespace MediaAVCodec {
+namespace Media {
 class AVBufferInnerMock : public AVBufferMock {
 public:
     explicit AVBufferInnerMock(const std::shared_ptr<AVBuffer> &buffer) : buffer_(buffer) {}
@@ -37,6 +37,6 @@ public:
 private:
     std::shared_ptr<AVBuffer> buffer_;
 };
-} // namespace MediaAVCodec
+} // namespace Media
 } // namespace OHOS
 #endif // AVBUFFER_NATIVE_MOCK_H

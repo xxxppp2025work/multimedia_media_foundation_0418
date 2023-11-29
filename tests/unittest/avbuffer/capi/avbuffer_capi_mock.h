@@ -22,7 +22,7 @@
 #include "native_avbuffer.h"
 
 namespace OHOS {
-namespace MediaAVCodec {
+namespace Media {
 class AVBufferCapiMock : public AVBufferMock {
 public:
     explicit AVBufferCapiMock(OH_AVBuffer *buffer) : buffer_(buffer) {}
@@ -39,6 +39,6 @@ public:
 private:
     OH_AVBuffer *buffer_;
 };
-} // namespace MediaAVCodec
+} // namespace Media
 } // namespace OHOS
 #endif // AVBUFFER_CAPI_MOCK_H

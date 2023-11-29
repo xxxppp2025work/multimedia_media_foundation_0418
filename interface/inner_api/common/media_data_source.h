@@ -16,7 +16,7 @@
 #ifndef MEDIA_DATA_SOURCE_H_
 #define MEDIA_DATA_SOURCE_H_
 
-#include "common/avsharedmemory.h"
+#include "buffer/avsharedmemory.h"
 
 namespace OHOS {
 namespace Media {

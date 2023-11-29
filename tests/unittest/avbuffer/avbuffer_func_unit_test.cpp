@@ -593,15 +593,15 @@ void AVBufferInnerUnitTest::CheckMemTransOutOfRange(int32_t pos)
 
 void AVBufferInnerUnitTest::CheckDataSize()
 {
-    EXPECT_EQ(static_cast<int32_t>(Status::OK), remoteBuffer_->memory_->SetSize(capacity_ - 1));
+    EXPECT_EQ(Status::OK, remoteBuffer_->memory_->SetSize(capacity_ - 1));
     EXPECT_EQ(remoteBuffer_->memory_->GetSize(), capacity_ - 1);
-    EXPECT_EQ(static_cast<int32_t>(Status::OK), remoteBuffer_->memory_->SetSize(0));
+    EXPECT_EQ(Status::OK, remoteBuffer_->memory_->SetSize(0));
     EXPECT_EQ(remoteBuffer_->memory_->GetSize(), 0);
-    EXPECT_EQ(static_cast<int32_t>(Status::OK), remoteBuffer_->memory_->SetSize(1));
+    EXPECT_EQ(Status::OK, remoteBuffer_->memory_->SetSize(1));
     EXPECT_EQ(remoteBuffer_->memory_->GetSize(), 1);
-    EXPECT_EQ(static_cast<int32_t>(Status::OK), remoteBuffer_->memory_->SetSize(-1));
+    EXPECT_EQ(Status::OK, remoteBuffer_->memory_->SetSize(-1));
     EXPECT_EQ(remoteBuffer_->memory_->GetSize(), 0);
-    EXPECT_EQ(static_cast<int32_t>(Status::OK), remoteBuffer_->memory_->SetSize(capacity_));
+    EXPECT_EQ(Status::OK, remoteBuffer_->memory_->SetSize(capacity_));
     EXPECT_EQ(remoteBuffer_->memory_->GetSize(), capacity_);
     if (parcel_ != nullptr) {
         GetRemoteBuffer();

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2021 Huawei Device Co., Ltd.
+ * Copyright (C) 2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef AVSHAREDMEMORY_H
-#define AVSHAREDMEMORY_H
+#ifndef MEDIA_AVCODEC_AVSHAREDMEMORY_H
+#define MEDIA_AVCODEC_AVSHAREDMEMORY_H
 
 #include <memory>
 #include <string>
@@ -26,7 +26,7 @@ namespace Media {
  * mechanism. For those platforms that do not support multi-process, it may
  * simply encapsulate ordinary memory blocks, not really multi-process shareable memory.
  */
-class AVSharedMemory {
+class __attribute__((visibility("default"))) AVSharedMemory {
 public:
     virtual ~AVSharedMemory() = default;
 
@@ -72,4 +72,4 @@ public:
 };
 } // namespace Media
 } // namespace OHOS
-#endif // AVSHAREDMEMORY_H
+#endif // MEDIA_AVCODEC_AVSHAREDMEMORY_H

@@ -109,6 +109,8 @@
                 "name": "//foundation/multimedia/histreamer/src:media_foundation",
                 "header": {
                   "header_files": [
+                    "buffer/avsharedmemory.h",
+                    "buffer/avsharedmemorybase.h",
                     "buffer/avallocator.h",
                     "buffer/avbuffer.h",
                     "buffer/avbuffer_common.h",

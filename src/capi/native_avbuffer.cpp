@@ -17,8 +17,8 @@
 #include <shared_mutex>
 #include "buffer/avbuffer.h"
 #include "common/log.h"
-#include "common/status.h"
-#include "native_mfmagic.h"
+#include "meta/meta.h"
+#include "common/native_mfmagic.h"
 
 using namespace OHOS;
 using namespace OHOS::Media;

@@ -16,7 +16,7 @@
 #include "kits/c/native_avbuffer_queue.h"
 #include "native_avbuffer_queue_define.h"
 #include "buffer/avbuffer_queue.h"
-#include "buffer/capi/common/native_mfmagic.h"
+#include "common/native_mfmagic.h"
 #include "iremote_stub.h"
 #include "common/log.h"
 

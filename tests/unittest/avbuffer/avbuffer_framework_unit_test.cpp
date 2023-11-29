@@ -13,27 +13,28 @@
  * limitations under the License.
  */
 
+#include <gtest/gtest.h>
 #include <memory>
 #include <string>
 #include <vector>
-#include <gtest/gtest.h>
 #include "avbuffer_mock.h"
 #include "avbuffer_utils.h"
-#include "avcodec_errors.h"
+#include "common/log.h"
+#include "common/status.h"
 #include "unittest_log.h"
 #ifdef AVBUFFER_CAPI_UNIT_TEST
-#include "native_avmagic.h"
+#include "common/native_mfmagic.h"
 #endif
 
 using namespace std;
 using namespace testing::ext;
 using namespace OHOS;
-using namespace OHOS::MediaAVCodec;
+using namespace OHOS::Media;
 namespace {
 const int32_t MEMSIZE = 1024 * 190;
 const int32_t DEFAULT_OFFSET = 1000;
 const int64_t DEFAULT_PTS = 33000;
-const AVCodecBufferFlag DEFAULT_FLAG = MF_BUFFER_FLAG_EOS;
+const uint32_t DEFAULT_FLAG = 1;
 
 const std::string_view INT_CAPI_TESTKEY = "IntKey";
 const std::string_view LONG_CAPI_TESTKEY = "LongKey";
@@ -49,7 +50,7 @@ const std::string STRINGVALUE = "StringValue";
 } // namespace
 
 namespace OHOS {
-namespace MediaAVCodec {
+namespace Media {
 namespace AVBufferFrameworkUT {
 class AVBufferFrameworkUnitTest : public testing::Test {
 public:
@@ -133,7 +134,7 @@ HWTEST_F(AVBufferFrameworkUnitTest, AVBuffer_SetBufferAttr_001, TestSize.Level1)
     attr.pts = DEFAULT_PTS;
     attr.size = MEMSIZE;
     attr.offset = DEFAULT_OFFSET;
-    attr.flags = static_cast<uint32_t>(DEFAULT_FLAG);
+    attr.flags = DEFAULT_FLAG;
     EXPECT_EQ(static_cast<int32_t>(Status::OK), buffer_->SetBufferAttr(attr));
 
     OH_AVBufferAttr attrTemp = buffer_->GetBufferAttr();
@@ -199,5 +200,5 @@ HWTEST_F(AVBufferFrameworkUnitTest, AVBuffer_Destroy_001, TestSize.Level1)
 #ifdef AVBUFFER_CAPI_UNIT_TEST
 #endif
 } // namespace AVBufferFrameworkUT
-} // namespace MediaAVCodec
+} // namespace Media
 } // namespace OHOS

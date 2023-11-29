@@ -211,18 +211,29 @@ public:
         tagCharSeq == Tag::MEDIA_LYRICS or
         tagCharSeq == Tag::MEDIA_CODEC_NAME, std::string, ValueType::STRING);
 
-    Meta& operator=(const Meta& other)
+    Meta &operator=(const Meta &other)
     {
         map_ = other.map_;
+        return *this;
+    }
+
+    Meta &operator=(Meta &&other)
+    {
+        swap(map_, other.map_);
         return *this;
     }
 
     Meta() {
     };
 
-    Meta(const Meta& other)
+    Meta(const Meta &other)
     {
         map_ = other.map_;
+    }
+
+    Meta(Meta &&other)
+    {
+        swap(map_, other.map_);
     }
 
     Any& operator[](const TagType& tag)
