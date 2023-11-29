@@ -271,11 +271,6 @@ public:
         return map_.find(tag);
     }
 
-    MapIt Find(TagTypeCharSeq tag) const
-    {
-        return map_.find(tag);
-    }
-
     bool Empty() const
     {
         return map_.empty();

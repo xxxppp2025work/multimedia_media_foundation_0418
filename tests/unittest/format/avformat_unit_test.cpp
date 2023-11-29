@@ -14,9 +14,13 @@
  */
 
 #include "avformat_unit_test.h"
-#include "gtest/gtest.h"
 #include <cmath>
-#include "avcodec_errors.h"
+#include <gtest/gtest.h>
+#include <iostream>
+#include <sstream>
+#include "common/status.h"
+#include "meta/format.h"
+#include "meta/meta.h"
 #include "securec.h"
 
 using namespace std;

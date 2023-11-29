@@ -23,7 +23,7 @@
 namespace {
 using namespace OHOS::Media;
 using FormatDataMap = Format::FormatDataMap;
-
+#ifdef MEDIA_OHOS
 void RemoveKey(FormatDataMap &formatMap, const std::string_view &key)
 {
     auto iter = formatMap.find(key);
@@ -101,6 +101,7 @@ bool PutBufferToFormatMap(FormatDataMap &formatMap, const std::string_view &key,
     auto ret = formatMap.insert(std::make_pair(key, data));
     return ret.second;
 }
+#endif
 } // namespace
 
 namespace OHOS {
@@ -265,6 +266,7 @@ void Format::RemoveKey(const std::string_view &key)
 
 const Format::FormatDataMap &Format::GetFormatMap() const
 {
+#ifdef MEDIA_OHOS
     FormatDataMap formatTemp;
     bool ret = true;
     for (auto iter = meta_->begin(); iter != meta_->end(); ++iter) {
@@ -292,6 +294,7 @@ const Format::FormatDataMap &Format::GetFormatMap() const
     }
     FormatDataMap *formatMapRef = const_cast<FormatDataMap *>(&formatMap_);
     swap(formatTemp, *formatMapRef);
+#endif
     return formatMap_;
 }
 

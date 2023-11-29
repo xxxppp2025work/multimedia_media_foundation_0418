@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "avsharedmemorybase.h"
+#include "buffer/avsharedmemorybase.h"
 #include <sys/mman.h>
 #include <unistd.h>
 #include "ashmem.h"
@@ -107,6 +107,7 @@ int32_t AVSharedMemoryBase::Init(bool isMapVirAddr)
 
 int32_t AVSharedMemoryBase::MapMemory(bool isRemote)
 {
+#ifdef MEDIA_OHOS
     unsigned int prot = PROT_READ | PROT_WRITE;
     if (isRemote && (flags_ & FLAGS_READ_ONLY)) {
         prot &= ~PROT_WRITE;
@@ -120,11 +121,13 @@ int32_t AVSharedMemoryBase::MapMemory(bool isRemote)
     FALSE_RETURN_V_MSG_E(addr != MAP_FAILED, static_cast<int32_t>(Status::ERROR_INVALID_OPERATION), "mmap failed, please check params");
 
     base_ = reinterpret_cast<uint8_t*>(addr);
+#endif
     return static_cast<int32_t>(Status::OK);
 }
 
 void AVSharedMemoryBase::Close() noexcept
 {
+#ifdef MEDIA_OHOS
     if (base_ != nullptr) {
         (void)::munmap(base_, static_cast<size_t>(capacity_));
         base_ = nullptr;
@@ -132,7 +135,7 @@ void AVSharedMemoryBase::Close() noexcept
         flags_ = 0;
         size_ = 0;
     }
-
+#endif
     if (fd_ > 0) {
         (void)::close(fd_);
         fd_ = -1;

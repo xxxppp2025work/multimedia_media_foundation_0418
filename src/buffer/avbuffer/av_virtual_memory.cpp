@@ -20,7 +20,6 @@
 #include "common/log.h"
 #include "common/status.h"
 #include "message_parcel.h"
-#include "inner_api/buffer/avallocator.h"
 
 namespace OHOS {
 namespace Media {

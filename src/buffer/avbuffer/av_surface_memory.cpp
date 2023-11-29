@@ -138,18 +138,6 @@ bool AVSurfaceMemory::ReadFromMessageParcel(MessageParcel &parcel)
 #endif
 }
 
-bool AVSurfaceMemory::ReadFromMessageParcel(MessageParcel &parcel)
-{
-#ifdef MEDIA_OHOS
-    uint64_t size = 0;
-    bool ret = parcel.ReadUint64(size);
-    parcel.SkipBytes(static_cast<size_t>(size));
-    return ret;
-#else
-    return true;
-#endif
-}
-
 uint8_t *AVSurfaceMemory::GetAddr()
 {
     if (isFirstFlag_) {
