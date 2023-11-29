@@ -117,6 +117,32 @@ struct CodecPlugin : public PluginBase {
      */
     virtual Status SetDataCallback(DataCallback* dataCallback) = 0;
 };
+
+/// Codec plugin api major number.
+#define CODEC_API_VERSION_MAJOR (1)
+
+/// Codec plugin api minor number
+#define CODEC_API_VERSION_MINOR (0)
+
+/// Codec plugin version
+#define CODEC_API_VERSION MAKE_VERSION(CODEC_API_VERSION_MAJOR, CODEC_API_VERSION_MINOR)
+
+/**
+ * @brief Describes the codec plugin information.
+ *
+ * @since 1.0
+ * @version 1.0
+ */
+struct CodecPluginDef : public PluginDefBase {
+    CodecMode codecMode {CodecMode::SOFTWARE};
+    CapabilitySet inCaps {};                   ///< Plug-in input capability, For details, @see Capability.
+    CapabilitySet outCaps {};                  ///< Plug-in output capability, For details, @see Capability.
+    PluginCreatorFunc<CodecPlugin> creator {nullptr}; ///< Codec plugin create function.
+    CodecPluginDef()
+    {
+        apiVersion = CODEC_API_VERSION; ///< Codec plugin version
+    }
+};
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
