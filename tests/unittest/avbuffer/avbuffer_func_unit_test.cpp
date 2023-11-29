@@ -476,40 +476,6 @@ void AVBufferInnerUnitTest::CheckAttrTrans()
     }
 }
 
-void AVBufferInnerUnitTest::CheckAttrTrans()
-{
-    remoteBuffer_->pts_ = DEFAULT_PTS;
-    remoteBuffer_->dts_ = DEFAULT_DTS;
-    remoteBuffer_->duration_ = DEFAULT_DURATION;
-    remoteBuffer_->flag_ = DEFAULT_FLAG;
-
-    GetRemoteBuffer();
-    ASSERT_EQ(remoteBuffer_->GetUniqueId(), buffer_->GetUniqueId());
-    ASSERT_FALSE(buffer_ == nullptr);
-
-    EXPECT_EQ(buffer_->pts_, DEFAULT_PTS);
-    EXPECT_EQ(buffer_->dts_, DEFAULT_DTS);
-    EXPECT_EQ(buffer_->duration_, DEFAULT_DURATION);
-    EXPECT_EQ(buffer_->flag_, DEFAULT_FLAG);
-
-    for (int32_t i = 0; i < TEST_LOOP_DEPTH; i++) {
-        remoteBuffer_->pts_++;
-        remoteBuffer_->dts_++;
-        remoteBuffer_->duration_++;
-        remoteBuffer_->flag_++;
-
-        ASSERT_TRUE(remoteBuffer_->WriteToMessageParcel(*parcel_));
-        ASSERT_TRUE(remoteBuffer_->WriteToMessageParcel(*parcel_));
-        ASSERT_TRUE(buffer_->ReadFromMessageParcel(*parcel_));
-        ASSERT_TRUE(buffer_->ReadFromMessageParcel(*parcel_));
-
-        EXPECT_EQ(buffer_->pts_, remoteBuffer_->pts_);
-        EXPECT_EQ(buffer_->dts_, remoteBuffer_->dts_);
-        EXPECT_EQ(buffer_->duration_, remoteBuffer_->duration_);
-        EXPECT_EQ(buffer_->flag_, remoteBuffer_->flag_);
-    }
-}
-
 void AVBufferInnerUnitTest::CheckMemTrans()
 {
     g_out.resize(TEST_BUFFER_SIZE, 0);
