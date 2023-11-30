@@ -165,7 +165,6 @@ public:
         tagCharSeq == Tag::AUDIO_AAC_IS_ADTS or
         tagCharSeq == Tag::AUDIO_COMPRESSION_LEVEL or
         tagCharSeq == Tag::AUDIO_BITS_PER_CODED_SAMPLE or
-        tagCharSeq == Tag::MEDIA_TRACK_COUNT or
         tagCharSeq == Tag::REGULAR_TRACK_ID or
         tagCharSeq == Tag::VIDEO_SCALE_TYPE or 
         tagCharSeq == Tag::VIDEO_I_FRAME_INTERVAL or
@@ -292,14 +291,14 @@ public:
     void SetData(const TagType &tag, char const (&value)[N])
     {
         std::string strValue = value;
-        map_[tag] = strValue;
+        map_[tag] = std::move(strValue);
     }
 
     template <int N>
     void SetData(TagTypeCharSeq tag, char const (&value)[N])
     {
         std::string strValue = value;
-        map_[tag] = strValue;
+        map_[tag] = std::move(strValue);
     }
 
     template <typename T>
