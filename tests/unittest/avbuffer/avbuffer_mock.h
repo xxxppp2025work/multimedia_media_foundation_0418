@@ -17,14 +17,13 @@
 #define AVBUFFER_MOCK_H
 
 #include <string>
-#include "avcodec_common.h"
 #include "avformat_mock.h"
-#include "native_avcodec_base.h"
+#include "native_avbuffer.h"
 #include "nocopyable.h"
 #include "surface.h"
 
 namespace OHOS {
-namespace MediaAVCodec {
+namespace Media {
 class AVBufferMock : public NoCopyable {
 public:
     virtual ~AVBufferMock() = default;
@@ -45,6 +44,6 @@ private:
     AVBufferMockFactory() = delete;
     ~AVBufferMockFactory() = delete;
 };
-} // namespace MediaAVCodec
+} // namespace Media
 } // namespace OHOS
 #endif // AVBUFFER_MOCK_H

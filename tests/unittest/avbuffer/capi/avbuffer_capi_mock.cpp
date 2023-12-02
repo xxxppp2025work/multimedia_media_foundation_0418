@@ -16,13 +16,14 @@
 #include "avbuffer_capi_mock.h"
 #include <gtest/gtest.h>
 #include "avformat_capi_mock.h"
+#include "common/status.h"
 #include "native_avbuffer.h"
 #include "native_averrors.h"
 #include "surface_buffer.h"
 #include "unittest_log.h"
 
 namespace OHOS {
-namespace MediaAVCodec {
+namespace Media {
 uint8_t *AVBufferCapiMock::GetAddr()
 {
     UNITTEST_CHECK_AND_RETURN_RET_LOG(buffer_ != nullptr, nullptr, "buffer_ is nullptr!");
@@ -76,5 +77,5 @@ OH_AVBuffer *AVBufferCapiMock::GetAVBuffer()
 {
     return buffer_;
 }
-} // namespace MediaAVCodec
+} // namespace Media
 } // namespace OHOS
