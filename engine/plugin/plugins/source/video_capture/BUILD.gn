@@ -38,8 +38,8 @@ if (hst_is_standard_sys) {
       "//foundation/multimedia/histreamer/engine/plugin:histreamer_plugin_base",
     ]
     external_deps = [
-      "graphic_2d:surface",
-      "graphic_2d:sync_fence",
+      "graphic_surface:surface",
+      "graphic_surface:sync_fence",
       "hilog:libhilog",
     ]
     sanitize = {
