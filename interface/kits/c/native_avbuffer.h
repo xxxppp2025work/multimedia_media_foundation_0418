@@ -20,27 +20,13 @@
 #include <stdio.h>
 #include "native_averrors.h"
 #include "native_avformat.h"
+#include "native_avbuffer_info.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 typedef struct OH_AVBuffer OH_AVBuffer;
-
-/**
- * @brief Define the Buffer description information of OH_AVBuffer
- * @syscap SystemCapability.Multimedia.Media.Core
- * @since 11
- */
-typedef struct OH_AVBufferAttr {
-    /* Presentation timestamp of this Buffer in microseconds */
-    int64_t pts;
-    /* The size of the data contained in the Buffer in bytes */
-    int32_t size;
-    /* The starting offset of valid data in this Buffer */
-    int32_t offset;
-    /* The flags this Buffer has, which is also a combination of multiple {@link OH_AVCodecBufferFlags} */
-    uint32_t flags;
-} OH_AVBufferAttr;
+typedef struct OH_NativeBuffer OH_NativeBuffer;
 
 /**
  * @brief Create an OH_AVBuffer instance
@@ -55,34 +41,35 @@ OH_AVBuffer *OH_AVBuffer_Create(int32_t capacity);
  * @brief Clear the internal resources of the buffer and destroy the buffer instance
  * @syscap SystemCapability.Multimedia.Media.Core
  * @param buffer Encapsulate OH_AVBuffer structure instance pointer
- * @return Returns Status::OK if the execution is successful, otherwise returns a specific error code, refer to {@link
+ * @return Returns AV_ERR_OK if the execution is successful, otherwise returns a specific error code, refer to {@link
  * OH_AVErrCode}
  * @since 11
  */
-OH_AVErrCode OH_AVBuffer_Destroy(struct OH_AVBuffer *buffer);
+OH_AVErrCode OH_AVBuffer_Destroy(OH_AVBuffer *buffer);
 
 /**
  * @brief Get the buffer's attribute
  * @syscap SystemCapability.Multimedia.Media.Core
  * @param buffer Encapsulate OH_AVBuffer structure instance pointer
- * @return Returns the description of the buffer, please refer to {@link OH_AVBufferAttr}
+ * @return Returns the description of the buffer, please refer to {@link OH_AVCodecBufferAttr}
  * @since 11
  */
-OH_AVBufferAttr OH_AVBuffer_GetBufferAttr(OH_AVBuffer *buffer);
+OH_AVCodecBufferAttr OH_AVBuffer_GetBufferAttr(OH_AVBuffer *buffer);
 
 /**
  * @brief Set the buffer's attribute
  * @syscap SystemCapability.Multimedia.Media.Core
  * @param buffer Encapsulate OH_AVBuffer structure instance pointer
- * @param attr The description of the buffer, please refer to {@link OH_AVBufferAttr}
- * @return Returns Status::OK if the execution is successful, otherwise returns a specific error code, refer to {@link
+ * @param attr The description of the buffer, please refer to {@link OH_AVCodecBufferAttr}
+ * @return Returns AV_ERR_OK if the execution is successful, otherwise returns a specific error code, refer to {@link
  * OH_AVErrCode}
  * @since 11
  */
-OH_AVErrCode OH_AVBuffer_SetBufferAttr(OH_AVBuffer *buffer, OH_AVBufferAttr *attr);
+OH_AVErrCode OH_AVBuffer_SetBufferAttr(OH_AVBuffer *buffer, OH_AVCodecBufferAttr attr);
 
 /**
- * @brief Get the buffer's parameter
+ * @brief Get the buffer's parameter. It should be noted that the life cycle of the OH_AVFormat instance pointed to
+ * by the return value * needs to be manually released by the caller.
  * @syscap SystemCapability.Multimedia.Media.Core
  * @param buffer Encapsulate OH_AVBuffer structure instance pointer
  * @return Returns Encapsulate OH_AVFormat structure instance pointer, refer to {@link OH_AVFormat}
@@ -95,7 +82,7 @@ OH_AVFormat *OH_AVBuffer_GetParameter(OH_AVBuffer *buffer);
  * @syscap SystemCapability.Multimedia.Media.Core
  * @param buffer Encapsulate OH_AVBuffer structure instance pointer
  * @param format Encapsulate OH_AVFormat structure instance pointer, refer to {@link OH_AVFormat}
- * @return Returns Status::OK if the execution is successful, otherwise returns a specific error code, refer to {@link
+ * @return Returns AV_ERR_OK if the execution is successful, otherwise returns a specific error code, refer to {@link
  * OH_AVErrCode}
  * @since 11
  */
@@ -118,6 +105,16 @@ uint8_t *OH_AVBuffer_GetAddr(OH_AVBuffer *buffer);
  * @since 11
  */
 int32_t OH_AVBuffer_GetCapacity(OH_AVBuffer *buffer);
+
+/**
+ * @brief Get the OH_NativeBuffer instance pointer
+ * @syscap SystemCapability.Multimedia.Media.Core
+ * @param buffer Encapsulate OH_AVBuffer structure instance pointer
+ * @return Returns Encapsulate OH_NativeBuffer structure instance pointer is successful,
+ * otherwise returns nullptr, refer to {@link OH_NativeBuffer}
+ * @since 11
+ */
+OH_NativeBuffer *OH_AVBuffer_GetNativeBuffer(OH_AVBuffer *buffer);
 
 #ifdef __cplusplus
 }
