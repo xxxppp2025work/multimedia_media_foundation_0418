@@ -50,7 +50,7 @@ OH_AVBuffer *OH_AVBuffer_Create(int32_t capacity)
     return buf;
 }
 
-OH_AVErrCode OH_AVBuffer_Destroy(struct OH_AVBuffer *buffer)
+OH_AVErrCode OH_AVBuffer_Destroy(OH_AVBuffer *buffer)
 {
     FALSE_RETURN_V_MSG_E(buffer != nullptr, AV_ERR_INVALID_STATE, "input buffer is nullptr!");
     FALSE_RETURN_V_MSG_E(buffer->magic_ == MFMagic::MFMAGIC_AVBUFFER, AV_ERR_INVALID_VAL, "magic error!");
@@ -59,9 +59,9 @@ OH_AVErrCode OH_AVBuffer_Destroy(struct OH_AVBuffer *buffer)
     return AV_ERR_OK;
 }
 
-OH_AVBufferAttr OH_AVBuffer_GetBufferAttr(OH_AVBuffer *buffer)
+OH_AVCodecBufferAttr OH_AVBuffer_GetBufferAttr(OH_AVBuffer *buffer)
 {
-    OH_AVBufferAttr attr;
+    OH_AVCodecBufferAttr attr;
     FALSE_RETURN_V_MSG_E(buffer != nullptr, attr, "input buffer is nullptr!");
     FALSE_RETURN_V_MSG_E(buffer->magic_ == MFMagic::MFMAGIC_AVBUFFER, attr, "magic error!");
     FALSE_RETURN_V_MSG_E(buffer->buffer_ != nullptr, attr, "buffer is nullptr!");
@@ -77,7 +77,7 @@ OH_AVBufferAttr OH_AVBuffer_GetBufferAttr(OH_AVBuffer *buffer)
     return attr;
 }
 
-OH_AVErrCode OH_AVBuffer_SetBufferAttr(OH_AVBuffer *buffer, OH_AVBufferAttr *attr)
+OH_AVErrCode OH_AVBuffer_SetBufferAttr(OH_AVBuffer *buffer, OH_AVCodecBufferAttr *attr)
 {
     FALSE_RETURN_V_MSG_E(buffer != nullptr, AV_ERR_INVALID_VAL, "input buffer is nullptr!");
     FALSE_RETURN_V_MSG_E(buffer->magic_ == MFMagic::MFMAGIC_AVBUFFER, AV_ERR_INVALID_VAL, "magic error!");
@@ -126,4 +126,10 @@ int32_t OH_AVBuffer_GetCapacity(OH_AVBuffer *buffer)
     FALSE_RETURN_V_MSG_E(buffer->buffer_ != nullptr, -1, "buffer is nullptr!");
     FALSE_RETURN_V_MSG_E(buffer->buffer_->memory_ != nullptr, -1, "buffer's memory is nullptr!");
     return buffer->buffer_->memory_->GetCapacity();
+}
+
+
+OH_NativeBuffer *OH_AVBuffer_GetNativeBuffer(OH_AVBuffer *buffer)
+{
+    return nullptr;
 }
