@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include <foundation/log.h>
 #include "plugin/common/plugin_buffer.h"
 #include "plugin/common/share_memory.h"
 #include "plugin/common/surface_memory.h"
@@ -150,6 +151,7 @@ BufferMetaType BufferMeta::GetType() const
 
 bool BufferMeta::IsExist(Tag tag)
 {
+    FALSE_RETURN_V(tags_ != nullptr, false);
     return tags_->Find(tag) != tags_->end();
 }
 
