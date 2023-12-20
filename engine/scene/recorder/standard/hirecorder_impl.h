@@ -102,8 +102,7 @@ private:
     OutputFormatType outputFormatType_ {OutputFormatType::FORMAT_BUTT};
     OSAL::Mutex stateMutex_ {};
     OSAL::ConditionVariable cond_ {};
-    StateMachine fsm_;
-    std::atomic<StateId> curFsmState_;
+    std::atomic<StateId> curPipelineState_;
     std::shared_ptr<Pipeline::PipelineCore> pipeline_;
     std::atomic<bool> initialized_ {false};
 
