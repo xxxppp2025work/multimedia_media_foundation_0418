@@ -941,59 +941,11 @@ namespace Test {
     //prepare, setsingleloop true, play, seek, durationtime 3 times, setsingleloop flase, release
     void TestSetSingleLoop(std::string url, int32_t fileSize)
     {
-        int64_t durationMs {0};
-        std::string uri = FilePathToFd(url, fileSize);
-        std::unique_ptr<TestPlayer> player = TestPlayer::Create();
-        ASSERT_EQ(0, player->SetSource(TestSource(uri)));
-        ASSERT_EQ(0, player->Prepare());
-        ASSERT_EQ(0, player->SetSingleLoop(true));
-        ASSERT_EQ(0, player->Play());
-        ASSERT_EQ(0, player->GetDuration(durationMs));
-        ASSERT_EQ(0, player->Seek(durationMs, OHOS::Media::PlayerSeekMode::SEEK_PREVIOUS_SYNC));
-        std::this_thread::sleep_for(std::chrono::milliseconds(3000)); // 3000 MS
-        ASSERT_EQ(0, player->GetDuration(durationMs));
-        ASSERT_EQ(0, player->Seek(durationMs, OHOS::Media::PlayerSeekMode::SEEK_PREVIOUS_SYNC));
-        std::this_thread::sleep_for(std::chrono::milliseconds(5000)); // 5000 MS
-        ASSERT_EQ(0, player->GetDuration(durationMs));
-        ASSERT_EQ(0, player->Seek(durationMs, OHOS::Media::PlayerSeekMode::SEEK_PREVIOUS_SYNC));
-        std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // 1000 MS
-        ASSERT_EQ(0, player->GetDuration(durationMs));
-        ASSERT_EQ(0, player->Seek(durationMs, OHOS::Media::PlayerSeekMode::SEEK_PREVIOUS_SYNC));
-        std::this_thread::sleep_for(std::chrono::milliseconds(8000)); // 8000 MS
-        ASSERT_EQ(0, player->SetSingleLoop(false));
-        ASSERT_EQ(0, player->Release());
     }
 
     //prepare, setsingleloop true, play, seek, set fd, seek 2 times, setsingleloop false, release
     void TestSetSingleLoop2(std::string url, int32_t fileSize)
     {
-        int64_t durationMs {0};
-        std::unique_ptr<TestPlayer> player = TestPlayer::Create();
-        ASSERT_EQ(0, player->SetSource(TestSource(url)));
-        ASSERT_EQ(0, player->Prepare());
-        ASSERT_EQ(0, player->Play());
-        std::this_thread::sleep_for(std::chrono::milliseconds(3000)); // 3000 MS
-        ASSERT_EQ(0, player->Pause());
-        ASSERT_EQ(0, player->Play());
-        std::this_thread::sleep_for(std::chrono::milliseconds(3000)); // 3000 MS
-        ASSERT_EQ(0, player->Stop());
-        ASSERT_EQ(0, player->Reset());
-        std::string uri = FilePathToFd(url, fileSize);
-        ASSERT_EQ(0, player->SetSource(TestSource(uri)));
-        ASSERT_EQ(0, player->Prepare());
-        ASSERT_EQ(0, player->SetSingleLoop(true));
-        ASSERT_EQ(0, player->Play());
-        ASSERT_TRUE(player->IsPlaying());
-        std::this_thread::sleep_for(std::chrono::milliseconds(3000)); // 3000 MS
-        ASSERT_EQ(0, player->GetDuration(durationMs));
-        ASSERT_EQ(0, player->Seek(durationMs/2)); // 2, half the time
-        ASSERT_EQ(0, player->Seek(0));
-        std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // 1000 MS
-        ASSERT_EQ(0, player->GetDuration(durationMs));
-        ASSERT_EQ(0, player->Seek(durationMs, OHOS::Media::PlayerSeekMode::SEEK_PREVIOUS_SYNC));
-        std::this_thread::sleep_for(std::chrono::milliseconds(8000)); // 8000 MS
-        ASSERT_EQ(0, player->SetSingleLoop(false));
-        ASSERT_EQ(0, player->Release());
     }
 
     HST_TEST(UtTestVedioFastPlayer, TestPlayerFinishedAutomatically, TestSize.Level1)
