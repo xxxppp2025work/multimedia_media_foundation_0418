@@ -56,6 +56,7 @@ if (hst_is_lite_sys) {
       "//foundation/multimedia/histreamer/engine/scene/player/lite/hiplayer.cpp",
       "//foundation/multimedia/histreamer/engine/scene/player/lite/hiplayer_impl.cpp",
     ]
+
     public_deps += [ "//foundation/multimedia/media_utils_lite:media_common" ]
   }
 } else {
