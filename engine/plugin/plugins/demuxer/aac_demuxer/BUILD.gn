@@ -13,39 +13,39 @@
 #
 
 group("plugin_aac_demuxer") {
-  deps = [ ":histreamer_plugin_AACDemuxer" ]
+  deps = [ ":media_foundation_plugin_AACDemuxer" ]
 }
 config("plugin_aac_demuxer_adapter_config") {
   include_dirs = [
     "aac_demuxer",
     "//device/bestechnic/bes2600w/sdk_liteos/bsp/services/multimedia/audio/codec/fdkaac_codec/libAACdec/include",
     "//device/bestechnic/bes2600w/sdk_liteos/bsp/services/multimedia/audio/codec/fdkaac_codec/libSYS/include",
-    "//foundation/multimedia/histreamer/engine/include",
+    "//foundation/multimedia/media_foundation/engine/include",
   ]
 }
 
 if (hst_is_mini_sys) {
-  static_library("histreamer_plugin_AACDemuxer") {
+  static_library("media_foundation_plugin_AACDemuxer") {
     sources = [ "aac_demuxer_plugin.cpp" ]
     public_configs = [
       ":plugin_aac_demuxer_adapter_config",
-      "//foundation/multimedia/histreamer:histreamer_presets",
+      "//foundation/multimedia/media_foundation:media_foundation_presets",
     ]
     public_deps = [
-      "//foundation/multimedia/histreamer/engine/foundation:histreamer_foundation",
-      "//foundation/multimedia/histreamer/engine/plugin:histreamer_plugin_base",
+      "//foundation/multimedia/media_foundation/engine/foundation:media_foundation_foundation",
+      "//foundation/multimedia/media_foundation/engine/plugin:media_foundation_plugin_base",
     ]
   }
 } else {
-  shared_library("histreamer_plugin_AACDemuxer") {
+  shared_library("media_foundation_plugin_AACDemuxer") {
     sources = [ "aac_demuxer_plugin.cpp" ]
     public_configs = [
       ":plugin_aac_demuxer_adapter_config",
-      "//foundation/multimedia/histreamer:histreamer_presets",
+      "//foundation/multimedia/media_foundation:media_foundation_presets",
     ]
     public_deps = [
-      "//foundation/multimedia/histreamer/engine/foundation:histreamer_foundation",
-      "//foundation/multimedia/histreamer/engine/plugin:histreamer_plugin_intf",
+      "//foundation/multimedia/media_foundation/engine/foundation:media_foundation_foundation",
+      "//foundation/multimedia/media_foundation/engine/plugin:media_foundation_plugin_intf",
     ]
   }
 }

@@ -61,9 +61,9 @@ include_directories(
 
 if (AVS3DA_ENABLE)
     include_directories(
-        ${HISTREAMER_PLUGINS_DIR}/codec/avs3_audio_decoder/avs3_codec/libavs3_common
-        ${HISTREAMER_PLUGINS_DIR}/codec/avs3_audio_decoder/avs3_codec/avs3Decoder/include
-        ${HISTREAMER_PLUGINS_DIR}/codec/avs3_audio_decoder/avs3_render
+        ${media_foundation_PLUGINS_DIR}/codec/avs3_audio_decoder/avs3_codec/libavs3_common
+        ${media_foundation_PLUGINS_DIR}/codec/avs3_audio_decoder/avs3_codec/avs3Decoder/include
+        ${media_foundation_PLUGINS_DIR}/codec/avs3_audio_decoder/avs3_render
     )
 endif ()
 
@@ -76,7 +76,7 @@ endif ()
 
 ######################################################
 
-file(GLOB_RECURSE HISTREAMER_BASE_SRCS
+file(GLOB_RECURSE media_foundation_BASE_SRCS
         ${TOP_DIR}/engine/pipeline/*.cpp
         ${TOP_DIR}/engine/plugin/common/*.cpp
         ${TOP_DIR}/engine/plugin/convert/*.cpp
@@ -107,10 +107,10 @@ file(GLOB_RECURSE COMMON_PLUGIN_SRCS
 
 if (AVS3DA_ENABLE)
     file(GLOB_RECURSE AVS3DA_PLUGIN_SRCS
-        ${HISTREAMER_PLUGINS_DIR}/codec/avs3_audio_decoder/avs3_codec/libavs3_common/*.c
-        ${HISTREAMER_PLUGINS_DIR}/codec/avs3_audio_decoder/avs3_codec/avs3Decoder/src/*.c
-        ${HISTREAMER_PLUGINS_DIR}/codec/avs3_audio_decoder/avs3_render/*.c
-        ${HISTREAMER_PLUGINS_DIR}/codec/avs3_audio_decoder/*.cpp
+        ${media_foundation_PLUGINS_DIR}/codec/avs3_audio_decoder/avs3_codec/libavs3_common/*.c
+        ${media_foundation_PLUGINS_DIR}/codec/avs3_audio_decoder/avs3_codec/avs3Decoder/src/*.c
+        ${media_foundation_PLUGINS_DIR}/codec/avs3_audio_decoder/avs3_render/*.c
+        ${media_foundation_PLUGINS_DIR}/codec/avs3_audio_decoder/*.cpp
     )
 endif()
 
@@ -142,7 +142,7 @@ else ()
             )
 endif ()
 
-set(HISTREAMER_SRCS ${HISTREAMER_BASE_SRCS} ${PLAYER_SRCS} ${RECORDER_SRCS} ${COMMON_PLUGIN_SRCS} ${AVS3DA_PLUGIN_SRCS} ${PLAT_PLUGIN_SRCS})
+set(media_foundation_SRCS ${media_foundation_BASE_SRCS} ${PLAYER_SRCS} ${RECORDER_SRCS} ${COMMON_PLUGIN_SRCS} ${AVS3DA_PLUGIN_SRCS} ${PLAT_PLUGIN_SRCS})
 
 file(GLOB_RECURSE PLUGINS_STATIC_BUILD_SRCS
         ${TOP_DIR}/engine/plugin/plugins/source/file_source/*.cpp
@@ -150,7 +150,7 @@ file(GLOB_RECURSE PLUGINS_STATIC_BUILD_SRCS
 
 INCLUDE_DIRECTORIES(BEFORE 
         ${CMAKE_CURRENT_SOURCE_DIR}/../include
-        ${HISTREAMER_BASE_SRCS} ${PLAYER_SRCS} ${RECORDER_SRCS} ${COMMON_PLUGIN_SRCS} ${AVS3DA_PLUGIN_SRCS} ${PLAT_PLUGIN_SRCS} ../../3rdparty/ohos/utils/native/base/include/
+        ${media_foundation_BASE_SRCS} ${PLAYER_SRCS} ${RECORDER_SRCS} ${COMMON_PLUGIN_SRCS} ${AVS3DA_PLUGIN_SRCS} ${PLAT_PLUGIN_SRCS} ../../3rdparty/ohos/utils/native/base/include/
 )
 
 link_directories(
@@ -185,5 +185,5 @@ set(LIBRARY_OUTPUT_PATH ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_SHARED_LIBRARY_PREFIX "libmedia_engine_")
 set(CMAKE_SHARED_LIBRARY_SUFFIX ".z.so")
 
-add_library(${PROJECT_NAME} SHARED ${HISTREAMER_SRCS} ${PLUGINS_STATIC_BUILD_SRCS}
+add_library(${PROJECT_NAME} SHARED ${media_foundation_SRCS} ${PLUGINS_STATIC_BUILD_SRCS}
         ${3RDPARTY_SRCS})

@@ -13,7 +13,7 @@
 
 CMAKE_MINIMUM_REQUIRED(VERSION 3.13...3.20)
 
-PROJECT(histreamer_new_tests)
+PROJECT(media_foundation_new_tests)
 
 set(CMAKE_VERBOSE_MAKEFILE ON)
 
@@ -32,7 +32,7 @@ include_directories(
 )
 
 # Must comment out these two lines to compile standard player
-# But must uncomment them to compile histreamer_tests
+# But must uncomment them to compile media_foundation_tests
 #unset(PLAYER_LITE CACHE)
 #option(PLAYER_LITE "tests should use player lite interface" ON)
 

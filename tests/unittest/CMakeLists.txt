@@ -52,31 +52,31 @@ set(METATEST_SRCS
         ../main.cpp
         )
 
-add_executable(histreamer_new_unittest ${METATEST_SRCS})
+add_executable(media_foundation_new_unittest ${METATEST_SRCS})
 
 link_directories(
         ${MOCKCPP_DIR}/lib/
         /usr/local/lib
 )
 
-target_compile_definitions(histreamer_new_unittest PRIVATE NEW_UNIT_TEST)
+target_compile_definitions(media_foundation_new_unittest PRIVATE NEW_UNIT_TEST)
 
 if (MSVC)
-    target_link_libraries(histreamer_new_unittest
+    target_link_libraries(media_foundation_new_unittest
             ${GTEST_ROOT_DIR}/lib/gtestd.lib
             ${MOCKCPP_DIR}/lib/mockcpp.lib
             pthreadVC2.lib
             )
 elseif (MINGW)
     set(sdl_path ${THIRD_PARTY_DIR}/SDL2.0/windows)
-    target_link_libraries(histreamer_new_unittest
+    target_link_libraries(media_foundation_new_unittest
             ${sdl_path}/lib/x64/SDL2.lib
             gtest
             ${MOCKCPP_DIR}/lib/libmockcpp_mingw8.a
             )
     message(STATUS "CMAKE_BINARY_DIR: ${CMAKE_BINARY_DIR}")
     file(GLOB sdl_shared_libraries ${sdl_path}/lib/x64/*.dll)
-    file(COPY ${sdl_shared_libraries} DESTINATION ${CMAKE_BINARY_DIR}/_deps/histreamer-build/tests/unittest)
+    file(COPY ${sdl_shared_libraries} DESTINATION ${CMAKE_BINARY_DIR}/_deps/media_foundation-build/tests/unittest)
 else ()
     target_link_libraries(media_foundation_unit_test
             dl
@@ -90,5 +90,5 @@ else ()
             curl
             )
 endif ()
-add_test(Test histreamer_new_ut)
+add_test(Test media_foundation_new_ut)
 enable_testing()

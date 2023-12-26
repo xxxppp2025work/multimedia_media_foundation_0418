@@ -12,8 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef HISTREAMER_ST_TEST_RECORDER
-#define HISTREAMER_ST_TEST_RECORDER
+#ifndef media_foundation_ST_TEST_RECORDER
+#define media_foundation_ST_TEST_RECORDER
 #include <memory>
 #include <string>
 #include "audio_capture_creator.h"

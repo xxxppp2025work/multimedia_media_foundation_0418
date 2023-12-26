@@ -11,19 +11,19 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import("//build/test.gni")
-import("//foundation/multimedia/histreamer/config.gni")
+import("//foundation/multimedia/media_foundation/config.gni")
 
 #################################################################################################################
-group("histreamer_scene_test") {
+group("media_foundation_scene_test") {
   testonly = true
   deps = []
   if (!hst_is_lite_sys) {
     if (!hst_is_standard_sys) {
       deps += [
-        "audio_player:histreamer_audio_player_test",
-        "audio_recorder:histreamer_audio_recorder_test",
-        "video_player:histreamer_video_player_test",
-        "video_recorder:histreamer_video_recorder_test",
+        "audio_player:media_foundation_audio_player_test",
+        "audio_recorder:media_foundation_audio_recorder_test",
+        "video_player:media_foundation_video_player_test",
+        "video_recorder:media_foundation_video_recorder_test",
       ]
     }
   }

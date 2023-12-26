@@ -12,7 +12,7 @@
 # limitations under the License.
 
 import("//build/ohos.gni")
-import("//foundation/multimedia/histreamer/config.gni")
+import("//foundation/multimedia/media_foundation/config.gni")
 
 #################################################################################################################capi
 config("media_foundation_capi_unit_test_config") {
@@ -23,17 +23,17 @@ config("media_foundation_capi_unit_test_config") {
     "../avbuffer/capi",
     "../format",
     "../format/capi",
-    "$histreamer_root_dir/interface",
-    "$histreamer_root_dir/interface/inner_api",
-    "$histreamer_root_dir/interface/kits/c",
-    "$histreamer_root_dir/interface/inner_api/buffer",
-    "$histreamer_root_dir/interface/inner_api/meta",
-    "$histreamer_root_dir/src/buffer/avbuffer/include",
-    "$histreamer_root_dir/../../graphic/graphic_2d/interface/inner_api/surface",
-    "$histreamer_root_dir/../../graphic/graphic_2d/utils/sync_fence/export",
-    "$histreamer_root_dir/../../graphic/graphic_2d/frameworks/surface/include",
-    "$histreamer_root_dir/../../graphic/graphic_2d/interface/inner_api",
-    "$histreamer_root_dir/../../window/window_manager/interface/innerkits",
+    "$media_foundation_root_dir/interface",
+    "$media_foundation_root_dir/interface/inner_api",
+    "$media_foundation_root_dir/interface/kits/c",
+    "$media_foundation_root_dir/interface/inner_api/buffer",
+    "$media_foundation_root_dir/interface/inner_api/meta",
+    "$media_foundation_root_dir/src/buffer/avbuffer/include",
+    "$media_foundation_root_dir/../../graphic/graphic_2d/interface/inner_api/surface",
+    "$media_foundation_root_dir/../../graphic/graphic_2d/utils/sync_fence/export",
+    "$media_foundation_root_dir/../../graphic/graphic_2d/frameworks/surface/include",
+    "$media_foundation_root_dir/../../graphic/graphic_2d/interface/inner_api",
+    "$media_foundation_root_dir/../../window/window_manager/interface/innerkits",
   ]
 
   cflags = [
@@ -85,7 +85,7 @@ ohos_static_library("media_foundation_capi_unit_test") {
   ]
 
   deps = [
-    "$histreamer_root_dir/src:media_foundation",
+    "$media_foundation_root_dir/src:media_foundation",
     "//third_party/bounds_checking_function:libsec_static",
   ]
 
@@ -104,7 +104,7 @@ ohos_static_library("media_foundation_capi_unit_test") {
   ]
 
   subsystem_name = "multimedia"
-  part_name = "histreamer"
+  part_name = "media_foundation"
 }
 
 #################################################################################################################inner
@@ -116,17 +116,17 @@ config("media_foundation_inner_unit_test_config") {
     "../avbuffer/inner",
     "../format",
     "../format/inner",
-    "$histreamer_root_dir/interface",
-    "$histreamer_root_dir/interface/kits/c",
-    "$histreamer_root_dir/interface/inner_api",
-    "$histreamer_root_dir/interface/inner_api/buffer",
-    "$histreamer_root_dir/interface/inner_api/meta",
-    "$histreamer_root_dir/src/buffer/avbuffer/include",
-    "$histreamer_root_dir/../../graphic/graphic_2d/interface/inner_api/surface",
-    "$histreamer_root_dir/../../graphic/graphic_2d/utils/sync_fence/export",
-    "$histreamer_root_dir/../../graphic/graphic_2d/frameworks/surface/include",
-    "$histreamer_root_dir/../../graphic/graphic_2d/interface/inner_api",
-    "$histreamer_root_dir/../../window/window_manager/interface/innerkits",
+    "$media_foundation_root_dir/interface",
+    "$media_foundation_root_dir/interface/kits/c",
+    "$media_foundation_root_dir/interface/inner_api",
+    "$media_foundation_root_dir/interface/inner_api/buffer",
+    "$media_foundation_root_dir/interface/inner_api/meta",
+    "$media_foundation_root_dir/src/buffer/avbuffer/include",
+    "$media_foundation_root_dir/../../graphic/graphic_2d/interface/inner_api/surface",
+    "$media_foundation_root_dir/../../graphic/graphic_2d/utils/sync_fence/export",
+    "$media_foundation_root_dir/../../graphic/graphic_2d/frameworks/surface/include",
+    "$media_foundation_root_dir/../../graphic/graphic_2d/interface/inner_api",
+    "$media_foundation_root_dir/../../window/window_manager/interface/innerkits",
   ]
 
   cflags = [
@@ -176,7 +176,7 @@ ohos_static_library("media_foundation_inner_unit_test") {
   ]
 
   deps = [
-    "$histreamer_root_dir/src:media_foundation",
+    "$media_foundation_root_dir/src:media_foundation",
     "//third_party/bounds_checking_function:libsec_static",
   ]
 
@@ -195,5 +195,5 @@ ohos_static_library("media_foundation_inner_unit_test") {
   ]
 
   subsystem_name = "multimedia"
-  part_name = "histreamer"
+  part_name = "media_foundation"
 }

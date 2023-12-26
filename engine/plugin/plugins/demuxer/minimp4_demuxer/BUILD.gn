@@ -13,38 +13,38 @@
 #
 
 group("plugin_minimp4_demuxer") {
-  deps = [ ":histreamer_plugin_Minimp4Demuxer" ]
+  deps = [ ":media_foundation_plugin_Minimp4Demuxer" ]
 }
 config("plugin_minimp4_demuxer_adapter_config") {
   include_dirs = [
     "minimp4_demuxer",
-    "//foundation/multimedia/histreamer/engine/include",
+    "//foundation/multimedia/media_foundation/engine/include",
     "//third_party/minimp4",
   ]
 }
 
 if (hst_is_mini_sys) {
-  static_library("histreamer_plugin_Minimp4Demuxer") {
+  static_library("media_foundation_plugin_Minimp4Demuxer") {
     sources = [ "minimp4_demuxer_plugin.cpp" ]
     public_configs = [
       ":plugin_minimp4_demuxer_adapter_config",
-      "//foundation/multimedia/histreamer:histreamer_presets",
+      "//foundation/multimedia/media_foundation:media_foundation_presets",
     ]
     public_deps = [
-      "//foundation/multimedia/histreamer/engine/foundation:histreamer_foundation",
-      "//foundation/multimedia/histreamer/engine/plugin:histreamer_plugin_base",
+      "//foundation/multimedia/media_foundation/engine/foundation:media_foundation_foundation",
+      "//foundation/multimedia/media_foundation/engine/plugin:media_foundation_plugin_base",
     ]
   }
 } else {
-  shared_library("histreamer_plugin_Minimp4Demuxer") {
+  shared_library("media_foundation_plugin_Minimp4Demuxer") {
     sources = [ "minimp4_demuxer_plugin.cpp" ]
     public_configs = [
       ":plugin_minimp4_demuxer_adapter_config",
-      "//foundation/multimedia/histreamer:histreamer_presets",
+      "//foundation/multimedia/media_foundation:media_foundation_presets",
     ]
     public_deps = [
-      "//foundation/multimedia/histreamer/engine/foundation:histreamer_foundation",
-      "//foundation/multimedia/histreamer/engine/plugin:histreamer_plugin_intf",
+      "//foundation/multimedia/media_foundation/engine/foundation:media_foundation_foundation",
+      "//foundation/multimedia/media_foundation/engine/plugin:media_foundation_plugin_intf",
     ]
   }
 }

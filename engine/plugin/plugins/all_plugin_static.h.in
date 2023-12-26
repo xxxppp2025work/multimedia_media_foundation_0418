@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_ALL_PLUGIN_STATIC_H
-#define HISTREAMER_PLUGIN_ALL_PLUGIN_STATIC_H
+#ifndef media_foundation_PLUGIN_ALL_PLUGIN_STATIC_H
+#define media_foundation_PLUGIN_ALL_PLUGIN_STATIC_H
 
 #include "plugin/interface/plugin_base.h"
 
@@ -27,18 +27,18 @@
 #define UNREGISTER_STATIC(name) PLUGIN_PASTE(unregister_, name)()
 
 
-@HISTREAMER_PLUGIN_STATIC_DECLARE@
+@media_foundation_PLUGIN_STATIC_DECLARE@
 
 
 void RegisterPluginStatic(std::shared_ptr<OHOS::Media::Plugin::Register> reg)
 {
-    @HISTREAMER_PLUGIN_REGISTER_STATIC@
+    @media_foundation_PLUGIN_REGISTER_STATIC@
     
 }
 
 void UnregisterPluginStatic()
 {
-    @HISTREAMER_PLUGIN_UNREGISTER_STATIC@
+    @media_foundation_PLUGIN_UNREGISTER_STATIC@
     
 }
-#endif // HISTREAMER_PLUGIN_ALL_PLUGIN_STATIC_H
+#endif // media_foundation_PLUGIN_ALL_PLUGIN_STATIC_H

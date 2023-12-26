@@ -11,65 +11,65 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import("//build/test.gni")
-import("//foundation/multimedia/histreamer/config.gni")
+import("//foundation/multimedia/media_foundation/config.gni")
 
-module_output_path = "histreamer/unittest"
+module_output_path = "media_foundation/unittest"
 
-histreamer_unittest_cflags = [
+media_foundation_unittest_cflags = [
   "-std=c++17",
   "-Wall",
   "-Werror",
 ]
 
 #################################################################################################################
-ohos_unittest("histreamer_unit_test") {
+ohos_unittest("media_foundation_unit_test") {
   module_out_path = module_output_path
   include_dirs = [
-    "$histreamer_root_dir/test/unittest/plugins/",
-    "$histreamer_root_dir/test/unittest/",
-    "$histreamer_root_dir/engine/include/plugin/",
-    "$histreamer_root_dir/engine/pipeline/core/",
-    "$histreamer_root_dir/engine/pipeline/filters/common/",
-    "$histreamer_root_dir/engine/plugin/core/",
+    "$media_foundation_root_dir/test/unittest/plugins/",
+    "$media_foundation_root_dir/test/unittest/",
+    "$media_foundation_root_dir/engine/include/plugin/",
+    "$media_foundation_root_dir/engine/pipeline/core/",
+    "$media_foundation_root_dir/engine/pipeline/filters/common/",
+    "$media_foundation_root_dir/engine/plugin/core/",
     "./plugins/",
     "//drivers/peripheral/base/",
     "//drivers/peripheral/codec/hal/include",
     "//drivers/peripheral/codec/interfaces/include",
     "//drivers/peripheral/display/interfaces/include",
     "//third_party/openmax/api/1.1.2",
-    "$histreamer_root_dir/engine/include/",
+    "$media_foundation_root_dir/engine/include/",
     "//graphic/graphic_2d/interfaces/innerkits/surface",
     "//foundation/window/window_manager/interfaces/innerkits/wm",
   ]
-  cflags = histreamer_unittest_cflags
+  cflags = media_foundation_unittest_cflags
 
   deps = [
-    "$histreamer_root_dir/engine/pipeline:histreamer_pipeline_base",
-    "$histreamer_root_dir/engine/pipeline/filters/codec:codec_filters",
-    "$histreamer_root_dir/engine/pipeline/filters/demux:demuxer_filter",
-    "$histreamer_root_dir/engine/plugin:ffmpeg_convert",
-    "$histreamer_root_dir/engine/plugin:histreamer_plugin_base",
-    "$histreamer_root_dir/engine/plugin:histreamer_plugin_core",
-    "$histreamer_root_dir/engine/plugin/plugins/codec_adapter:histreamer_plugin_CodecAdapter",
-    "$histreamer_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_adapter_common",
-    "$histreamer_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_audio_decoders",
-    "$histreamer_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_audio_encoders",
-    "$histreamer_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_demuxers",
-    "$histreamer_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_video_decoders",
-    "$histreamer_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_video_encoders",
-    "$histreamer_root_dir/engine/plugin/plugins/sink/audio_server_sink:histreamer_plugin_AudioServerSink",
-    "$histreamer_root_dir/engine/plugin/plugins/sink/video_surface_sink:std_video_surface_sink",
-    "$histreamer_root_dir/engine/plugin/plugins/source/audio_capture:histreamer_plugin_StdAudioCapture",
-    "$histreamer_root_dir/engine/plugin/plugins/source/file_source:filesource",
-    "$histreamer_root_dir/engine/plugin/plugins/source/http_source:httpsource",
+    "$media_foundation_root_dir/engine/pipeline:media_foundation_pipeline_base",
+    "$media_foundation_root_dir/engine/pipeline/filters/codec:codec_filters",
+    "$media_foundation_root_dir/engine/pipeline/filters/demux:demuxer_filter",
+    "$media_foundation_root_dir/engine/plugin:ffmpeg_convert",
+    "$media_foundation_root_dir/engine/plugin:media_foundation_plugin_base",
+    "$media_foundation_root_dir/engine/plugin:media_foundation_plugin_core",
+    "$media_foundation_root_dir/engine/plugin/plugins/codec_adapter:media_foundation_plugin_CodecAdapter",
+    "$media_foundation_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_adapter_common",
+    "$media_foundation_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_audio_decoders",
+    "$media_foundation_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_audio_encoders",
+    "$media_foundation_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_demuxers",
+    "$media_foundation_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_video_decoders",
+    "$media_foundation_root_dir/engine/plugin/plugins/ffmpeg_adapter:ffmpeg_video_encoders",
+    "$media_foundation_root_dir/engine/plugin/plugins/sink/audio_server_sink:media_foundation_plugin_AudioServerSink",
+    "$media_foundation_root_dir/engine/plugin/plugins/sink/video_surface_sink:std_video_surface_sink",
+    "$media_foundation_root_dir/engine/plugin/plugins/source/audio_capture:media_foundation_plugin_StdAudioCapture",
+    "$media_foundation_root_dir/engine/plugin/plugins/source/file_source:filesource",
+    "$media_foundation_root_dir/engine/plugin/plugins/source/http_source:httpsource",
     "//foundation/graphic/graphic_2d/rosen/modules/render_service_client:librender_service_client",
     "//foundation/window/window_manager/wm:libwm",
     "//third_party/googletest:gtest_rtti",
   ]
   if (!hst_is_standard_sys) {
     deps += [
-      "$histreamer_root_dir/engine/scene:std_engine_factory",
-      "$histreamer_root_dir/engine/scene/player:histreamer_player",
+      "$media_foundation_root_dir/engine/scene:std_engine_factory",
+      "$media_foundation_root_dir/engine/scene/player:media_foundation_player",
     ]
   }
 
@@ -82,8 +82,8 @@ ohos_unittest("histreamer_unit_test") {
   public_configs = [ "//foundation/multimedia/audio_framework/frameworks/native/audiocapturer:audio_capturer_config" ]
 
   sources = [
-    "$histreamer_root_dir/engine/include/plugin/common/plugin_types.h",
-    "$histreamer_root_dir/engine/include/plugin/core/plugin_manager.h",
+    "$media_foundation_root_dir/engine/include/plugin/common/plugin_types.h",
+    "$media_foundation_root_dir/engine/include/plugin/core/plugin_manager.h",
     "./TestAlgoExt.cpp",
     "./TestAny.cpp",
     "./TestBitReader.cpp",

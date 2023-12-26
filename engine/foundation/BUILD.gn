@@ -12,10 +12,10 @@
 # limitations under the License.
 #
 
-import("//foundation/multimedia/histreamer/config.gni")
+import("//foundation/multimedia/media_foundation/config.gni")
 
-config("histreamer_foundation_config") {
-  include_dirs = [ "//foundation/multimedia/histreamer/engine/include" ]
+config("media_foundation_foundation_config") {
+  include_dirs = [ "//foundation/multimedia/media_foundation/engine/include" ]
   if (hst_is_lite_sys) {
     include_dirs += [
       "//foundation/multimedia/media_utils_lite/interfaces/kits",
@@ -28,7 +28,7 @@ config("histreamer_foundation_config") {
 }
 
 if (hst_is_lite_sys) {
-  source_set("histreamer_foundation") {
+  source_set("media_foundation_foundation") {
     include_dirs = [ "//base/hiviewdfx/hitrace/interfaces/native/innerkits/include/hitrace_meter" ]
     sources = [
       "osal/filesystem/file_system.cpp",
@@ -44,8 +44,8 @@ if (hst_is_lite_sys) {
       "utils/steady_clock.cpp",
     ]
     public_configs = [
-      ":histreamer_foundation_config",
-      "//foundation/multimedia/histreamer:histreamer_presets",
+      ":media_foundation_foundation_config",
+      "//foundation/multimedia/media_foundation:media_foundation_presets",
     ]
     deps = [ "//foundation/multimedia/media_utils_lite:media_common" ]
     if (hst_is_mini_sys) {
@@ -56,15 +56,15 @@ if (hst_is_lite_sys) {
       public_deps = [ "//third_party/bounds_checking_function:libsec_shared" ]
     }
 
-    if (defined(config_ohos_histreamer_stack_size) &&
-        config_ohos_histreamer_stack_size > 0) {
-      defines = [ "THREAD_STACK_SIZE=$config_ohos_histreamer_stack_size" ]
+    if (defined(config_ohos_media_foundation_stack_size) &&
+        config_ohos_media_foundation_stack_size > 0) {
+      defines = [ "THREAD_STACK_SIZE=$config_ohos_media_foundation_stack_size" ]
     }
   }
 } else {
-  ohos_source_set("histreamer_foundation") {
+  ohos_source_set("media_foundation_foundation") {
     subsystem_name = "multimedia"
-    part_name = "histreamer"
+    part_name = "media_foundation"
     include_dirs = [ "//base/hiviewdfx/hitrace/interfaces/native/innerkits/include/hitrace_meter" ]
     sources = [
       "osal/filesystem/file_system.cpp",
@@ -80,11 +80,11 @@ if (hst_is_lite_sys) {
       "utils/steady_clock.cpp",
     ]
     public_configs = [
-      ":histreamer_foundation_config",
-      "//foundation/multimedia/histreamer:histreamer_presets",
+      ":media_foundation_foundation_config",
+      "//foundation/multimedia/media_foundation:media_foundation_presets",
     ]
     public_deps = [
-      "//foundation/multimedia/histreamer/engine/plugin:histreamer_plugin_intf",
+      "//foundation/multimedia/media_foundation/engine/plugin:media_foundation_plugin_intf",
     ]
     deps = [ "//third_party/bounds_checking_function:libsec_shared" ]
     external_deps = [
@@ -94,9 +94,9 @@ if (hst_is_lite_sys) {
       "ipc:ipc_single",
     ]
 
-    if (defined(config_ohos_histreamer_stack_size) &&
-        config_ohos_histreamer_stack_size > 0) {
-      defines = [ "THREAD_STACK_SIZE=$config_ohos_histreamer_stack_size" ]
+    if (defined(config_ohos_media_foundation_stack_size) &&
+        config_ohos_media_foundation_stack_size > 0) {
+      defines = [ "THREAD_STACK_SIZE=$config_ohos_media_foundation_stack_size" ]
     }
   }
 }

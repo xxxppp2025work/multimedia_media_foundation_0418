@@ -11,21 +11,21 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import("//build/test.gni")
-import("//foundation/multimedia/histreamer/config.gni")
+import("//foundation/multimedia/media_foundation/config.gni")
 
-module_output_path = "histreamer/unittest/pipeline"
+module_output_path = "media_foundation/unittest/pipeline"
 
-histreamer_unittest_cflags = [
+media_foundation_unittest_cflags = [
   "-std=c++17",
   "-Wall",
   "-Werror",
 ]
 
 #################################################################################################################
-ohos_unittest("histreamer_pipeline_test") {
+ohos_unittest("media_foundation_pipeline_test") {
   module_out_path = module_output_path
   include_dirs = []
-  cflags = histreamer_unittest_cflags
+  cflags = media_foundation_unittest_cflags
   defines = []
   deps = []
   external_deps = []
