@@ -68,7 +68,7 @@
       },
       "build": {
           "sub_component": [
-              "//foundation/multimedia/media_foundation:media_foundation",
+              "//foundation/multimedia/media_foundation:histreamer",
               "//foundation/multimedia/media_foundation:media_foundation"
           ],
           "inner_kits": [
