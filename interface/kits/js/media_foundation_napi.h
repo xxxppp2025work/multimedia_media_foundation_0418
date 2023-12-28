@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2021 Huawei Device Co., Ltd.
+ * Copyright (C) 2023-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef MEDIA_FOUNDATION_ENUM_NAPI_H_
-#define MEDIA_FOUNDATION_ENUM_NAPI_H_
+#ifndef MEDIA_FOUNDATION_NAPI_H
+#define MEDIA_FOUNDATION_NAPI_H
 
 #include "napi/native_api.h"
 #include "napi/native_node_api.h"
@@ -33,4 +33,4 @@ private:
 };
 } // namespace MediaFoundation
 } // namespace OHOS
-#endif // MEDIA_FOUNDATION_ENUM_NAPI_H_
+#endif // MEDIA_FOUNDATION_NAPI_H
