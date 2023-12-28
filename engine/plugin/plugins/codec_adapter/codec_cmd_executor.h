@@ -15,8 +15,8 @@
 
 #if defined(VIDEO_SUPPORT)
 
-#ifndef HISTREAMER_PLUGIN_CODEC_CMD_EXECUTOR_H
-#define HISTREAMER_PLUGIN_CODEC_CMD_EXECUTOR_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_CODEC_CMD_EXECUTOR_H
+#define MEDIA_FOUNDATION_PLUGIN_CODEC_CMD_EXECUTOR_H
 #include <map>
 #include <vector>
 #include "codec_component_if.h"
@@ -65,5 +65,5 @@ private:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_CODEC_CMD_EXECUTOR_H
+#endif // MEDIA_FOUNDATION_PLUGIN_CODEC_CMD_EXECUTOR_H
 #endif

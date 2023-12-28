@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_TYPE_FINDER_H
-#define HISTREAMER_TYPE_FINDER_H
+#ifndef MEDIA_FOUNDATION_TYPE_FINDER_H
+#define MEDIA_FOUNDATION_TYPE_FINDER_H
 
 #include <atomic>
 #include <functional>
@@ -76,4 +76,4 @@ private:
 } // namespace Media
 } // namespace OHOS
 
-#endif // HISTREAMER_TYPE_FINDER_H
+#endif // MEDIA_FOUNDATION_TYPE_FINDER_H

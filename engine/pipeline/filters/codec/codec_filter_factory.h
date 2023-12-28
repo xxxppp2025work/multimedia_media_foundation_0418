@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PIPELINE_FILTER_CODEC_FILTER_FACTORY_H
-#define HISTREAMER_PIPELINE_FILTER_CODEC_FILTER_FACTORY_H
+#ifndef MEDIA_FOUNDATION_PIPELINE_FILTER_CODEC_FILTER_FACTORY_H
+#define MEDIA_FOUNDATION_PIPELINE_FILTER_CODEC_FILTER_FACTORY_H
 #include <cinttypes>
 #include <memory>
 #include <string>
@@ -28,4 +28,4 @@ std::shared_ptr<CodecFilterBase> CreateCodecFilter(const std::string& name, Filt
 } // Pipeline
 } // Media
 } // OHOS
-#endif // HISTREAMER_PIPELINE_FILTER_CODEC_FILTER_FACTORY_H
+#endif // MEDIA_FOUNDATION_PIPELINE_FILTER_CODEC_FILTER_FACTORY_H

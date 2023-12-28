@@ -11,24 +11,24 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-import("//foundation/multimedia/histreamer/config.gni")
+import("//foundation/multimedia/media_foundation/config.gni")
 group("plugin_file_source") {
-  deps = [ ":histreamer_plugin_FileSource" ]
+  deps = [ ":media_foundation_plugin_FileSource" ]
 }
 
 group("plugin_file_fd_source") {
-  deps = [ ":histreamer_plugin_FileFdSource" ]
+  deps = [ ":media_foundation_plugin_FileFdSource" ]
 }
 
 ohos_source_set("filesource") {
   subsystem_name = "multimedia"
-  part_name = "histreamer"
-  include_dirs = [ "//foundation/multimedia/histreamer/engine/include" ]
+  part_name = "media_foundation"
+  include_dirs = [ "//foundation/multimedia/media_foundation/engine/include" ]
   sources = [ "file_source_plugin.cpp" ]
-  public_configs = [ "//foundation/multimedia/histreamer:histreamer_presets" ]
+  public_configs = [ "//foundation/multimedia/media_foundation:media_foundation_presets" ]
   public_deps = [
-    "//foundation/multimedia/histreamer/engine/foundation:histreamer_foundation",
-    "//foundation/multimedia/histreamer/engine/plugin:histreamer_plugin_base",
+    "//foundation/multimedia/media_foundation/engine/foundation:media_foundation_foundation",
+    "//foundation/multimedia/media_foundation/engine/plugin:media_foundation_plugin_base",
   ]
   if (hst_is_standard_sys) {
     external_deps = [ "graphic_2d:surface" ]
@@ -37,13 +37,13 @@ ohos_source_set("filesource") {
 
 ohos_source_set("filefdsource") {
   subsystem_name = "multimedia"
-  part_name = "histreamer"
-  include_dirs = [ "//foundation/multimedia/histreamer/engine/include" ]
+  part_name = "media_foundation"
+  include_dirs = [ "//foundation/multimedia/media_foundation/engine/include" ]
   sources = [ "file_fd_source_plugin.cpp" ]
-  public_configs = [ "//foundation/multimedia/histreamer:histreamer_presets" ]
+  public_configs = [ "//foundation/multimedia/media_foundation:media_foundation_presets" ]
   public_deps = [
-    "//foundation/multimedia/histreamer/engine/foundation:histreamer_foundation",
-    "//foundation/multimedia/histreamer/engine/plugin:histreamer_plugin_base",
+    "//foundation/multimedia/media_foundation/engine/foundation:media_foundation_foundation",
+    "//foundation/multimedia/media_foundation/engine/plugin:media_foundation_plugin_base",
   ]
   if (hst_is_standard_sys) {
     external_deps = [ "graphic_2d:surface" ]
@@ -53,7 +53,7 @@ ohos_source_set("filefdsource") {
 if (hst_is_lite_sys) {
   # lite
   import("//build/lite/config/component/lite_component.gni")
-  lite_library("histreamer_plugin_FileSource") {
+  lite_library("media_foundation_plugin_FileSource") {
     if (hst_is_mini_sys) {
       target_type = "static_library"
     } else {
@@ -63,7 +63,7 @@ if (hst_is_lite_sys) {
     deps = [ ":filesource" ]
   }
 
-  lite_library("histreamer_plugin_FileFdSource") {
+  lite_library("media_foundation_plugin_FileFdSource") {
     if (hst_is_mini_sys) {
       target_type = "static_library"
     } else {
@@ -75,9 +75,9 @@ if (hst_is_lite_sys) {
 } else {
   # standard
   import("//build/ohos.gni")
-  ohos_shared_library("histreamer_plugin_FileSource") {
+  ohos_shared_library("media_foundation_plugin_FileSource") {
     subsystem_name = "multimedia"
-    part_name = "histreamer"
+    part_name = "media_foundation"
     deps = [ ":filesource" ]
     external_deps = [ "hilog:libhilog" ]
     sanitize = {
@@ -86,12 +86,12 @@ if (hst_is_lite_sys) {
       debug = false
       integer_overflow = true
     }
-    relative_install_dir = "media/histreamer_plugins"
+    relative_install_dir = "media/media_foundation_plugins"
   }
 
-  ohos_shared_library("histreamer_plugin_FileFdSource") {
+  ohos_shared_library("media_foundation_plugin_FileFdSource") {
     subsystem_name = "multimedia"
-    part_name = "histreamer"
+    part_name = "media_foundation"
     deps = [ ":filefdsource" ]
     external_deps = [ "hilog:libhilog" ]
     sanitize = {
@@ -100,6 +100,6 @@ if (hst_is_lite_sys) {
       debug = false
       integer_overflow = true
     }
-    relative_install_dir = "media/histreamer_plugins"
+    relative_install_dir = "media/media_foundation_plugins"
   }
 }

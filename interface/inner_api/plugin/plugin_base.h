@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_INTF_PLUGIN_BASE_H
-#define HISTREAMER_PLUGIN_INTF_PLUGIN_BASE_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_INTF_PLUGIN_BASE_H
+#define MEDIA_FOUNDATION_PLUGIN_INTF_PLUGIN_BASE_H
 
 #include <memory>
 #include "plugin_event.h"
@@ -226,4 +226,4 @@ protected:
 } // namespace Plugins
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_INTF_PLUGIN_BASE_H
+#endif // MEDIA_FOUNDATION_PLUGIN_INTF_PLUGIN_BASE_H

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FOUNDATION_BLOCKING_QUEUE_H
-#define HISTREAMER_FOUNDATION_BLOCKING_QUEUE_H
+#ifndef MEDIA_FOUNDATION_FOUNDATION_BLOCKING_QUEUE_H
+#define MEDIA_FOUNDATION_FOUNDATION_BLOCKING_QUEUE_H
 
 #include <atomic>
 #include <queue>
@@ -171,4 +171,4 @@ private:
 };
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_FOUNDATION_BLOCKING_QUEUE_H
+#endif // MEDIA_FOUNDATION_FOUNDATION_BLOCKING_QUEUE_H

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_COMMON_AUDIO_TAGS_H
-#define HISTREAMER_PLUGIN_COMMON_AUDIO_TAGS_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_COMMON_AUDIO_TAGS_H
+#define MEDIA_FOUNDATION_PLUGIN_COMMON_AUDIO_TAGS_H
 
 #include <cstdint>  // NOLINT: used it
 
@@ -203,4 +203,4 @@ enum struct AudioAacStreamFormat : uint8_t {
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_COMMON_AUDIO_TAGS_H
+#endif // MEDIA_FOUNDATION_PLUGIN_COMMON_AUDIO_TAGS_H

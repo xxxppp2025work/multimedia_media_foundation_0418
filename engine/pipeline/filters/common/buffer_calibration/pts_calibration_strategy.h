@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_AV_PTS_CALIBRATION_STRATEGY_H
-#define HISTREAMER_AV_PTS_CALIBRATION_STRATEGY_H
+#ifndef MEDIA_FOUNDATION_AV_PTS_CALIBRATION_STRATEGY_H
+#define MEDIA_FOUNDATION_AV_PTS_CALIBRATION_STRATEGY_H
 #include "pipeline/core/type_define.h"
 #include "plugin/common/plugin_time.h"
 
@@ -56,4 +56,4 @@ protected:
 } // namespace Media
 } // namespace OHOS
 
-#endif // HISTREAMER_AV_PTS_CALIBRATION_STRATEGY_H
+#endif // MEDIA_FOUNDATION_AV_PTS_CALIBRATION_STRATEGY_H

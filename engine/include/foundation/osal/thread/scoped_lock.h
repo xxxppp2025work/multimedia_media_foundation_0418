@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FOUNDATION_OSAL_SCOPED_LOCK_H
-#define HISTREAMER_FOUNDATION_OSAL_SCOPED_LOCK_H
+#ifndef MEDIA_FOUNDATION_FOUNDATION_OSAL_SCOPED_LOCK_H
+#define MEDIA_FOUNDATION_FOUNDATION_OSAL_SCOPED_LOCK_H
 
 #include "foundation/osal/thread/mutex.h"
 
@@ -46,4 +46,4 @@ private:
 } // namespace OSAL
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_FOUNDATION_OSAL_SCOPED_LOCK_H
+#endif // MEDIA_FOUNDATION_FOUNDATION_OSAL_SCOPED_LOCK_H

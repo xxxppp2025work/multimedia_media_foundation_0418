@@ -12,8 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef HISTREAMER_FILE_FD_SINK_PLUGIN_H
-#define HISTREAMER_FILE_FD_SINK_PLUGIN_H
+#ifndef MEDIA_FOUNDATION_FILE_FD_SINK_PLUGIN_H
+#define MEDIA_FOUNDATION_FILE_FD_SINK_PLUGIN_H
 
 #include "plugin/common/media_sink.h"
 #include "plugin/interface/output_sink_plugin.h"
@@ -43,4 +43,4 @@ private:
 }
 }
 }
-#endif // HISTREAMER_FILE_FD_SINK_PLUGIN_H
+#endif // MEDIA_FOUNDATION_FILE_FD_SINK_PLUGIN_H

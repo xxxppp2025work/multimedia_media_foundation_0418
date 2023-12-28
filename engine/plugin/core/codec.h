@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_CORE_CODEC_H
-#define HISTREAMER_PLUGIN_CORE_CODEC_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_CORE_CODEC_H
+#define MEDIA_FOUNDATION_PLUGIN_CORE_CODEC_H
 
 #include <memory>
 
@@ -65,4 +65,4 @@ private:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_CORE_CODEC_H
+#endif // MEDIA_FOUNDATION_PLUGIN_CORE_CODEC_H

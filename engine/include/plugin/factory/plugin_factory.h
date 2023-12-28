@@ -12,8 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef HISTREAMER_PLUGIN_FACTORY_H
-#define HISTREAMER_PLUGIN_FACTORY_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_FACTORY_H
+#define MEDIA_FOUNDATION_PLUGIN_FACTORY_H
 
 #include "plugin/core/plugin_manager.h"
 #include "plugin/interface/generic_plugin.h"
@@ -39,4 +39,4 @@ public:
 } // Plugin
 } // Media
 } // OHOS
-#endif //HISTREAMER_PLUGIN_FACTORY_H
+#endif //MEDIA_FOUNDATION_PLUGIN_FACTORY_H

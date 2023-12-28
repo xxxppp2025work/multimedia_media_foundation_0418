@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_REGISTER_H
-#define HISTREAMER_PLUGIN_REGISTER_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_REGISTER_H
+#define MEDIA_FOUNDATION_PLUGIN_REGISTER_H
 
 #include <functional>
 #include <map>
@@ -132,4 +132,4 @@ private:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_REGISTER_H
+#endif // MEDIA_FOUNDATION_PLUGIN_REGISTER_H

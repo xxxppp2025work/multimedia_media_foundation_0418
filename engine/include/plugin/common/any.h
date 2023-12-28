@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_COMMON_ANY_H
-#define HISTREAMER_PLUGIN_COMMON_ANY_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_COMMON_ANY_H
+#define MEDIA_FOUNDATION_PLUGIN_COMMON_ANY_H
 
 #if defined(__clang__) || defined(__GNUC__)
 #define CPP_STANDARD __cplusplus
@@ -736,4 +736,4 @@ inline void swap(OHOS::Media::Plugin::Any& lhs, OHOS::Media::Plugin::Any& rhs) n
     lhs.Swap(rhs);
 }
 } // namespace std
-#endif // HISTREAMER_PLUGIN_COMMON_ANY_H
+#endif // MEDIA_FOUNDATION_PLUGIN_COMMON_ANY_H

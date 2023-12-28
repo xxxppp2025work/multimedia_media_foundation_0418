@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FOUNDATION_CPP_EXT_TYPE_TRAITS_EXT_H
-#define HISTREAMER_FOUNDATION_CPP_EXT_TYPE_TRAITS_EXT_H
+#ifndef MEDIA_FOUNDATION_FOUNDATION_CPP_EXT_TYPE_TRAITS_EXT_H
+#define MEDIA_FOUNDATION_FOUNDATION_CPP_EXT_TYPE_TRAITS_EXT_H
 namespace OHOS {
 namespace Media {
 namespace CppExt {
@@ -26,4 +26,4 @@ inline constexpr typename std::underlying_type<E>::type to_underlying(E e) noexc
 } // CppExt
 } // Media
 } // OHOS
-#endif // HISTREAMER_FOUNDATION_CPP_EXT_TYPE_TRAITS_EXT_H
+#endif // MEDIA_FOUNDATION_FOUNDATION_CPP_EXT_TYPE_TRAITS_EXT_H

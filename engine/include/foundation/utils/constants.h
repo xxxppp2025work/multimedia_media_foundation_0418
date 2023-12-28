@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FOUNDATION_CONSTANTS_H
-#define HISTREAMER_FOUNDATION_CONSTANTS_H
+#ifndef MEDIA_FOUNDATION_FOUNDATION_CONSTANTS_H
+#define MEDIA_FOUNDATION_FOUNDATION_CONSTANTS_H
 
 #include <string>
 
@@ -61,4 +61,4 @@ bool IsVideoMime(const std::string& mime);
 bool IsRawAudio(const std::string& mime);
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_FOUNDATION_CONSTANTS_H
+#endif // MEDIA_FOUNDATION_FOUNDATION_CONSTANTS_H

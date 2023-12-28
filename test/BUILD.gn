@@ -10,15 +10,15 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import("//foundation/multimedia/histreamer/config.gni")
+import("//foundation/multimedia/media_foundation/config.gni")
 
-group("histreamer_test") {
+group("media_foundation_test") {
   testonly = true
   deps = []
   if (!hst_is_lite_sys) {
     deps += [
-      "scenetest:histreamer_scene_test",
-      "unittest:histreamer_unit_test",
+      "scenetest:media_foundation_scene_test",
+      "unittest:media_foundation_unit_test",
     ]
   }
 }

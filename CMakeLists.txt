@@ -13,7 +13,7 @@
 
 CMAKE_MINIMUM_REQUIRED(VERSION 3.13...3.20)
 
-project(histreamer)
+project(media_foundation)
 
 if (MSVC)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /W4")
@@ -25,7 +25,7 @@ set(TOP_DIR ${PROJECT_SOURCE_DIR})
 
 set(CMAKE_VERBOSE_MAKEFILE ON)
 
-message(STATUS "HISTREAMER")
-add_subdirectory(${DEV_TOP_DIR}/histreamer/engine engine.out)
-add_subdirectory(${DEV_TOP_DIR}/histreamer/test test.out)
-add_subdirectory(${DEV_TOP_DIR}/histreamer/tests tests.out)
+message(STATUS "media_foundation")
+add_subdirectory(${DEV_TOP_DIR}/media_foundation/engine engine.out)
+add_subdirectory(${DEV_TOP_DIR}/media_foundation/test test.out)
+add_subdirectory(${DEV_TOP_DIR}/media_foundation/tests tests.out)

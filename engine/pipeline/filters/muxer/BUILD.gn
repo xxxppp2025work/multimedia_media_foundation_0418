@@ -13,19 +13,19 @@
 #
 
 # build plugin interface
-import("//foundation/multimedia/histreamer/config.gni")
+import("//foundation/multimedia/media_foundation/config.gni")
 ohos_source_set("muxer_filter") {
   subsystem_name = "multimedia"
-  part_name = "histreamer"
+  part_name = "media_foundation"
   include_dirs = [
     "../../../",
     "../../../include",
   ]
   sources = [ "muxer_filter.cpp" ]
-  public_configs = [ "../../../../:histreamer_presets" ]
+  public_configs = [ "../../../../:media_foundation_presets" ]
   public_deps = [
-    "../../../foundation:histreamer_foundation",
-    "../../../pipeline:histreamer_base",
+    "../../../foundation:media_foundation_foundation",
+    "../../../pipeline:media_foundation_base",
   ]
   if (hst_is_standard_sys) {
     external_deps = [

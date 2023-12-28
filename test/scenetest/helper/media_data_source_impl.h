@@ -12,8 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef HISTREAMER_MEDIA_DATA_SOURCE_IMPL_H
-#define HISTREAMER_MEDIA_DATA_SOURCE_IMPL_H
+#ifndef MEDIA_FOUNDATION_MEDIA_DATA_SOURCE_IMPL_H
+#define MEDIA_FOUNDATION_MEDIA_DATA_SOURCE_IMPL_H
 
 #include "common/media_data_source.h"
 #include "plugin/common/plugin_types.h"
@@ -40,4 +40,4 @@ private:
 }
 }
 
-#endif //HISTREAMER_MEDIA_DATA_SOURCE_IMPL_H
+#endif //MEDIA_FOUNDATION_MEDIA_DATA_SOURCE_IMPL_H

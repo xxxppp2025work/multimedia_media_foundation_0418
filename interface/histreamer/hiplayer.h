@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_HIPLAYER_H
-#define HISTREAMER_HIPLAYER_H
+#ifndef MEDIA_FOUNDATION_HIPLAYER_H
+#define MEDIA_FOUNDATION_HIPLAYER_H
 
 #include <memory>
 #include "player_interface.h"

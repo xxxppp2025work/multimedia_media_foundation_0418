@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_BIT_READER_H
-#define HISTREAMER_BIT_READER_H
+#ifndef MEDIA_FOUNDATION_BIT_READER_H
+#define MEDIA_FOUNDATION_BIT_READER_H
 
 #include <algorithm>
 #include <cstdint> // NOLINT
@@ -105,4 +105,4 @@ private:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_BIT_READER_H
+#endif // MEDIA_FOUNDATION_BIT_READER_H

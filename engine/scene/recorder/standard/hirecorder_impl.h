@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_HIRECORDER_IMPL_H
-#define HISTREAMER_HIRECORDER_IMPL_H
+#ifndef MEDIA_FOUNDATION_HIRECORDER_IMPL_H
+#define MEDIA_FOUNDATION_HIRECORDER_IMPL_H
 #ifdef RECORDER_SUPPORT
 #include <memory>
 #include <unordered_map>
@@ -123,4 +123,4 @@ private:
 }  // namespace Media
 }  // namespace OHOS
 #endif
-#endif // HISTREAMER_HIRECORDER_IMPL_H
+#endif // MEDIA_FOUNDATION_HIRECORDER_IMPL_H

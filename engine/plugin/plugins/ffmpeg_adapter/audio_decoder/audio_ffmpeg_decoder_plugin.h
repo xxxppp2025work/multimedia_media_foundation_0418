@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_AUDIO_FFMPEG_DECODER_PLUGIN_H
-#define HISTREAMER_AUDIO_FFMPEG_DECODER_PLUGIN_H
+#ifndef MEDIA_FOUNDATION_AUDIO_FFMPEG_DECODER_PLUGIN_H
+#define MEDIA_FOUNDATION_AUDIO_FFMPEG_DECODER_PLUGIN_H
 
 #include <functional>
 #include <map>
@@ -127,4 +127,4 @@ private:
 } // namespace Media
 } // namespace OHOS
 
-#endif // HISTREAMER_AUDIO_FFMPEG_DECODER_PLUGIN_H
+#endif // MEDIA_FOUNDATION_AUDIO_FFMPEG_DECODER_PLUGIN_H

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PIPELINE_CORE_PIPELINE_CLOCK_H
-#define HISTREAMER_PIPELINE_CORE_PIPELINE_CLOCK_H
+#ifndef MEDIA_FOUNDATION_PIPELINE_CORE_PIPELINE_CLOCK_H
+#define MEDIA_FOUNDATION_PIPELINE_CORE_PIPELINE_CLOCK_H
 #include <memory>
 #include <string>
 #include <tuple>
@@ -131,4 +131,4 @@ private:
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PIPELINE_CORE_PIPELINE_CLOCK_H
+#endif // MEDIA_FOUNDATION_PIPELINE_CORE_PIPELINE_CLOCK_H

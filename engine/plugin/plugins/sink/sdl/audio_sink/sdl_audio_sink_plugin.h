@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_SDL_AU_SINK_PLUGIN_H
-#define HISTREAMER_SDL_AU_SINK_PLUGIN_H
+#ifndef MEDIA_FOUNDATION_SDL_AU_SINK_PLUGIN_H
+#define MEDIA_FOUNDATION_SDL_AU_SINK_PLUGIN_H
 
 #include <atomic>
 #include "SDL.h"
@@ -105,4 +105,4 @@ private:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_SDL_AU_SINK_PLUGIN_H
+#endif // MEDIA_FOUNDATION_SDL_AU_SINK_PLUGIN_H

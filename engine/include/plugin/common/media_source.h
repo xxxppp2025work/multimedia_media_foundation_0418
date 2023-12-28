@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_MEDIA_SOURCE_H
-#define HISTREAMER_PLUGIN_MEDIA_SOURCE_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_MEDIA_SOURCE_H
+#define MEDIA_FOUNDATION_PLUGIN_MEDIA_SOURCE_H
 
 #include <map>
 #include <memory>

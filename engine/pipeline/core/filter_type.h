@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PIPELINE_CORE_FILTER_TYPE_H
-#define HISTREAMER_PIPELINE_CORE_FILTER_TYPE_H
+#ifndef MEDIA_FOUNDATION_PIPELINE_CORE_FILTER_TYPE_H
+#define MEDIA_FOUNDATION_PIPELINE_CORE_FILTER_TYPE_H
 
 #include <cstdint>
 
@@ -38,4 +38,4 @@ enum struct FilterType : uint8_t {
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PIPELINE_CORE_FILTER_TYPE_H
+#endif // MEDIA_FOUNDATION_PIPELINE_CORE_FILTER_TYPE_H

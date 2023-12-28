@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_AAC_AUDIO_CONFIG_PARSER_H
-#define HISTREAMER_AAC_AUDIO_CONFIG_PARSER_H
+#ifndef MEDIA_FOUNDATION_AAC_AUDIO_CONFIG_PARSER_H
+#define MEDIA_FOUNDATION_AAC_AUDIO_CONFIG_PARSER_H
 
 #include <cstdint>
 #include <string>
@@ -74,4 +74,4 @@ private:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_AAC_AUDIO_CONFIG_PARSER_H
+#endif // MEDIA_FOUNDATION_AAC_AUDIO_CONFIG_PARSER_H

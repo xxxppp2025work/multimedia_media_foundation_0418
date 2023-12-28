@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_HDI_ADAPTER_AU_UTILS_H
-#define HISTREAMER_HDI_ADAPTER_AU_UTILS_H
+#ifndef MEDIA_FOUNDATION_HDI_ADAPTER_AU_UTILS_H
+#define MEDIA_FOUNDATION_HDI_ADAPTER_AU_UTILS_H
 
 #include <vector>
 #include "audio_types.h"

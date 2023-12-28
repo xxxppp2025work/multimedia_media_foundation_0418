@@ -15,8 +15,8 @@
 
 #if defined(VIDEO_SUPPORT)
 
-#ifndef HISTREAMER_PLUGIN_CODEC_BUFFER_H
-#define HISTREAMER_PLUGIN_CODEC_BUFFER_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_CODEC_BUFFER_H
+#define MEDIA_FOUNDATION_PLUGIN_CODEC_BUFFER_H
 
 #include "codec_component_type.h"
 #include "codec_omx_ext.h"
@@ -56,5 +56,5 @@ private:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_CODEC_BUFFER_H
+#endif // MEDIA_FOUNDATION_PLUGIN_CODEC_BUFFER_H
 #endif

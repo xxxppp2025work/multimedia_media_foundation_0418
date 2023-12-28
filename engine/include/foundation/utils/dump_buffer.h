@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PIPELINE_DUMP_BUFFER_H
-#define HISTREAMER_PIPELINE_DUMP_BUFFER_H
+#ifndef MEDIA_FOUNDATION_PIPELINE_DUMP_BUFFER_H
+#define MEDIA_FOUNDATION_PIPELINE_DUMP_BUFFER_H
 
 #define DEMUXER_INPUT_PEEK "hst_dump_demuxer_input_peek.data"
 #define DEMUXER_INPUT_GET "hst_dump_demuxer_input_get.data"
@@ -65,4 +65,4 @@ void DumpBufferToLog(const char* desc, const std::shared_ptr<Plugin::Buffer>& bu
 } // Pipeline
 } // Media
 } // OHOS
-#endif // HISTREAMER_PIPELINE_DUMP_BUFFER_H
+#endif // MEDIA_FOUNDATION_PIPELINE_DUMP_BUFFER_H

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_STREAM_SOURCE_PLUGIN_H
-#define HISTREAMER_STREAM_SOURCE_PLUGIN_H
+#ifndef MEDIA_FOUNDATION_STREAM_SOURCE_PLUGIN_H
+#define MEDIA_FOUNDATION_STREAM_SOURCE_PLUGIN_H
 
 #include "data_stream.h"
 #include "plugin/common/plugin_types.h"
@@ -56,4 +56,4 @@ private:
 } // namespace Media
 } // namespace OHOS
 
-#endif // HISTREAMER_STREAM_SOURCE_PLUGIN_H
+#endif // MEDIA_FOUNDATION_STREAM_SOURCE_PLUGIN_H

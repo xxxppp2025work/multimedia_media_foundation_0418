@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLAYER_READY_STATE_H
-#define HISTREAMER_PLAYER_READY_STATE_H
+#ifndef MEDIA_FOUNDATION_PLAYER_READY_STATE_H
+#define MEDIA_FOUNDATION_PLAYER_READY_STATE_H
 
 #include <memory>
 #include "foundation/log.h"

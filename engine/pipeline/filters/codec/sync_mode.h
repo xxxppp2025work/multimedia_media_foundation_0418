@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PIPELINE_FILTER_SYNC_MODE_H
-#define HISTREAMER_PIPELINE_FILTER_SYNC_MODE_H
+#ifndef MEDIA_FOUNDATION_PIPELINE_FILTER_SYNC_MODE_H
+#define MEDIA_FOUNDATION_PIPELINE_FILTER_SYNC_MODE_H
 
 #include "pipeline/filters/codec/codec_mode.h"
 
@@ -50,4 +50,4 @@ protected:
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PIPELINE_FILTER_SYNC_MODE_H
+#endif // MEDIA_FOUNDATION_PIPELINE_FILTER_SYNC_MODE_H

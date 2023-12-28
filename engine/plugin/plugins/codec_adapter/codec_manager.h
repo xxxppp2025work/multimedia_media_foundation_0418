@@ -14,8 +14,8 @@
  */
 #if defined(VIDEO_SUPPORT)
 
-#ifndef HISTREAMER_PLUGIN_PLUGINS_CODEC_MANAGER_H
-#define HISTREAMER_PLUGIN_PLUGINS_CODEC_MANAGER_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_PLUGINS_CODEC_MANAGER_H
+#define MEDIA_FOUNDATION_PLUGIN_PLUGINS_CODEC_MANAGER_H
 
 #include "plugin/interface/codec_plugin.h"
 
@@ -48,5 +48,5 @@ public:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_PLUGINS_CODEC_MANAGER_H
+#endif // MEDIA_FOUNDATION_PLUGIN_PLUGINS_CODEC_MANAGER_H
 #endif

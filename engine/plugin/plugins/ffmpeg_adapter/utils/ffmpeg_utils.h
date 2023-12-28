@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FFMPEG_UTILS_H
-#define HISTREAMER_FFMPEG_UTILS_H
+#ifndef MEDIA_FOUNDATION_FFMPEG_UTILS_H
+#define MEDIA_FOUNDATION_FFMPEG_UTILS_H
 
 #include <string>
 #include <type_traits>
@@ -111,4 +111,4 @@ int32_t ConvH264ProfileToFfmpeg(VideoH264Profile profile);
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_FFMPEG_UTILS_H
+#endif // MEDIA_FOUNDATION_FFMPEG_UTILS_H

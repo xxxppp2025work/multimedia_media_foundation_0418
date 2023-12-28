@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FFMPEG_DEMUXER_PLUGIN_H
-#define HISTREAMER_FFMPEG_DEMUXER_PLUGIN_H
+#ifndef MEDIA_FOUNDATION_FFMPEG_DEMUXER_PLUGIN_H
+#define MEDIA_FOUNDATION_FFMPEG_DEMUXER_PLUGIN_H
 
 #include <memory>
 #include <string>
@@ -115,4 +115,4 @@ private:
 } // namespace Media
 } // namespace OHOS
 
-#endif // HISTREAMER_FFMPEG_DEMUXER_PLUGIN_H
+#endif // MEDIA_FOUNDATION_FFMPEG_DEMUXER_PLUGIN_H

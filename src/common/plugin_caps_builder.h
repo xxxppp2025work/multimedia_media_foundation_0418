@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_COMMON_CAPS_BUILDER_H
-#define HISTREAMER_PLUGIN_COMMON_CAPS_BUILDER_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_COMMON_CAPS_BUILDER_H
+#define MEDIA_FOUNDATION_PLUGIN_COMMON_CAPS_BUILDER_H
 #include <string>
 #include <vector>
 #include "plugin_audio_tags.h"
@@ -134,4 +134,4 @@ private:
 } // Plugin
 } // Media
 } // OHOS
-#endif // HISTREAMER_PLUGIN_COMMON_CAPS_BUILDER_H
+#endif // MEDIA_FOUNDATION_PLUGIN_COMMON_CAPS_BUILDER_H

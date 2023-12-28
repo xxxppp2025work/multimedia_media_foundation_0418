@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_EVENT_H
-#define HISTREAMER_PLUGIN_EVENT_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_EVENT_H
+#define MEDIA_FOUNDATION_PLUGIN_EVENT_H
 
 #include <cstdint> // NOLINT: using int32_t in this file
 #include <string>
@@ -53,4 +53,4 @@ struct PluginEvent {
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_TYPES_H
+#endif // MEDIA_FOUNDATION_PLUGIN_TYPES_H

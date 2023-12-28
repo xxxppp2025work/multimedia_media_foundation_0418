@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_CORE_BASE_H
-#define HISTREAMER_PLUGIN_CORE_BASE_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_CORE_BASE_H
+#define MEDIA_FOUNDATION_PLUGIN_CORE_BASE_H
 
 #include <atomic>
 #include <cstdint>
@@ -105,4 +105,4 @@ private:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_CORE_BASE_H
+#endif // MEDIA_FOUNDATION_PLUGIN_CORE_BASE_H

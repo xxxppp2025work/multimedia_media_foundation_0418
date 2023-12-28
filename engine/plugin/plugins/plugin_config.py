@@ -42,12 +42,12 @@ def main(argv):
     infile = open(input_file, "r")
     outfile = open(output_file, "w")
     for line in infile:
-        if '@HISTREAMER_PLUGIN_STATIC_DECLARE@' in line:
+        if '@media_foundation_PLUGIN_STATIC_DECLARE@' in line:
             outfile.write("".join(static_declare))
-        elif '@HISTREAMER_PLUGIN_REGISTER_STATIC@' in line:
+        elif '@media_foundation_PLUGIN_REGISTER_STATIC@' in line:
             outfile.write("(void)(reg);")
             outfile.write("".join(static_register))
-        elif '@HISTREAMER_PLUGIN_UNREGISTER_STATIC@' in line:
+        elif '@media_foundation_PLUGIN_UNREGISTER_STATIC@' in line:
             outfile.write("".join(static_unregister))
         else:
             outfile.write(line)

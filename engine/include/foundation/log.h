@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FOUNDATION_LOG_H
-#define HISTREAMER_FOUNDATION_LOG_H
+#ifndef MEDIA_FOUNDATION_FOUNDATION_LOG_H
+#define MEDIA_FOUNDATION_FOUNDATION_LOG_H
 
 #include <cinttypes>
 #include <string>
@@ -263,4 +263,4 @@ inline std::string HstGetFileName(const std::string& file)
 #define FALSE_LOG_MSG_W(exec, fmt, args...) FALSE_LOG_MSG_IMPL(MEDIA_LOG_W, exec, fmt, ##args)
 #endif
 
-#endif // HISTREAMER_FOUNDATION_LOG_H
+#endif // MEDIA_FOUNDATION_FOUNDATION_LOG_H

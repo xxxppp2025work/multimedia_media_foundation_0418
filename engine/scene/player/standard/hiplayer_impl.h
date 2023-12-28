@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_SCENE_STD_HIPLAYER_IMPL_H
-#define HISTREAMER_SCENE_STD_HIPLAYER_IMPL_H
+#ifndef MEDIA_FOUNDATION_SCENE_STD_HIPLAYER_IMPL_H
+#define MEDIA_FOUNDATION_SCENE_STD_HIPLAYER_IMPL_H
 
 #include <memory>
 #include <unordered_map>
@@ -158,4 +158,4 @@ private:
 };
 }  // namespace Media
 }  // namespace OHOS
-#endif // HISTREAMER_SCENE_STD_HIPLAYER_IMPL_H
+#endif // MEDIA_FOUNDATION_SCENE_STD_HIPLAYER_IMPL_H

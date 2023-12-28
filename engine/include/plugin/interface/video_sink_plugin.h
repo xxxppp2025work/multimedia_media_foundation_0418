@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_INTF_VIDEO_SINK_PLUGIN_H
-#define HISTREAMER_PLUGIN_INTF_VIDEO_SINK_PLUGIN_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_INTF_VIDEO_SINK_PLUGIN_H
+#define MEDIA_FOUNDATION_PLUGIN_INTF_VIDEO_SINK_PLUGIN_H
 
 #include "plugin/common/plugin_buffer.h"
 #include "plugin/common/plugin_caps.h"
@@ -117,4 +117,4 @@ struct VideoSinkPluginDef : public PluginDefBase {
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_INTF_VIDEO_SINK_PLUGIN_H
+#endif // MEDIA_FOUNDATION_PLUGIN_INTF_VIDEO_SINK_PLUGIN_H

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMERR_HIRECORDER_ERROR_STATE_H
-#define HISTREAMERR_HIRECORDER_ERROR_STATE_H
+#ifndef MEDIA_FOUNDATIONR_HIRECORDER_ERROR_STATE_H
+#define MEDIA_FOUNDATIONR_HIRECORDER_ERROR_STATE_H
 
 #include "foundation/osal/thread/mutex.h"
 #include "foundation/osal/thread/scoped_lock.h"
@@ -36,4 +36,4 @@ public:
 } // namespace Record
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMERR_HIRECORDER_ERROR_STATE_H
+#endif // MEDIA_FOUNDATIONR_HIRECORDER_ERROR_STATE_H

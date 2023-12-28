@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PIPELINE_FILTER_ASYNC_MODE_H
-#define HISTREAMER_PIPELINE_FILTER_ASYNC_MODE_H
+#ifndef MEDIA_FOUNDATION_PIPELINE_FILTER_ASYNC_MODE_H
+#define MEDIA_FOUNDATION_PIPELINE_FILTER_ASYNC_MODE_H
 #include <atomic>
 
 #include "foundation/osal/thread/condition_variable.h"
@@ -81,4 +81,4 @@ private:
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PIPELINE_FILTER_ASYNC_MODE_H
+#endif // MEDIA_FOUNDATION_PIPELINE_FILTER_ASYNC_MODE_H

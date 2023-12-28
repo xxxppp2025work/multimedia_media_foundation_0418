@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_PRODUCER_H
-#define HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_PRODUCER_H
+#ifndef MEDIA_FOUNDATION_FOUNDATION_AVBUFFER_QUEUE_PRODUCER_H
+#define MEDIA_FOUNDATION_FOUNDATION_AVBUFFER_QUEUE_PRODUCER_H
 
 #include "buffer/avbuffer_queue_define.h"
 #include "iremote_stub.h"
@@ -58,4 +58,4 @@ protected:
 } // namespace Media
 } // namespace OHOS
 
-#endif // HISTREAMER_FOUNDATION_AVBUFFER_QUEUE_PRODUCER_H
+#endif // MEDIA_FOUNDATION_FOUNDATION_AVBUFFER_QUEUE_PRODUCER_H

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_HIPLAYER_CALLBACKER_LOOPER_H
-#define HISTREAMER_HIPLAYER_CALLBACKER_LOOPER_H
+#ifndef MEDIA_FOUNDATION_HIPLAYER_CALLBACKER_LOOPER_H
+#define MEDIA_FOUNDATION_HIPLAYER_CALLBACKER_LOOPER_H
 
 #include <list>
 #include <utility>
@@ -84,4 +84,4 @@ private:
 };
 }  // namespace Media
 }  // namespace OHOS
-#endif // HISTREAMER_HIPLAYER_CALLBACKER_LOOPER_H
+#endif // MEDIA_FOUNDATION_HIPLAYER_CALLBACKER_LOOPER_H

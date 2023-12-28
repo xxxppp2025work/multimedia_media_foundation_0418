@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FFMPEG_AU_ENC_CONFIG_H
-#define HISTREAMER_FFMPEG_AU_ENC_CONFIG_H
+#ifndef MEDIA_FOUNDATION_FFMPEG_AU_ENC_CONFIG_H
+#define MEDIA_FOUNDATION_FFMPEG_AU_ENC_CONFIG_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -37,4 +37,4 @@ Status GetAudioEncoderParameters(const AVCodecContext& codecContext, Tag tag, Pl
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_FFMPEG_AU_ENC_CONFIG_H
+#endif // MEDIA_FOUNDATION_FFMPEG_AU_ENC_CONFIG_H

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_MEDIA_UTILS_H
-#define HISTREAMER_MEDIA_UTILS_H
+#ifndef MEDIA_FOUNDATION_MEDIA_UTILS_H
+#define MEDIA_FOUNDATION_MEDIA_UTILS_H
 
 #include "i_player_engine.h"
 #include "pipeline/core/error_code.h"
@@ -31,4 +31,4 @@ inline PlaybackRateMode TransformFloat2PlayRate(float rate);
 }  // namespace Media
 }  // namespace OHOS
 
-#endif  // HISTREAMER_MEDIA_UTILS_H
+#endif  // MEDIA_FOUNDATION_MEDIA_UTILS_H

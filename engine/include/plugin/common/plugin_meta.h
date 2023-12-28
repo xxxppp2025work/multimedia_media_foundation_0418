@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_TAG_VALUE_MAP_H
-#define HISTREAMER_PLUGIN_TAG_VALUE_MAP_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_TAG_VALUE_MAP_H
+#define MEDIA_FOUNDATION_PLUGIN_TAG_VALUE_MAP_H
 
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/common/plugin_source_tags.h"
@@ -214,4 +214,4 @@ private:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_TAG_VALUE_MAP_H
+#endif // MEDIA_FOUNDATION_PLUGIN_TAG_VALUE_MAP_H

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_COMMON_TIME_H
-#define HISTREAMER_PLUGIN_COMMON_TIME_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_COMMON_TIME_H
+#define MEDIA_FOUNDATION_PLUGIN_COMMON_TIME_H
 
 namespace OHOS {
 namespace Media {
@@ -81,4 +81,4 @@ inline bool Sec2HstTime (int64_t sec, int64_t& hTime)
 } // Plugins
 } // Media
 } // OHOS
-#endif // HISTREAMER_PLUGIN_COMMON_TIME_H
+#endif // MEDIA_FOUNDATION_PLUGIN_COMMON_TIME_H

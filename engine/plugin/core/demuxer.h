@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_CORE_DEMUXER_H
-#define HISTREAMER_PLUGIN_CORE_DEMUXER_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_CORE_DEMUXER_H
+#define MEDIA_FOUNDATION_PLUGIN_CORE_DEMUXER_H
 
 #include <memory>
 #include "plugin/common/plugin_buffer.h"
@@ -62,4 +62,4 @@ private:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_CORE_DEMUXER_H
+#endif // MEDIA_FOUNDATION_PLUGIN_CORE_DEMUXER_H

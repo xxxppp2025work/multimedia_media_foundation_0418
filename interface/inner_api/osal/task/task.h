@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FOUNDATION_OSAL_TASK_H
-#define HISTREAMER_FOUNDATION_OSAL_TASK_H
+#ifndef MEDIA_FOUNDATION_FOUNDATION_OSAL_TASK_H
+#define MEDIA_FOUNDATION_FOUNDATION_OSAL_TASK_H
 
 #include <atomic>
 #include <functional>
@@ -89,4 +89,4 @@ private:
 };
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_FOUNDATION_OSAL_TASK_H
+#endif // MEDIA_FOUNDATION_FOUNDATION_OSAL_TASK_H

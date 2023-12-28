@@ -14,8 +14,8 @@
  */
 #if defined(VIDEO_SUPPORT)
 
-#ifndef HISTREAMER_PLUGIN_HDI_CODEC_ADAPTER_H
-#define HISTREAMER_PLUGIN_HDI_CODEC_ADAPTER_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_HDI_CODEC_ADAPTER_H
+#define MEDIA_FOUNDATION_PLUGIN_HDI_CODEC_ADAPTER_H
 #include <limits>
 #include <list>
 #include "codec_buffer_pool.h"
@@ -121,5 +121,5 @@ private:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_HDI_CODEC_ADAPTER_H
+#endif // MEDIA_FOUNDATION_PLUGIN_HDI_CODEC_ADAPTER_H
 #endif

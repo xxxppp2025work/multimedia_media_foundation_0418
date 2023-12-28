@@ -42,24 +42,24 @@ file(GLOB UT_TEST_SRCS ./*.cpp)
 file(GLOB UT_TEST_PLUGINS ./plugins/*.cpp)
 
 set(SRC
-        ${HISTREAMER_SRCS}
+        ${media_foundation_SRCS}
         ${UT_TEST_SRCS}
         ${UT_TEST_PLUGINS}
         ${3RDPARTY_SRCS}
         ../main.cpp
         )
 
-add_executable(histreamer_unittest ${SRC})
+add_executable(media_foundation_unittest ${SRC})
 
 link_directories(
         ${MOCKCPP_DIR}/lib/
         /usr/local/lib
 )
 
-target_compile_definitions(histreamer_unittest PRIVATE UNIT_TEST)
+target_compile_definitions(media_foundation_unittest PRIVATE UNIT_TEST)
 
 if (MSVC)
-    target_link_libraries(histreamer_unittest
+    target_link_libraries(media_foundation_unittest
             ${GTEST_ROOT_DIR}/lib/gtestd.lib
             ${MOCKCPP_DIR}/lib/mockcpp.lib
             pthreadVC2.lib
@@ -67,7 +67,7 @@ if (MSVC)
 elseif (MINGW)
     set(ffmpeg_path ${THIRD_PARTY_DIR}/ffmpeg/windows)
     set(sdl_path ${THIRD_PARTY_DIR}/SDL2.0/windows)
-    target_link_libraries(histreamer_unittest
+    target_link_libraries(media_foundation_unittest
             # dl
             ${sdl_path}/lib/x64/SDL2.lib
             ${ffmpeg_path}/lib/libavcodec.dll.a
@@ -83,10 +83,10 @@ elseif (MINGW)
     message(STATUS "CMAKE_BINARY_DIR: ${CMAKE_BINARY_DIR}")
     file(GLOB ffmpeg_shared_libraries ${ffmpeg_path}/bin/*.dll)
     file(GLOB sdl_shared_libraries ${sdl_path}/lib/x64/*.dll)
-    file(COPY ${ffmpeg_shared_libraries} DESTINATION ${CMAKE_BINARY_DIR}/_deps/histreamer-build/test/unittest)
-    file(COPY ${sdl_shared_libraries} DESTINATION ${CMAKE_BINARY_DIR}/_deps/histreamer-build/test/unittest)
+    file(COPY ${ffmpeg_shared_libraries} DESTINATION ${CMAKE_BINARY_DIR}/_deps/media_foundation-build/test/unittest)
+    file(COPY ${sdl_shared_libraries} DESTINATION ${CMAKE_BINARY_DIR}/_deps/media_foundation-build/test/unittest)
 else ()
-    target_link_libraries(histreamer_unittest
+    target_link_libraries(media_foundation_unittest
             dl
             ${ffmpeg_lib_path}/libavformat.a
             ${ffmpeg_lib_path}/libavcodec.a
@@ -106,5 +106,5 @@ else ()
             curl
             )
 endif ()
-add_test(Test histreamer_ut)
+add_test(Test media_foundation_ut)
 enable_testing()

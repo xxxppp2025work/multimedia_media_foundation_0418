@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_HIPLAYER_IDLE_STATE_H
-#define HISTREAMER_HIPLAYER_IDLE_STATE_H
+#ifndef MEDIA_FOUNDATION_HIPLAYER_IDLE_STATE_H
+#define MEDIA_FOUNDATION_HIPLAYER_IDLE_STATE_H
 #include "state.h"
 namespace OHOS {
 namespace Media {
@@ -44,4 +44,4 @@ public:
 };
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_HIPLAYER_IDLE_STATE_H
+#endif // MEDIA_FOUNDATION_HIPLAYER_IDLE_STATE_H

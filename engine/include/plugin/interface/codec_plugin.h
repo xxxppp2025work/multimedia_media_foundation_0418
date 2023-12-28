@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_INTF_CODEC_PLUGIN_H
-#define HISTREAMER_PLUGIN_INTF_CODEC_PLUGIN_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_INTF_CODEC_PLUGIN_H
+#define MEDIA_FOUNDATION_PLUGIN_INTF_CODEC_PLUGIN_H
 
 #include <vector>
 #include "plugin/common/plugin_caps.h"
@@ -146,4 +146,4 @@ struct CodecPluginDef : public PluginDefBase {
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_INTF_CODEC_PLUGIN_H
+#endif // MEDIA_FOUNDATION_PLUGIN_INTF_CODEC_PLUGIN_H

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_RING_BUFFER_H
-#define HISTREAMER_RING_BUFFER_H
+#ifndef MEDIA_FOUNDATION_RING_BUFFER_H
+#define MEDIA_FOUNDATION_RING_BUFFER_H
 
 #include <atomic>
 #include <memory>
@@ -162,4 +162,4 @@ private:
 } // namespace Media
 } // namespace OHOS
 
-#endif // HISTREAMER_RING_BUFFER_H
+#endif // MEDIA_FOUNDATION_RING_BUFFER_H

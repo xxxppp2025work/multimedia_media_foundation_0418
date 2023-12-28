@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_MINIMP3_DECODER_PLUGIN_H
-#define HISTREAMER_MINIMP3_DECODER_PLUGIN_H
+#ifndef MEDIA_FOUNDATION_MINIMP3_DECODER_PLUGIN_H
+#define MEDIA_FOUNDATION_MINIMP3_DECODER_PLUGIN_H
 
 #include <functional>
 #include <map>
@@ -107,4 +107,4 @@ private:
 } // namespace Media
 } // namespace OHOS
 
-#endif // HISTREAMER_MINIMP3_DECODER_PLUGIN_H
+#endif // MEDIA_FOUNDATION_MINIMP3_DECODER_PLUGIN_H

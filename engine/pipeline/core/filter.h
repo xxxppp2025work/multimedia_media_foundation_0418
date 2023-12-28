@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PIPELINE_CORE_FILTER_H
-#define HISTREAMER_PIPELINE_CORE_FILTER_H
+#ifndef MEDIA_FOUNDATION_PIPELINE_CORE_FILTER_H
+#define MEDIA_FOUNDATION_PIPELINE_CORE_FILTER_H
 #include <functional>
 #include <list>
 #include <memory>
@@ -128,4 +128,4 @@ public:
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PIPELINE_CORE_FILTER_H
+#endif // MEDIA_FOUNDATION_PIPELINE_CORE_FILTER_H

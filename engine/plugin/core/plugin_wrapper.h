@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_CORE_WRAPPER_H
-#define HISTREAMER_PLUGIN_CORE_WRAPPER_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_CORE_WRAPPER_H
+#define MEDIA_FOUNDATION_PLUGIN_CORE_WRAPPER_H
 
 #include "foundation/pre_defines.h"
 #include "plugin/core/demuxer.h"
@@ -49,4 +49,4 @@ void ConvertToMediaInfoHelper(uint32_t pkgVersion, const MediaInfo& src, MediaIn
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_CORE_WRAPPER_H
+#endif // MEDIA_FOUNDATION_PLUGIN_CORE_WRAPPER_H

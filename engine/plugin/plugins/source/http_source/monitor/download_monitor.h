@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_DOWNLOAD_MONITOR_H
-#define HISTREAMER_DOWNLOAD_MONITOR_H
+#ifndef MEDIA_FOUNDATION_DOWNLOAD_MONITOR_H
+#define MEDIA_FOUNDATION_DOWNLOAD_MONITOR_H
 
 #include <ctime>
 #include <list>

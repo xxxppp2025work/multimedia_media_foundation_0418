@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_AVC_CONFIG_DATA_PARSER_H
-#define HISTREAMER_AVC_CONFIG_DATA_PARSER_H
+#ifndef MEDIA_FOUNDATION_AVC_CONFIG_DATA_PARSER_H
+#define MEDIA_FOUNDATION_AVC_CONFIG_DATA_PARSER_H
 
 #ifdef VIDEO_SUPPORT
 
@@ -80,4 +80,4 @@ private:
 } // namespace Media
 } // namespace OHOS
 #endif
-#endif // HISTREAMER_AVC_CONFIG_DATA_PARSER_H
+#endif // MEDIA_FOUNDATION_AVC_CONFIG_DATA_PARSER_H

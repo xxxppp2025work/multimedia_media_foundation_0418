@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PIPELINE_FILTER_PLUGIN_UTILS_H
-#define HISTREAMER_PIPELINE_FILTER_PLUGIN_UTILS_H
+#ifndef MEDIA_FOUNDATION_PIPELINE_FILTER_PLUGIN_UTILS_H
+#define MEDIA_FOUNDATION_PIPELINE_FILTER_PLUGIN_UTILS_H
 
 #include <functional>
 #include <memory>
@@ -64,4 +64,4 @@ std::string Meta2String(const Plugin::Meta& meta);
 } // Pipeline
 } // Media
 } // OHOS
-#endif // HISTREAMER_PIPELINE_FILTER_PLUGIN_UTILS_H
+#endif // MEDIA_FOUNDATION_PIPELINE_FILTER_PLUGIN_UTILS_H

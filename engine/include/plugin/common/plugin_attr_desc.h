@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PIPELINE_PLUGIN_CAP_DESC_H
-#define HISTREAMER_PIPELINE_PLUGIN_CAP_DESC_H
+#ifndef MEDIA_FOUNDATION_PIPELINE_PLUGIN_CAP_DESC_H
+#define MEDIA_FOUNDATION_PIPELINE_PLUGIN_CAP_DESC_H
 #include <tuple>
 #include "plugin/common/plugin_audio_tags.h"
 #include "plugin/common/plugin_source_tags.h"
@@ -343,4 +343,4 @@ inline const char* Tag2String(const Tag tag)
 } // Plugin
 } // Media
 } // OHOS
-#endif // HISTREAMER_PIPELINE_PLUGIN_CAP_DESC_H
+#endif // MEDIA_FOUNDATION_PIPELINE_PLUGIN_CAP_DESC_H

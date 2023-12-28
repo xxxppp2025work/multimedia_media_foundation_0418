@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_UTSOURCETEST1_H
-#define HISTREAMER_UTSOURCETEST1_H
+#ifndef MEDIA_FOUNDATION_UTSOURCETEST1_H
+#define MEDIA_FOUNDATION_UTSOURCETEST1_H
 
 #include "plugin/interface/source_plugin.h"
 
@@ -50,4 +50,4 @@ public:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_UTSOURCETEST1_H
+#endif // MEDIA_FOUNDATION_UTSOURCETEST1_H

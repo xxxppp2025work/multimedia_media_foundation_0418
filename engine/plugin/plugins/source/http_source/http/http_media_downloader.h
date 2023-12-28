@@ -13,8 +13,8 @@
  * limitations under the License.
  */
  
-#ifndef HISTREAMER_HTTP_MEDIA_DOWNLOADER_H
-#define HISTREAMER_HTTP_MEDIA_DOWNLOADER_H
+#ifndef MEDIA_FOUNDATION_HTTP_MEDIA_DOWNLOADER_H
+#define MEDIA_FOUNDATION_HTTP_MEDIA_DOWNLOADER_H
 
 #include <string>
 #include <memory>

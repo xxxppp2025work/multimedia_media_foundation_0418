@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLAYLIST_DOWNLOADER_H
-#define HISTREAMER_PLAYLIST_DOWNLOADER_H
+#ifndef MEDIA_FOUNDATION_PLAYLIST_DOWNLOADER_H
+#define MEDIA_FOUNDATION_PLAYLIST_DOWNLOADER_H
 
 #include <vector>
 #include "plugin/plugins/source/http_source/download/downloader.h"

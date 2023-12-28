@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_M3U8_H
-#define HISTREAMER_M3U8_H
+#ifndef MEDIA_FOUNDATION_M3U8_H
+#define MEDIA_FOUNDATION_M3U8_H
 
 #include <memory>
 #include <string>

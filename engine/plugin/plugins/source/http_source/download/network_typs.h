@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_NETWORK_TYPES_H
-#define HISTREAMER_NETWORK_TYPES_H
+#ifndef MEDIA_FOUNDATION_NETWORK_TYPES_H
+#define MEDIA_FOUNDATION_NETWORK_TYPES_H
 
 
 namespace OHOS {

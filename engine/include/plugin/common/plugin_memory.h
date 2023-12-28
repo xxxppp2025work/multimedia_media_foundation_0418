@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_MEMORY_H
-#define HISTREAMER_PLUGIN_MEMORY_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_MEMORY_H
+#define MEDIA_FOUNDATION_PLUGIN_MEMORY_H
 
 #include <cstdint>
 #include <memory>
@@ -171,4 +171,4 @@ private:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_MEMORY_H
+#endif // MEDIA_FOUNDATION_PLUGIN_MEMORY_H

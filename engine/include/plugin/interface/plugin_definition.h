@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_INTF_PLUGIN_DEFINITION_H
-#define HISTREAMER_PLUGIN_INTF_PLUGIN_DEFINITION_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_INTF_PLUGIN_DEFINITION_H
+#define MEDIA_FOUNDATION_PLUGIN_INTF_PLUGIN_DEFINITION_H
 
 #include <functional>
 #include <string>
@@ -203,4 +203,4 @@ using UnregisterFunc = void (*)();
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_INTF_PLUGIN_DEFINITION_H
+#endif // MEDIA_FOUNDATION_PLUGIN_INTF_PLUGIN_DEFINITION_H

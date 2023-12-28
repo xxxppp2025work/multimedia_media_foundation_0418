@@ -14,8 +14,8 @@
  */
 #if defined(VIDEO_SUPPORT)
 
-#ifndef HISTREAMER_PLUGIN_CODEC_PORT_H
-#define HISTREAMER_PLUGIN_CODEC_PORT_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_CODEC_PORT_H
+#define MEDIA_FOUNDATION_PLUGIN_CODEC_PORT_H
 #include "codec_component_if.h"
 #include "foundation/osal/thread/condition_variable.h"
 #include "foundation/osal/thread/mutex.h"
@@ -48,5 +48,5 @@ private:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_CODEC_PORT_H
+#endif // MEDIA_FOUNDATION_PLUGIN_CODEC_PORT_H
 #endif

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PIPELINE_CORE_PORT_H
-#define HISTREAMER_PIPELINE_CORE_PORT_H
+#ifndef MEDIA_FOUNDATION_PIPELINE_CORE_PORT_H
+#define MEDIA_FOUNDATION_PIPELINE_CORE_PORT_H
 
 #include <memory>
 #include <string>
@@ -174,4 +174,4 @@ private:
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PIPELINE_CORE_PORT_H
+#endif // MEDIA_FOUNDATION_PIPELINE_CORE_PORT_H
