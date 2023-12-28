@@ -63,13 +63,15 @@
                 "init",
                 "player_framework",
                 "ipc",
-                "memory_utils"
+                "memory_utils",
+                "napi"
             ]
         },
         "build": {
             "sub_component": [
                 "//foundation/multimedia/histreamer:histreamer",
-                "//foundation/multimedia/histreamer:media_foundation"
+                "//foundation/multimedia/histreamer:media_foundation",
+                "//foundation/multimedia/histreamer/interface/kits/js:napi_packages"
             ],
             "inner_kits": [
               {
@@ -154,6 +156,15 @@
                     "plugin/plugin_register.h"
                   ],
                   "header_base": "//foundation/multimedia/histreamer/interface/inner_api"
+                }
+              },
+              {
+                "name": "//foundation/multimedia/histreamer/interface/kits/js:napi_packages",
+                "header": {
+                  "header_files": [
+                    "media_foundation_napi.h"
+                  ],
+                  "header_base": "//foundation/multimedia/histreamer/interface/kits/js"
                 }
               }
             ],
