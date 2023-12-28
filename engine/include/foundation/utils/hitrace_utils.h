@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_HITRACE_UTILS_H
-#define HISTREAMER_HITRACE_UTILS_H
+#ifndef MEDIA_FOUNDATION_HITRACE_UTILS_H
+#define MEDIA_FOUNDATION_HITRACE_UTILS_H
 
 #ifdef OHOS_LITE
 #define SYNC_TRACER()
@@ -60,4 +60,4 @@ namespace Media {
 }
 }
 #endif
-#endif // HISTREAMER_HITRACE_UTILS_H
+#endif // MEDIA_FOUNDATION_HITRACE_UTILS_H

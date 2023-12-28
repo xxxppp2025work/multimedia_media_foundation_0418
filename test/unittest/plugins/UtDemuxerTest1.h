@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_UTDEMUXERTEST1_H
-#define HISTREAMER_UTDEMUXERTEST1_H
+#ifndef MEDIA_FOUNDATION_UTDEMUXERTEST1_H
+#define MEDIA_FOUNDATION_UTDEMUXERTEST1_H
 
 #include "plugin/interface/demuxer_plugin.h"
 
@@ -52,4 +52,4 @@ public:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_UTDEMUXERTEST1_H
+#endif // MEDIA_FOUNDATION_UTDEMUXERTEST1_H

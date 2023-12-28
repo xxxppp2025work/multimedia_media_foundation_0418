@@ -15,8 +15,8 @@
 
 #if defined(VIDEO_SUPPORT)
 
-#ifndef HISTREAMER_PLUGIN_PLUGINS_CODEC_UTILS_H
-#define HISTREAMER_PLUGIN_PLUGINS_CODEC_UTILS_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_PLUGINS_CODEC_UTILS_H
+#define MEDIA_FOUNDATION_PLUGIN_PLUGINS_CODEC_UTILS_H
 
 #include <iostream>
 #include "codec_buffer_pool.h"
@@ -92,5 +92,5 @@ inline int32_t HdiEmptyThisBuffer(T* component, U* buffer)
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_PLUGINS_CODEC_UTILS_H
+#endif // MEDIA_FOUNDATION_PLUGIN_PLUGINS_CODEC_UTILS_H
 #endif

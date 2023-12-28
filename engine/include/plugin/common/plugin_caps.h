@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_COMMON_CAPS_H
-#define HISTREAMER_PLUGIN_COMMON_CAPS_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_COMMON_CAPS_H
+#define MEDIA_FOUNDATION_PLUGIN_COMMON_CAPS_H
 
 #include <utility>
 #include <vector> // NOLINT: used it
@@ -149,4 +149,4 @@ using CapabilitySet = std::vector<Capability>;
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_COMMON_CAPS_H
+#endif // MEDIA_FOUNDATION_PLUGIN_COMMON_CAPS_H

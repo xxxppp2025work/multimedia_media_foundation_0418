@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_AUDIO_CAPTURE_TYPE_TRANSLATE_H
-#define HISTREAMER_AUDIO_CAPTURE_TYPE_TRANSLATE_H
+#ifndef MEDIA_FOUNDATION_AUDIO_CAPTURE_TYPE_TRANSLATE_H
+#define MEDIA_FOUNDATION_AUDIO_CAPTURE_TYPE_TRANSLATE_H
 
 #include <cstdint>
 #include "audio_info.h"
@@ -38,4 +38,4 @@ Status Error2Status(int32_t err);
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_AUDIO_CAPTURE_TYPE_TRANSLATE_H
+#endif // MEDIA_FOUNDATION_AUDIO_CAPTURE_TYPE_TRANSLATE_H

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FOUNDATION_OSAL_MUTEX_H
-#define HISTREAMER_FOUNDATION_OSAL_MUTEX_H
+#ifndef MEDIA_FOUNDATION_FOUNDATION_OSAL_MUTEX_H
+#define MEDIA_FOUNDATION_FOUNDATION_OSAL_MUTEX_H
 
 #include <pthread.h>
 #include <semaphore.h>
@@ -47,4 +47,4 @@ private:
 } // namespace OSAL
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_FOUNDATION_OSAL_MUTEX_H
+#endif // MEDIA_FOUNDATION_FOUNDATION_OSAL_MUTEX_H

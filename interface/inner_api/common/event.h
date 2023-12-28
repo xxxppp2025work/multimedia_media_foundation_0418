@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PIPELINE_CORE_EVENT_H
-#define HISTREAMER_PIPELINE_CORE_EVENT_H
+#ifndef MEDIA_FOUNDATION_PIPELINE_CORE_EVENT_H
+#define MEDIA_FOUNDATION_PIPELINE_CORE_EVENT_H
 
 #include <string>
 #include <map>

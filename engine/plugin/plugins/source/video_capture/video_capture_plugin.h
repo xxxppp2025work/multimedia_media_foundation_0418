@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_VIDEO_CAPTURE_PLUGIN_H
-#define HISTREAMER_VIDEO_CAPTURE_PLUGIN_H
+#ifndef MEDIA_FOUNDATION_VIDEO_CAPTURE_PLUGIN_H
+#define MEDIA_FOUNDATION_VIDEO_CAPTURE_PLUGIN_H
 
 #if !defined(OHOS_LITE) && defined(RECORDER_SUPPORT) && defined(VIDEO_SUPPORT)
 
@@ -94,5 +94,5 @@ private:
 } // namespace Media
 } // namespace OHOS
 #endif
-#endif // HISTREAMER_VIDEO_CAPTURE_PLUGIN_H
+#endif // MEDIA_FOUNDATION_VIDEO_CAPTURE_PLUGIN_H
 

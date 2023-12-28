@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FFMPEG_CODEC_MAP_H
-#define HISTREAMER_FFMPEG_CODEC_MAP_H
+#ifndef MEDIA_FOUNDATION_FFMPEG_CODEC_MAP_H
+#define MEDIA_FOUNDATION_FFMPEG_CODEC_MAP_H
 
 #include "plugin/common/plugin_caps.h"
 
@@ -37,4 +37,4 @@ bool Mime2CodecId(const std::string& mime, AVCodecID& codecId);
 } // Plugin
 } // Media
 } // OHOS
-#endif // HISTREAMER_FFMPEG_CODEC_MAP_H
+#endif // MEDIA_FOUNDATION_FFMPEG_CODEC_MAP_H

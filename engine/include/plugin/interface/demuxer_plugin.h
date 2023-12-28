@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_INTF_DEMUXER_PLUGIN_H
-#define HISTREAMER_PLUGIN_INTF_DEMUXER_PLUGIN_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_INTF_DEMUXER_PLUGIN_H
+#define MEDIA_FOUNDATION_PLUGIN_INTF_DEMUXER_PLUGIN_H
 
 #include <memory>
 #include <vector>
@@ -224,4 +224,4 @@ struct DemuxerPluginDef : public PluginDefBase {
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_INTF_DEMUXER_PLUGIN_H
+#endif // MEDIA_FOUNDATION_PLUGIN_INTF_DEMUXER_PLUGIN_H

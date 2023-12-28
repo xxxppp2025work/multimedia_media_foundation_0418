@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_STEADY_CLOCK_H
-#define HISTREAMER_STEADY_CLOCK_H
+#ifndef MEDIA_FOUNDATION_STEADY_CLOCK_H
+#define MEDIA_FOUNDATION_STEADY_CLOCK_H
 
 #include <chrono>
 
@@ -59,4 +59,4 @@ private:
 #define PROFILE_END(message, ...)
 #endif
 
-#endif // HISTREAMER_STEADY_CLOCK_H
+#endif // MEDIA_FOUNDATION_STEADY_CLOCK_H

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_HLS_PLAYLIST_DOWNLOADER_H
-#define HISTREAMER_HLS_PLAYLIST_DOWNLOADER_H
+#ifndef MEDIA_FOUNDATION_HLS_PLAYLIST_DOWNLOADER_H
+#define MEDIA_FOUNDATION_HLS_PLAYLIST_DOWNLOADER_H
 
 #include "playlist_downloader.h"
 #include "m3u8.h"

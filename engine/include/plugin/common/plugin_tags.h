@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_COMMON_TAGS_H
-#define HISTREAMER_PLUGIN_COMMON_TAGS_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_COMMON_TAGS_H
+#define MEDIA_FOUNDATION_PLUGIN_COMMON_TAGS_H
 
 #include <map> // NOLINT
 #include <string>
@@ -209,4 +209,4 @@ using CodecConfig = std::vector<uint8_t>;
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_COMMON_TAGS_H
+#endif // MEDIA_FOUNDATION_PLUGIN_COMMON_TAGS_H

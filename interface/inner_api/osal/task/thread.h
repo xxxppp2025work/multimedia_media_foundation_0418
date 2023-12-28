@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FOUNDATION_OSAL_THREAD_H
-#define HISTREAMER_FOUNDATION_OSAL_THREAD_H
+#ifndef MEDIA_FOUNDATION_FOUNDATION_OSAL_THREAD_H
+#define MEDIA_FOUNDATION_FOUNDATION_OSAL_THREAD_H
 
 #include <functional>
 #include <memory> // NOLINT
@@ -68,4 +68,4 @@ private:
 };
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_FOUNDATION_OSAL_THREAD_H
+#endif // MEDIA_FOUNDATION_FOUNDATION_OSAL_THREAD_H

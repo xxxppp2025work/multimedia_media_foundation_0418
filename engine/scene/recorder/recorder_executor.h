@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_RECORDER_EXECUTOR_H
-#define HISTREAMER_RECORDER_EXECUTOR_H
+#ifndef MEDIA_FOUNDATION_RECORDER_EXECUTOR_H
+#define MEDIA_FOUNDATION_RECORDER_EXECUTOR_H
 
 #include "pipeline/core/error_code.h"
 #include "plugin/common/any.h"
@@ -90,4 +90,4 @@ public:
 } // namespace Media
 } // namespace OHOS
 
-#endif // HISTREAMER_RECORDER_EXECUTOR_H
+#endif // MEDIA_FOUNDATION_RECORDER_EXECUTOR_H

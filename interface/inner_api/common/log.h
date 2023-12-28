@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FOUNDATION_LOG_H
-#define HISTREAMER_FOUNDATION_LOG_H
+#ifndef MEDIA_FOUNDATION_FOUNDATION_LOG_H
+#define MEDIA_FOUNDATION_FOUNDATION_LOG_H
 
 #include <cinttypes>
 #include <string>
@@ -276,4 +276,4 @@ inline std::string HstGetFileName(const std::string& file)
 
 #define POINTER_MASK 0x00FFFFFF
 #define FAKE_POINTER(addr) (POINTER_MASK & reinterpret_cast<uintptr_t>(addr))
-#endif // HISTREAMER_FOUNDATION_LOG_H
+#endif // MEDIA_FOUNDATION_FOUNDATION_LOG_H

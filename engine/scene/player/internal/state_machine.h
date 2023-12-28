@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_HIPLAYER_STATE_MACHINE_H
-#define HISTREAMER_HIPLAYER_STATE_MACHINE_H
+#ifndef MEDIA_FOUNDATION_HIPLAYER_STATE_MACHINE_H
+#define MEDIA_FOUNDATION_HIPLAYER_STATE_MACHINE_H
 
 #include <map>
 #include <memory>

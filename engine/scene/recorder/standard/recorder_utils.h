@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_SCENE_RECORDER_STD_REC_UTILS_H
-#define HISTREAMER_SCENE_RECORDER_STD_REC_UTILS_H
+#ifndef MEDIA_FOUNDATION_SCENE_RECORDER_STD_REC_UTILS_H
+#define MEDIA_FOUNDATION_SCENE_RECORDER_STD_REC_UTILS_H
 
 #include "i_recorder_engine.h"
 #include "foundation/utils/constants.h"
@@ -87,4 +87,4 @@ bool CastRecorderParam(int32_t sourceId, const RecorderParam& param, HstRecParam
 }  // namespace Media
 }  // namespace OHOS
 
-#endif  // HISTREAMER_SCENE_RECORDER_STD_REC_UTILS_H
+#endif  // MEDIA_FOUNDATION_SCENE_RECORDER_STD_REC_UTILS_H

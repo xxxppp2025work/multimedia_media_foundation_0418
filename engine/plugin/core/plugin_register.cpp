@@ -367,7 +367,7 @@ void PluginRegister::RegisterDynamicPlugins()
 void PluginRegister::RegisterPluginsFromPath(const char* libDirPath)
 {
 #ifdef DYNAMIC_PLUGINS
-    static std::string libFileHead = "libhistreamer_plugin_";
+    static std::string libFileHead = "libmeida_foundation_plugin_";
     #if defined(WIN32) || defined(_WIN32) || defined(__WIN32__)
     static std::string fileSeparator = "\\";
     #else

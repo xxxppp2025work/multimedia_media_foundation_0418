@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FOUNDATION_BUFFER_POOL_H
-#define HISTREAMER_FOUNDATION_BUFFER_POOL_H
+#ifndef MEDIA_FOUNDATION_FOUNDATION_BUFFER_POOL_H
+#define MEDIA_FOUNDATION_FOUNDATION_BUFFER_POOL_H
 
 #include <atomic>
 #include <list>
@@ -191,4 +191,4 @@ private:
 };
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_FOUNDATION_BUFFER_POOL_H
+#endif // MEDIA_FOUNDATION_FOUNDATION_BUFFER_POOL_H

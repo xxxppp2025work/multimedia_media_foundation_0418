@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_INTF_OUTPUT_SINK_PLUGIN_H
-#define HISTREAMER_PLUGIN_INTF_OUTPUT_SINK_PLUGIN_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_INTF_OUTPUT_SINK_PLUGIN_H
+#define MEDIA_FOUNDATION_PLUGIN_INTF_OUTPUT_SINK_PLUGIN_H
 
 #include "foundation/pre_defines.h"
 #include "plugin/common/media_sink.h"
@@ -67,4 +67,4 @@ struct OutputSinkPluginDef : public PluginDefBase {
 } // Plugin
 } // Media
 } // OHOS
-#endif // HISTREAMER_PLUGIN_INTF_OUTPUT_SINK_PLUGIN_H
+#endif // MEDIA_FOUNDATION_PLUGIN_INTF_OUTPUT_SINK_PLUGIN_H

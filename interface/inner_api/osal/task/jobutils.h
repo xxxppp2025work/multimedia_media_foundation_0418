@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FOUNDATION_OSAL_JOB_UTILS_H
-#define HISTREAMER_FOUNDATION_OSAL_JOB_UTILS_H
+#ifndef MEDIA_FOUNDATION_FOUNDATION_OSAL_JOB_UTILS_H
+#define MEDIA_FOUNDATION_FOUNDATION_OSAL_JOB_UTILS_H
 
 #include <functional>
 #include "osal/task/mutex.h"
@@ -34,4 +34,4 @@ JobHandle SubmitJobOnceAsync(std::function<void()> job);
 
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_FOUNDATION_OSAL_JOB_UTILS_H
+#endif // MEDIA_FOUNDATION_FOUNDATION_OSAL_JOB_UTILS_H

@@ -12,8 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef HISTREAMER_PLUGIN_CONVERT_H
-#define HISTREAMER_PLUGIN_CONVERT_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_CONVERT_H
+#define MEDIA_FOUNDATION_PLUGIN_CONVERT_H
 #undef memcpy_s
 #include <memory>
 #include <vector>
@@ -86,4 +86,4 @@ private:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_CONVERT_H
+#endif // MEDIA_FOUNDATION_PLUGIN_CONVERT_H

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PIPELINE_MUXER_FILTER_H
-#define HISTREAMER_PIPELINE_MUXER_FILTER_H
+#ifndef MEDIA_FOUNDATION_PIPELINE_MUXER_FILTER_H
+#define MEDIA_FOUNDATION_PIPELINE_MUXER_FILTER_H
 #ifdef RECORDER_SUPPORT
 #include "pipeline/core/filter_base.h"
 #include "plugin/core/muxer.h"
@@ -90,5 +90,5 @@ private:
 } // Media
 } // OHOS
 #endif
-#endif // HISTREAMER_PIPELINE_MUXER_FILTER_H
+#endif // MEDIA_FOUNDATION_PIPELINE_MUXER_FILTER_H
 

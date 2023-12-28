@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PIPELINE_CORE_FILTER_BASE_H
-#define HISTREAMER_PIPELINE_CORE_FILTER_BASE_H
+#ifndef MEDIA_FOUNDATION_PIPELINE_CORE_FILTER_BASE_H
+#define MEDIA_FOUNDATION_PIPELINE_CORE_FILTER_BASE_H
 #include <atomic>
 #include <functional>
 #include <list>

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_AU_SERVER_SINK_PLUGIN_H
-#define HISTREAMER_AU_SERVER_SINK_PLUGIN_H
+#ifndef MEDIA_FOUNDATION_AU_SERVER_SINK_PLUGIN_H
+#define MEDIA_FOUNDATION_AU_SERVER_SINK_PLUGIN_H
 
 #include <atomic>
 #include <memory>
@@ -175,4 +175,4 @@ private:
 } // Plugin
 } // Media
 } // OHOS
-#endif // HISTREAMER_AU_SERVER_SINK_PLUGIN_H
+#endif // MEDIA_FOUNDATION_AU_SERVER_SINK_PLUGIN_H

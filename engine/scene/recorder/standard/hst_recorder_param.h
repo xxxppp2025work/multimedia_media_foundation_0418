@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_SCENE_RECORDER_STD_HST_REC_PARAM_H
-#define HISTREAMER_SCENE_RECORDER_STD_HST_REC_PARAM_H
+#ifndef MEDIA_FOUNDATION_SCENE_RECORDER_STD_HST_REC_PARAM_H
+#define MEDIA_FOUNDATION_SCENE_RECORDER_STD_HST_REC_PARAM_H
 #include "recorder_param.h"
 #include "plugin/common/plugin_tags.h"
 namespace OHOS {
@@ -36,4 +36,4 @@ struct HstRecParam {
 } // Record
 } // Media
 } // OHOS
-#endif // HISTREAMER_SCENE_RECORDER_STD_HST_REC_PARAM_H
+#endif // MEDIA_FOUNDATION_SCENE_RECORDER_STD_HST_REC_PARAM_H

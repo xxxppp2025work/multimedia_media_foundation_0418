@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_UTCODECTEST2_H
-#define HISTREAMER_UTCODECTEST2_H
+#ifndef MEDIA_FOUNDATION_UTCODECTEST2_H
+#define MEDIA_FOUNDATION_UTCODECTEST2_H
 
 #include "plugin/interface/codec_plugin.h"
 
@@ -44,4 +44,4 @@ public:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_UTCODECTEST2_H
+#endif // MEDIA_FOUNDATION_UTCODECTEST2_H

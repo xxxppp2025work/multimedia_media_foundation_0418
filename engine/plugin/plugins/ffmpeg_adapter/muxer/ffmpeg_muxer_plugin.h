@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FFMPEG_MUXER_PLUGIN_H
-#define HISTREAMER_FFMPEG_MUXER_PLUGIN_H
+#ifndef MEDIA_FOUNDATION_FFMPEG_MUXER_PLUGIN_H
+#define MEDIA_FOUNDATION_FFMPEG_MUXER_PLUGIN_H
 
 #include "foundation/osal/thread/mutex.h"
 #include "plugin/interface/muxer_plugin.h"
@@ -108,4 +108,4 @@ private:
 } // Plugin
 } // Media
 } // OHOS
-#endif // HISTREAMER_FFMPEG_MUXER_PLUGIN_H
+#endif // MEDIA_FOUNDATION_FFMPEG_MUXER_PLUGIN_H

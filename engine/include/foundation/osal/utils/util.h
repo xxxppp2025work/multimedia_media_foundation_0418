@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FOUNDATION_OSAL_UTILS_UTIL_H
-#define HISTREAMER_FOUNDATION_OSAL_UTILS_UTIL_H
+#ifndef MEDIA_FOUNDATION_FOUNDATION_OSAL_UTILS_UTIL_H
+#define MEDIA_FOUNDATION_FOUNDATION_OSAL_UTILS_UTIL_H
 
 #include <string>
 
@@ -27,4 +27,4 @@ bool ConvertFullPath(const std::string& partialPath, std::string& fullPath);
 } // namespace Media
 } // namespace OHOS
 
-#endif // HISTREAMER_FOUNDATION_OSAL_UTILS_UTIL_H
+#endif // MEDIA_FOUNDATION_FOUNDATION_OSAL_UTILS_UTIL_H

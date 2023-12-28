@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_COMMON_ANY_H
-#define HISTREAMER_PLUGIN_COMMON_ANY_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_COMMON_ANY_H
+#define MEDIA_FOUNDATION_PLUGIN_COMMON_ANY_H
 
 #ifndef HST_ANY_WITH_RTTI
 #ifndef HST_ANY_WITH_NO_RTTI
@@ -939,4 +939,4 @@ inline void swap(OHOS::Media::Any& lhs, OHOS::Media::Any& rhs) noexcept
     lhs.Swap(rhs);
 }
 } // namespace std
-#endif // HISTREAMER_PLUGIN_COMMON_ANY_H
+#endif // MEDIA_FOUNDATION_PLUGIN_COMMON_ANY_H

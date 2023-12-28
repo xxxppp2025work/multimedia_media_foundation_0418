@@ -12,8 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef HISTREAMER_HTTP_SOURCE_PLUGIN_H
-#define HISTREAMER_HTTP_SOURCE_PLUGIN_H
+#ifndef MEDIA_FOUNDATION_HTTP_SOURCE_PLUGIN_H
+#define MEDIA_FOUNDATION_HTTP_SOURCE_PLUGIN_H
 
 #include <memory>
 #include "media_downloader.h"

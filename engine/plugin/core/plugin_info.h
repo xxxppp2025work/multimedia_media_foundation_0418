@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_INFO_H
-#define HISTREAMER_PLUGIN_INFO_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_INFO_H
+#define MEDIA_FOUNDATION_PLUGIN_INFO_H
 
 #include "plugin/common/plugin_tags.h"
 #include "plugin/common/plugin_caps.h"
@@ -83,4 +83,4 @@ struct PluginInfo {
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_INFO_H
+#endif // MEDIA_FOUNDATION_PLUGIN_INFO_H

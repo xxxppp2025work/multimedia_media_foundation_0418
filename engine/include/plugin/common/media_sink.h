@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_MEDIA_SINK_H
-#define HISTREAMER_PLUGIN_MEDIA_SINK_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_MEDIA_SINK_H
+#define MEDIA_FOUNDATION_PLUGIN_MEDIA_SINK_H
 
 #include <string>
 #include "plugin/common/plugin_tags.h"

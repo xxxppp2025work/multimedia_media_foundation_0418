@@ -12,8 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef HISTREAMER_STD_STREAM_SOURCE_PLUGIN_H
-#define HISTREAMER_STD_STREAM_SOURCE_PLUGIN_H
+#ifndef MEDIA_FOUNDATION_STD_STREAM_SOURCE_PLUGIN_H
+#define MEDIA_FOUNDATION_STD_STREAM_SOURCE_PLUGIN_H
 
 #ifndef OHOS_LITE
 
@@ -60,4 +60,4 @@ private:
 } // namespace Media
 } // namespace OHOS
 #endif
-#endif // HISTREAMER_STD_STREAM_SOURCE_PLUGIN_H
+#endif // MEDIA_FOUNDATION_STD_STREAM_SOURCE_PLUGIN_H

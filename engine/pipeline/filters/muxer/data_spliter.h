@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PIPELINE_DATA_SPLITER_H
-#define HISTREAMER_PIPELINE_DATA_SPLITER_H
+#ifndef MEDIA_FOUNDATION_PIPELINE_DATA_SPLITER_H
+#define MEDIA_FOUNDATION_PIPELINE_DATA_SPLITER_H
 
 #include <memory>
 #include <utility>
@@ -72,4 +72,4 @@ protected:
 } // Pipeline
 } // Media
 } // OHOS
-#endif // HISTREAMER_PIPELINE_DATA_SPLITER_H
+#endif // MEDIA_FOUNDATION_PIPELINE_DATA_SPLITER_H

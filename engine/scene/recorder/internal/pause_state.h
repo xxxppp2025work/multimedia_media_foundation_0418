@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_HIRECORDER_PAUSE_STATE_H
-#define HISTREAMER_HIRECORDER_PAUSE_STATE_H
+#ifndef MEDIA_FOUNDATION_HIRECORDER_PAUSE_STATE_H
+#define MEDIA_FOUNDATION_HIRECORDER_PAUSE_STATE_H
 
 #include "pipeline/core/error_code.h"
 #include "recorder_executor.h"
@@ -67,4 +67,4 @@ public:
 } // namespace Record
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_HIRECORDER_PAUSE_STATE_H
+#endif // MEDIA_FOUNDATION_HIRECORDER_PAUSE_STATE_H

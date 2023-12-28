@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FOUNDATION_TYPE_DEFINE_H
-#define HISTREAMER_FOUNDATION_TYPE_DEFINE_H
+#ifndef MEDIA_FOUNDATION_FOUNDATION_TYPE_DEFINE_H
+#define MEDIA_FOUNDATION_FOUNDATION_TYPE_DEFINE_H
 
 #include <memory>
 #include "foundation/utils/buffer_pool.h"
@@ -35,4 +35,4 @@ using AVBufferPool = BufferPool<AVBuffer>;
 using AVBufferPoolPtr = std::shared_ptr<BufferPool<AVBuffer>>;
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_FOUNDATION_TYPE_DEFINE_H
+#endif // MEDIA_FOUNDATION_FOUNDATION_TYPE_DEFINE_H

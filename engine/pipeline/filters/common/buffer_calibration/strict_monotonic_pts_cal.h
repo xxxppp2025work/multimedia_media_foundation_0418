@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_STRICTMONOTONICPTSCAL_H
-#define HISTREAMER_STRICTMONOTONICPTSCAL_H
+#ifndef MEDIA_FOUNDATION_STRICTMONOTONICPTSCAL_H
+#define MEDIA_FOUNDATION_STRICTMONOTONICPTSCAL_H
 #include "pts_calibration_strategy.h"
 
 namespace OHOS {
@@ -64,4 +64,4 @@ private:
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_STRICTMONOTONICPTSCAL_H
+#endif // MEDIA_FOUNDATION_STRICTMONOTONICPTSCAL_H

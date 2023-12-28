@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PIPELINE_FILTER_AUDIO_DECODER_H
-#define HISTREAMER_PIPELINE_FILTER_AUDIO_DECODER_H
+#ifndef MEDIA_FOUNDATION_PIPELINE_FILTER_AUDIO_DECODER_H
+#define MEDIA_FOUNDATION_PIPELINE_FILTER_AUDIO_DECODER_H
 
 #include "pipeline/filters/codec/codec_filter_base.h"
 
@@ -58,4 +58,4 @@ private:
 } // Pipeline
 } // Media
 } // OHOS
-#endif // HISTREAMER_PIPELINE_FILTER_AUDIO_DECODER_H
+#endif // MEDIA_FOUNDATION_PIPELINE_FILTER_AUDIO_DECODER_H

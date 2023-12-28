@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_HST_ENGINE_FACTORY_H
-#define HISTREAMER_HST_ENGINE_FACTORY_H
+#ifndef MEDIA_FOUNDATION_HST_ENGINE_FACTORY_H
+#define MEDIA_FOUNDATION_HST_ENGINE_FACTORY_H
 
 #include "i_engine_factory.h"
 
@@ -47,4 +47,4 @@ public:
 };
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_HST_ENGINE_FACTORY_H
+#endif // MEDIA_FOUNDATION_HST_ENGINE_FACTORY_H

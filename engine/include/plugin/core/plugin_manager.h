@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_MANAGER_H
-#define HISTREAMER_PLUGIN_MANAGER_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_MANAGER_H
+#define MEDIA_FOUNDATION_PLUGIN_MANAGER_H
 
 #include "plugin/common/type_cast_ext.h"
 #include "plugin/core/audio_sink.h"
@@ -97,4 +97,4 @@ private:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_MANAGER_H
+#endif // MEDIA_FOUNDATION_PLUGIN_MANAGER_H

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_LOADER_H
-#define HISTREAMER_PLUGIN_LOADER_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_LOADER_H
+#define MEDIA_FOUNDATION_PLUGIN_LOADER_H
 
 #include "plugin/interface/plugin_base.h"
 #include "plugin/interface/plugin_definition.h"
@@ -49,4 +49,4 @@ private:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_LOADER_H
+#endif // MEDIA_FOUNDATION_PLUGIN_LOADER_H

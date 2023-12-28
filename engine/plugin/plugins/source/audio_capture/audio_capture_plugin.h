@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_AUDIO_CAPTURE_PLUGIN_H
-#define HISTREAMER_AUDIO_CAPTURE_PLUGIN_H
+#ifndef MEDIA_FOUNDATION_AUDIO_CAPTURE_PLUGIN_H
+#define MEDIA_FOUNDATION_AUDIO_CAPTURE_PLUGIN_H
 #include "audio_capturer.h"
 #include "foundation/osal/thread/mutex.h"
 #include "plugin/common/plugin_types.h"
@@ -65,5 +65,5 @@ private:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_AUDIO_CAPTURE_PLUGIN_H
+#endif // MEDIA_FOUNDATION_AUDIO_CAPTURE_PLUGIN_H
 

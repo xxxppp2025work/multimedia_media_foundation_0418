@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_CORE_UTILS_H
-#define HISTREAMER_PLUGIN_CORE_UTILS_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_CORE_UTILS_H
+#define MEDIA_FOUNDATION_PLUGIN_CORE_UTILS_H
 
 #include "plugin/common/plugin_types.h"
 
@@ -53,4 +53,4 @@ const char* GetStateString(State state);
 } // Plugin
 } // Media
 } // OHOS
-#endif // HISTREAMER_PLUGIN_CORE_UTILS_H
+#endif // MEDIA_FOUNDATION_PLUGIN_CORE_UTILS_H

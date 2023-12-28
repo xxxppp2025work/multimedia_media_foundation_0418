@@ -12,8 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef HISTREAMER_FOUNDATION_CPP_EXT_MEMORY_EXT_H
-#define HISTREAMER_FOUNDATION_CPP_EXT_MEMORY_EXT_H
+#ifndef MEDIA_FOUNDATION_FOUNDATION_CPP_EXT_MEMORY_EXT_H
+#define MEDIA_FOUNDATION_FOUNDATION_CPP_EXT_MEMORY_EXT_H
 #include <memory>
 
 namespace OHOS {
@@ -49,4 +49,4 @@ typename _unique_ptr_if<T>::_known_bound_array make_unique(Args&&...) = delete;
 } // CppExt
 } // Media
 } // OHOS
-#endif // HISTREAMER_FOUNDATION_CPP_EXT_MEMORY_EXT_H
+#endif // MEDIA_FOUNDATION_FOUNDATION_CPP_EXT_MEMORY_EXT_H

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FOUNDATION_OSAL_MUTEX_H
-#define HISTREAMER_FOUNDATION_OSAL_MUTEX_H
+#ifndef MEDIA_FOUNDATION_FOUNDATION_OSAL_MUTEX_H
+#define MEDIA_FOUNDATION_FOUNDATION_OSAL_MUTEX_H
 
 #ifdef MEDIA_FOUNDATION_FFRT
     #include "ffrt_inner.h"
@@ -52,4 +52,4 @@ private:
 #endif
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_FOUNDATION_OSAL_MUTEX_H
+#endif // MEDIA_FOUNDATION_FOUNDATION_OSAL_MUTEX_H

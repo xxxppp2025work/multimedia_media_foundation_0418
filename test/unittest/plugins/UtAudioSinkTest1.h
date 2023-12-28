@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_UTAUDIOSINKTEST1_H
-#define HISTREAMER_UTAUDIOSINKTEST1_H
+#ifndef MEDIA_FOUNDATION_UTAUDIOSINKTEST1_H
+#define MEDIA_FOUNDATION_UTAUDIOSINKTEST1_H
 
 #include "plugin/interface/audio_sink_plugin.h"
 
@@ -64,4 +64,4 @@ public:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_UTAUDIOSINKTEST1_H
+#endif // MEDIA_FOUNDATION_UTAUDIOSINKTEST1_H

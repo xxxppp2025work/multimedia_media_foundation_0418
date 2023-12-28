@@ -13,8 +13,8 @@
  * limitations under the License.
  */
  
-#ifndef HISTREAMER_HLS_MEDIA_DOWNLOADER_H
-#define HISTREAMER_HLS_MEDIA_DOWNLOADER_H
+#ifndef MEDIA_FOUNDATION_HLS_MEDIA_DOWNLOADER_H
+#define MEDIA_FOUNDATION_HLS_MEDIA_DOWNLOADER_H
 
 #include "playlist_downloader.h"
 #include "foundation/utils/ring_buffer.h"

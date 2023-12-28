@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_HIRECORDER_RECORDING_SETTING_STATE_H
-#define HISTREAMER_HIRECORDER_RECORDING_SETTING_STATE_H
+#ifndef MEDIA_FOUNDATION_HIRECORDER_RECORDING_SETTING_STATE_H
+#define MEDIA_FOUNDATION_HIRECORDER_RECORDING_SETTING_STATE_H
 
 #include "foundation/osal/thread/mutex.h"
 #include "pipeline/core/error_code.h"
@@ -91,4 +91,4 @@ public:
 } // namespace Record
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_HIRECORDER_RECORDING_SETTING_STATE_H
+#endif // MEDIA_FOUNDATION_HIRECORDER_RECORDING_SETTING_STATE_H

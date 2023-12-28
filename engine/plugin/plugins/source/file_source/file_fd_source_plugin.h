@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FILE_FD_SOURCE_PLUGIN_H
-#define HISTREAMER_FILE_FD_SOURCE_PLUGIN_H
+#ifndef MEDIA_FOUNDATION_FILE_FD_SOURCE_PLUGIN_H
+#define MEDIA_FOUNDATION_FILE_FD_SOURCE_PLUGIN_H
 
 #include <cstdio>
 #include <string>
@@ -51,4 +51,4 @@ private:
 } // namespace Media
 } // namespace OHOS
 
-#endif // HISTREAMER_FILE_FD_SOURCE_PLUGIN_H
+#endif // MEDIA_FOUNDATION_FILE_FD_SOURCE_PLUGIN_H

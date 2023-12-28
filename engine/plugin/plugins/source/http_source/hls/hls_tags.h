@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_HLS_TAGS_H
-#define HISTREAMER_HLS_TAGS_H
+#ifndef MEDIA_FOUNDATION_HLS_TAGS_H
+#define MEDIA_FOUNDATION_HLS_TAGS_H
 
 #include <list>
 #include <memory>
@@ -129,4 +129,4 @@ std::list<std::shared_ptr<Tag>> ParseEntries(std::string& s);
 }
 }
 
-#endif // HISTREAMER_HLS_TAGS_H
+#endif // MEDIA_FOUNDATION_HLS_TAGS_H

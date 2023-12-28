@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FOUNDATION_ERROR_CODE_H
-#define HISTREAMER_FOUNDATION_ERROR_CODE_H
+#ifndef MEDIA_FOUNDATION_FOUNDATION_ERROR_CODE_H
+#define MEDIA_FOUNDATION_FOUNDATION_ERROR_CODE_H
 
 #include <cstdint>
 
@@ -107,4 +107,4 @@ const char* GetErrorName(ErrorCode code);
 #endif
 }  // namespace Media
 }  // namespace OHOS
-#endif  // HISTREAMER_FOUNDATION_ERROR_CODE_H
+#endif  // MEDIA_FOUNDATION_FOUNDATION_ERROR_CODE_H

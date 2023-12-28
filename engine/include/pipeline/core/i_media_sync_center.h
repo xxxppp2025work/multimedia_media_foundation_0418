@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PIPELINE_CORE_I_MEDIA_SYNC_CENTER_H
-#define HISTREAMER_PIPELINE_CORE_I_MEDIA_SYNC_CENTER_H
+#ifndef MEDIA_FOUNDATION_PIPELINE_CORE_I_MEDIA_SYNC_CENTER_H
+#define MEDIA_FOUNDATION_PIPELINE_CORE_I_MEDIA_SYNC_CENTER_H
 namespace OHOS {
 namespace Media {
 namespace Pipeline {
@@ -83,4 +83,4 @@ struct IMediaSyncCenter {
 } // namespace Pipeline
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PIPELINE_CORE_I_MEDIA_SYNC_CENTER_H
+#endif // MEDIA_FOUNDATION_PIPELINE_CORE_I_MEDIA_SYNC_CENTER_H

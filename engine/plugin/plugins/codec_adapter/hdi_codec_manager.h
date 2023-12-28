@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 #if defined(VIDEO_SUPPORT)
-#ifndef HISTREAMER_PLUGIN_HDI_CODEC_MANAGER_H
-#define HISTREAMER_PLUGIN_HDI_CODEC_MANAGER_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_HDI_CODEC_MANAGER_H
+#define MEDIA_FOUNDATION_PLUGIN_HDI_CODEC_MANAGER_H
 #include "codec_manager.h"
 #include <unordered_map>
 #include "codec_component_manager.h"
@@ -53,5 +53,5 @@ private:
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_HDI_CODEC_MANAGER_H
+#endif // MEDIA_FOUNDATION_PLUGIN_HDI_CODEC_MANAGER_H
 #endif

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_COMMON_SOURCE_TAG_H
-#define HISTREAMER_PLUGIN_COMMON_SOURCE_TAG_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_COMMON_SOURCE_TAG_H
+#define MEDIA_FOUNDATION_PLUGIN_COMMON_SOURCE_TAG_H
 
 #include <cstdint> // NOLINT: using uint32_t
 
@@ -38,4 +38,4 @@ enum struct SrcInputType : uint32_t {
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_COMMON_SOURCE_TAG_H
+#endif // MEDIA_FOUNDATION_PLUGIN_COMMON_SOURCE_TAG_H

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_NETWORK_CLIENT_H
-#define HISTREAMER_NETWORK_CLIENT_H
+#ifndef MEDIA_FOUNDATION_NETWORK_CLIENT_H
+#define MEDIA_FOUNDATION_NETWORK_CLIENT_H
 
 #include <string>
 #include "network_typs.h"

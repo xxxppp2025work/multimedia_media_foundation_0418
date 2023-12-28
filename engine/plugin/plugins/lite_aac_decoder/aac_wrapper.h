@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_AAC_WRAPPER_H
-#define HISTREAMER_AAC_WRAPPER_H
+#ifndef MEDIA_FOUNDATION_AAC_WRAPPER_H
+#define MEDIA_FOUNDATION_AAC_WRAPPER_H
 
 struct aac_stream_info_t {
     int samplerate;

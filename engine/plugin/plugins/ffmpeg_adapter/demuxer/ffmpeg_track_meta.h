@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_FFMPEG_TRACK_META_H
-#define HISTREAMER_FFMPEG_TRACK_META_H
+#ifndef MEDIA_FOUNDATION_FFMPEG_TRACK_META_H
+#define MEDIA_FOUNDATION_FFMPEG_TRACK_META_H
 
 #include <memory>
 #include <vector>
@@ -85,4 +85,4 @@ void ConvertOPUSStreamToMetaInfo(const AVStream& avStream, const std::shared_ptr
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_FFMPEG_TRACK_META_H
+#endif // MEDIA_FOUNDATION_FFMPEG_TRACK_META_H

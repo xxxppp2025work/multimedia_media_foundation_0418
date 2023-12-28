@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_TYPES_H
-#define HISTREAMER_PLUGIN_TYPES_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_TYPES_H
+#define MEDIA_FOUNDATION_PLUGIN_TYPES_H
 
 #include <cstdint> // NOLINT: using int32_t in this file
 
@@ -145,4 +145,4 @@ enum class VideoScaleType {
 } // namespace Plugin
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_PLUGIN_TYPES_H
+#endif // MEDIA_FOUNDATION_PLUGIN_TYPES_H

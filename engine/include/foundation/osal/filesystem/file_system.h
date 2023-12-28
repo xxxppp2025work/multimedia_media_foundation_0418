@@ -12,8 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef HISTREAMER_FOUNDATION_OSAL_FILESYSTEM_FILE_SYSTEM_H
-#define HISTREAMER_FOUNDATION_OSAL_FILESYSTEM_FILE_SYSTEM_H
+#ifndef MEDIA_FOUNDATION_FOUNDATION_OSAL_FILESYSTEM_FILE_SYSTEM_H
+#define MEDIA_FOUNDATION_FOUNDATION_OSAL_FILESYSTEM_FILE_SYSTEM_H
 
 #include <cstdint>
 #include <iosfwd>
@@ -40,4 +40,4 @@ public:
 } // namespace OSAL
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_FOUNDATION_OSAL_FILESYSTEM_FILE_SYSTEM_H
+#endif // MEDIA_FOUNDATION_FOUNDATION_OSAL_FILESYSTEM_FILE_SYSTEM_H

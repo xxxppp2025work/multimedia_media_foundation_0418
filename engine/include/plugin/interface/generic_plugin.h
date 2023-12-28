@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef HISTREAMER_PLUGIN_INTF_GENERIC_PLUGIN_H
-#define HISTREAMER_PLUGIN_INTF_GENERIC_PLUGIN_H
+#ifndef MEDIA_FOUNDATION_PLUGIN_INTF_GENERIC_PLUGIN_H
+#define MEDIA_FOUNDATION_PLUGIN_INTF_GENERIC_PLUGIN_H
 
 #include "plugin/common/plugin_caps.h"
 #include "plugin/interface/plugin_base.h"
