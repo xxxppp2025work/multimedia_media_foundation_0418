@@ -24,8 +24,7 @@ config("libmedia_foundation_config") {
 }
 
 group("napi_packages") {
-  public_deps =
-      [ "//foundation/multimedia/histreamer/interface/kits/js:media_foundation_napi" ]
+  public_deps = [ "//foundation/multimedia/histreamer/interface/kits/js:media_foundation_napi" ]
 
   public_configs = [ ":libmedia_foundation_config" ]
 }
