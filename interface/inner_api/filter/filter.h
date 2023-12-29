@@ -42,6 +42,7 @@ enum class FilterType {
     AUDIO_CAPTURE,
     VIDEO_CAPTURE,
     FILTERTYPE_MAX,
+    FILTERTYPE_CODEC,
 };
 
 enum class StreamType {
