@@ -49,7 +49,8 @@
             "third_party": [
                 "ffmpeg",
                 "bounds_checking_function",
-                "curl"
+                "curl",
+                "openssl"
             ],
             "components": [
                 "hilog",
