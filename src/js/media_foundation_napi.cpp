@@ -22,17 +22,17 @@
 
 namespace OHOS {
 namespace MediaFoundation {
-struct JsEnumInt {
-    std::string_view enumName;
-    int32_t enumInt;
+struct JsFoundationEnumInt {
+    std::string_view foundationEnumName;
+    int32_t foundationEnumInt;
 };
 
-struct JsEnumString {
-    std::string_view enumName;
-    std::string_view enumString;
+struct JsFoundationString {
+    std::string_view foundationEnumName;
+    std::string_view foundationEnumString;
 };
 
-static const std::vector<struct JsEnumInt> g_mediaErrorCode = {
+static const std::vector<struct JsFoundationEnumInt> g_mediaErrorCode = {
     { "MSERR_OK", MediaErrorCode::MSERR_EXT_OK },
     { "MSERR_NO_MEMORY", MediaErrorCode::MSERR_EXT_NO_MEMORY },
     { "MSERR_OPERATION_NOT_PERMIT", MediaErrorCode::MSERR_EXT_OPERATE_NOT_PERMIT },
@@ -45,7 +45,7 @@ static const std::vector<struct JsEnumInt> g_mediaErrorCode = {
     { "MSERR_UNSUPPORTED", MediaErrorCode::MSERR_EXT_UNSUPPORT },
 };
 
-static const std::vector<struct JsEnumInt> g_AVErrorCode = {
+static const std::vector<struct JsFoundationEnumInt> g_AVErrorCode = {
     { "AVERR_OK", AVErrorCode::MSERR_EXT_API9_OK },
     { "AVERR_NO_PERMISSION", AVErrorCode::MSERR_EXT_API9_NO_PERMISSION },
     { "AVERR_INVALID_PARAMETER", AVErrorCode::MSERR_EXT_API9_INVALID_PARAMETER },
@@ -58,87 +58,87 @@ static const std::vector<struct JsEnumInt> g_AVErrorCode = {
     { "AVERR_UNSUPPORT_FORMAT", AVErrorCode::MSERR_EXT_API9_UNSUPPORT_FORMAT },
 };
 
-static const std::vector<struct JsEnumInt> g_bufferingInfoType = {
+static const std::vector<struct JsFoundationEnumInt> g_bufferingInfoType = {
     { "BUFFERING_START", BufferingInfoType::BUFFERING_START },
     { "BUFFERING_END", BufferingInfoType::BUFFERING_END },
     { "BUFFERING_PERCENT", BufferingInfoType::BUFFERING_PERCENT },
     { "CACHED_DURATION", BufferingInfoType::CACHED_DURATION },
 };
 
-static const std::vector<struct JsEnumInt> g_mediaType = {
+static const std::vector<struct JsFoundationEnumInt> g_mediaType = {
     { "MEDIA_TYPE_AUD", MediaType::MEDIA_TYPE_AUD },
     { "MEDIA_TYPE_VID", MediaType::MEDIA_TYPE_VID },
     { "MEDIA_TYPE_SUBTITLE", MediaType::MEDIA_TYPE_SUBTITLE },
 };
 
-static const std::vector<struct JsEnumInt> g_seekMode = {
+static const std::vector<struct JsFoundationEnumInt> g_seekMode = {
     { "SEEK_NEXT_SYNC", SeekMode::SEEK_NEXT_SYNC },
     { "SEEK_PREV_SYNC", SeekMode::SEEK_PREVIOUS_SYNC },
     { "SEEK_CLOSEST_SYNC", SeekMode::SEEK_CLOSEST_SYNC },
     { "SEEK_CLOSEST", SeekMode::SEEK_CLOSEST },
 };
 
-static const std::vector<struct JsEnumInt> g_stateChangeReason = {
+static const std::vector<struct JsFoundationEnumInt> g_stateChangeReason = {
     { "USER", StateChangeReason::USER },
     { "BACKGROUND", StateChangeReason::BACKGROUND },
 };
 
-static const std::vector<struct JsEnumString> g_containerFormatType = {
+static const std::vector<struct JsFoundationString> g_containerFormatType = {
     { "CFT_MPEG_4", ContainerFormatType::CFT_MPEG_4 },
     { "CFT_MPEG_4A", ContainerFormatType::CFT_MPEG_4A },
 };
 
-static const std::vector<struct JsEnumString> g_codecMimeType = {
-    { "VIDEO_H263", CodecMimeType::VIDEO_H263 },
+static const std::vector<struct JsFoundationString> g_codecMimeType = {
     { "VIDEO_AVC", CodecMimeType::VIDEO_AVC },
     { "VIDEO_MPEG2", CodecMimeType::VIDEO_MPEG2 },
     { "VIDEO_HEVC", CodecMimeType::VIDEO_HEVC },
-    { "VIDEO_MPEG4", CodecMimeType::VIDEO_MPEG4 },
     { "VIDEO_VP8", CodecMimeType::VIDEO_VP8 },
     { "VIDEO_VP9", CodecMimeType::VIDEO_VP9 },
+    { "VIDEO_MPEG4", CodecMimeType::VIDEO_MPEG4 },
     { "AUDIO_AMR_NB", CodecMimeType::AUDIO_AMR_NB },
+    { "VIDEO_H263", CodecMimeType::VIDEO_H263 },
     { "AUDIO_AMR_WB", CodecMimeType::AUDIO_AMR_WB },
     { "AUDIO_MPEG", CodecMimeType::AUDIO_MPEG },
     { "AUDIO_AAC", CodecMimeType::AUDIO_AAC },
-    { "AUDIO_VORBIS", CodecMimeType::AUDIO_VORBIS },
     { "AUDIO_OPUS", CodecMimeType::AUDIO_OPUS },
-    { "AUDIO_FLAC", CodecMimeType::AUDIO_FLAC },
     { "AUDIO_RAW", CodecMimeType::AUDIO_RAW },
+    { "AUDIO_FLAC", CodecMimeType::AUDIO_FLAC },
+    { "AUDIO_VORBIS", CodecMimeType::AUDIO_VORBIS },
 };
 
-static const std::vector<struct JsEnumString> g_mediaDescriptionKey = {
-    { "MD_KEY_TRACK_INDEX", "track_index" },
+static const std::vector<struct JsFoundationString> g_mediaDescriptionKey = {
     { "MD_KEY_TRACK_TYPE", "track_type" },
+    { "MD_KEY_TRACK_INDEX", "track_index" },
     { "MD_KEY_CODEC_MIME", "codec_mime" },
-    { "MD_KEY_DURATION", "duration" },
     { "MD_KEY_BITRATE", "bitrate" },
+    { "MD_KEY_DURATION", "duration" },
     { "MD_KEY_MAX_INPUT_SIZE", "max_input_size" },
-    { "MD_KEY_MAX_ENCODER_FPS", "max_encoder_fps" },
     { "MD_KEY_WIDTH", "width" },
+    { "MD_KEY_MAX_ENCODER_FPS", "max_encoder_fps" },
     { "MD_KEY_HEIGHT", "height" },
-    { "MD_KEY_PIXEL_FORMAT", "pixel_format" },
     { "MD_KEY_AUDIO_SAMPLE_FORMAT", "audio_sample_format" },
+    { "MD_KEY_PIXEL_FORMAT", "pixel_format" },
     { "MD_KEY_FRAME_RATE", "frame_rate" },
     { "MD_KEY_CAPTURE_RATE", "capture_rate" },
     { "MD_KEY_I_FRAME_INTERVAL", "i_frame_interval" },
     { "MD_KEY_REQUEST_I_FRAME", "req_i_frame" },
-    { "MD_KEY_REPEAT_FRAME_AFTER", "repeat_frame_after" },
     { "MD_KEY_SUSPEND_INPUT_SURFACE", "suspend_input_surface" },
-    { "MD_KEY_VIDEO_ENCODE_BITRATE_MODE", "video_encode_bitrate_mode" },
+    { "MD_KEY_REPEAT_FRAME_AFTER", "repeat_frame_after" },
     { "MD_KEY_PROFILE", "codec_profile" },
     { "MD_KEY_QUALITY", "codec_quality" },
+    { "MD_KEY_VIDEO_ENCODE_BITRATE_MODE", "video_encode_bitrate_mode" },
     { "MD_KEY_RECT_TOP", "rect_top" },
-    { "MD_KEY_RECT_BOTTOM", "rect_bottom" },
     { "MD_KEY_RECT_LEFT", "rect_left" },
+    { "MD_KEY_RECT_BOTTOM", "rect_bottom" },
     { "MD_KEY_RECT_RIGHT", "rect_right" },
-    { "MD_KEY_COLOR_STANDARD", "color_standard" },
     { "MD_KEY_AUD_CHANNEL_COUNT", "channel_count" },
+    { "MD_KEY_COLOR_STANDARD", "color_standard" },
     { "MD_KEY_AUD_SAMPLE_RATE", "sample_rate" },
-    { "MD_KEY_CUSTOM", "vendor.custom" },
     { "MD_KEY_LANGUAGE", "language" },
+    { "MD_KEY_CUSTOM", "vendor.custom" },
 };
 
-static const std::map<std::string_view, const std::vector<struct JsEnumInt>&> g_intEnumClassMap = {
+static const std::map<std::string_view, const std::vector<struct JsFoundationEnumInt>&> g_intEnumClassMap = {
     { "AVErrorCode", g_AVErrorCode},
     { "MediaErrorCode", g_mediaErrorCode },
     { "BufferingInfoType", g_bufferingInfoType },
@@ -147,29 +147,29 @@ static const std::map<std::string_view, const std::vector<struct JsEnumInt>&> g_
     { "StateChangeReason", g_stateChangeReason},
 };
 
-static const std::map<std::string_view, const std::vector<struct JsEnumString>&> g_stringEnumClassMap = {
+static const std::map<std::string_view, const std::vector<struct JsFoundationString>&> g_stringEnumClassMap = {
     { "MediaDescriptionKey", g_mediaDescriptionKey },
     { "ContainerFormatType", g_containerFormatType },
     { "CodecMimeType", g_codecMimeType },
 };
 
-napi_value MediaFoundationNapi::JsEnumIntInit(napi_env env, napi_value exports)
+napi_value MediaFoundationNapi::JsFoundationEnumIntInit(napi_env env, napi_value exports)
 {
     for (auto it = g_intEnumClassMap.begin(); it != g_intEnumClassMap.end(); it++) {
-        auto &enumClassName = it->first;
-        auto &enumItemVec = it->second;
-        int32_t vecSize = enumItemVec.size();
+        auto &mediaEnumClassName = it->first;
+        auto &enumItemVector = it->second;
+        int32_t vecSize = enumItemVector.size();
         std::vector<napi_value> value;
         value.resize(vecSize);
         for (int32_t index = 0; index < vecSize; ++index) {
-            napi_create_int32(env, enumItemVec[index].enumInt, &value[index]);
+            napi_create_int32(env, enumItemVector[index].foundationEnumInt, &value[index]);
         }
 
         std::vector<napi_property_descriptor> property;
         property.resize(vecSize);
         for (int32_t index = 0; index < vecSize; ++index) {
             property[index] = napi_property_descriptor DECLARE_NAPI_STATIC_PROPERTY(
-                enumItemVec[index].enumName.data(), value[index]);
+                enumItemVector[index].foundationEnumName.data(), value[index]);
         }
 
         auto napiConstructor = [](napi_env env, napi_callback_info info) {
@@ -179,17 +179,17 @@ napi_value MediaFoundationNapi::JsEnumIntInit(napi_env env, napi_value exports)
         };
 
         napi_value result = nullptr;
-        napi_status napiStatus = napi_define_class(env, enumClassName.data(), NAPI_AUTO_LENGTH, napiConstructor,
+        napi_status napiStatus = napi_define_class(env, mediaEnumClassName.data(), NAPI_AUTO_LENGTH, napiConstructor,
             nullptr, property.size(), property.data(), &result);
         FALSE_RETURN_V_MSG_E(napiStatus == napi_ok, nullptr, "Failed to define mediaFoundation");
 
-        napiStatus = napi_set_named_property(env, exports, enumClassName.data(), result);
+        napiStatus = napi_set_named_property(env, exports, mediaEnumClassName.data(), result);
         FALSE_RETURN_V_MSG_E(napiStatus == napi_ok, nullptr, "Failed to set result");
     }
     return exports;
 }
 
-napi_value MediaFoundationNapi::JsEnumStringInit(napi_env env, napi_value exports)
+napi_value MediaFoundationNapi::JsFoundationEnumStringInit(napi_env env, napi_value exports)
 {
     for (auto it = g_stringEnumClassMap.begin(); it != g_stringEnumClassMap.end(); it++) {
         auto &enumType = it->first;
@@ -198,14 +198,14 @@ napi_value MediaFoundationNapi::JsEnumStringInit(napi_env env, napi_value export
         std::vector<napi_value> value;
         value.resize(vecSize);
         for (int32_t index = 0; index < vecSize; ++index) {
-            napi_create_string_utf8(env, enumValue[index].enumString.data(), NAPI_AUTO_LENGTH, &value[index]);
+            napi_create_string_utf8(env, enumValue[index].foundationEnumString.data(), NAPI_AUTO_LENGTH, &value[index]);
         }
 
         std::vector<napi_property_descriptor> property;
         property.resize(vecSize);
         for (int32_t index = 0; index < vecSize; ++index) {
             property[index] = napi_property_descriptor DECLARE_NAPI_STATIC_PROPERTY(
-                enumValue[index].enumName.data(), value[index]);
+                enumValue[index].foundationEnumName.data(), value[index]);
         }
 
         auto constructor = [](napi_env env, napi_callback_info info) {
@@ -227,8 +227,8 @@ napi_value MediaFoundationNapi::JsEnumStringInit(napi_env env, napi_value export
 
 napi_value MediaFoundationNapi::Init(napi_env env, napi_value exports)
 {
-    JsEnumIntInit(env, exports);
-    JsEnumStringInit(env, exports);
+    JsFoundationEnumIntInit(env, exports);
+    JsFoundationEnumStringInit(env, exports);
     return exports;
 }
 } // namespace MediaFoundation
