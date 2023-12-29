@@ -17,7 +17,9 @@
 #include "hls_media_downloader.h"
 #include "hls_playlist_downloader.h"
 #include "securec.h"
+#include <algorithm>
 #include "plugin/common/plugin_time.h"
+#include "openssl/aes.h"
 
 namespace OHOS {
 namespace Media {
@@ -59,11 +61,11 @@ void HlsMediaDownloader::FragmentDownloadLoop()
     }
     if (!fragmentDownloadStart[url]) {
         fragmentDownloadStart[url] = true;
-        PutRequestIntoDownloader(playInfo);
+        PutRequestIntoDownloader(playInfo, 0);
     }
 }
 
-void HlsMediaDownloader::PutRequestIntoDownloader(const PlayInfo& playInfo)
+void HlsMediaDownloader::PutRequestIntoDownloader(const PlayInfo& playInfo, int64_t startTimePos)
 {
     auto realStatusCallback = [this] (DownloadStatus&& status, std::shared_ptr<Downloader>& downloader,
                                         std::shared_ptr<DownloadRequest>& request) {
@@ -72,8 +74,19 @@ void HlsMediaDownloader::PutRequestIntoDownloader(const PlayInfo& playInfo)
     // TO DO: If the fragment file is too large, should not requestWholeFile.
     downloadRequest_ = std::make_shared<DownloadRequest>(playInfo.url_, playInfo.duration_, dataSave_, realStatusCallback, true);
     // push request to back queue for seek
-    backPlayList_.push_back(downloadRequest_);
-    downloader_->Download(downloadRequest_, -1); // -1
+    auto ret = std::find_if(backPlayList_.begin(), backPlayList_.end(), [&](std::shared_ptr<DownloadRequest> downloadRequest) {
+        return downloadRequest->GetUrl() == downloadRequest_->GetUrl();
+    });
+    if (ret == backPlayList_.end()) {   
+        MEDIA_LOG_I("LGK2 PutRequestIntoDownloader " PUBLIC_LOG_S, playInfo.url_.c_str());
+        backPlayList_.push_back(downloadRequest_);
+    }
+    if (startTimePos > 0) {   
+        downloadRequest_->SetIsFileSizeRequest(true);
+        downloader_->Download(downloadRequest_);
+    }
+    downloadRequest_->SetStartTimePos(startTimePos);
+    downloader_->Download(downloadRequest_); // -1
     downloader_->Start();
 }
 
@@ -171,10 +184,53 @@ bool HlsMediaDownloader::GetStartedStatus()
     return playListDownloader_->GetPlayListDownloadStatus() && startedPlayStatus_;
 }
 
+constexpr uint32_t DECRYPT_UNIT_LEN = 16;
+static uint8_t decryptBuffer[RING_BUFFER_SIZE] {0};      // 待解码的数据(1个ts)
 bool HlsMediaDownloader::SaveData(uint8_t* data, uint32_t len)
 {
     startedPlayStatus_ = true;
-    return buffer_->WriteBuffer(data, len);
+    OnWriteRingBuffer(len);
+    // 存放16字节对齐后剩余的数据, 缓存
+    static uint8_t dataLeastBuffer[DECRYPT_UNIT_LEN] {0};    
+    static uint32_t bufferLeast = 0;        // 对齐后剩余字节数
+    int32_t writeLen = 0;                   // 从输入数据中实际解码/写入长度
+    uint8_t* writeDataPoint = data;         // 当前读输入数据位置
+    uint32_t waitLen = len;
+    static uint64_t totalLen = 0;           // TODO: 验证用检查解码正确性
+    // MEDIA_LOG_I("HlsMediaDownloader, data size " PUBLIC_LOG_U64 ".", len);
+
+    if (key_len_ == 0) {      // 无需解码
+        return buffer_->WriteBuffer(data, len);
+    }
+    if ((len + bufferLeast) < DECRYPT_UNIT_LEN) {     // 数据量不足以解码
+        memcpy_s(dataLeastBuffer + bufferLeast, DECRYPT_UNIT_LEN - bufferLeast, data, len);
+        bufferLeast += len;
+        return true;
+    }
+    // todo 想想有没有更直观的 算数方式
+    // writeLen 本次解密，输入数据可解密的部分 
+    writeLen = ((waitLen + bufferLeast) / DECRYPT_UNIT_LEN) * DECRYPT_UNIT_LEN - bufferLeast;
+    memcpy_s(decryptBuffer, bufferLeast, dataLeastBuffer, bufferLeast);
+    memcpy_s(decryptBuffer + bufferLeast, RING_BUFFER_SIZE - bufferLeast, writeDataPoint, writeLen);
+    // 解密函数，writeLen + bufferLeast 确保16的倍数 
+    uint64_t decryptLen = writeLen + bufferLeast;
+    DecryptWithAes128cbc(decryptBuffer, decryptLen);
+    MEDIA_LOG_I("HlsMediaDownloader ,decrypted data location" PUBLIC_LOG_U64 ".", totalLen);
+    totalLen += decryptLen;
+    if (!buffer_->WriteBuffer(decryptBuffer, writeLen + bufferLeast)) {
+        return false;
+    }
+    bufferLeast = 0;
+    memset_s(dataLeastBuffer, DECRYPT_UNIT_LEN, 0x00, DECRYPT_UNIT_LEN);
+    writeDataPoint += writeLen;
+    waitLen -= writeLen;
+
+    // 对齐残余数据保存
+    if (waitLen > 0) {
+        bufferLeast = waitLen;
+        memcpy_s(dataLeastBuffer, DECRYPT_UNIT_LEN, writeDataPoint, waitLen);
+    }
+    return true;
 }
 
 void HlsMediaDownloader::SetStatusCallback(StatusCallbackFunc cb)
@@ -212,22 +268,37 @@ bool HlsMediaDownloader::SelectBitRate(uint32_t bitRate)
     return 1;
 }
 
-void HlsMediaDownloader::FindSeekRequest(int64_t offset)
-{   
-    int64_t totalDuration = 0;
-    for (const auto &item : backPlayList_) {
-        int64_t hstTime;
-        Plugin::Sec2HstTime(item->GetDuration(), hstTime);
-        totalDuration += Plugin::HstTime2Ns(hstTime);
-        if (offset < totalDuration) {   
-            PlayInfo playInfo;
-            playInfo.url_ = item->GetUrl();
-            playInfo.duration_ = item->GetDuration();
-            MEDIA_LOG_I("FindSeekRequest  url_" PUBLIC_LOG_S " totalDuration " PUBLIC_LOG_D64, playInfo.url_.c_str(), totalDuration);
-            PutRequestIntoDownloader(playInfo);
-        } 
+void HlsMediaDownloader::OnSourceKeyChange(const uint8_t* key, size_t key_len, const uint8_t* iv)
+{
+    // MEDIA_LOG_I("zzh OnSourceKeyChange save key start key_len:" PUBLIC_LOG_U32, key_len);
+    key_len_ = key_len;
+    if(key_len == 0) {
+        return;
     }
+    memcpy_s(key_, 16, key, key_len);
+    memcpy_s(iv_, 16, iv, 16);
+    // aes解码编码协议
+    AES_set_decrypt_key(key_, 128, &aes_key_);
 }
+
+// TODO: <zzh>
+void HlsMediaDownloader::DecryptWithAes128cbc(uint8_t* ciphertext, size_t len)
+{
+    // MEDIA_LOG_I("zzh DecryptWithAes128cbc start.\n");
+    // TODO: maybe aes_key should be intialized and changed in OnSourceKeyChange 优化尝试将aes_key的初始化转移
+    std::unique_ptr<uint8_t[]> buff = CppExt::make_unique<uint8_t[]>(len);
+    AES_cbc_encrypt(ciphertext, buff.get(), len, &aes_key_, iv_, AES_DECRYPT);
+    memcpy_s(ciphertext, len, buff.get(), len);
+    // uint8_t* buff = new uint8_t[len];
+    // AES_cbc_encrypt(ciphertext, buff, len, &aes_key_, iv_, AES_DECRYPT);
+    // memcpy_s(ciphertext, len, buff,len);
+    // delete[] buff;
+    // MEDIA_LOG_I("zzh DecryptWithAes128cbc end.\n");
+}
+
+
+
+
 
 }
 }

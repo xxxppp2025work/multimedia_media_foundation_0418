@@ -19,6 +19,8 @@
 #include "playlist_downloader.h"
 #include "foundation/utils/ring_buffer.h"
 #include "plugin/plugins/source/http_source/media_downloader.h"
+#include "include/foundation/utils/steady_clock.h"
+#include "openssl/aes.h"
 
 namespace OHOS {
 namespace Media {
@@ -50,7 +52,8 @@ public:
 private:
     bool SaveData(uint8_t* data, uint32_t len);
     void FragmentDownloadLoop();
-
+    // do decrypt
+    void DecryptWithAes128cbc(uint8_t* ciphertext, size_t len);
 private:
     std::shared_ptr<RingBuffer> buffer_;
     std::shared_ptr<Downloader> downloader_;
@@ -67,6 +70,10 @@ private:
     std::shared_ptr<BlockingQueue<PlayInfo>> playList_;
     std::map<std::string, bool> fragmentDownloadStart;
     std::deque<std::shared_ptr<DownloadRequest>> backPlayList_;
+    uint8_t key_[16];
+    size_t key_len_ {0};
+    uint8_t iv_[16];
+    AES_KEY aes_key_;
 };
 }
 }
