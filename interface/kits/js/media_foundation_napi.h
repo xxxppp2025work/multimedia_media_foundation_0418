@@ -28,8 +28,8 @@ public:
     static napi_value Init(napi_env env, napi_value exports);
 
 private:
-    static napi_value JsEnumIntInit(napi_env env, napi_value exports);
-    static napi_value JsEnumStringInit(napi_env env, napi_value exports);
+    static napi_value JsFoundationEnumIntInit(napi_env env, napi_value exports);
+    static napi_value JsFoundationEnumStringInit(napi_env env, napi_value exports);
 };
 } // namespace MediaFoundation
 } // namespace OHOS

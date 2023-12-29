@@ -122,21 +122,21 @@ public:
  */
 class CodecMimeType {
 public:
-    static constexpr std::string_view VIDEO_H263 = "video/h263";
     static constexpr std::string_view VIDEO_AVC = "video/avc";
     static constexpr std::string_view VIDEO_MPEG2 = "video/mpeg2";
     static constexpr std::string_view VIDEO_HEVC = "video/hevc";
-    static constexpr std::string_view VIDEO_MPEG4 = "video/mp4v-es";
+    static constexpr std::string_view VIDEO_H263 = "video/h263";
     static constexpr std::string_view VIDEO_VP8 = "video/x-vnd.on2.vp8";
     static constexpr std::string_view VIDEO_VP9 = "video/x-vnd.on2.vp9";
+    static constexpr std::string_view VIDEO_MPEG4 = "video/mp4v-es";
+    static constexpr std::string_view AUDIO_VORBIS = "audio/vorbis";
     static constexpr std::string_view AUDIO_AMR_NB = "audio/3gpp";
     static constexpr std::string_view AUDIO_AMR_WB = "audio/amr-wb";
     static constexpr std::string_view AUDIO_MPEG = "audio/mpeg";
     static constexpr std::string_view AUDIO_AAC = "audio/mp4a-latm";
-    static constexpr std::string_view AUDIO_VORBIS = "audio/vorbis";
+    static constexpr std::string_view AUDIO_RAW = "audio/raw";
     static constexpr std::string_view AUDIO_OPUS = "audio/opus";
     static constexpr std::string_view AUDIO_FLAC = "audio/flac";
-    static constexpr std::string_view AUDIO_RAW = "audio/raw";
 };
 
 struct AVFileDescriptor {
