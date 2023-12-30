@@ -19,7 +19,7 @@
 
 namespace OHOS {
 namespace Media {
-namespace Plugin {
+namespace Plugins {
 namespace HttpPlugin {
 void HlsPlayListDownloader::PlayListUpdateLoop()
 {
