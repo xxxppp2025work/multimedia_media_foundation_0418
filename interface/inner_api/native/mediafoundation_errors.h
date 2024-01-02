@@ -60,10 +60,7 @@ enum BufferingInfoType : int32_t {
 };
 
 /**
- * @brief Media type
- *
- * @since 3.1
- * @version 3.1
+ *  Media type
  */
 enum MediaType : int32_t {
     /**
@@ -81,10 +78,8 @@ enum MediaType : int32_t {
 };
 
 /**
- * @brief Enumerates the state change reason.
+ * Enumerates the state change reason.
  *
- * @since 3.2
- * @version 3.2
  */
 enum StateChangeReason {
     /**
@@ -110,7 +105,7 @@ enum SeekMode : int32_t {
 
 
 /**
- * @brief Enumerates the container format types.
+ * Enumerates the container format types.
  */
 class ContainerFormatType {
 public:
@@ -119,7 +114,7 @@ public:
 };
 
 /**
- * @brief Enumerates the codec mime type.
+ * Enumerates the codec mime type.
  */
 class CodecMimeType {
 public:

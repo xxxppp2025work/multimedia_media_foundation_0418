@@ -163,12 +163,12 @@
                 }
               },
               {
-                "name": "//foundation/multimedia/histreamer/interface/kits/js:napi_packages",
+                "name": "//foundation/multimedia/media_foundation/interface/kits/js:napi_packages",
                 "header": {
                   "header_files": [
                     "media_foundation_napi.h"
                   ],
-                  "header_base": "//foundation/multimedia/histreamer/interface/kits/js"
+                  "header_base": "//foundation/multimedia/media_foundation/interface/kits/js"
                 }
               }
             ],

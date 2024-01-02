@@ -13,18 +13,18 @@
 
 import("//build/ohos.gni")
 import("//build/ohos/ace/ace.gni")
-import("//foundation/multimedia/histreamer/config.gni")
+import("//foundation/multimedia/media_foundation/config.gni")
 
 config("libmedia_foundation_config") {
   include_dirs = [
-    "//foundation/multimedia/histreamer/engine/include",
-    "//foundation/multimedia/histreamer/interface/kits/js",
-    "//foundation/multimedia/histreamer/interface/inner_api/native",
+    "//foundation/multimedia/media_foundation/interface/inner_api/common",
+    "//foundation/multimedia/media_foundation/interface/kits/js",
+    "//foundation/multimedia/media_foundation/interface/inner_api/native",
   ]
 }
 
 group("napi_packages") {
-  public_deps = [ "//foundation/multimedia/histreamer/interface/kits/js:media_foundation_napi" ]
+  public_deps = [ "//foundation/multimedia/media_foundation/interface/kits/js:media_foundation_napi" ]
 
   public_configs = [ ":libmedia_foundation_config" ]
 }
@@ -39,7 +39,7 @@ ohos_shared_library("media_foundation_napi") {
   configs = [ ":libmedia_foundation_config" ]
 
   sources =
-      [ "//foundation/multimedia/histreamer/src/js/media_foundation_napi.cpp" ]
+      [ "//foundation/multimedia/media_foundation/src/js/media_foundation_napi.cpp" ]
 
   cflags = [
     "-std=c++17",
@@ -64,7 +64,7 @@ ohos_shared_library("media_foundation_napi") {
     "-Wunused-parameter",
   ]
 
-  deps = [ "//foundation/multimedia/histreamer/engine/foundation:histreamer_foundation" ]
+  deps = [ "//foundation/multimedia/media_foundation/engine/foundation:histreamer_foundation" ]
 
   external_deps = [
     "c_utils:utils",
@@ -75,9 +75,9 @@ ohos_shared_library("media_foundation_napi") {
   defines = []
 
   version_script =
-      "//foundation/multimedia/histreamer/mediafoundation.versionscript"
+      "//foundation/multimedia/media_foundation/mediafoundation.versionscript"
 
   relative_install_dir = "module/multimedia"
-  part_name = "histreamer"
+  part_name = "media_foundation"
   subsystem_name = "multimedia"
 }

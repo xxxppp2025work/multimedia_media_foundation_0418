@@ -17,7 +17,7 @@
 #include <map>
 #include <vector>
 #include <string_view>
-#include "foundation/log.h"
+#include "log.h"
 #include "mediafoundation_errors.h"
 
 namespace OHOS {
