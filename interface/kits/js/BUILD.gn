@@ -38,8 +38,9 @@ ohos_shared_library("media_foundation_napi") {
 
   configs = [ ":libmedia_foundation_config" ]
 
-  sources =
-      [ "//foundation/multimedia/media_foundation/src/js/media_foundation_napi.cpp" ]
+  sources = [
+    "//foundation/multimedia/media_foundation/src/js/media_foundation_napi.cpp",
+  ]
 
   cflags = [
     "-std=c++17",
