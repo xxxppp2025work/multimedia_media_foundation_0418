@@ -22,6 +22,7 @@ ohos_ndk_headers("native_media_core_header") {
     "$histreamer_root_dir/interface/kits/c/native_averrors.h",
     "$histreamer_root_dir/interface/kits/c/native_avformat.h",
     "$histreamer_root_dir/interface/kits/c/native_avmemory.h",
+    "$histreamer_root_dir/interface/kits/c/native_audio_channel_layout.h",
   ]
 }
 
@@ -38,5 +39,6 @@ ohos_ndk_library("libnative_media_core") {
     "multimedia/player_framework/native_averrors.h",
     "multimedia/player_framework/native_avformat.h",
     "multimedia/player_framework/native_avmemory.h",
+    "multimedia/player_framework/native_audio_channel_layout.h",
   ]
 }

@@ -281,8 +281,8 @@ HWTEST_F(MetaInnerUnitTest, SetGet_MetaData_Enum_As_Int32_Using_Parcel, TestSize
  */
 HWTEST_F(MetaInnerUnitTest, SetGet_MetaData_Enum_As_Int64_Using_Parcel, TestSize.Level1)
 {
-    Plugins::AudioChannelLayout valueOut;
-    int64_t valueIn = static_cast<int64_t>(Plugins::AudioChannelLayout::HOA_ORDER1_FUMA);
+    OH_AudioChannelLayout valueOut;
+    int64_t valueIn = static_cast<int64_t>(OH_AudioChannelLayout::CH_LAYOUT_AMB_ORDER1_FUMA);
     SetMetaData(*metaIn, Tag::AUDIO_CHANNEL_LAYOUT, valueIn);
     ASSERT_TRUE(metaIn->ToParcel(*parcel));
     ASSERT_TRUE(metaOut->FromParcel(*parcel));
@@ -395,9 +395,8 @@ map<TagType, int64_t> testInt64Data = {
     {Tag::MEDIA_FILE_SIZE, 1234567890007},
     {Tag::MEDIA_POSITION, 1234567890008},
     {Tag::MEDIA_TIME_STAMP, 1234567890009},
-    {Tag::AUDIO_CHANNEL_LAYOUT, static_cast<int64_t>(Plugins::AudioChannelLayout::CH_10POINT2)},
-    {Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT, static_cast<int64_t>(Plugins::AudioChannelLayout::HOA_ORDER3_FUMA)}
-};
+    {Tag::AUDIO_CHANNEL_LAYOUT, static_cast<int64_t>(OH_AudioChannelLayout::CH_LAYOUT_10POINT2)},
+    {Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT, static_cast<int64_t>(OH_AudioChannelLayout::CH_LAYOUT_AMB_ORDER1_FUMA)}};
 
 /**
  * @tc.name: SetGet_MetaData_All_As_Int64_Using_ParcelPackage
