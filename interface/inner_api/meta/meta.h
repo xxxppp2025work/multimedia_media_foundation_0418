@@ -34,6 +34,7 @@
 #include "meta/source_types.h"
 #include "meta/mime_type.h"
 #include "meta/any.h" // NOLINT
+#include "native_audio_channel_layout.h"
 
 namespace OHOS {
 namespace Media {
@@ -120,9 +121,8 @@ public:
                            tagCharSeq == Tag::OH_MD_KEY_AUDIO_VIVID_METADATA or
                            tagCharSeq == Tag::DRM_CENC_INFO,
                            std::vector<uint8_t>, ValueType::VECTOR_UINT8);
-    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_CHANNEL_LAYOUT or
-                           tagCharSeq == Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT,
-                           Plugins::AudioChannelLayout, ValueType::INT64_T);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_CHANNEL_LAYOUT or tagCharSeq == Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT,
+                           OH_AudioChannelLayout, ValueType::INT64_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_SAMPLE_FORMAT, Plugins::AudioSampleFormat,
                            ValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_AAC_PROFILE, Plugins::AudioAacProfile, ValueType::UINT8_T);

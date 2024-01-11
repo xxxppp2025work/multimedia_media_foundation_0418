@@ -84,7 +84,7 @@ DEFINE_METADATA_SETTER_GETTER_FUNC(ChromaLocation, int32_t)
 DEFINE_METADATA_SETTER_GETTER_FUNC(FileType, int32_t)
 DEFINE_METADATA_SETTER_GETTER_FUNC(VideoEncodeBitrateMode, int32_t)
 
-DEFINE_METADATA_SETTER_GETTER_FUNC(AudioChannelLayout, int64_t)
+DEFINE_METADATA_SETTER_GETTER_FUNC(OH_AudioChannelLayout, int64_t)
 
 #define  DEFINE_METADATA_SETTER_GETTER(tag, EnumType) {tag, std::make_pair(Set##EnumType, Get##EnumType)}
 
@@ -111,9 +111,8 @@ static std::map<TagType, std::pair<MetaSetterFunction, MetaGetterFunction>> g_me
 using  MetaSetterInt64Function = std::function<bool(Meta&, const TagType&, int64_t&)>;
 using  MetaGetterInt64Function = std::function<bool(const Meta&, const TagType&, int64_t&)>;
 static std::map<TagType, std::pair<MetaSetterInt64Function, MetaGetterInt64Function>> g_metadataGetterSetterInt64Map = {
-        DEFINE_METADATA_SETTER_GETTER(Tag::AUDIO_CHANNEL_LAYOUT, AudioChannelLayout),
-        DEFINE_METADATA_SETTER_GETTER(Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT, AudioChannelLayout)
-};
+    DEFINE_METADATA_SETTER_GETTER(Tag::AUDIO_CHANNEL_LAYOUT, OH_AudioChannelLayout),
+    DEFINE_METADATA_SETTER_GETTER(Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT, OH_AudioChannelLayout)};
 
 static std::vector<TagType> g_metadataBoolVector = {
     Tag::VIDEO_COLOR_RANGE,
@@ -195,7 +194,7 @@ static Any defaultChromaLocation = ChromaLocation::BOTTOM;
 static Any defaultFileType = FileType::UNKNOW;
 static Any defaultVideoEncodeBitrateMode = VideoEncodeBitrateMode::CBR;
 
-static Any defaultAudioChannelLayout = AudioChannelLayout::UNKNOWN;
+static Any defaultAudioChannelLayout = OH_AudioChannelLayout::CH_LAYOUT_UNKNOWN;
 static Any defaultAudioAacProfile = AudioAacProfile::ELD;
 static Any defaultAudioAacStreamFormat = AudioAacStreamFormat::ADIF;
 static Any defaultVectorUInt8 = std::vector<uint8_t>();
@@ -304,7 +303,7 @@ static std::map<TagType, const Any &> g_metadataDefaultValueMap = {
     {Tag::USER_FRAME_PTS, defaultInt64},
     {Tag::USER_PUSH_DATA_TIME, defaultInt64},
     {Tag::MEDIA_TIME_STAMP, defaultInt64},
-    // AudioChannelLayout UINT64_T
+    // OH_AudioChannelLayout UINT64_T
     {Tag::AUDIO_CHANNEL_LAYOUT, defaultAudioChannelLayout},
     {Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT, defaultAudioChannelLayout},
     // AudioAacProfile UInt8
