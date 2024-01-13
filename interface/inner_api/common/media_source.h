@@ -30,6 +30,8 @@ namespace Plugins {
 #define BUFFER_FLAG_EOS 0x00000001
 /// Video Key Frame Flag
 #define BUFFER_FLAG_KEY_FRAME 0x00000002
+/// reach pre download line flag
+#define BUFFER_FLAG_REACH_PRE_DOWNLOAD_LINE 0x00000003
 /**
  * @brief Unified enumerates media source types.
  *
