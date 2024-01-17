@@ -82,6 +82,26 @@ Status Pipeline::Pause()
     return Status::OK;
 }
 
+Status Pipeline::PauseTransitent()
+{
+    if (state_ == FilterState::PAUSED) {
+        return Status::OK;
+    }
+    if (state_ != FilterState::READY && state_ != FilterState::RUNNING) {
+        return Status::ERROR_UNKNOWN;
+    }
+    state_ = FilterState::PAUSED;
+    SubmitJobOnce([&] {
+        AutoLock lock(mutex_);
+        for (auto it = filters_.begin(); it != filters_.end(); ++it) {
+            if ((*it)->PauseTransitent() != Status::OK) {
+            }
+        }
+        return Status::OK;
+    });
+    return Status::OK;
+}
+
 Status Pipeline::Resume()
 {
     SubmitJobOnce([&] {
