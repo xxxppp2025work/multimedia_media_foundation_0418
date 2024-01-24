@@ -39,6 +39,7 @@ config("hst_plugin_intf_config") {
         "//commonlibrary/c_utils/base/include",
         "//drivers/peripheral/display/interfaces/include",
         "//foundation/graphic/graphic_surface/surface/include",
+        "//foundation/graphic/graphic_surface/interfaces/inner_api/",
         "//foundation/graphic/graphic_2d/interfaces/inner_api/",
         "//foundation/graphic/graphic_2d/utils/sync_fence/export",
       ]
@@ -110,6 +111,7 @@ ohos_source_set("plugin_base") {
 config("histreamer_plugin_base_external_config") {
   include_dirs = [
     "//foundation/graphic/graphic_2d/interfaces/inner_api/",
+    "//foundation/graphic/graphic_surface/interfaces/inner_api/",
     "//foundation/multimedia/media_foundation/engine",
     "//foundation/multimedia/media_foundation/engine/include",
     "//foundation/multimedia/media_foundation/engine/include/plugin/common",
@@ -253,6 +255,7 @@ ohos_source_set("histreamer_plugin_core") {
       "//commonlibrary/c_utils/base/include",
       "//foundation/graphic/graphic_surface/surface/include",
       "//foundation/graphic/graphic_2d/interfaces/inner_api/",
+      "//foundation/graphic/graphic_surface/interfaces/inner_api/",
       "//foundation/multimedia/player_framework/interfaces/inner_api/native",
       "//drivers/peripheral/display/interfaces/include",
     ]
