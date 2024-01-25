@@ -151,7 +151,6 @@ ohos_source_set("ffmpeg_convert") {
   part_name = "media_foundation"
   include_dirs = [
     "//foundation/multimedia/media_foundation/engine/include",
-    "//third_party/ffmpeg",
   ]
   sources = [ "convert/ffmpeg_convert.cpp" ]
   public_configs =
@@ -161,7 +160,7 @@ ohos_source_set("ffmpeg_convert") {
     "//foundation/multimedia/media_foundation/engine/pipeline:histreamer_base",
   ]
   if (hst_is_standard_sys) {
-    public_deps += [ "//third_party/ffmpeg:libohosffmpeg" ]
+    public_external_deps += [ "ffmpeg:libohosffmpeg" ]
     external_deps = [ "hilog:libhilog" ]
   }
 }
