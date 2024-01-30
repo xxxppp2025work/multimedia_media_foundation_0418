@@ -151,10 +151,7 @@ struct PluginDefBase {
     uint32_t rank;  ///< Plugin score. The plugin with a high score may be preferred. You can evaluate the
                     ///< plugin score in terms of performance, version support, and license. Range: 0 to 100.
 
-    PluginDefBase()
-    {
-        pluginType = PluginType::INVALID_TYPE;
-    }
+    PluginDefBase() {}
 
     virtual ~PluginDefBase() {}
 

@@ -383,6 +383,8 @@ public:
 #endif
     }
 
+    static void PrintLog(const char* info) noexcept;
+
 private:
     template <typename T>
     friend const T* AnyCast(const Any* operand) noexcept;
@@ -830,7 +832,8 @@ ValueType AnyCast(const Any& other)
                   "remove_cv_t<remove_reference_t<ValueType>>&");
     auto ptr = AnyCast<U>(&other);
     if (ptr == nullptr) {
-        // throw BadAnyCast();
+        Any::PrintLog("AnyCast(const Any& other): ptr is nullptr");
+        return ValueType{};
     }
     return static_cast<ValueType>(*ptr);
 }
@@ -855,7 +858,8 @@ ValueType AnyCast(Any& other)
                   "remove_cv_t<remove_reference_t<ValueType>>&");
     auto ptr = AnyCast<U>(&other);
     if (ptr == nullptr) {
-        // throw BadAnyCast();
+        Any::PrintLog("AnyCast(Any& other): ptr is nullptr");
+        return ValueType{};
     }
     return static_cast<ValueType>(*ptr);
 }
@@ -880,7 +884,8 @@ ValueType AnyCast(Any&& other)
                   "remove_cv_t<remove_reference_t<ValueType>>");
     auto ptr = AnyCast<U>(&other);
     if (ptr == nullptr) {
-        // throw BadAnyCast();
+        Any::PrintLog("AnyCast(Any&& other): ptr is nullptr");
+        return ValueType{};
     }
     return static_cast<ValueType>(std::move(*ptr));
 }
