@@ -178,5 +178,10 @@ std::string_view Any::GetTypeNameFromFunctionInfo(const char* functionInfo) noex
     std::string_view typeNameRet(functionInfo + beginIndex, endIndex - beginIndex);
     return typeNameRet;
 }
+
+void Any::PrintLog(const char* info) noexcept
+{
+    MEDIA_LOG_E("" PUBLIC_LOG_S, info);
+}
 } // namespace Media
 } // namespace OHOS
