@@ -31,7 +31,7 @@
 #include "common/log.h"
 
 #ifndef _WIN32
-mode_t umask(mode_t mask);
+satatic mode_t Umask(mode_t mask);
 #endif
 
 namespace OHOS {
@@ -85,17 +85,17 @@ bool FileSystem::MakeDir(const std::string& path)
     }
 #else
 #ifndef OHOS_LITE
-    auto oldMask = umask(0);
+    auto oldMask = Umask(0);
 #endif
     if (mkdir(path.c_str(), 755) == -1) { // 755 directory access permissions
         MEDIA_LOG_E("Fail to create dir " PUBLIC_LOG_S " due to " PUBLIC_LOG_S, path.c_str(), std::strerror(errno));
 #ifndef OHOS_LITE
-        umask(oldMask);
+        Umask(oldMask);
 #endif
         return false;
     }
 #ifndef OHOS_LITE
-    umask(oldMask);
+    Umask(oldMask);
 #endif
 #endif
     return true;
