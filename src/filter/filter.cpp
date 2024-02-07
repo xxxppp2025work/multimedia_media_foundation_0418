@@ -62,6 +62,16 @@ Status Filter::Pause()
     return Status::OK;
 }
 
+Status Filter::PauseTransitent()
+{
+    for (auto iter : nextFiltersMap_) {
+        for (auto filter : iter.second) {
+            filter->PauseTransitent();
+        }
+    }
+    return Status::OK;
+}
+
 Status Filter::Resume()
 {
     for (auto iter : nextFiltersMap_) {

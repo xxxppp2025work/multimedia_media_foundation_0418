@@ -102,6 +102,8 @@ public:
 
     virtual Status Pause();
 
+    virtual Status PauseTransitent();
+
     virtual Status Resume();
 
     virtual Status Stop();

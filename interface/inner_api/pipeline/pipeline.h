@@ -40,6 +40,8 @@ public:
 
     Status Pause();
 
+    Status PauseTransitent();
+
     Status Resume();
 
     Status Stop();
