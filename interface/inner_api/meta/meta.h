@@ -34,6 +34,7 @@
 #include "meta/source_types.h"
 #include "meta/mime_type.h"
 #include "meta/any.h" // NOLINT
+#include "osal/task/autolock.h"
 
 namespace OHOS {
 namespace Media {
@@ -266,11 +267,13 @@ public:
 
     Any& operator[](const TagType& tag)
     {
+        AutoLock lock(mutex_);
         return map_[tag];
     }
 
     Any& operator[](TagTypeCharSeq tag)
     {
+        AutoLock lock(mutex_);
         return map_[tag];
     }
 
@@ -286,16 +289,19 @@ public:
 
     void Clear()
     {
+        AutoLock lock(mutex_);
         map_.clear();
     }
 
-    MapIt Find(TagType tag) const
+    MapIt Find(TagType tag)
     {
+        AutoLock lock(mutex_);
         return map_.find(tag);
     }
 
-    MapIt Find(TagTypeCharSeq tag) const
+    MapIt Find(TagTypeCharSeq tag)
     {
+        AutoLock lock(mutex_);
         return map_.find(tag);
     }
 
@@ -307,18 +313,21 @@ public:
     template <typename T>
     void SetData(const TagType& tag, const T& value)
     {
+        AutoLock lock(mutex_);
         map_[tag] = value;
     }
 
     template <typename T>
     void SetData(TagTypeCharSeq tag, const T& value)
     {
+        AutoLock lock(mutex_);
         map_[tag] = value;
     }
 
     template <int N>
     void SetData(const TagType &tag, char const (&value)[N])
     {
+        AutoLock lock(mutex_);
         std::string strValue = value;
         map_[tag] = std::move(strValue);
     }
@@ -326,13 +335,15 @@ public:
     template <int N>
     void SetData(TagTypeCharSeq tag, char const (&value)[N])
     {
+        AutoLock lock(mutex_);
         std::string strValue = value;
         map_[tag] = std::move(strValue);
     }
 
     template <typename T>
-    bool GetData(const TagType& tag, T &value) const
+    bool GetData(const TagType& tag, T &value)
     {
+        AutoLock lock(mutex_);
         auto iter = map_.find(tag);
         if (iter == map_.end() || !Any::IsSameTypeWith<T>(iter->second)) {
             return false;
@@ -342,8 +353,9 @@ public:
     }
 
     template <typename T>
-    bool GetData(TagTypeCharSeq tag, T &value) const
+    bool GetData(TagTypeCharSeq tag, T &value)
     {
+        AutoLock lock(mutex_);
         auto iter = map_.find(tag);
         if (iter == map_.end() || !Any::IsSameTypeWith<T>(iter->second)) {
             return false;
@@ -354,6 +366,7 @@ public:
 
     void Remove(const TagType& tag)
     {
+        AutoLock lock(mutex_);
         auto iter = map_.find(tag);
         if (iter != map_.end()) {
             map_.erase(iter);
@@ -362,14 +375,16 @@ public:
 
     void Remove(TagTypeCharSeq tag)
     {
+        AutoLock lock(mutex_);
         auto iter = map_.find(tag);
         if (iter != map_.end()) {
             map_.erase(iter);
         }
     }
 
-    void GetKeys(std::vector<TagType>& keys) const
+    void GetKeys(std::vector<TagType>& keys)
     {
+        AutoLock lock(mutex_);
         int cnt = 0;
         keys.resize(map_.size());
         for (const auto& tmp : map_) {
@@ -382,6 +397,7 @@ public:
 
 private:
     std::map<TagType, Any> map_;
+    Mutex mutex_;
 };
 
 /**
@@ -402,7 +418,7 @@ bool SetMetaData(Meta& meta, const TagType& tag, int32_t value);
  * returns <b>False</b> otherwise.
  * @example OHOS::Media::GetMetaData(meta, "audio.aac.profile", value);
  */
-bool GetMetaData(const Meta& meta, const TagType& tag, int32_t& value);
+bool GetMetaData(Meta& meta, const TagType& tag, int32_t& value);
 /**
  * @brief SetMetaData only used for Application interface OH_AVFormat to set enum/int64_t value into Meta Object.
  * @implNote In order to set value(int64_t type) to Meta Object, should convert int64_t value to correct EnumType then
@@ -421,7 +437,7 @@ bool SetMetaData(Meta& meta, const TagType& tag, int64_t value);
  * returns <b>False</b> otherwise.
  * @example OHOS::Media::GetMetaData(meta, "audio.aac.profile", value);
  */
-bool GetMetaData(const Meta& meta, const TagType& tag, int64_t& value);
+bool GetMetaData(Meta& meta, const TagType& tag, int64_t& value);
 } // namespace Media
 } // namespace OHOS
 #endif // MEDIA_FOUNDATION_META_H
