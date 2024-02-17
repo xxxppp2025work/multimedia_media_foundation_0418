@@ -59,7 +59,7 @@ static bool Set##EnumTypeName(Meta& meta, const TagType& tag, ExtTypeName& value
     return true;                                                                            \
 }                                                                                           \
                                                                                             \
-static bool Get##EnumTypeName(const Meta& meta, const TagType& tag, ExtTypeName& value)     \
+static bool Get##EnumTypeName(Meta& meta, const TagType& tag, ExtTypeName& value)           \
 {                                                                                           \
     EnumTypeName tmpValue;                                                                  \
     if (meta.GetData(tag, tmpValue)) {                                                      \
@@ -89,7 +89,7 @@ DEFINE_METADATA_SETTER_GETTER_FUNC(AudioChannelLayout, int64_t)
 #define  DEFINE_METADATA_SETTER_GETTER(tag, EnumType) {tag, std::make_pair(Set##EnumType, Get##EnumType)}
 
 using  MetaSetterFunction = std::function<bool(Meta&, const TagType&, int32_t&)>;
-using  MetaGetterFunction = std::function<bool(const Meta&, const TagType&, int32_t&)>;
+using  MetaGetterFunction = std::function<bool(Meta&, const TagType&, int32_t&)>;
 
 static std::map<TagType, std::pair<MetaSetterFunction, MetaGetterFunction>> g_metadataGetterSetterMap = {
     DEFINE_METADATA_SETTER_GETTER(Tag::SRC_INPUT_TYPE, SrcInputType),
@@ -109,7 +109,7 @@ static std::map<TagType, std::pair<MetaSetterFunction, MetaGetterFunction>> g_me
 };
 
 using  MetaSetterInt64Function = std::function<bool(Meta&, const TagType&, int64_t&)>;
-using  MetaGetterInt64Function = std::function<bool(const Meta&, const TagType&, int64_t&)>;
+using  MetaGetterInt64Function = std::function<bool(Meta&, const TagType&, int64_t&)>;
 static std::map<TagType, std::pair<MetaSetterInt64Function, MetaGetterInt64Function>> g_metadataGetterSetterInt64Map = {
         DEFINE_METADATA_SETTER_GETTER(Tag::AUDIO_CHANNEL_LAYOUT, AudioChannelLayout),
         DEFINE_METADATA_SETTER_GETTER(Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT, AudioChannelLayout)
@@ -139,7 +139,7 @@ bool SetMetaData(Meta& meta, const TagType& tag, int32_t value)
     return iter->second.first(meta, tag, value);
 }
 
-bool GetMetaData(const Meta& meta, const TagType& tag, int32_t& value)
+bool GetMetaData(Meta& meta, const TagType& tag, int32_t& value)
 {
     auto iter = g_metadataGetterSetterMap.find(tag);
     if (iter == g_metadataGetterSetterMap.end()) {
@@ -164,7 +164,7 @@ bool SetMetaData(Meta& meta, const TagType& tag, int64_t value)
     return iter->second.first(meta, tag, value);
 }
 
-bool GetMetaData(const Meta& meta, const TagType& tag, int64_t& value)
+bool GetMetaData(Meta& meta, const TagType& tag, int64_t& value)
 {
     auto iter = g_metadataGetterSetterInt64Map.find(tag);
     if (iter == g_metadataGetterSetterInt64Map.end()) {
