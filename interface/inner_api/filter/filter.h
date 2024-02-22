@@ -79,7 +79,7 @@ public:
 class FilterCallback {
 public:
     virtual ~FilterCallback() = default;
-    virtual void OnCallback(const std::shared_ptr<Filter>& filter, FilterCallBackCommand cmd, StreamType outType) = 0;
+    virtual Status OnCallback(const std::shared_ptr<Filter>& filter, FilterCallBackCommand cmd, StreamType outType) = 0;
 };
 
 class FilterLinkCallback {

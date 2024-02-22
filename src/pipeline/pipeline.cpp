@@ -37,15 +37,18 @@ void Pipeline::Init(const std::shared_ptr<EventReceiver>& receiver, const std::s
 Status Pipeline::Prepare()
 {
     state_ = FilterState::PREPARING;
+    Status ret = Status::OK;
     SubmitJobOnce([&] {
         AutoLock lock(mutex_);
         for (auto it = filters_.begin(); it != filters_.end(); ++it) {
             auto rtv = (*it)->Prepare();
-            FALSE_RETURN_V(rtv == Status::OK, rtv);
+            if (rtv != Status::OK) {
+                ret = rtv;
+                return;
+            }
         }
-        return Status::OK;
     });
-    return Status::OK;
+    return ret;
 }
 
 Status Pipeline::Start()
