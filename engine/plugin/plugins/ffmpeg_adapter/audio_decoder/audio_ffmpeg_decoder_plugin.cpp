@@ -164,7 +164,7 @@ void UpdateOutCaps(const AVCodec* codec, CodecPluginDef& definition)
 {
     CapabilityBuilder capBuilder;
     capBuilder.SetMime(OHOS::Media::MEDIA_MIME_AUDIO_RAW);
-    switch(codec->id){
+    switch(codec->id) {
         case AV_CODEC_ID_OPUS:
         {
             DiscreteCapability<AudioSampleFormat> values;

@@ -46,7 +46,7 @@ static inline bool IsDiscreteAllowed(uint8_t flags)
 
 template<typename T>
 bool CapabilityValueCheck(CapabilityID key, std::pair<const Plugin::ValueType&, const Plugin::ValueType&> inVals,
-                          uint8_t flags, std::function<int(T,T)> cmpFunc, Plugin::ValueType& outValue);
+                          uint8_t flags, std::function<int(T, T)> cmpFunc, Plugin::ValueType& outValue);
 
 template <typename T>
 bool FixInvalDiscCapValCheck(CapabilityID key, const Plugin::ValueType& val1, const Plugin::ValueType& val2,
@@ -177,7 +177,7 @@ T Min(T val1, T val2, std::function<int(T, T)> compareFunc)
 
 template <typename T>
 bool FFCapabilityCheck(const Plugin::FixedCapability<T>& v1, const Plugin::FixedCapability<T>& v2,
-                       std::function<int(T,T)>& cmpFunc, Plugin::ValueType& outValue)
+                       std::function<int(T, T)>& cmpFunc, Plugin::ValueType& outValue)
 {
     if (cmpFunc(v1, v2) == 0) {
         outValue = v1;
@@ -188,7 +188,7 @@ bool FFCapabilityCheck(const Plugin::FixedCapability<T>& v1, const Plugin::Fixed
 
 template <typename T>
 bool FICapabilityCheck(const Plugin::FixedCapability<T>& v1, const Plugin::IntervalCapability<T>& v2,
-                       const std::function<int(T,T)>& cmpFunc, Plugin::ValueType& outValue)
+                       const std::function<int(T, T)>& cmpFunc, Plugin::ValueType& outValue)
 {
     T max = Max(v2.first, v2.second, cmpFunc);
     T min = Min(v2.first, v2.second, cmpFunc);
@@ -201,7 +201,7 @@ bool FICapabilityCheck(const Plugin::FixedCapability<T>& v1, const Plugin::Inter
 
 template <typename T>
 bool FDCapabilityCheck(const Plugin::FixedCapability<T>& v1, const Plugin::DiscreteCapability<T>& v2,
-                       const std::function<int(T,T)>& cmpFunc, Plugin::ValueType& outValue)
+                       const std::function<int(T, T)>& cmpFunc, Plugin::ValueType& outValue)
 {
     if (std::any_of(v2.begin(), v2.end(), [&v1, &cmpFunc](const T& tmp){return cmpFunc(tmp, v1) == 0;})) {
         outValue = v1;
@@ -212,7 +212,7 @@ bool FDCapabilityCheck(const Plugin::FixedCapability<T>& v1, const Plugin::Discr
 
 template <typename T>
 bool IICapabilityCheck(const Plugin::IntervalCapability<T>& v1, const Plugin::IntervalCapability<T>& v2,
-                       const std::function<int(T,T)>& cmpFunc, Plugin::ValueType& outValue)
+                       const std::function<int(T, T)>& cmpFunc, Plugin::ValueType& outValue)
 {
     T max1 = Max(v1.first, v1.second, cmpFunc);
     T min1 = Min(v1.first, v1.second, cmpFunc);
@@ -233,7 +233,7 @@ bool IICapabilityCheck(const Plugin::IntervalCapability<T>& v1, const Plugin::In
 
 template <typename T>
 bool IDCapabilityCheck(const Plugin::IntervalCapability<T>& v1, const Plugin::DiscreteCapability<T>& v2,
-                       const std::function<int(T,T)>& cmpFunc, Plugin::ValueType& outValue)
+                       const std::function<int(T, T)>& cmpFunc, Plugin::ValueType& outValue)
 {
     Plugin::DiscreteCapability<T> tmpOut;
     for (const auto& oneValue : v2) {
@@ -254,7 +254,7 @@ bool IDCapabilityCheck(const Plugin::IntervalCapability<T>& v1, const Plugin::Di
 
 template <typename T>
 bool DDCapabilityCheck(const Plugin::DiscreteCapability<T>& v1, const Plugin::DiscreteCapability<T>& v2,
-                       const std::function<int(T,T)>& cmpFunc, Plugin::ValueType& outValue)
+                       const std::function<int(T, T)>& cmpFunc, Plugin::ValueType& outValue)
 {
     Plugin::DiscreteCapability<T> tmpOut;
     for (const auto& cap1 : v1) {
@@ -344,11 +344,11 @@ bool DiscreteNumericalCapabilityCheck(CapabilityID key, const Plugin::DiscreteCa
 
 template<typename T>
 bool CapabilityValueCheck(CapabilityID key, std::pair<const Plugin::ValueType&, const Plugin::ValueType&> inVals,
-                          uint8_t flags, std::function<int(T,T)> cmpFunc, Plugin::ValueType& outValue)
+                          uint8_t flags, std::function<int(T, T)> cmpFunc, Plugin::ValueType& outValue)
 {
     if (IsFixedAllowed(flags) && inVals.first.SameTypeWith(typeid(Plugin::FixedCapability<T>))) {
         return FixedNumericalCapabilityCheck<T>(key,
-            Plugin::AnyCast<Plugin::FixedCapability<T>>(inVals.first), inVals.second, flags, cmpFunc,outValue);
+            Plugin::AnyCast<Plugin::FixedCapability<T>>(inVals.first), inVals.second, flags, cmpFunc, outValue);
     }
     if (IsIntervalAllowed(flags) && inVals.first.SameTypeWith(typeid(Plugin::IntervalCapability<T>))) {
         return IntervalNumericalCapabilityCheck(key,
