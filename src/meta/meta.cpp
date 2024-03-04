@@ -201,7 +201,7 @@ static Any defaultAudioAacProfile = AudioAacProfile::ELD;
 static Any defaultAudioAacStreamFormat = AudioAacStreamFormat::ADIF;
 static Any defaultVectorUInt8 = std::vector<uint8_t>();
 static Any defaultVectorVideoBitStreamFormat = std::vector<VideoBitStreamFormat>();
-static std::map<TagType, const Any &> g_metadataDefaultValueMap = {
+static std::map<TagType, const Any&> g_metadataDefaultValueMap = {
     {Tag::SRC_INPUT_TYPE, defaultSrcInputType},
     {Tag::AUDIO_SAMPLE_FORMAT, defaultAudioSampleFormat},
     {Tag::VIDEO_PIXEL_FORMAT, defaultVideoPixelFormat},
@@ -258,6 +258,7 @@ static std::map<TagType, const Any &> g_metadataDefaultValueMap = {
     {Tag::VIDEO_STRIDE, defaultInt32},
     {Tag::VIDEO_DISPLAY_WIDTH, defaultInt32},
     {Tag::VIDEO_DISPLAY_HEIGHT, defaultInt32},
+    {Tag::VIDEO_TEMPORAL_lEVEL_SCALE_LTR_PARAM, defaultInt32},
     // String
     {Tag::MIME_TYPE, defaultString},
     {Tag::MEDIA_FILE_URI, defaultString},
@@ -321,8 +322,7 @@ static std::map<TagType, const Any &> g_metadataDefaultValueMap = {
     // vector<Plugins::VideoBitStreamFormat>
     {Tag::VIDEO_BIT_STREAM_FORMAT, defaultVectorVideoBitStreamFormat},
     // vector<uint8_t>
-    {Tag::DRM_CENC_INFO, defaultVectorUInt8}
-};
+    {Tag::DRM_CENC_INFO, defaultVectorUInt8}};
 
 Any GetDefaultAnyValue(const TagType& tag)
 {
