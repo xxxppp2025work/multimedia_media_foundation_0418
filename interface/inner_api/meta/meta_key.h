@@ -181,6 +181,13 @@ public:
 
     /* -------------------- drm tag -------------------- */
     static constexpr const char DRM_CENC_INFO[] = "drm_cenc_info"; ///< drm cenc info
+    
+    /* -------------------- temporal level scale encode tag -------------------- */
+    static constexpr const char VIDEO_TEMPORAL_LEVEL_SCALE[] = "video_temporal_level_scale";
+    static constexpr const char VIDEO_TEMPORAL_GOP_SIZE[] = "video_temporal_gop_size";
+    static constexpr const char VIDEO_TEMPORAL_GOP_REFENCE_MODE[] = "video_temporal_gop_reference_mode";
+    static constexpr const char FEATURE_VIDEO_TEMPORAL_LEVEL_SCALE[] = "feature_video_temporal_level_scale";
+    static constexpr const char VIDEO_TEMPORAL_lEVEL_SCALE_LTR_PARAM[] = "video_temporal_level_scale_ltr_param";
 };
 
 using TagTypeCharSeq = const char *;

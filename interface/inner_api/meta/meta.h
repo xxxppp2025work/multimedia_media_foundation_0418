@@ -239,6 +239,8 @@ public:
         tagCharSeq == Tag::MEDIA_CODEC_NAME or
         tagCharSeq == Tag::PROCESS_NAME, std::string, ValueType::STRING);
 
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_TEMPORAL_lEVEL_SCALE_LTR_PARAM, int32_t, ValueType::INT32_T);
+
     Meta &operator=(const Meta &other)
     {
         map_ = other.map_;
