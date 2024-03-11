@@ -43,7 +43,7 @@ namespace Media {
     class ValueInfo {                                        \
         public:                                              \
             typedef int32_t type;                            \
-    };
+    }
 
 #define DEFINE_INSERT_GET_FUNC(condition, Any, eValueType)   \
     template<TagTypeCharSeq tagCharSeq>                      \
@@ -105,7 +105,7 @@ extern Any GetDefaultAnyValue(const TagType& tag, AnyValueType type);
 class Meta {
 public:
 
-    DECLARE_INFO_CLASS
+    DECLARE_INFO_CLASS;
 
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::SRC_INPUT_TYPE, Plugins::SrcInputType, AnyValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::MEDIA_CODEC_CONFIG or
@@ -126,7 +126,6 @@ public:
                            AnyValueType::UINT8_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_PIXEL_FORMAT, Plugins::VideoPixelFormat,
                            AnyValueType::INT32_T);
-    // DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::MEDIA_SEEKABLE), Plugins::Seekable);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::MEDIA_TYPE, Plugins::MediaType, AnyValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_BIT_STREAM_FORMAT, std::vector<Plugins::VideoBitStreamFormat>,
                            AnyValueType::VECTOR_UINT32);
