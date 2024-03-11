@@ -97,10 +97,10 @@ extern Any GetDefaultAnyValue(const TagType& tag);
  * @brief GetDefaultAnyValue used for Application to get Any type default value from Meta Object.
  * @implNote In order to get default Any value from Meta Object.
  * We use metadataDefaultValueMap to get the right getDefaultVal function.
- * @return Returns Any type default value, returns <b>Any(MetaValueType())</b> if no match.
+ * @return Returns Any type default value, returns <b>Any(AnyValueType())</b> if no match.
  * @example GetDefaultAnyValue("media.file.type");
  */
-extern Any GetDefaultAnyValue(const TagType& tag, MetaValueType type);
+extern Any GetDefaultAnyValue(const TagType& tag, AnyValueType type);
 
 class Meta {
 public:
@@ -126,7 +126,7 @@ public:
                            AnyValueType::UINT8_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_PIXEL_FORMAT, Plugins::VideoPixelFormat,
                            AnyValueType::INT32_T);
-//    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::MEDIA_SEEKABLE), Plugins::Seekable);
+    // DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::MEDIA_SEEKABLE), Plugins::Seekable);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::MEDIA_TYPE, Plugins::MediaType, AnyValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_BIT_STREAM_FORMAT, std::vector<Plugins::VideoBitStreamFormat>,
                            AnyValueType::VECTOR_UINT32);
