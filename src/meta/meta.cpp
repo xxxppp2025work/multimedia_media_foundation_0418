@@ -410,9 +410,12 @@ MetaValueType Meta::GetValueType(const TagType& key) const {
         } else if (Any::IsSameTypeWith<uint64_t>(iter->second)) {
             return MetaValueType::UINT64_T;
         } else {
-            int64_t valueTemp;
-            bool isLongValue = GetMetaData(this, std::string(key), valueTemp);
-            return isLongValue ? MetaValueType::INT64_T : MetaValueType::INT32_T;
+            auto iter = g_metadataGetterSetterInt64Map.find(key);
+            if (iter == g_metadataGetterSetterInt64Map.end()) {
+                return MetaValueType::INT32_T;
+            } else {
+                return MetaValueType::INT64_T;
+            }
         }
     }
     return MetaValueType::INVALID_TYPE;
