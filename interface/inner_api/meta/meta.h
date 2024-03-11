@@ -37,14 +37,6 @@
 
 namespace OHOS {
 namespace Media {
-/**
- * @brief GetDefaultAnyValue used for Application to get Any type default value from Meta Object.
- * @implNote In order to get default Any value from Meta Object.
- * We use metadataDefaultValueMap to get the right getDefaultVal function.
- * @return Returns Any type default value, returns <b>Any(string())</b> if no match.
- * @example GetDefaultAnyValue("media.file.type");
- */
-extern Any GetDefaultAnyValue(const TagType& tag);
 
 #define DECLARE_INFO_CLASS                                   \
     template<TagTypeCharSeq tagCharSeq, class Enable = void> \
@@ -106,6 +98,24 @@ enum struct MetaValueType : int32_t {
     VECTOR_UINT32,
     STRING
 };
+
+/**
+ * @brief GetDefaultAnyValue used for Application to get Any type default value from Meta Object.
+ * @implNote In order to get default Any value from Meta Object.
+ * We use metadataDefaultValueMap to get the right getDefaultVal function.
+ * @return Returns Any type default value, returns <b>Any(string())</b> if no match.
+ * @example GetDefaultAnyValue("media.file.type");
+ */
+extern Any GetDefaultAnyValue(const TagType& tag);
+/**
+ * @brief GetDefaultAnyValue used for Application to get Any type default value from Meta Object.
+ * @implNote In order to get default Any value from Meta Object.
+ * We use metadataDefaultValueMap to get the right getDefaultVal function.
+ * @return Returns Any type default value, returns <b>Any(MetaValueType())</b> if no match.
+ * @example GetDefaultAnyValue("media.file.type");
+ */
+extern Any GetDefaultAnyValue(const TagType& tag, MetaValueType type);
+
 class Meta {
 public:
 
@@ -377,7 +387,6 @@ public:
         }
     }
 
-    Any GetDefaultAnyValue(const TagType& tag, MetaValueType type);
     MetaValueType GetValueType(const TagType& key) const;
     bool ToParcel(MessageParcel &parcel) const;
     bool FromParcel(MessageParcel &parcel);

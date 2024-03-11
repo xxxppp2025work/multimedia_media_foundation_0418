@@ -351,7 +351,7 @@ Any GetDefaultAnyValue(const TagType& tag)
     return iter->second;
 }
 
-Any Meta::GetDefaultAnyValue(const TagType &tag, MetaValueType type)
+Any GetDefaultAnyValue(const TagType &tag, MetaValueType type)
 {
     auto iter = g_metadataDefaultValueMap.find(tag);
     if (iter == g_metadataDefaultValueMap.end()) {
