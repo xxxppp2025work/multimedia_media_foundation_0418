@@ -77,27 +77,13 @@ namespace Media {
             typedef Any type;                                \
     };                                                       \
     template<TagTypeCharSeq tagCharSeq>                      \
-    inline typename std::enable_if<condition, MetaValueType>::type \
+    inline typename std::enable_if<condition, AnyValueType>::type \
     GetValueType()                                           \
     {                                                        \
         return eValueType;                                   \
     }
 
 using MapIt = std::map<TagType, Any>::const_iterator;
-enum struct MetaValueType : int32_t {
-    INVALID_TYPE = 1,
-    BOOL,
-    UINT8_T,
-    INT32_T,
-    UINT32_T,
-    INT64_T,
-    UINT64_T,
-    FLOAT,
-    DOUBLE,
-    VECTOR_UINT8,
-    VECTOR_UINT32,
-    STRING
-};
 
 /**
  * @brief GetDefaultAnyValue used for Application to get Any type default value from Meta Object.
@@ -121,7 +107,7 @@ public:
 
     DECLARE_INFO_CLASS
 
-    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::SRC_INPUT_TYPE, Plugins::SrcInputType, MetaValueType::INT32_T);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::SRC_INPUT_TYPE, Plugins::SrcInputType, AnyValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::MEDIA_CODEC_CONFIG or
                            tagCharSeq == Tag::MEDIA_COVER or
                            tagCharSeq == Tag::AUDIO_VIVID_METADATA or
@@ -129,43 +115,43 @@ public:
                            tagCharSeq == Tag::AUDIO_VORBIS_SETUP_HEADER or
                            tagCharSeq == Tag::OH_MD_KEY_AUDIO_VIVID_METADATA or
                            tagCharSeq == Tag::DRM_CENC_INFO,
-                           std::vector<uint8_t>, MetaValueType::VECTOR_UINT8);
+                           std::vector<uint8_t>, AnyValueType::VECTOR_UINT8);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_CHANNEL_LAYOUT or
                            tagCharSeq == Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT,
-                           Plugins::AudioChannelLayout, MetaValueType::INT64_T);
+                           Plugins::AudioChannelLayout, AnyValueType::INT64_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_SAMPLE_FORMAT, Plugins::AudioSampleFormat,
-                           MetaValueType::INT32_T);
-    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_AAC_PROFILE, Plugins::AudioAacProfile, MetaValueType::UINT8_T);
+                           AnyValueType::INT32_T);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_AAC_PROFILE, Plugins::AudioAacProfile, AnyValueType::UINT8_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_AAC_STREAM_FORMAT, Plugins::AudioAacStreamFormat,
-                           MetaValueType::UINT8_T);
+                           AnyValueType::UINT8_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_PIXEL_FORMAT, Plugins::VideoPixelFormat,
-                           MetaValueType::INT32_T);
+                           AnyValueType::INT32_T);
 //    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::MEDIA_SEEKABLE), Plugins::Seekable);
-    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::MEDIA_TYPE, Plugins::MediaType, MetaValueType::INT32_T);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::MEDIA_TYPE, Plugins::MediaType, AnyValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_BIT_STREAM_FORMAT, std::vector<Plugins::VideoBitStreamFormat>,
-                           MetaValueType::VECTOR_UINT32);
+                           AnyValueType::VECTOR_UINT32);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_H264_PROFILE, Plugins::VideoH264Profile,
-                           MetaValueType::INT32_T);
-    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_ROTATION, Plugins::VideoRotation, MetaValueType::INT32_T);
+                           AnyValueType::INT32_T);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_ROTATION, Plugins::VideoRotation, AnyValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_COLOR_PRIMARIES, Plugins::ColorPrimary,
-                           MetaValueType::INT32_T);
+                           AnyValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_COLOR_TRC, Plugins::TransferCharacteristic,
-                           MetaValueType::INT32_T);
+                           AnyValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_COLOR_MATRIX_COEFF, Plugins::MatrixCoefficient,
-                           MetaValueType::INT32_T);
+                           AnyValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_ENCODE_BITRATE_MODE,
-        Plugins::VideoEncodeBitrateMode, MetaValueType::INT32_T);
+        Plugins::VideoEncodeBitrateMode, AnyValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_COLOR_RANGE or
         tagCharSeq == Tag::VIDEO_REQUEST_I_FRAME or
         tagCharSeq == Tag::VIDEO_IS_HDR_VIVID or
         tagCharSeq == Tag::MEDIA_HAS_VIDEO or
         tagCharSeq == Tag::MEDIA_HAS_AUDIO or
         tagCharSeq == Tag::MEDIA_END_OF_STREAM or
-        tagCharSeq == Tag::VIDEO_FRAME_RATE_ADAPTIVE_MODE, bool, MetaValueType::BOOL);
-    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_H265_PROFILE, Plugins::HEVCProfile, MetaValueType::INT32_T);
-    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_H265_LEVEL, Plugins::HEVCLevel, MetaValueType::INT32_T);
+        tagCharSeq == Tag::VIDEO_FRAME_RATE_ADAPTIVE_MODE, bool, AnyValueType::BOOL);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_H265_PROFILE, Plugins::HEVCProfile, AnyValueType::INT32_T);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_H265_LEVEL, Plugins::HEVCLevel, AnyValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_CHROMA_LOCATION,
-        Plugins::ChromaLocation, MetaValueType::INT32_T);
+        Plugins::ChromaLocation, AnyValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::APP_UID or
         tagCharSeq == Tag::APP_PID or
         tagCharSeq == Tag::APP_TOKEN_ID or
@@ -206,7 +192,7 @@ public:
         tagCharSeq == Tag::VIDEO_STRIDE or
         tagCharSeq == Tag::VIDEO_DISPLAY_WIDTH or
         tagCharSeq == Tag::VIDEO_DISPLAY_HEIGHT or
-        tagCharSeq == Tag::OH_MD_KEY_AUDIO_OBJECT_NUMBER, int32_t, MetaValueType::INT32_T);
+        tagCharSeq == Tag::OH_MD_KEY_AUDIO_OBJECT_NUMBER, int32_t, AnyValueType::INT32_T);
 
     DEFINE_INSERT_GET_FUNC(
         tagCharSeq == Tag::APP_FULL_TOKEN_ID or
@@ -217,14 +203,14 @@ public:
         tagCharSeq == Tag::USER_PUSH_DATA_TIME or
         tagCharSeq == Tag::MEDIA_FILE_SIZE or
         tagCharSeq == Tag::MEDIA_POSITION or
-        tagCharSeq == Tag::MEDIA_TIME_STAMP, int64_t, MetaValueType::INT64_T);
+        tagCharSeq == Tag::MEDIA_TIME_STAMP, int64_t, AnyValueType::INT64_T);
 
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::MEDIA_LATITUDE or
-        tagCharSeq == Tag::MEDIA_LONGITUDE, float, MetaValueType::FLOAT);
+        tagCharSeq == Tag::MEDIA_LONGITUDE, float, AnyValueType::FLOAT);
 
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_FRAME_RATE or
-        tagCharSeq == Tag::VIDEO_CAPTURE_RATE, double, MetaValueType::DOUBLE);
-    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::MEDIA_FILE_TYPE, Plugins::FileType, MetaValueType::INT32_T);
+        tagCharSeq == Tag::VIDEO_CAPTURE_RATE, double, AnyValueType::DOUBLE);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::MEDIA_FILE_TYPE, Plugins::FileType, AnyValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(
         tagCharSeq == Tag::MIME_TYPE or
         tagCharSeq == Tag::MEDIA_FILE_URI or
@@ -247,7 +233,7 @@ public:
         tagCharSeq == Tag::MEDIA_LYRICS or
         tagCharSeq == Tag::MEDIA_CREATION_TIME or
         tagCharSeq == Tag::MEDIA_CODEC_NAME or
-        tagCharSeq == Tag::PROCESS_NAME, std::string, MetaValueType::STRING);
+        tagCharSeq == Tag::PROCESS_NAME, std::string, AnyValueType::STRING);
 
     Meta &operator=(const Meta &other)
     {
@@ -387,7 +373,7 @@ public:
         }
     }
 
-    MetaValueType GetValueType(const TagType& key) const;
+    AnyValueType GetValueType(const TagType& key) const;
     bool ToParcel(MessageParcel &parcel) const;
     bool FromParcel(MessageParcel &parcel);
 
