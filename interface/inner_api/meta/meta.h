@@ -87,18 +87,19 @@ using MapIt = std::map<TagType, Any>::const_iterator;
 
 /**
  * @brief GetDefaultAnyValue used for Application to get Any type default value from Meta Object.
- * @implNote In order to get default Any value from Meta Object.
+ * @implNote In order to get Predefined default Any value from Meta Object.
  * We use metadataDefaultValueMap to get the right getDefaultVal function.
  * @return Returns Any type default value, returns <b>Any(string())</b> if no match.
  * @example GetDefaultAnyValue("media.file.type");
  */
 extern Any GetDefaultAnyValue(const TagType& tag);
 /**
- * @brief GetDefaultAnyValue used for Application to get Any type default value from Meta Object.
- * @implNote In order to get default Any value from Meta Object.
- * We use metadataDefaultValueMap to get the right getDefaultVal function.
+ * @brief GetDefaultAnyValue used for Application to get Any type default value.
+ * @implNote Return Predefined default Any value by tag, if notexist then find default Any value by type,
+ * if type not defined return Any(string).
+ * We use metadataDefaultValueMap and g_ValueTypeDefaultValueMapto get the right getDefaultVal function.
  * @return Returns Any type default value, returns <b>Any(AnyValueType())</b> if no match.
- * @example GetDefaultAnyValue("media.file.type");
+ * @example GetDefaultAnyValue("media.file.type", AnyValueType::INT32_T);
  */
 extern Any GetDefaultAnyValue(const TagType& tag, AnyValueType type);
 
