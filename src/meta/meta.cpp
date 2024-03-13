@@ -388,7 +388,8 @@ bool Meta::ToParcel(MessageParcel &parcel) const
     return ret;
 }
 
-AnyValueType Meta::GetValueType(const TagType& key) const {
+AnyValueType Meta::GetValueType(const TagType& key) const
+{
     auto iter = map_.find(key);
     if (iter != map_.end()) {
         if (Any::IsSameTypeWith<int32_t>(iter->second)) {
