@@ -45,6 +45,12 @@ enum class SourceType : int32_t {
     SOURCE_TYPE_STREAM,
 };
 
+typedef struct PlayStragy {
+    int64_t width;
+    int64_t hight;
+    int64_t durationSize;
+}PlayStragy;
+
 class MediaSource {
 public:
     /// Construct an a specified URI.
@@ -67,6 +73,10 @@ public:
 
     const std::map<std::string, std::string> &GetSourceHeader() const;
 
+    void SetPlayStragy(PlayStragy* playStragy);
+
+    PlayStragy* GetPlayStragy() const;
+
     //std::shared_ptr<DataConsumer> GetDataConsumer() const;
 #ifndef OHOS_LITE
     std::shared_ptr<IMediaDataSource> GetDataSrc() const;
@@ -75,6 +85,7 @@ private:
     std::string uri_ {};
     SourceType type_ {};
     std::map<std::string, std::string> header_ {};
+    PlayStragy* playStragy_ {nullptr};
     //std::shared_ptr<DataConsumer> dataConsumer_ {};
 #ifndef OHOS_LITE
     std::shared_ptr<IMediaDataSource> dataSrc_ {};

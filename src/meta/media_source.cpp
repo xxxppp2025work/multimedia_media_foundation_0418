@@ -51,6 +51,16 @@ const std::map<std::string, std::string> &MediaSource::GetSourceHeader() const
     return header_;
 }
 
+void MediaSource::SetPlayStragy(PlayStragy* playStragy)
+{
+    playStragy_ = playStragy;
+}
+
+PlayStragy* MediaSource::GetPlayStragy() const
+{
+    return playStragy_;
+}
+
 #ifndef OHOS_LITE
 std::shared_ptr<IMediaDataSource> MediaSource::GetDataSrc() const
 {
