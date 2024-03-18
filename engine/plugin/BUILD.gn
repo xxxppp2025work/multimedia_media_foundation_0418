@@ -32,13 +32,9 @@ config("hst_plugin_intf_config") {
   } else {
     include_dirs += [
       "//foundation/multimedia/media_foundation/engine/scene/standard",
-      "//foundation/multimedia/player_framework/interfaces/inner_api/native",
     ]
     if (media_foundation_enable_video) {
       include_dirs += [
-        "//commonlibrary/c_utils/base/include",
-        "//drivers/peripheral/display/interfaces/include",
-        "//foundation/graphic/graphic_surface/surface/include",
         "//foundation/graphic/graphic_2d/interfaces/inner_api/",
         "//foundation/graphic/graphic_2d/utils/sync_fence/export",
       ]
@@ -57,10 +53,16 @@ if (hst_is_lite_sys) {
       ":hst_plugin_intf_config",
       "//foundation/multimedia/media_foundation:histreamer_presets",
     ]
+    public_external_deps = [
+      "player_framework:media_client",
+      "c_utils:utilsbase",
+      "drivers_peripheral_display:hdi_gralloc_client",
+      "graphic_surface:surface",
+     ]
     if (hst_is_mini_sys) {
       public_deps = [ "//third_party/bounds_checking_function:libsec_static" ]
     } else {
-      public_deps = [ "//third_party/bounds_checking_function:libsec_shared" ]
+      public_external_deps += [ "bounds_checking_function:libsec_shared" ]
     }
   }
 } else {
@@ -76,7 +78,13 @@ if (hst_is_lite_sys) {
       ":hst_plugin_intf_config",
       "//foundation/multimedia/media_foundation:histreamer_presets",
     ]
-    deps = [ "//third_party/bounds_checking_function:libsec_shared" ]
+    public_external_deps = [
+      "player_framework:media_client",
+      "c_utils:utilsbase",
+      "drivers_peripheral_display:hdi_gralloc_client",
+      "graphic_surface:surface",
+      ]
+    external_deps = [ "bounds_checking_function:libsec_shared" ]
     if (media_foundation_enable_video) {
       sources += [
         "common/share_allocator.cpp",
@@ -84,7 +92,7 @@ if (hst_is_lite_sys) {
         "common/surface_allocator.cpp",
         "common/surface_memory.cpp",
       ]
-      external_deps = [
+      external_deps += [
         "c_utils:utils",
         "graphic_surface:surface",
         "graphic_surface:sync_fence",
@@ -151,7 +159,6 @@ ohos_source_set("ffmpeg_convert") {
   part_name = "media_foundation"
   include_dirs = [
     "//foundation/multimedia/media_foundation/engine/include",
-    "//third_party/ffmpeg",
   ]
   sources = [ "convert/ffmpeg_convert.cpp" ]
   public_configs =
@@ -160,9 +167,11 @@ ohos_source_set("ffmpeg_convert") {
     "//foundation/multimedia/media_foundation/engine/foundation:histreamer_foundation",
     "//foundation/multimedia/media_foundation/engine/pipeline:histreamer_base",
   ]
+  external_deps = [ "ffmpeg:libohosffmpeg" ]
+  
   if (hst_is_standard_sys) {
-    public_deps += [ "//third_party/ffmpeg:libohosffmpeg" ]
-    external_deps = [ "hilog:libhilog" ]
+    public_external_deps = [ "ffmpeg:libohosffmpeg" ]
+    external_deps += [ "hilog:libhilog" ]
   }
 }
 
@@ -184,10 +193,12 @@ if (hst_is_lite_sys) {
     part_name = "media_foundation"
     include_dirs = [
       "//foundation/multimedia/media_foundation/engine/include",
-      "//third_party/ffmpeg",
     ]
     deps = [ ":ffmpeg_convert" ]
-    external_deps = [ "hilog:libhilog" ]
+    external_deps = [ 
+      "hilog:libhilog",
+      "ffmpeg:libohosffmpeg"
+     ]
     sanitize = {
       cfi = true
       cfi_cross_dso = true
@@ -237,7 +248,7 @@ ohos_source_set("histreamer_plugin_core") {
     if (hst_is_mini_sys) {
       public_deps += [ "//third_party/bounds_checking_function:libsec_static" ]
     } else {
-      public_deps += [ "//third_party/bounds_checking_function:libsec_shared" ]
+      public_external_deps = [ "bounds_checking_function:libsec_shared" ]
     }
   } else {
     if (target_cpu == "arm64") {
@@ -250,16 +261,15 @@ ohos_source_set("histreamer_plugin_core") {
       "HST_PLUGIN_FILE_TAIL=\".z.so\"",
     ]
     include_dirs += [
-      "//commonlibrary/c_utils/base/include",
-      "//foundation/graphic/graphic_surface/surface/include",
       "//foundation/graphic/graphic_2d/interfaces/inner_api/",
-      "//foundation/multimedia/player_framework/interfaces/inner_api/native",
-      "//drivers/peripheral/display/interfaces/include",
     ]
-    deps = [ "//third_party/bounds_checking_function:libsec_shared" ]
     external_deps = [
       "graphic_surface:surface",
       "ipc:ipc_single",
+      "bounds_checking_function:libsec_shared",
+      "drivers_peripheral_display:hdi_gralloc_client",
+      "player_framework:media_client",
+      "c_utils:utilsbase",
     ]
   }
 }
