@@ -145,18 +145,26 @@ public:
                            ValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_ENCODE_BITRATE_MODE,
         Plugins::VideoEncodeBitrateMode, ValueType::INT32_T);
-    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_COLOR_RANGE or 
+    DEFINE_INSERT_GET_FUNC(
+        tagCharSeq == Tag::VIDEO_COLOR_RANGE or
         tagCharSeq == Tag::VIDEO_REQUEST_I_FRAME or
         tagCharSeq == Tag::VIDEO_IS_HDR_VIVID or
         tagCharSeq == Tag::MEDIA_HAS_VIDEO or
         tagCharSeq == Tag::MEDIA_HAS_AUDIO or
         tagCharSeq == Tag::MEDIA_END_OF_STREAM or
-        tagCharSeq == Tag::VIDEO_FRAME_RATE_ADAPTIVE_MODE or
-        tagCharSeq == Tag::VIDEO_HIERARCHICAL_P_ENABLE, bool, ValueType::BOOL);
+        tagCharSeq == Tag::VIDEO_FRAME_RATE_ADAPTIVE_MODE, bool, ValueType::BOOL);
+    DEFINE_INSERT_GET_FUNC(
+        tagCharSeq == Tag::VIDEO_ENCODER_ENABLE_TEMPORAL_LEVEL_SCALE or
+        tagCharSeq == Tag::VIDEO_PER_FRAME_IS_LTR or
+        tagCharSeq == Tag::VIDEO_ENABLE_LOW_LATENCY or
+        tagCharSeq == Tag::VIDEO_HIERARCHICAL_P_ENABLE or
+        tagCharSeq == Tag::VIDEO_ENCODER_ENABLE_SURFACE_INPUT_CALLBACK, bool, ValueType::BOOL);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_H265_PROFILE, Plugins::HEVCProfile, ValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_H265_LEVEL, Plugins::HEVCLevel, ValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_CHROMA_LOCATION,
         Plugins::ChromaLocation, ValueType::INT32_T);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_ENCODER_TEMPORAL_GOP_REFERENCE_MODE,
+                           Plugins::TemporalGopReferenceMode, ValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::APP_UID or
         tagCharSeq == Tag::APP_PID or
         tagCharSeq == Tag::APP_TOKEN_ID or
@@ -198,6 +206,21 @@ public:
         tagCharSeq == Tag::VIDEO_DISPLAY_WIDTH or
         tagCharSeq == Tag::VIDEO_DISPLAY_HEIGHT or
         tagCharSeq == Tag::OH_MD_KEY_AUDIO_OBJECT_NUMBER, int32_t, ValueType::INT32_T);
+
+    DEFINE_INSERT_GET_FUNC(
+        tagCharSeq == Tag::VIDEO_ENCODER_TEMPORAL_GOP_SIZE or
+        tagCharSeq == Tag::VIDEO_ENCODER_LTR_FRAME_NUM or
+        tagCharSeq == Tag::VIDEO_ENCODER_PER_FRAME_MARK_LTR or
+        tagCharSeq == Tag::VIDEO_PER_FRAME_POC or
+        tagCharSeq == Tag::VIDEO_ENCODER_PER_FRAME_USE_LTR or
+        tagCharSeq == Tag::VIDEO_CROP_TOP or
+        tagCharSeq == Tag::VIDEO_CROP_BOTTOM or
+        tagCharSeq == Tag::VIDEO_CROP_LEFT or
+        tagCharSeq == Tag::VIDEO_CROP_RIGHT or
+        tagCharSeq == Tag::VIDEO_SLICE_HEIGHT or
+        tagCharSeq == Tag::VIDEO_ENCODER_QP_MAX or
+        tagCharSeq == Tag::VIDEO_ENCODER_QP_MIN or
+        tagCharSeq == Tag::FEATURE_PROPERTY_VIDEO_ENCODER_MAX_LTR_FRAME_NUM, int32_t, ValueType::INT32_T);
 
     DEFINE_INSERT_GET_FUNC(
         tagCharSeq == Tag::APP_FULL_TOKEN_ID or
