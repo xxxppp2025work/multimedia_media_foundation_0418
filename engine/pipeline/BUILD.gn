@@ -52,7 +52,6 @@ config("histreamer_base_external_config") {
     "//foundation/multimedia/media_foundation/engine/include/plugin/core",
     "//foundation/multimedia/media_foundation/engine/include/plugin/factory",
     "//foundation/multimedia/media_foundation/engine/include/plugin/interface",
-    "//foundation/multimedia/player_framework/interfaces/inner_api/native",
   ]
 }
 
@@ -75,6 +74,9 @@ if (hst_is_lite_sys) {
     public_configs = [ ":histreamer_base_external_config" ]
     deps = [ ":histreamer_pipeline_base" ]
     external_deps = [ "hilog:libhilog" ]
+    public_external_deps = [
+      "player_framework:media_client",
+  ]
     sanitize = {
       cfi = true
       cfi_cross_dso = true
