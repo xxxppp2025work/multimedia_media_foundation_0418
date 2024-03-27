@@ -30,15 +30,11 @@ config("hst_plugin_intf_config") {
     include_dirs +=
         [ "//foundation/multimedia/media_utils_lite/interfaces/kits" ]
   } else {
-    include_dirs += [
-      "//foundation/multimedia/media_foundation/engine/scene/standard",
-      "//foundation/multimedia/player_framework/interfaces/inner_api/native",
-    ]
+    include_dirs +=
+        [ "//foundation/multimedia/media_foundation/engine/scene/standard" ]
     if (media_foundation_enable_video) {
       include_dirs += [
-        "//commonlibrary/c_utils/base/include",
         "//drivers/peripheral/display/interfaces/include",
-        "//foundation/graphic/graphic_surface/surface/include",
         "//foundation/graphic/graphic_2d/interfaces/inner_api/",
         "//foundation/graphic/graphic_2d/utils/sync_fence/export",
       ]
@@ -57,10 +53,15 @@ if (hst_is_lite_sys) {
       ":hst_plugin_intf_config",
       "//foundation/multimedia/media_foundation:histreamer_presets",
     ]
+    public_external_deps = [
+      "c_utils:utilsbase",
+      "graphic_surface:surface",
+      "player_framework:media_client",
+    ]
     if (hst_is_mini_sys) {
       public_deps = [ "//third_party/bounds_checking_function:libsec_static" ]
     } else {
-      public_deps = [ "//third_party/bounds_checking_function:libsec_shared" ]
+      public_external_deps += [ "bounds_checking_function:libsec_shared" ]
     }
   }
 } else {
@@ -76,7 +77,12 @@ if (hst_is_lite_sys) {
       ":hst_plugin_intf_config",
       "//foundation/multimedia/media_foundation:histreamer_presets",
     ]
-    deps = [ "//third_party/bounds_checking_function:libsec_shared" ]
+    public_external_deps = [
+      "c_utils:utilsbase",
+      "graphic_surface:surface",
+      "player_framework:media_client",
+    ]
+    external_deps = [ "bounds_checking_function:libsec_shared" ]
     if (media_foundation_enable_video) {
       sources += [
         "common/share_allocator.cpp",
@@ -84,7 +90,7 @@ if (hst_is_lite_sys) {
         "common/surface_allocator.cpp",
         "common/surface_memory.cpp",
       ]
-      external_deps = [
+      external_deps += [
         "c_utils:utils",
         "graphic_surface:surface",
         "graphic_surface:sync_fence",
@@ -149,10 +155,7 @@ if (hst_is_lite_sys) {
 ohos_source_set("ffmpeg_convert") {
   subsystem_name = "multimedia"
   part_name = "media_foundation"
-  include_dirs = [
-    "//foundation/multimedia/media_foundation/engine/include",
-    "//third_party/ffmpeg",
-  ]
+  include_dirs = [ "//foundation/multimedia/media_foundation/engine/include" ]
   sources = [ "convert/ffmpeg_convert.cpp" ]
   public_configs =
       [ "//foundation/multimedia/media_foundation:histreamer_presets" ]
@@ -160,9 +163,11 @@ ohos_source_set("ffmpeg_convert") {
     "//foundation/multimedia/media_foundation/engine/foundation:histreamer_foundation",
     "//foundation/multimedia/media_foundation/engine/pipeline:histreamer_base",
   ]
+  external_deps = [ "ffmpeg:libohosffmpeg" ]
+
   if (hst_is_standard_sys) {
-    public_deps += [ "//third_party/ffmpeg:libohosffmpeg" ]
-    external_deps = [ "hilog:libhilog" ]
+    public_external_deps = [ "ffmpeg:libohosffmpeg" ]
+    external_deps += [ "hilog:libhilog" ]
   }
 }
 
@@ -182,12 +187,12 @@ if (hst_is_lite_sys) {
   ohos_shared_library("histreamer_ffmpeg_convert") {
     subsystem_name = "multimedia"
     part_name = "media_foundation"
-    include_dirs = [
-      "//foundation/multimedia/media_foundation/engine/include",
-      "//third_party/ffmpeg",
-    ]
+    include_dirs = [ "//foundation/multimedia/media_foundation/engine/include" ]
     deps = [ ":ffmpeg_convert" ]
-    external_deps = [ "hilog:libhilog" ]
+    external_deps = [
+      "ffmpeg:libohosffmpeg",
+      "hilog:libhilog",
+    ]
     sanitize = {
       cfi = true
       cfi_cross_dso = true
@@ -232,12 +237,14 @@ ohos_source_set("histreamer_plugin_core") {
       "HST_PLUGIN_PATH=\"/usr/lib\"",
       "HST_PLUGIN_FILE_TAIL=\".so\"",
     ]
-    include_dirs +=
-        [ "//foundation/multimedia/media_utils_lite/interfaces/kits" ]
+    include_dirs += [
+      "//foundation/multimedia/media_utils_lite/interfaces/kits",
+      "//drivers/peripheral/display/interfaces/include",
+    ]
     if (hst_is_mini_sys) {
       public_deps += [ "//third_party/bounds_checking_function:libsec_static" ]
     } else {
-      public_deps += [ "//third_party/bounds_checking_function:libsec_shared" ]
+      public_external_deps = [ "bounds_checking_function:libsec_shared" ]
     }
   } else {
     if (target_cpu == "arm64" || is_emulator) {
@@ -249,17 +256,13 @@ ohos_source_set("histreamer_plugin_core") {
       "HST_PLUGIN_PATH=${hst_plugin_path}",
       "HST_PLUGIN_FILE_TAIL=\".z.so\"",
     ]
-    include_dirs += [
-      "//commonlibrary/c_utils/base/include",
-      "//foundation/graphic/graphic_surface/surface/include",
-      "//foundation/graphic/graphic_2d/interfaces/inner_api/",
-      "//foundation/multimedia/player_framework/interfaces/inner_api/native",
-      "//drivers/peripheral/display/interfaces/include",
-    ]
-    deps = [ "//third_party/bounds_checking_function:libsec_shared" ]
+    include_dirs += [ "//foundation/graphic/graphic_2d/interfaces/inner_api/" ]
     external_deps = [
+      "bounds_checking_function:libsec_shared",
+      "c_utils:utilsbase",
       "graphic_surface:surface",
       "ipc:ipc_single",
+      "player_framework:media_client",
     ]
   }
 }
