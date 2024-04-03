@@ -42,7 +42,6 @@ config("plugin_ffmpeg_adapter_config") {
   include_dirs = [
     "//foundation/multimedia/media_foundation/engine/include/",
     "//foundation/multimedia/media_foundation/engine/plugin/",
-    "//third_party/ffmpeg",
   ]
 }
 
@@ -54,6 +53,7 @@ ohos_source_set("ffmpeg_adapter_common") {
     ":plugin_ffmpeg_adapter_config",
     "//foundation/multimedia/media_foundation:histreamer_presets",
   ]
+  public_external_deps = [ "ffmpeg:libohosffmpeg" ]
   public_deps = [
     "//foundation/multimedia/media_foundation/engine/foundation:histreamer_foundation",
     "//foundation/multimedia/media_foundation/engine/plugin:histreamer_plugin_base",
@@ -79,6 +79,7 @@ ohos_source_set("ffmpeg_audio_decoders") {
     ":plugin_ffmpeg_adapter_config",
     "//foundation/multimedia/media_foundation:histreamer_presets",
   ]
+  public_external_deps = [ "ffmpeg:libohosffmpeg" ]
   public_deps = [
     "//foundation/multimedia/media_foundation/engine/foundation:histreamer_foundation",
     "//foundation/multimedia/media_foundation/engine/plugin:histreamer_plugin_base",
@@ -111,6 +112,7 @@ ohos_source_set("ffmpeg_demuxers") {
     ":plugin_ffmpeg_adapter_config",
     "//foundation/multimedia/media_foundation:histreamer_presets",
   ]
+  public_external_deps = [ "ffmpeg:libohosffmpeg" ]
   public_deps = [
     "//foundation/multimedia/media_foundation/engine/foundation:histreamer_foundation",
     "//foundation/multimedia/media_foundation/engine/plugin:histreamer_plugin_base",
@@ -140,6 +142,7 @@ ohos_source_set("ffmpeg_audio_encoders") {
     ":plugin_ffmpeg_adapter_config",
     "//foundation/multimedia/media_foundation:histreamer_presets",
   ]
+  public_external_deps = [ "ffmpeg:libohosffmpeg" ]
   public_deps = [
     "//foundation/multimedia/media_foundation/engine/foundation:histreamer_foundation",
     "//foundation/multimedia/media_foundation/engine/plugin:histreamer_ffmpeg_convert",
@@ -166,6 +169,7 @@ ohos_source_set("ffmpeg_video_decoders") {
     ":plugin_ffmpeg_adapter_config",
     "//foundation/multimedia/media_foundation:histreamer_presets",
   ]
+  public_external_deps = [ "ffmpeg:libohosffmpeg" ]
   public_deps = [
     "//foundation/multimedia/media_foundation/engine/foundation:histreamer_foundation",
     "//foundation/multimedia/media_foundation/engine/plugin:histreamer_ffmpeg_convert",
@@ -195,6 +199,7 @@ ohos_source_set("ffmpeg_video_encoders") {
     ":plugin_ffmpeg_adapter_config",
     "//foundation/multimedia/media_foundation:histreamer_presets",
   ]
+  public_external_deps = [ "ffmpeg:libohosffmpeg" ]
   public_deps = [
     "//foundation/multimedia/media_foundation/engine/foundation:histreamer_foundation",
     "//foundation/multimedia/media_foundation/engine/plugin:histreamer_plugin_base",
@@ -223,6 +228,7 @@ ohos_source_set("ffmpeg_muxers") {
     ":plugin_ffmpeg_adapter_config",
     "//foundation/multimedia/media_foundation:histreamer_presets",
   ]
+  public_external_deps = [ "ffmpeg:libohosffmpeg" ]
   public_deps = [
     "//foundation/multimedia/media_foundation/engine/foundation:histreamer_foundation",
     "//foundation/multimedia/media_foundation/engine/plugin:histreamer_plugin_base",
