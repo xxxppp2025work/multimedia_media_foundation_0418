@@ -36,6 +36,8 @@ public:
 
     Status Prepare();
 
+    Status PrepareFrame(bool sync);
+
     Status Start();
 
     Status Pause();
