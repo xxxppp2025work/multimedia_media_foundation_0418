@@ -105,7 +105,7 @@ public:
 
     virtual Status Prepare();
 
-    virtual Status PrepareFrame(bool sync);
+    virtual Status PrepareFrame(bool renderFirstFrame);
 
     virtual Status WaitPrepareFrame();
 

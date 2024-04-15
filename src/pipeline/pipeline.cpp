@@ -56,14 +56,14 @@ Status Pipeline::Prepare()
     return ret;
 }
 
-Status Pipeline::PrepareFrame(bool sync)
+Status Pipeline::PrepareFrame(bool renderFirstFrame)
 {
     MEDIA_LOG_I("PrepareFrame enter.");
     Status ret = Status::OK;
     SubmitJobOnce([&] {
         AutoLock lock(mutex_);
         for (auto it = filters_.begin(); it != filters_.end(); ++it) {
-            auto rtv = (*it)->PrepareFrame(sync);
+            auto rtv = (*it)->PrepareFrame(renderFirstFrame);
             if (rtv != Status::OK) {
                 ret = rtv;
                 return;

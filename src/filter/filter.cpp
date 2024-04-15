@@ -66,12 +66,12 @@ Status Filter::Prepare()
     return Status::OK;
 }
 
-Status Filter::PrepareFrame(bool sync)
+Status Filter::PrepareFrame(bool renderFirstFrame)
 {
     MEDIA_LOG_I("Filter::PrepareFrame %{public}s", name_.c_str());
     for (auto iter : nextFiltersMap_) {
         for (auto filter : iter.second) {
-            auto ret = filter->PrepareFrame(sync);
+            auto ret = filter->PrepareFrame(renderFirstFrame);
             if (ret != Status::OK) {
                 return ret;
             }
