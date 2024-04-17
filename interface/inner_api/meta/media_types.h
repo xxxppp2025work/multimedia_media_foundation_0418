@@ -72,6 +72,7 @@ enum class OutputFormat : uint32_t {
     MPEG_4 = 2,
     M4A = 6,
     AMR = 8,
+    MP3 = 9,
 };
 
 struct Location {
@@ -192,6 +193,37 @@ enum struct PluginType : int32_t {
     MUXER,             ///< reference MuxerPlugin
     OUTPUT_SINK,       ///< reference OutputSinkPlugin
     GENERIC_PLUGIN,    ///< generic plugin can be used to represent any user extended plugin
+};
+
+/**
+ * @enum Sub plugin Type.
+ *
+ * @since 1.0
+ * @version 1.0
+ */
+enum struct SubPluginType : int32_t {
+    INVALID_TYPE = -1, ///< Invalid plugin
+    FILE_FD_SOURCE = 1,
+    FILE_SOURCE = 2,
+    HTTP_SOURCE = 3,
+    DATA_STREAM_SOURCE = 4,
+
+    FFMPEG_DEMUXER = 5,
+
+    FFMPEG_AUDIO_DECODER = 6,
+    G711MU_AUDIO_DECODER = 7,
+    OPUS_AUDIO_DECODER = 8,
+    AUDIO_VIVID_DECODER = 9,
+    LBVC_AUDIO_DECODER = 15,
+
+    DEFAULT_AUDIO_SINK = 10,
+
+    FFMPEG_MUXER = 11,
+
+    FFMPEG_AUDIO_ENCODER = 12,
+    G711MU_AUDIO_ENCODER = 13,
+    OPUS_AUDIO_ENCODER = 14,
+    LBVC_AUDIO_ENCODER = 16,
 };
 
 /**
