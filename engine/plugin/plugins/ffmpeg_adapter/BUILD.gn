@@ -42,7 +42,6 @@ config("plugin_ffmpeg_adapter_config") {
   include_dirs = [
     "//foundation/multimedia/media_foundation/engine/include/",
     "//foundation/multimedia/media_foundation/engine/plugin/",
-    "//third_party/ffmpeg",
   ]
 }
 
