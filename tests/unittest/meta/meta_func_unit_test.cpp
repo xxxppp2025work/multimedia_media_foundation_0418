@@ -422,7 +422,14 @@ map<TagType, int32_t> testInt32Data = {
      static_cast<int32_t>(Plugins::TemporalGopReferenceMode::JUMP_REFERENCE)},
     // UINT8_T
     {Tag::AUDIO_AAC_PROFILE, static_cast<int32_t>(Plugins::AudioAacProfile::ELD)},
-    {Tag::AUDIO_AAC_STREAM_FORMAT, static_cast<int32_t>(Plugins::AudioAacStreamFormat::ADIF)}};
+    {Tag::AUDIO_AAC_STREAM_FORMAT, static_cast<int32_t>(Plugins::AudioAacStreamFormat::ADIF)},
+    // UINT32_T
+    {Tag::DRM_DECRYPT_AVG_SIZE, 23},
+    {Tag::DRM_DECRYPT_AVG_DURATION, 24},
+    {Tag::DRM_DECRYPT_MAX_SIZE, 25},
+    {Tag::DRM_DECRYPT_MAX_DURATION, 26},
+    {Tag::DRM_DECRYPT_TIMES, 27},
+    {Tag::DRM_ERROR_CODE, 28}};
 
     map<TagType, bool> testBoolData = {
     // Bool
@@ -604,6 +611,9 @@ map<TagType, std::string> testStringData = {
     {Tag::MEDIA_CREATION_TIME, "String MEDIA_CREATION_TIME"},
     {Tag::SCREEN_CAPTURE_ERR_MSG, "String SCREEN_CAPTURE_ERR_MSG"},
     {Tag::SCREEN_CAPTURE_VIDEO_RESOLUTION, "String SCREEN_CAPTURE_VIDEO_RESOLUTION"},
+    {Tag::DRM_APP_NAME, "String DRM_APP_NAME"},
+    {Tag::DRM_INSTANCE_ID, "String DRM_INSTANCE_ID"},
+    {Tag::DRM_ERROR_MESG, "String DRM_ERROR_MESG"},
 };
 
 /**
