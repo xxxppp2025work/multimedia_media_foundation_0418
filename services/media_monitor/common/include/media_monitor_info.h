@@ -68,6 +68,7 @@ struct MonitorDeviceInfo {
     std::string deviceName_ = "";
     std::string address_ = "";
     int32_t deviceCategory_ = -1;
+    int32_t usageOrSourceType_ = -1;
 };
 
 enum RendererState {

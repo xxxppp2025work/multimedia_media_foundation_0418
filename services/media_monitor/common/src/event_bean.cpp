@@ -27,7 +27,12 @@ EventBean::EventBean() {}
 
 EventBean::EventBean(const ModuleId &mId, const EventId &eId,
     const EventType &type)
-    : moduleId_(mId), eventId_(eId), eventType_(type) {}
+    : moduleId_(mId), eventId_(eId), eventType_(type) {
+
+    MEDIA_LOG_I("lyq,EventBean::EventBean moduleId = %{public}d", moduleId_);
+    MEDIA_LOG_I("lyq,EventBean::EventBean eventId = %{public}d", eventId_);
+    MEDIA_LOG_I("lyq,EventBean::EventBean eventType = %{public}d", eventType_);
+}
 
 bool EventBean::WriteToParcel(MessageParcel &parcel)
 {
@@ -72,16 +77,22 @@ bool EventBean::WriteToParcel(MessageParcel &parcel)
 void EventBean::ReadFromParcel(MessageParcel &parcel)
 {
     moduleId_ = static_cast<ModuleId>(parcel.ReadInt32());
+    MEDIA_LOG_I("lyq,EventBean::ReadFromParcel moduleId = %{public}d", moduleId_);
     eventId_ = static_cast<EventId>(parcel.ReadInt32());
+    MEDIA_LOG_I("lyq,EventBean::ReadFromParcel eventId = %{public}d", eventId_);
     eventType_ = static_cast<EventType>(parcel.ReadInt32());
+    MEDIA_LOG_I("lyq,EventBean::ReadFromParcel eventType = %{public}d", eventType_);
 
     int32_t intMapSize = parcel.ReadInt32();
+    MEDIA_LOG_I("lyq,EventBean::ReadFromParcel intMapSize = %{public}d", intMapSize);
     FALSE_RETURN_MSG(intMapSize < MAX_MAP_SIZE,
         "The size of intMapSize exceeds the maximum value");
     for (int32_t index = 0; index < intMapSize; index++) {
         std::string key = parcel.ReadString();
         int32_t value = parcel.ReadInt32();
         Add(key, value);
+        MEDIA_LOG_I("lyq,EventBean::ReadFromParcel intMap index = %{public}d, key = %{public}s, value = %{public}d",
+            index, key.c_str(), value);
     }
 
     int32_t stringMapSize = parcel.ReadInt32();
@@ -91,6 +102,8 @@ void EventBean::ReadFromParcel(MessageParcel &parcel)
         std::string key = parcel.ReadString();
         std::string value = parcel.ReadString();
         Add(key, value);
+        MEDIA_LOG_I("lyq,EventBean::ReadFromParcel stringMapSize index = %{public}d, key = %{public}s, value = %{public}s",
+            index, key.c_str(), value.c_str());
     }
 
     int32_t uint64MapSize = parcel.ReadInt32();
@@ -100,6 +113,8 @@ void EventBean::ReadFromParcel(MessageParcel &parcel)
         std::string key = parcel.ReadString();
         uint64_t value = parcel.ReadUint64();
         Add(key, value);
+        MEDIA_LOG_I("lyq,EventBean::ReadFromParcel uint64Map index = %{public}d, key = %{public}s, value = %{public}ju",
+            index, key.c_str(), value);
     }
 
     int32_t floatMapSize = parcel.ReadInt32();
@@ -109,6 +124,8 @@ void EventBean::ReadFromParcel(MessageParcel &parcel)
         std::string key = parcel.ReadString();
         float value = parcel.ReadFloat();
         Add(key, value);
+        MEDIA_LOG_I("lyq,EventBean::ReadFromParcel floatMap index = %{public}d, key = %{public}s, value = %{public}f",
+            index, key.c_str(), value);
     }
 }
 
