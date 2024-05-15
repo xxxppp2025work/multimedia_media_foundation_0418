@@ -52,6 +52,15 @@ typedef struct PlayStrategy {
     bool preferHDR;
 } PlayStrategy;
 
+class MIMETypeKey {
+public:
+    static constexpr std::string_view APPLICATION_M3U8 = "application/m3u8";
+    static constexpr std::string_view APPLICATION_DASH = "application/dash";
+private:
+    MIMETypeKey() = delete;
+    ~MIMETypeKey() = delete;
+}
+
 class MediaSource {
 public:
     /// Construct an a specified URI.
@@ -78,12 +87,17 @@ public:
 
     PlayStrategy* GetPlayStrategy() const;
 
+    void SetMimeType(std::string mimeType);
+
+    std::string GetMimeType();
+
     //std::shared_ptr<DataConsumer> GetDataConsumer() const;
 #ifndef OHOS_LITE
     std::shared_ptr<IMediaDataSource> GetDataSrc() const;
 #endif
 private:
     std::string uri_ {};
+    std::string mimeType_ {};
     SourceType type_ {};
     std::map<std::string, std::string> header_ {};
     PlayStrategy* playStrategy_ {nullptr};

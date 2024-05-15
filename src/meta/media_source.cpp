@@ -61,6 +61,16 @@ void MediaSource::SetPlayStrategy(PlayStrategy* playStrategy)
     playStrategy_ = playStrategy;
 }
 
+void MediaSource::SetMimeType(std::string mimeType)
+{
+    mimeType_ = mimeType;
+}
+
+std::string MediaSource::GetMimeType()
+{
+    return mimeType_;
+}
+
 PlayStrategy* MediaSource::GetPlayStrategy() const
 {
     return playStrategy_;
