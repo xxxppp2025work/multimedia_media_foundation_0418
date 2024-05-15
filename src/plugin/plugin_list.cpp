@@ -99,7 +99,7 @@ PluginList::PluginList()
     AddG711muAudioEncoderPlugins();
     AddLbvcAudioEncoderPlugins();
     AddOpusAudioEncoderPlugins();
-    AddAmrwvAudioEncoderPlugins();
+    AddAmrwbAudioEncoderPlugins();
     AddAmrnbAudioEncoderPlugins();
     AddFFmpegMuxerPlugins();
 }
