@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#define MEDIA_PIPELINE
 #define HST_LOG_TAG "Pipeline"
 
 #include <queue>
@@ -39,6 +40,7 @@ Pipeline::~Pipeline()
 void Pipeline::Init(const std::shared_ptr<EventReceiver>& receiver, const std::shared_ptr<FilterCallback>& callback,
     const std::string& groupId)
 {
+    MEDIA_LOG_I("Pipeline::Init");
     eventReceiver_ = receiver;
     filterCallback_ = callback;
     groupId_ = groupId;
@@ -255,6 +257,8 @@ Status Pipeline::RemoveHeadFilter(const std::shared_ptr<Filter>& filter)
         if (it != filters_.end()) {
             filters_.erase(it);
         }
+        filter->Release();
+        filter->WaitAllState(FilterState::RELEASED);
         return Status::OK;
     });
     return Status::OK;
