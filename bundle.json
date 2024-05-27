@@ -59,7 +59,7 @@
               "hitrace",
               "audio_framework",
               "drivers_peripheral_codec",
-              "drivers_peripheral_display",
+              "drivers_interface_display",
               "graphic_2d",
               "graphic_surface",
               "hdf_core",
@@ -81,7 +81,8 @@
               "c_utils",
               "hicollie",
               "eventhandler",
-              "bundle_framework"
+              "bundle_framework",
+              "openmax"
           ]
         },
         "build": {

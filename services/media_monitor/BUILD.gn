@@ -51,6 +51,7 @@ if (hst_is_lite_sys) {
   ohos_prebuilt_etc("media_monitor.para") {
     source = "etc/media_monitor.para"
     part_name = "media_foundation"
+    subsystem_name = "multimedia"
     module_install_dir = "etc/param"
   }
 }
@@ -63,6 +64,7 @@ if (hst_is_lite_sys) {
   ohos_prebuilt_etc("media_monitor.para.dac") {
     source = "etc/media_monitor.para.dac"
     part_name = "media_foundation"
+    subsystem_name = "multimedia"
     module_install_dir = "etc/param"
   }
 }
