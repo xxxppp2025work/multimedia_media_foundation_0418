@@ -63,12 +63,6 @@ if (hst_is_lite_sys) {
 } else {
   import("//build/ohos.gni")
   ohos_shared_library("histreamer_plugin_StdVideoSurfaceSink") {
-    sanitize = {
-      cfi = true
-      cfi_cross_dso = true
-      debug = false
-      integer_overflow = true
-    }
     deps = [ ":std_video_surface_sink" ]
     external_deps = [ "hilog:libhilog" ]
     relative_install_dir = "media/histreamer_plugins"
