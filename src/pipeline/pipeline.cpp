@@ -217,12 +217,13 @@ Status Pipeline::Release()
         }
         filters_.clear();
     });
-    MEDIA_LOG_I("Stop done.");
+    MEDIA_LOG_I("Release done.");
     return Status::OK;
 }
 
 Status Pipeline::AddHeadFilters(std::vector<std::shared_ptr<Filter>> filtersIn)
 {
+    MEDIA_LOG_I("AddHeadFilters enter.");
     std::vector<std::shared_ptr<Filter>> filtersToAdd;
     for (auto& filterIn : filtersIn) {
         bool matched = false;
@@ -245,6 +246,7 @@ Status Pipeline::AddHeadFilters(std::vector<std::shared_ptr<Filter>> filtersIn)
         AutoLock lock(mutex_);
         this->filters_.insert(this->filters_.end(), filtersToAdd.begin(), filtersToAdd.end());
     });
+    MEDIA_LOG_I("AddHeadFilters done.");
     return Status::OK;
 }
 

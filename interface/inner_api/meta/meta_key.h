@@ -99,6 +99,7 @@ public:
     static constexpr const char MEDIA_LEVEL[] = "codec_level";                 ///< codec level, Compatible 4.0
     static constexpr const char MEDIA_TIME_STAMP[] = "timeStamp";              ///< time stamp
     static constexpr const char MEDIA_END_OF_STREAM[] = "endOfStream";         ///< end of stream
+    static constexpr const char MEDIA_AVAILABLE_BITRATES[] = "available_bitRates";         ///< available bit ates
 
     /* -------------------- buffer meta tag -------------------- */
     static constexpr const char BUFFER_DECODING_TIMESTAMP[] = "decoding_timestamp";  ///< int64_t, decoding timestamp.
@@ -155,8 +156,10 @@ public:
     static constexpr const char VIDEO_COLOR_RANGE[] = "range_flag";                    ///< bool, video color range
     static constexpr const char VIDEO_IS_HDR_VIVID[] = "video_is_hdr_vivid";           ///< bool, video is hdr vivid
     static constexpr const char VIDEO_STRIDE[] = "stride";                             ///< int32_t, video stride
-    static constexpr const char VIDEO_DISPLAY_WIDTH[] = "display_width";               ///< int32_t, video display width
-    static constexpr const char VIDEO_DISPLAY_HEIGHT[] = "display_height"; ///< int32_t, video display height
+    static constexpr const char VIDEO_DISPLAY_WIDTH[] = "display_width";            ///< int32_t, video display width
+    static constexpr const char VIDEO_DISPLAY_HEIGHT[] = "display_height";          ///< int32_t, video display height
+    static constexpr const char VIDEO_PIC_WIDTH[] = "video_picture_width";          ///< int32_t, video picture width
+    static constexpr const char VIDEO_PIC_HEIGHT[] = "video_picture_height";        ///< int32_t, video picture height
     static constexpr const char VIDEO_SAR[] = "video_sar";                             ///< double, sample aspect ratio
     static constexpr const char VIDEO_FRAME_RATE_ADAPTIVE_MODE[] =
         "frame_rate_adaptive_mode";                            ///< bool, video is framerate adaptive mode
@@ -329,6 +332,10 @@ public:
     static constexpr const char RECORDER_AUDIO_CHANNEL_COUNT[] = "audioChannelCount";
     static constexpr const char RECORDER_AUDIO_BITRATE[] = "audioBitrate";
     static constexpr const char RECORDER_START_LATENCY[] = "startLatency";
+    
+    static constexpr const char SUBTITLE_TEXT[] = "subtitle_text";
+    static constexpr const char SUBTITLE_PTS[] = "subtitle_pts";
+    static constexpr const char SUBTITLE_DURATION[] = "subtitle_duration";
 /* -------------------- av player tag -------------------- */
     static constexpr const char AV_PLAYER_ERR_CODE[] = "av_player_errCode";
     static constexpr const char AV_PLAYER_ERR_MSG[] = "av_player_errMsg";
