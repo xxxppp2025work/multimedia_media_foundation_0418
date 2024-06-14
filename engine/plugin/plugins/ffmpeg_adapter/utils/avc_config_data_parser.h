@@ -48,7 +48,7 @@ private:
 
     struct NalConfigList {
         uint32_t count;
-        NalConfigItem *items = new NalConfigItem[AVC_MAX_CONFIG_ITEM];
+        NalConfigItem *items[AVC_MAX_CONFIG_ITEM];
     };
 
     NalConfigList cfgSet;

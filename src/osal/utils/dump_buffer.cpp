@@ -49,7 +49,8 @@ void DumpAVBufferToFile(const std::string& para, const std::string& fileName, co
         MEDIA_LOG_E("dump buffer to file failed.");
         return;
     }
-    size_t ret = fwrite(reinterpret_cast<const char*>(buffer->memory_->GetAddr()), DUMP_DATA_UNIT, bufferSize, dumpFile);
+    size_t ret =
+        fwrite(reinterpret_cast<const char*>(buffer->memory_->GetAddr()), DUMP_DATA_UNIT, bufferSize, dumpFile);
     if (ret < 0) {
         MEDIA_LOG_I("dump is fail.");
     }

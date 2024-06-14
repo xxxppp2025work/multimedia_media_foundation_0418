@@ -376,7 +376,8 @@ void AudioFfmpegEncoderPlugin::FillInFrameCache(const std::shared_ptr<Memory>& m
         FALSE_LOG(resample_->Convert(srcBuffer, srcLength, destBuffer, destLength) == Status::OK);
         if (destLength) {
             sampleData = destBuffer;
-            nbSamples = static_cast<int32_t>((destLength / av_get_bytes_per_sample(avCodecContext_->sample_fmt) / avCodecContext_->channels));
+            nbSamples = static_cast<int32_t>((destLength
+                / av_get_bytes_per_sample(avCodecContext_->sample_fmt) / avCodecContext_->channels));
         }
     } else {
         sampleData = destBuffer;
