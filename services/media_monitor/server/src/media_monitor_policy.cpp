@@ -322,8 +322,8 @@ void MediaMonitorPolicy::HandStreamPropertyToEventVector(std::shared_ptr<EventBe
             streamProperty->GetIntValue("IS_PLAYBACK") == eventBean->GetIntValue("IS_PLAYBACK") &&
             streamProperty->GetStringValue("APP_NAME") == eventBean->GetStringValue("APP_NAME") &&
             streamProperty->GetIntValue("CHANNEL_LAYOUT") ==
-                static_cast<int64_t>(eventBean->GetUint64Value("CHANNEL_LAYOUT"))
-                && streamProperty->GetIntValue("ENCODING_TYPE") == eventBean->GetIntValue("ENCODING_TYPE")) {
+            static_cast<int64_t>(eventBean->GetUint64Value("CHANNEL_LAYOUT")) &&
+            streamProperty->GetIntValue("ENCODING_TYPE") == eventBean->GetIntValue("ENCODING_TYPE")) {
             MEDIA_LOG_I("Find the existing stream property");
             return true;
         }
