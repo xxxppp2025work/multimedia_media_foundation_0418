@@ -77,10 +77,7 @@ void MediaMonitorManager::WriteLogMsg(std::shared_ptr<EventBean> &bean)
 {
     MEDIA_LOG_D("Write event to media monitor");
     sptr<IMediaMonitor> gamp = GetMediaMonitorProxy();
-    if (gamp == nullptr) {
-        MEDIA_LOG_E("gamp is nullptr.");
-        return;
-    }
+    UNITTEST_CHECK_AND_RETURN_RET_LOG(gamp != nullptr, nullptr, "gamp is nullptr!");
     gamp->WriteLogMsg(bean);
 }
 
