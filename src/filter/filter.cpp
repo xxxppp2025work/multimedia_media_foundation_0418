@@ -301,6 +301,8 @@ Status Filter::SetPlayRange(int64_t start, int64_t end)
         }
     }
     return DoSetPlayRange(start, end);
+}
+
 Status Filter::ClearAllNextFilters()
 {
     nextFiltersMap_.clear();
