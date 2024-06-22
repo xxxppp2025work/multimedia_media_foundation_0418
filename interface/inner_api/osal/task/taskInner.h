@@ -90,7 +90,7 @@ private:
     std::function<int64_t()> job_;
     bool singleLoop_ = false;
     int64_t topProcessUs_ {-1};
-    bool topIsJob_;
+    bool topIsJob_ = false;
     std::shared_ptr<PipeLineThread> pipelineThread_;
     std::atomic<bool> isStateLogEnabled_{true};
 #ifdef MEDIA_FOUNDATION_FFRT
@@ -106,7 +106,6 @@ private:
 
     Mutex stateMutex_{};
     FairMutex jobMutex_{};
-    Mutex replyMtx_{};
     ConditionVariable syncCond_{};
     ConditionVariable replyCond_{};
     std::map<int64_t, std::function<void()>> msgQueue_;  // msg will be sorted by timeUs

@@ -289,7 +289,6 @@ Status Filter::ReleaseDone()
     Status ret = DoRelease();
     SetErrCode(ret);
     ChangeState(ret == Status::OK ? FilterState::RELEASED : FilterState::ERROR);
-    nextFiltersMap_.clear();
     return ret;
 }
 
@@ -302,6 +301,10 @@ Status Filter::SetPlayRange(int64_t start, int64_t end)
         }
     }
     return DoSetPlayRange(start, end);
+Status Filter::ClearAllNextFilters()
+{
+    nextFiltersMap_.clear();
+    return Status::OK;
 }
 
 Status Filter::ProcessInputBuffer(int sendArg, int64_t delayUs)

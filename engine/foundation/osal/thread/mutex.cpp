@@ -28,12 +28,14 @@ Mutex::Mutex() : created_(true)
         created_ = false;
         MEDIA_LOG_E("failed to init pthread mutex");
     }
+    MEDIA_LOG_D("succeed to init pthread mutex");
 }
 
 Mutex::~Mutex()
 {
     if (created_) {
         pthread_mutex_destroy(&nativeHandle_);
+        MEDIA_LOG_D("succeed to destroy pthread mutex");
     }
 }
 
@@ -44,6 +46,7 @@ void Mutex::Lock()
         return;
     }
     pthread_mutex_lock(&nativeHandle_);
+    MEDIA_LOG_D("Lock pthread mutex done!");
 }
 
 bool Mutex::TryLock()

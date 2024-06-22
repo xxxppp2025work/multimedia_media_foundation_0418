@@ -268,7 +268,7 @@ Status AudioFfmpegEncoderPlugin::Start()
     FALSE_RETURN_V_MSG_E(avCodecContext_->frame_size > 0, Status::ERROR_UNKNOWN, "frame_size unknown");
     fullInputFrameSize_ = (uint32_t)av_samples_get_buffer_size(nullptr, avCodecContext_->channels,
         avCodecContext_->frame_size, srcFmt_, 1);
-    srcBytesPerSample_ = av_get_bytes_per_sample(srcFmt_) * avCodecContext_->channels;
+    srcBytesPerSample_ = static_cast<uint32_t>((av_get_bytes_per_sample(srcFmt_) * avCodecContext_->channels));
     if (needReformat_) {
         Ffmpeg::ResamplePara resamplePara = {
             static_cast<uint32_t>(avCodecContext_->channels),
@@ -376,11 +376,12 @@ void AudioFfmpegEncoderPlugin::FillInFrameCache(const std::shared_ptr<Memory>& m
         FALSE_LOG(resample_->Convert(srcBuffer, srcLength, destBuffer, destLength) == Status::OK);
         if (destLength) {
             sampleData = destBuffer;
-            nbSamples = destLength / av_get_bytes_per_sample(avCodecContext_->sample_fmt) / avCodecContext_->channels;
+            nbSamples = static_cast<int32_t>((static_cast<int32_t>(destLength)
+                / av_get_bytes_per_sample(avCodecContext_->sample_fmt) / avCodecContext_->channels));
         }
     } else {
         sampleData = destBuffer;
-        nbSamples = destLength / srcBytesPerSample_;
+        nbSamples = static_cast<int32_t>((destLength / srcBytesPerSample_));
     }
     cachedFrame_->format = avCodecContext_->sample_fmt;
     cachedFrame_->sample_rate = avCodecContext_->sample_rate;
@@ -451,7 +452,7 @@ Status AudioFfmpegEncoderPlugin::ReceiveFrameSucc(const std::shared_ptr<Buffer>&
     // how get perfect pts with upstream pts ?
     ioInfo->duration = ConvertTimeFromFFmpeg(packet->duration, avCodecContext_->time_base);
     ioInfo->pts = (UINT64_MAX - prev_pts_ < static_cast<uint64_t>(packet->duration)) ?
-                  (ioInfo->duration - (UINT64_MAX - prev_pts_)) :
+                  (static_cast<uint64_t>(ioInfo->duration) - (UINT64_MAX - prev_pts_)) :
                   (prev_pts_ + ioInfo->duration);
     prev_pts_ = ioInfo->pts;
     return Status::OK;
