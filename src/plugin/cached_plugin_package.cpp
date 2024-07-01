@@ -60,7 +60,7 @@ std::shared_ptr<PluginDefBase> CachedPluginPackage::GetPluginDef(PluginDescripti
     for (itPluginDef = pluginDefList.begin(); itPluginDef != pluginDefList.end(); itPluginDef++) {
         FALSE_RETURN_V(*itPluginDef != nullptr, nullptr);
         FALSE_RETURN_V(strcmp((*itPluginDef)->name.c_str(),
-                pluginDescription.pluginName.c_str()) != 0, *itPluginDef);
+            pluginDescription.pluginName.c_str()) != 0, *itPluginDef);
     }
     return nullptr;
 }
