@@ -490,11 +490,8 @@ Any GetDefaultAnyValue(const TagType &tag, AnyValueType type)
     auto iter = g_metadataDefaultValueMap.find(tag);
     if (iter == g_metadataDefaultValueMap.end()) {
         auto typeIter = g_ValueTypeDefaultValueMap.find(type);
-        if (typeIter != g_ValueTypeDefaultValueMap.end()) {
-            return typeIter->second;
-        } else {
-            return defaultString; //Default String type
-        }
+        FALSE_RETURN_V(typeIter != g_ValueTypeDefaultValueMap.end(), defaultString);
+        return typeIter->second;
     }
     return iter->second;
 }
@@ -557,21 +554,15 @@ bool Meta::FromParcel(MessageParcel &parcel)
 {
     map_.clear();
     int32_t size = parcel.ReadInt32();
-    if (size < 0 || static_cast<size_t>(size) > parcel.GetRawDataCapacity()) {
-        MEDIA_LOG_E("fail to Unmarshalling size: %{public}d", size);
-        return false;
-    }
+    FALSE_RETURN_V_MSG(size >= 0 && static_cast<size_t>(size) <= parcel.GetRawDataCapacity(),
+        false, "fail to Unmarshalling size: %{public}d", size);
 
     for (int32_t index = 0; index < size; index++) {
         std::string key = parcel.ReadString();
         AnyValueType type = static_cast<AnyValueType>(parcel.ReadInt32());
         Any value = GetDefaultAnyValue(key, type); //Init Default Value
-        if (value.FromParcel(parcel)) {
-            map_[key] = value;
-        } else {
-            MEDIA_LOG_E("fail to Unmarshalling Key: %{public}s", key.c_str());
-            return false;
-        }
+        FALSE_RETURN_V_MSG(value.FromParcel(parcel), false, "fail to Unmarshalling Key: %{public}s", key.c_str())
+        map_[key] = value;
     }
     return true;
 }

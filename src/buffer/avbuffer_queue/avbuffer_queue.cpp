@@ -91,7 +91,7 @@ AVBufferQueueImpl::AVBufferQueueImpl(const std::string &name)
 AVBufferQueueImpl::AVBufferQueueImpl(uint32_t size, MemoryType type, const std::string &name, bool disableAlloc)
     : AVBufferQueue(), name_(name), size_(size), memoryType_(type), disableAlloc_(disableAlloc)
 {
-    size_ = size_ > AVBUFFER_QUEUE_MAX_QUEUE_SIZE ? AVBUFFER_QUEUE_MAX_QUEUE_SIZE : size_; 
+    size_ = size_ > AVBUFFER_QUEUE_MAX_QUEUE_SIZE ? AVBUFFER_QUEUE_MAX_QUEUE_SIZE : size;
 }
 
 uint32_t AVBufferQueueImpl::GetQueueSize()
