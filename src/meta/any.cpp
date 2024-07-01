@@ -160,12 +160,9 @@ std::string_view Any::GetTypeNameFromFunctionInfo(const char* functionInfo) noex
     std::string_view stringInfo = functionInfo;
     std::string_view retType = "Unknown";
     size_t beginIndex = stringInfo.find_first_of('=');
-    if (beginIndex == std::string::npos) {
-        MEDIA_LOG_E("GetTypeNameFromFunctionInfo failed. Function: " PUBLIC_LOG_S, stringInfo.data());
-        return retType;
-    } else {
-        beginIndex += 2; // 2 表示右移两位
-    }
+    FALSE_RETURN_V_MSG_E(beginIndex != std::string::npos, retType,
+        "GetTypeNameFromFunctionInfo failed. Function: " PUBLIC_LOG_S, stringInfo.data());
+    beginIndex += 2; // 2 表示右移两位
 #ifdef MEDIA_OHOS
     size_t endIndex = stringInfo.find_last_of(']');
 #else

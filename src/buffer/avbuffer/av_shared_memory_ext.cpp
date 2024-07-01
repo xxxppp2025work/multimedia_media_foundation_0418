@@ -51,11 +51,9 @@ void *AVSharedAllocator::Alloc(int32_t capacity)
 bool AVSharedAllocator::Free(void *ptr)
 {
     int32_t fd = reinterpret_cast<intptr_t>(ptr);
-    if (fd > 0) {
-        (void)::close(fd);
-        return true;
-    }
-    return false;
+    FALSE_RETURN_V(fd > 0, false);
+    (void)::close(fd);
+    return true;
 }
 
 MemoryType AVSharedAllocator::GetMemoryType()
@@ -74,11 +72,9 @@ AVSharedMemoryExt::~AVSharedMemoryExt()
 {
     UnMapMemoryAddr();
     if (allocator_ == nullptr) {
-        if (fd_ > 0) {
-            (void)::close(fd_);
-            fd_ = -1;
-        }
-        return;
+        FALSE_RETURN(fd_ > 0);
+        (void)::close(fd_);
+        fd_ = -1;
     }
     bool ret = allocator_->Free(reinterpret_cast<void *>(fd_));
     FALSE_RETURN_MSG(ret, "Free memory failed, instance: 0x%{public}06" PRIXPTR, FAKE_POINTER(this));
