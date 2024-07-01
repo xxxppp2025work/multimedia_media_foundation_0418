@@ -561,7 +561,7 @@ bool Meta::FromParcel(MessageParcel &parcel)
         std::string key = parcel.ReadString();
         AnyValueType type = static_cast<AnyValueType>(parcel.ReadInt32());
         Any value = GetDefaultAnyValue(key, type); //Init Default Value
-        FALSE_RETURN_V_MSG(value.FromParcel(parcel), false, "fail to Unmarshalling Key: %{public}s", key.c_str())
+        FALSE_RETURN_V_MSG(value.FromParcel(parcel), false, "fail to Unmarshalling Key: %{public}s", key.c_str());
         map_[key] = value;
     }
     return true;
