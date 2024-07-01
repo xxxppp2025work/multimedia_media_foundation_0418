@@ -66,7 +66,7 @@ void MediaMonitorManager::MediaMonitorDied(pid_t pid)
 {
     MEDIA_LOG_I("media monitor died");
     lock_guard<mutex> lock(g_mmProxyMutex);
-    FALSE_RETURN_W(g_mmProxy != nullptr, "media monitor has already died!")
+    FALSE_RETURN_V_MSG_W(g_mmProxy != nullptr, "media monitor has already died!")
     g_mmProxy = nullptr;
 }
 
@@ -74,7 +74,7 @@ void MediaMonitorManager::WriteLogMsg(std::shared_ptr<EventBean> &bean)
 {
     MEDIA_LOG_D("Write event to media monitor");
     sptr<IMediaMonitor> gamp = GetMediaMonitorProxy();
-    FALSE_RETURN(gamp != nullptr, "gamp is nullptr.");
+    FALSE_RETURN_V_MSG(gamp != nullptr, "gamp is nullptr.");
     gamp->WriteLogMsg(bean);
 }
 
@@ -82,7 +82,7 @@ void MediaMonitorManager::GetAudioRouteMsg(std::map<PerferredType, shared_ptr<Mo
 {
     MEDIA_LOG_D("Get audio route devices");
     sptr<IMediaMonitor> gamp = GetMediaMonitorProxy();
-    FALSE_RETURN(gamp != nullptr, "gamp is nullptr.");
+    FALSE_RETURN_V_MSG(gamp != nullptr, "gamp is nullptr.");
     gamp->GetAudioRouteMsg(perferredDevices);
 }
 } // namespace MediaMonitor
