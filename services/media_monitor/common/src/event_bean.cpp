@@ -189,13 +189,13 @@ int32_t EventBean::GetIntValue(const std::string &key)
 
 std::string EventBean::GetStringValue(const std::string &key)
 {
-    FALSE_RETURN_V(stringMap_.find(key) == stringMap_.end(), "UNKNOWN");
+    FALSE_RETURN_V(stringMap_.find(key) != stringMap_.end(), "UNKNOWN");
     return stringMap_.find(key)->second;
 }
 
 uint64_t EventBean::GetUint64Value(const std::string &key)
 {
-    FALSE_RETURN_V(uint64Map_.find(key) == uint64Map_.end(), 0);
+    FALSE_RETURN_V(uint64Map_.find(key) != uint64Map_.end(), 0);
     return uint64Map_.find(key)->second;
 }
 

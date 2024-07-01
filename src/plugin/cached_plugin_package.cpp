@@ -26,7 +26,7 @@ std::shared_ptr<PluginBase> CachedPluginPackage::CreatePlugin(PluginDescription 
     std::shared_ptr<PluginDefBase> pluginDef = GetPluginDef(pluginDescription);
     if (pluginDef != nullptr) {
         auto plugin = pluginDef->GetCreator()(pluginDef->name);
-        FALSE_RETURN_V(plugin == nullptr, {});
+        FALSE_RETURN_V(plugin != nullptr, {});
         return std::shared_ptr<PluginBase>(plugin);
     } else {
         MEDIA_LOG_I("pluginDef is nullptr");
