@@ -35,7 +35,7 @@ std::shared_ptr<AVSharedMemory> AVSharedMemoryBase::CreateFromLocal(
 {
     std::shared_ptr<AVSharedMemoryBase> memory = std::make_shared<AVSharedMemoryBase>(size, flags, name);
     int32_t ret = memory->Init();
-    FALSE_RETURN_MSG(ret == static_cast<int32_t>(Status::OK), nullptr,
+    FALSE_RETURN_V_MSG_E(ret == static_cast<int32_t>(Status::OK), nullptr,
         "Create avsharedmemory failed, ret = %{public}d", ret);
 
     return memory;

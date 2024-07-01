@@ -238,7 +238,7 @@ Status Pipeline::AddHeadFilters(std::vector<std::shared_ptr<Filter>> filtersIn)
             filterIn->LinkPipeLine(groupId_);
         }
     }
-    FALSE_LOG_MSG_W(!filtersToAdd.empty(), Status::OK, "filter already exists");
+    FALSE_RETURN_V_MSG_W(!filtersToAdd.empty(), Status::OK, "filter already exists");
     SubmitJobOnce([&] {
         AutoLock lock(mutex_);
         this->filters_.insert(this->filters_.end(), filtersToAdd.begin(), filtersToAdd.end());

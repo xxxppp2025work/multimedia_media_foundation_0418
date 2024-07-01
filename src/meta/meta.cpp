@@ -490,8 +490,11 @@ Any GetDefaultAnyValue(const TagType &tag, AnyValueType type)
     auto iter = g_metadataDefaultValueMap.find(tag);
     if (iter == g_metadataDefaultValueMap.end()) {
         auto typeIter = g_ValueTypeDefaultValueMap.find(type);
-        FALSE_RETURN_V(typeIter != g_ValueTypeDefaultValueMap.end(), defaultString);
-        return typeIter->second;
+        if (typeIter != g_ValueTypeDefaultValueMap.end()) {
+            return typeIter->second;
+        } else {
+            return defaultString; //Default String type
+        }
     }
     return iter->second;
 }
