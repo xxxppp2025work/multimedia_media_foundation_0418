@@ -61,6 +61,7 @@ public:
     std::shared_ptr<Task> task10 = nullptr;
     std::shared_ptr<Task> task01 = nullptr;
     std::shared_ptr<Task> task02 = nullptr;
+    std::shared_ptr<Task> task03 = nullptr;
     Mutex mutex_;
     std::atomic<bool> isStop_{false};
     std::string modifyMsg_ = "";
@@ -88,6 +89,8 @@ void TaskInnerUnitTest::SetUp(void)
     task10 = std::make_shared<Task>("workTask10");
     task01 = std::make_shared<Task>("workTask01");
     task02 = std::make_shared<Task>("workTask02");
+    task03 = std::make_shared<Task>("workTask03",const std::string& name, const std::string& groupId, TaskType type, TaskPriority priority,
+    bool singleLoop);
 }
 
 void TaskInnerUnitTest::TearDown(void)
@@ -105,6 +108,7 @@ void TaskInnerUnitTest::TearDown(void)
     task10 = nullptr;
     task01 = nullptr;
     task02 = nullptr;
+    task03 = nullptr;
     std::cout << "[TearDown]: over!!!" << std::endl;
 }
 
@@ -448,6 +452,31 @@ HWTEST_F(TaskInnerUnitTest, WaitFor_Failed, TestSize.Level1)
     EXPECT_EQ(false, rtv);
     EXPECT_TRUE((std::abs(static_cast<int>(diff) - timeoutMs) < 20) || (diff < 5));
     MEDIA_LOG_I("Wait Time Diff: " PUBLIC_LOG_D64, diff);
+}
+
+HWTEST_F(TaskInnerUnitTest, TaskRegisterJobStopResume, TestSize.Level1)
+{
+    task03->RegisterJob([]() {
+        bool runningState =true;
+        int count = 0;
+        while (runningState) {
+            count++;
+            MEDIA_LOG_I("Task TaskRegisterJobStopResume running at " PUBLIC_LOG_U32, count);
+            sleep(1);
+            if (count > 10) { //10 second
+                runningState = false;
+            }
+        }
+        return 0;
+    });
+    task03->Start();
+    sleep(2);
+    task03->Stop();
+    sleep(1);
+    task03->Start();
+    sleep(1);
+    bool rtv = task03->IsTaskRunning();
+    EXPECT_EQ(true, rtv);
 }
 } // namespace MetaFuncUT
 } // namespace Media
