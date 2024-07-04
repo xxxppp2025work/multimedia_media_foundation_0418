@@ -111,6 +111,7 @@ public:
     std::shared_ptr<Task> task56 = nullptr;
     std::shared_ptr<Task> task57 = nullptr;
     std::shared_ptr<Task> task58 = nullptr;
+    std::shared_ptr<Task> task59 = nullptr;
     Mutex mutex_;
     std::atomic<bool> isStop_{false};
     std::string modifyMsg_ = "";
@@ -189,6 +190,7 @@ void TaskInnerUnitTest::SetUpMore(void)
     task56 = std::make_shared<Task>("workTask56", "", TaskType::SINGLETON, TaskPriority::HIGH, false);
     task57 = std::make_shared<Task>("workTask57", "", TaskType::GLOBAL, TaskPriority::HIGHEST, false);
     task58 = std::make_shared<Task>("workTask58", "", TaskType::VIDEO, TaskPriority::HIGHEST, false);
+    task59 = std::make_shared<Task>("workTask59");
 }
 
 void TaskInnerUnitTest::TearDown(void)
@@ -258,6 +260,7 @@ void TaskInnerUnitTest::TearDownMore(void)
     task56 = nullptr;
     task57 = nullptr;
     task58 = nullptr;
+    task59 = nullptr;
 }
 
 /**
