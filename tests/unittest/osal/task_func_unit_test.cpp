@@ -2349,6 +2349,29 @@ HWTEST_F(TaskInnerUnitTest, WaitFor_Failed, TestSize.Level1)
     EXPECT_TRUE((std::abs(static_cast<int>(diff) - timeoutMs) < 20) || (diff < 5));
     MEDIA_LOG_I("Wait Time Diff: " PUBLIC_LOG_D64, diff);
 }
+
+HWTEST_F(TaskInnerUnitTest, TaskRegisterJobUpdataDelayTime, TestSize.Level1)
+{
+    task59->RegisterJob([]() {
+        bool runningState =true;
+        int count = 0;
+        while (runningState) {
+            count++;
+            MEDIA_LOG_I("Task TaskRegisterJobStopAsync running at " PUBLIC_LOG_U32, count);
+            sleep(1);
+            if (count > 10) { //10 second
+                runningState = false;
+            }
+        }
+        return 0;
+    });
+    task59->Start();
+    sleep(1);
+    task59->UpdataDelayTime();
+    sleep(1);
+    bool rtv = task59->IsTaskRunning();
+    EXPECT_EQ(false, rtv);
+}
 } // namespace MetaFuncUT
 } // namespace Media
 } // namespace OHOS
