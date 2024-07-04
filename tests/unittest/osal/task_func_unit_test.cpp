@@ -49,6 +49,65 @@ public:
     void TearDown(void);
 
     ConditionVariable cv;
+    std::shared_ptr<Task> task1 = nullptr;
+    std::shared_ptr<Task> task2 = nullptr;
+    std::shared_ptr<Task> task3 = nullptr;
+    std::shared_ptr<Task> task4 = nullptr;
+    std::shared_ptr<Task> task5 = nullptr;
+    std::shared_ptr<Task> task6 = nullptr;
+    std::shared_ptr<Task> task7 = nullptr;
+    std::shared_ptr<Task> task8 = nullptr;
+    std::shared_ptr<Task> task9 = nullptr;
+    std::shared_ptr<Task> task10 = nullptr;
+    std::shared_ptr<Task> task01 = nullptr;
+    std::shared_ptr<Task> task02 = nullptr;
+    std::shared_ptr<Task> task03 = nullptr;
+    std::shared_ptr<Task> task04 = nullptr;
+    std::shared_ptr<Task> task05 = nullptr;
+    std::shared_ptr<Task> task06 = nullptr;
+    std::shared_ptr<Task> task07 = nullptr;
+    std::shared_ptr<Task> task08 = nullptr;
+    std::shared_ptr<Task> task09 = nullptr;
+    std::shared_ptr<Task> task20 = nullptr;
+    std::shared_ptr<Task> task21 = nullptr;
+    std::shared_ptr<Task> task22 = nullptr;
+    std::shared_ptr<Task> task23 = nullptr;
+    std::shared_ptr<Task> task24 = nullptr;
+    std::shared_ptr<Task> task25 = nullptr;
+    std::shared_ptr<Task> task26 = nullptr;
+    std::shared_ptr<Task> task27 = nullptr;
+    std::shared_ptr<Task> task28 = nullptr;
+    std::shared_ptr<Task> task29 = nullptr;
+    std::shared_ptr<Task> task30 = nullptr;
+    std::shared_ptr<Task> task31 = nullptr;
+    std::shared_ptr<Task> task32 = nullptr;
+    std::shared_ptr<Task> task33 = nullptr;
+    std::shared_ptr<Task> task34 = nullptr;
+    std::shared_ptr<Task> task35 = nullptr;
+    std::shared_ptr<Task> task36 = nullptr;
+    std::shared_ptr<Task> task37 = nullptr;
+    std::shared_ptr<Task> task38 = nullptr;
+    std::shared_ptr<Task> task39 = nullptr;
+    std::shared_ptr<Task> task40 = nullptr;
+    std::shared_ptr<Task> task41 = nullptr;
+    std::shared_ptr<Task> task42 = nullptr;
+    std::shared_ptr<Task> task43 = nullptr;
+    std::shared_ptr<Task> task44 = nullptr;
+    std::shared_ptr<Task> task45 = nullptr;
+    std::shared_ptr<Task> task46 = nullptr;
+    std::shared_ptr<Task> task47 = nullptr;
+    std::shared_ptr<Task> task48 = nullptr;
+    std::shared_ptr<Task> task49 = nullptr;
+    std::shared_ptr<Task> task50 = nullptr;
+    std::shared_ptr<Task> task51 = nullptr;
+    std::shared_ptr<Task> task52 = nullptr;
+    std::shared_ptr<Task> task53 = nullptr;
+    std::shared_ptr<Task> task54 = nullptr;
+    std::shared_ptr<Task> task55 = nullptr;
+    std::shared_ptr<Task> task56 = nullptr;
+    std::shared_ptr<Task> task57 = nullptr;
+    std::shared_ptr<Task> task58 = nullptr;
+    std::shared_ptr<Task> task59 = nullptr;
     Mutex mutex_;
     std::atomic<bool> isStop_{false};
     std::string modifyMsg_ = "";
@@ -64,11 +123,109 @@ void TaskInnerUnitTest::SetUp(void)
     const ::testing::TestInfo *testInfo_ = ::testing::UnitTest::GetInstance()->current_test_info();
     std::string testName = testInfo_->name();
     std::cout << testName << std::endl;
+    task1 = std::make_shared<Task>("workTask1");
+    task2 = std::make_shared<Task>("workTask2");
+    task3 = std::make_shared<Task>("workTask3");
+    task4 = std::make_shared<Task>("workTask4");
+    task5 = std::make_shared<Task>("workTask5");
+    task6 = std::make_shared<Task>("workTask6");
+    task7 = std::make_shared<Task>("workTask7");
+    task8 = std::make_shared<Task>("workTask8");
+    task9 = std::make_shared<Task>("workTask9");
+    task10 = std::make_shared<Task>("workTask10");
+    task01 = std::make_shared<Task>("workTask01");
+    task02 = std::make_shared<Task>("workTask02");
+    task03 = std::make_shared<Task>("workTask03", "", TaskType::GLOBAL, TaskPriority::NORMAL, true);
+    task04 = std::make_shared<Task>("workTask04", "", TaskType::VIDEO, TaskPriority::NORMAL, true);
+    task05 = std::make_shared<Task>("workTask05", "", TaskType::AUDIO, TaskPriority::NORMAL, true);
+    task06 = std::make_shared<Task>("workTask06", "", TaskType::SUBTITLE, TaskPriority::NORMAL, true);
+    task07 = std::make_shared<Task>("workTask07", "", TaskType::GLOBAL, TaskPriority::LOW, true);
+    task08 = std::make_shared<Task>("workTask08", "", TaskType::VIDEO, TaskPriority::LOW, true);
+    task09 = std::make_shared<Task>("workTask09", "", TaskType::AUDIO, TaskPriority::LOW, true);
+    task20 = std::make_shared<Task>("workTask20", "", TaskType::SUBTITLE, TaskPriority::LOW, true);
+    task21 = std::make_shared<Task>("workTask21", "", TaskType::SINGLETON, TaskPriority::LOW, true);
+    task22 = std::make_shared<Task>("workTask22", "", TaskType::GLOBAL, TaskPriority::MIDDLE, true);
+    task23 = std::make_shared<Task>("workTask23", "", TaskType::VIDEO, TaskPriority::MIDDLE, true);
+    task24 = std::make_shared<Task>("workTask24", "", TaskType::AUDIO, TaskPriority::MIDDLE, true);
+    task25 = std::make_shared<Task>("workTask25", "", TaskType::SUBTITLE, TaskPriority::MIDDLE, true);
+    task26 = std::make_shared<Task>("workTask26", "", TaskType::SINGLETON, TaskPriority::MIDDLE, true);
+    task27 = std::make_shared<Task>("workTask27", "", TaskType::GLOBAL, TaskPriority::HIGH, true);
+    task28 = std::make_shared<Task>("workTask28", "", TaskType::VIDEO, TaskPriority::HIGH, true);
+    task29 = std::make_shared<Task>("workTask29", "", TaskType::AUDIO, TaskPriority::HIGH, true);
+    task30 = std::make_shared<Task>("workTask30", "", TaskType::SUBTITLE, TaskPriority::HIGH, true);
+    task31 = std::make_shared<Task>("workTask31", "", TaskType::SINGLETON, TaskPriority::HIGH, true);
+    task32 = std::make_shared<Task>("workTask32", "", TaskType::GLOBAL, TaskPriority::HIGHEST, true);
+    task33 = std::make_shared<Task>("workTask33", "", TaskType::VIDEO, TaskPriority::HIGHEST, true);
+    task34 = std::make_shared<Task>("workTask34", "", TaskType::AUDIO, TaskPriority::HIGHEST, true);
+    task35 = std::make_shared<Task>("workTask35", "", TaskType::SUBTITLE, TaskPriority::HIGHEST, true);
+    task36 = std::make_shared<Task>("workTask36", "", TaskType::SINGLETON, TaskPriority::HIGHEST, true);
+    SetUpMore();
+}
+
+void TaskInnerUnitTest::SetUpMore(void)
+{
+    task37 = std::make_shared<Task>("workTask37", "", TaskType::SINGLETON, TaskPriority::NORMAL, false);
+    task38 = std::make_shared<Task>("workTask38", "", TaskType::GLOBAL, TaskPriority::NORMAL, false);
+    task39 = std::make_shared<Task>("workTask39", "", TaskType::VIDEO, TaskPriority::NORMAL, false);
+    task40 = std::make_shared<Task>("workTask40", "", TaskType::AUDIO, TaskPriority::NORMAL, false);
+    task41 = std::make_shared<Task>("workTask41", "", TaskType::SUBTITLE, TaskPriority::NORMAL, false);
+    task42 = std::make_shared<Task>("workTask42", "", TaskType::GLOBAL, TaskPriority::LOW, false);
+    task43 = std::make_shared<Task>("workTask43", "", TaskType::VIDEO, TaskPriority::LOW, false);
+    task44 = std::make_shared<Task>("workTask44", "", TaskType::AUDIO, TaskPriority::LOW, false);
+    task45 = std::make_shared<Task>("workTask45", "", TaskType::SUBTITLE, TaskPriority::LOW, false);
+    task46 = std::make_shared<Task>("workTask46", "", TaskType::SINGLETON, TaskPriority::LOW, false);
+    task47 = std::make_shared<Task>("workTask47", "", TaskType::GLOBAL, TaskPriority::MIDDLE, false);
+    task48 = std::make_shared<Task>("workTask48", "", TaskType::VIDEO, TaskPriority::MIDDLE, false);
+    task49 = std::make_shared<Task>("workTask49", "", TaskType::AUDIO, TaskPriority::MIDDLE, false);
+    task50 = std::make_shared<Task>("workTask50", "", TaskType::SUBTITLE, TaskPriority::MIDDLE, false);
+    task51 = std::make_shared<Task>("workTask51", "", TaskType::SINGLETON, TaskPriority::MIDDLE, false);
+    task52 = std::make_shared<Task>("workTask52", "", TaskType::GLOBAL, TaskPriority::HIGH, false);
+    task53 = std::make_shared<Task>("workTask53", "", TaskType::VIDEO, TaskPriority::HIGH, false);
+    task54 = std::make_shared<Task>("workTask54", "", TaskType::AUDIO, TaskPriority::HIGH, false);
+    task55 = std::make_shared<Task>("workTask55", "", TaskType::SUBTITLE, TaskPriority::HIGH, false);
+    task56 = std::make_shared<Task>("workTask56", "", TaskType::SINGLETON, TaskPriority::HIGH, false);
+    task57 = std::make_shared<Task>("workTask57", "", TaskType::GLOBAL, TaskPriority::HIGHEST, false);
+    task58 = std::make_shared<Task>("workTask58", "", TaskType::VIDEO, TaskPriority::HIGHEST, false);
+    task59 = std::make_shared<Task>("workTask59");
 }
 
 void TaskInnerUnitTest::TearDown(void)
 {
     std::cout << "[TearDown]: over!!!" << std::endl;
+}
+
+void TaskInnerUnitTest::TearDownMore(void)
+{
+    task30 = nullptr;
+    task31 = nullptr;
+    task32 = nullptr;
+    task33 = nullptr;
+    task34 = nullptr;
+    task35 = nullptr;
+    task36 = nullptr;
+    task37 = nullptr;
+    task38 = nullptr;
+    task39 = nullptr;
+    task40 = nullptr;
+    task41 = nullptr;
+    task42 = nullptr;
+    task43 = nullptr;
+    task44 = nullptr;
+    task45 = nullptr;
+    task46 = nullptr;
+    task47 = nullptr;
+    task48 = nullptr;
+    task49 = nullptr;
+    task50 = nullptr;
+    task51 = nullptr;
+    task52 = nullptr;
+    task53 = nullptr;
+    task54 = nullptr;
+    task55 = nullptr;
+    task56 = nullptr;
+    task57 = nullptr;
+    task58 = nullptr;
+    task59 = nullptr;
 }
 
 /**
@@ -2263,6 +2420,29 @@ HWTEST_F(TaskInnerUnitTest, WaitFor_Failed, TestSize.Level1)
     EXPECT_EQ(false, rtv);
     EXPECT_TRUE((std::abs(static_cast<int>(diff) - timeoutMs) < 20) || (diff < 5));
     MEDIA_LOG_I("Wait Time Diff: " PUBLIC_LOG_D64, diff);
+}
+
+HWTEST_F(TaskInnerUnitTest, TaskRegisterJobUpdataDelayTime, TestSize.Level1)
+{
+    task59->RegisterJob([]() {
+        bool runningState =true;
+        int count = 0;
+        while (runningState) {
+            count++;
+            MEDIA_LOG_I("Task TaskRegisterJobStopAsync running at " PUBLIC_LOG_U32, count);
+            sleep(1);
+            if (count > 10) { //10 second
+                runningState = false;
+            }
+        }
+        return 0;
+    });
+    task59->Start();
+    sleep(1);
+    task59->UpdataDelayTime();
+    sleep(1);
+    bool rtv = task59->IsTaskRunning();
+    EXPECT_EQ(false, rtv);
 }
 } // namespace MetaFuncUT
 } // namespace Media
