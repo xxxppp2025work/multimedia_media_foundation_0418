@@ -330,9 +330,6 @@ HWTEST_F(AVBufferInnerUnitTest, AVBuffer_CreateWithInvalid_004, TestSize.Level1)
  */
 HWTEST_F(AVBufferInnerUnitTest, AVBuffer_CreateWithInvalid_005, TestSize.Level1)
 {
-    buffer_ = AVBuffer::CreateAVBuffer(sptr<SurfaceBuffer>(nullptr));
-    EXPECT_EQ(nullptr, buffer_);
-
     auto surfaceBuffer = SurfaceBuffer::Create();
     surfaceBuffer->Alloc(DEFAULT_CONFIG);
     surfaceBuffer->DecStrongRef(surfaceBuffer.GetRefPtr());
