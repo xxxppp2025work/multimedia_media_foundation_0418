@@ -50,6 +50,5 @@ HWTEST_F(DumpBufferTest, DumpAVBufferToFile, TestSize.Level1)
     outputBuffer = std::make_shared<AVBuffer>();
     DumpAVBufferToFile(DUMP_PARAM, DUMP_FILE_NAME, outputBuffer);
 }
-
 }
 }
