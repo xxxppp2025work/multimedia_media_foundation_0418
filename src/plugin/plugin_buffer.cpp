@@ -15,6 +15,7 @@
 
 #include "plugin/plugin_buffer.h"
 #include "securec.h"
+#include "common/log.h"
 
 namespace OHOS {
 namespace Media {
@@ -29,9 +30,7 @@ Memory::Memory(size_t capacity, std::shared_ptr<Allocator> allocator, size_t ali
     : memoryType(type), capacity(capacity), alignment(align), offset(0),
       size(0), allocator(std::move(allocator)), addr(nullptr)
 {
-    if (!allocMem) { // SurfaceMemory alloc mem in subclass
-        return;
-    }
+    FALSE_RETURN(allocMem);
     size_t allocSize = align ? (capacity + align - 1) : capacity;
     if (this->allocator) {
         addr = std::shared_ptr<uint8_t>(static_cast<uint8_t*>(this->allocator->Alloc(allocSize)),
@@ -86,17 +85,13 @@ size_t Memory::Read(uint8_t* out, size_t readSize, size_t position)
 
 const uint8_t* Memory::GetReadOnlyData(size_t position)
 {
-    if (position > capacity) {
-        return nullptr;
-    }
+    FALSE_RETURN_V(position <= capacity, nullptr);
     return GetRealAddr() + position;
 }
 
 uint8_t* Memory::GetWritableAddr(size_t estimatedWriteSize, size_t position)
 {
-    if (position + estimatedWriteSize > capacity) {
-        return nullptr;
-    }
+    FALSE_RETURN_V(position + estimatedWriteSize <= capacity, nullptr);
     uint8_t* ptr = GetRealAddr() + position;
     size = (estimatedWriteSize + position);
     return ptr;
@@ -104,9 +99,7 @@ uint8_t* Memory::GetWritableAddr(size_t estimatedWriteSize, size_t position)
 
 void Memory::UpdateDataSize(size_t realWriteSize, size_t position)
 {
-    if (position + realWriteSize > capacity) {
-        return;
-    }
+    FALSE_RETURN(position + realWriteSize <= capacity);
     size = (realWriteSize + position);
 }
 
@@ -165,9 +158,7 @@ std::shared_ptr<Memory> Buffer::AllocMemory(std::shared_ptr<Allocator> allocator
         default:
             break;
     }
-    if (memory == nullptr) {
-        return nullptr;
-    }
+    FALSE_RETURN_V(memory != nullptr, nullptr);
     data.push_back(memory);
     return memory;
 }
@@ -179,9 +170,7 @@ uint32_t Buffer::GetMemoryCount()
 
 std::shared_ptr<Memory> Buffer::GetMemory(uint32_t index)
 {
-    if (data.size() <= index) {
-        return nullptr;
-    }
+    FALSE_RETURN_V(data.size() > index, nullptr);
     return data[index];
 }
 

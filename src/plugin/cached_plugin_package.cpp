@@ -30,9 +30,7 @@ std::shared_ptr<PluginBase> CachedPluginPackage::CreatePlugin(PluginDescription 
     std::shared_ptr<PluginDefBase> pluginDef = GetPluginDef(pluginDescription);
     if (pluginDef != nullptr) {
         auto plugin = pluginDef->GetCreator()(pluginDef->name);
-        if (!plugin) {
-            return {};
-        }
+        FALSE_RETURN_V(plugin != nullptr, {});
         return std::shared_ptr<PluginBase>(plugin);
     } else {
         MEDIA_LOG_I("pluginDef is nullptr");
@@ -46,18 +44,13 @@ std::shared_ptr<PluginDefBase> CachedPluginPackage::GetPluginDef(PluginDescripti
     std::vector<std::shared_ptr<PluginPackage>>::iterator itPluginPackage;
     for (itPluginPackage = pluginPackageList_.begin();
         itPluginPackage != pluginPackageList_.end(); itPluginPackage++) {
-        if (*itPluginPackage == nullptr) {
-            return nullptr;
-        }
+        FALSE_RETURN_V(*itPluginPackage != nullptr, nullptr);
         std::vector<std::shared_ptr<PluginDefBase>> pluginDefList = (*itPluginPackage)->GetAllPlugins();
         std::vector<std::shared_ptr<PluginDefBase>>::iterator itPluginDef;
         for (itPluginDef = pluginDefList.begin(); itPluginDef != pluginDefList.end(); itPluginDef++) {
-            if (*itPluginDef == nullptr) {
-                return nullptr;
-            }
-            if (strcmp((*itPluginDef)->name.c_str(), pluginDescription.pluginName.c_str()) == 0) {
-                return (*itPluginDef);
-            }
+            FALSE_RETURN_V(*itPluginDef != nullptr, nullptr);
+            FALSE_RETURN_V(strcmp((*itPluginDef)->name.c_str(),
+                pluginDescription.pluginName.c_str()) != 0, *itPluginDef);
         }
     }
     std::shared_ptr<PluginPackage> pluginPackage = std::make_shared<PluginPackage>();
@@ -69,12 +62,9 @@ std::shared_ptr<PluginDefBase> CachedPluginPackage::GetPluginDef(PluginDescripti
     std::vector<std::shared_ptr<PluginDefBase>> pluginDefList = pluginPackage->GetAllPlugins();
     std::vector<std::shared_ptr<PluginDefBase>>::iterator itPluginDef;
     for (itPluginDef = pluginDefList.begin(); itPluginDef != pluginDefList.end(); itPluginDef++) {
-        if (*itPluginDef == nullptr) {
-            return nullptr;
-        }
-        if (strcmp((*itPluginDef)->name.c_str(), pluginDescription.pluginName.c_str()) == 0) {
-            return (*itPluginDef);
-        }
+        FALSE_RETURN_V(*itPluginDef != nullptr, nullptr);
+        FALSE_RETURN_V(strcmp((*itPluginDef)->name.c_str(),
+            pluginDescription.pluginName.c_str()) != 0, *itPluginDef);
     }
     return nullptr;
 }

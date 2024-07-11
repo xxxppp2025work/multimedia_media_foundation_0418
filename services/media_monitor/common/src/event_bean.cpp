@@ -187,38 +187,26 @@ void EventBean::SetEventType(const EventType &type)
 
 int32_t EventBean::GetIntValue(const std::string &key)
 {
-    if (intMap_.find(key) != intMap_.end()) {
-        return intMap_.find(key)->second;
-    } else {
-        return -1;
-    }
+    FALSE_RETURN_V(intMap_.find(key) != intMap_.end(), -1);
+    return intMap_.find(key)->second;
 }
 
 std::string EventBean::GetStringValue(const std::string &key)
 {
-    if (stringMap_.find(key) != stringMap_.end()) {
-        return stringMap_.find(key)->second;
-    } else {
-        return "UNKNOWN";
-    }
+    FALSE_RETURN_V(stringMap_.find(key) != stringMap_.end(), "UNKNOWN");
+    return stringMap_.find(key)->second;
 }
 
 uint64_t EventBean::GetUint64Value(const std::string &key)
 {
-    if (uint64Map_.find(key) != uint64Map_.end()) {
-        return uint64Map_.find(key)->second;
-    } else {
-        return 0;
-    }
+    FALSE_RETURN_V(uint64Map_.find(key) != uint64Map_.end(), 0);
+    return uint64Map_.find(key)->second;
 }
 
 float EventBean::GetFloatValue(const std::string &key)
 {
-    if (floatMap_.find(key) != floatMap_.end()) {
-        return floatMap_.find(key)->second;
-    } else {
-        return 0;
-    }
+    FALSE_RETURN_V(floatMap_.find(key) == floatMap_.end(), 0);
+    return floatMap_.find(key)->second;
 }
 
 void EventBean::UpdateIntMap(const std::string &key, int32_t value)

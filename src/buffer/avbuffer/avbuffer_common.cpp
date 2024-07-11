@@ -54,9 +54,7 @@ AVBufferConfig::AVBufferConfig(AVBufferConfig &&rhs) noexcept
 
 AVBufferConfig &AVBufferConfig::operator=(const AVBufferConfig &rhs)
 {
-    if (&rhs == this) {
-        return *this;
-    }
+    FALSE_RETURN_V(&rhs != this, *this);
     *(this->surfaceBufferConfig) = *(rhs.surfaceBufferConfig);
     this->size = rhs.size;
     this->align = rhs.align;

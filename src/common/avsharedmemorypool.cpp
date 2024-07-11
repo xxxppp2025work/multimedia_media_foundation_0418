@@ -150,22 +150,14 @@ bool AVSharedMemoryPool::DoAcquireMemory(int32_t size, AVSharedMemory **outMemor
 
 bool AVSharedMemoryPool::CheckSize(int32_t size)
 {
-    if (size <= 0 && size != -1) {
-        return false;
-    }
+    FALSE_RETURN_V(size > 0 || size == -1, false);
 
-    if (!option_.enableFixedSize && size == -1) {
-        return false;
-    }
+    FALSE_RETURN_V(option_.enableFixedSize || size != -1, false);
 
     if (option_.enableFixedSize) {
-        if (size > option_.memSize) {
-            return false;
-        }
+        FALSE_RETURN_V(size <= option_.memSize, false);
 
-        if (size <= 0 && size != -1) {
-            return false;
-        }
+        FALSE_RETURN_V(size > 0 || size == -1, false);
     }
 
     return true;
