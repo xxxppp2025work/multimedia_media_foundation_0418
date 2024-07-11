@@ -56,6 +56,8 @@ public:
     Mutex mutex_;
     std::atomic<bool> isStop_{false};
     std::string modifyMsg_ = "";
+    std::string groupId_ = "";
+    PipeLineThreadPool pool_ = PipeLineThreadPool::GetInstance();
 };
 
 void TaskInnerUnitTest::SetUpTestCase(void) {}
@@ -2267,6 +2269,107 @@ HWTEST_F(TaskInnerUnitTest, WaitFor_Failed, TestSize.Level1)
     EXPECT_EQ(false, rtv);
     EXPECT_TRUE((std::abs(static_cast<int>(diff) - timeoutMs) < 20) || (diff < 5));
     MEDIA_LOG_I("Wait Time Diff: " PUBLIC_LOG_D64, diff);
+}
+
+/**
+ * @tc.name: Pause_Pause_Stop_Stop
+ * @tc.desc: Pause_Pause_Stop_Stop
+ * @tc.type: FUNC
+ */
+HWTEST_F(TaskInnerUnitTest, Pause_Pause_Stop_Stop, TestSize.Level1)
+{
+    std::shared_ptr<Task> task = std::make_shared<Task>("workTask");
+    AutoLock lock(mutex_);
+    task->Init();
+    task->RegisterJob([]() {
+        bool runningState =true;
+        int count = 0;
+        while (runningState) {
+            count++;
+            MEDIA_LOG_I("Task WaitFor_Failed running at " PUBLIC_LOG_U32, count);
+            sleep(1);
+            if (count > 10){ //10 second
+                runningState = false;
+            }
+        }
+        return 0;
+    });
+    task->Init();
+    task->Start();
+    sleep(1);
+    task->Pause();
+    sleep(1);
+    task->Pause();
+    sleep(1);
+    task->PauseAsync();
+    task->Stop();
+    task->Stop();
+    ASSERT_EQ(false, taskInner->IsTaskRunning());
+    pool_->DestroyThread(groupId_);
+}
+
+/**
+ * @tc.name: UpdateTop_Empty_MsgQueue
+ * @tc.desc: UpdateTop No SubmitJob
+ * @tc.type: FUNC
+ */
+HWTEST_F(TaskInnerUnitTest, UpdateTop_Empty_MsgQueue, TestSize.Level1)
+{
+    std::shared_ptr<Task> task = std::make_shared<Task>("workTask");
+    AutoLock lock(mutex_);
+    task->Init();
+    task->RegisterJob([]() {
+        bool runningState =true;
+        int count = 0;
+        while (runningState) {
+            count++;
+            MEDIA_LOG_I("Task WaitFor_Failed running at " PUBLIC_LOG_U32, count);
+            sleep(1);
+            if (count > 10){ //10 second
+                runningState = false;
+            }
+        }
+        return 0;
+    });
+    task->Init();
+    task->Start();
+    sleep(1);
+    task->UpdateTop();
+    ASSERT_EQ(false, taskInner->IsTaskRunning());
+    pool_->DestroyThread(groupId_);
+}
+
+/**
+ * @tc.name: Stop_InsertJob_UpdateTop
+ * @tc.desc: UpdateTop jobQueue no empty, state is not start
+ * @tc.type: FUNC
+ */
+HWTEST_F(TaskInnerUnitTest, Stop_InsertJob_UpdateTop, TestSize.Level1)
+{
+    std::shared_ptr<Task> task = std::make_shared<Task>("workTask");
+    std::function<int64_t()> job = []() {
+        bool runningState =true;
+        int count = 0;
+        while (runningState) {
+            count++;
+            MEDIA_LOG_I("Task WaitFor_Failed running at " PUBLIC_LOG_U32, count);
+            sleep(1);
+            if (count > 10){ //10 second
+                runningState = false;
+            }
+        }
+        return 0;
+    };
+    AutoLock lock(mutex_);
+    task->Init();
+    task->RegisterJob(job);
+    task->Start();
+    task->Stop();
+    task->InsertJob(job, -1, true);
+    sleep(1);
+    task->UpdateTop();
+    ASSERT_EQ(false, taskInner->IsTaskRunning());
+    pool_->DestroyThread(groupId_);
 }
 } // namespace MetaFuncUT
 } // namespace Media
