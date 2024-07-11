@@ -57,7 +57,6 @@ public:
     std::atomic<bool> isStop_{false};
     std::string modifyMsg_ = "";
     std::string groupId_ = "";
-    PipeLineThreadPool pool_ = PipeLineThreadPool::GetInstance();
 };
 
 void TaskInnerUnitTest::SetUpTestCase(void) {}
@@ -2305,7 +2304,7 @@ HWTEST_F(TaskInnerUnitTest, Pause_Pause_Stop_Stop, TestSize.Level1)
     task->Stop();
     task->Stop();
     ASSERT_EQ(false, taskInner->IsTaskRunning());
-    pool_->DestroyThread(groupId_);
+    PipeLineThreadPool::GetInstance();->DestroyThread(groupId_);
 }
 
 /**
@@ -2336,7 +2335,7 @@ HWTEST_F(TaskInnerUnitTest, UpdateTop_Empty_MsgQueue, TestSize.Level1)
     sleep(1);
     task->UpdateTop();
     ASSERT_EQ(false, taskInner->IsTaskRunning());
-    pool_->DestroyThread(groupId_);
+    PipeLineThreadPool::GetInstance();->DestroyThread(groupId_);
 }
 
 /**
@@ -2369,7 +2368,7 @@ HWTEST_F(TaskInnerUnitTest, Stop_InsertJob_UpdateTop, TestSize.Level1)
     sleep(1);
     task->UpdateTop();
     ASSERT_EQ(false, taskInner->IsTaskRunning());
-    pool_->DestroyThread(groupId_);
+    PipeLineThreadPool::GetInstance();->DestroyThread(groupId_);
 }
 } // namespace MetaFuncUT
 } // namespace Media
