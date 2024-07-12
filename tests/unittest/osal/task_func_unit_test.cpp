@@ -2279,7 +2279,6 @@ HWTEST_F(TaskInnerUnitTest, Pause_Pause_Stop_Stop, TestSize.Level1)
 {
     std::shared_ptr<Task> task = std::make_shared<Task>("workTask");
     AutoLock lock(mutex_);
-    task->Init();
     task->RegisterJob([]() {
         bool runningState =true;
         int count = 0;
@@ -2293,7 +2292,6 @@ HWTEST_F(TaskInnerUnitTest, Pause_Pause_Stop_Stop, TestSize.Level1)
         }
         return 0;
     });
-    task->Init();
     task->Start();
     sleep(1);
     task->Pause();
@@ -2303,8 +2301,8 @@ HWTEST_F(TaskInnerUnitTest, Pause_Pause_Stop_Stop, TestSize.Level1)
     task->PauseAsync();
     task->Stop();
     task->Stop();
-    ASSERT_EQ(false, taskInner->IsTaskRunning());
-    PipeLineThreadPool::GetInstance();->DestroyThread(groupId_);
+    ASSERT_EQ(false, task->IsTaskRunning());
+    PipeLineThreadPool::GetInstance().DestroyThread(groupId_);
 }
 
 /**
@@ -2314,9 +2312,9 @@ HWTEST_F(TaskInnerUnitTest, Pause_Pause_Stop_Stop, TestSize.Level1)
  */
 HWTEST_F(TaskInnerUnitTest, UpdateTop_Empty_MsgQueue, TestSize.Level1)
 {
-    std::shared_ptr<Task> task = std::make_shared<Task>("workTask");
+    std::shared_ptr<Task> task = std::make_shared<Task>("workTask", groupId_, TaskType::SINGLETON,
+        TaskPriority::NORMAL, false);
     AutoLock lock(mutex_);
-    task->Init();
     task->RegisterJob([]() {
         bool runningState =true;
         int count = 0;
@@ -2330,22 +2328,21 @@ HWTEST_F(TaskInnerUnitTest, UpdateTop_Empty_MsgQueue, TestSize.Level1)
         }
         return 0;
     });
-    task->Init();
     task->Start();
     sleep(1);
-    task->UpdateTop();
-    ASSERT_EQ(false, taskInner->IsTaskRunning());
-    PipeLineThreadPool::GetInstance();->DestroyThread(groupId_);
+    ASSERT_EQ(true, task->IsTaskRunning());
+    PipeLineThreadPool::GetInstance().DestroyThread(groupId_);
 }
 
 /**
- * @tc.name: Stop_InsertJob_UpdateTop
+ * @tc.name: Stop_SubmitJob_UpdateTop
  * @tc.desc: UpdateTop jobQueue no empty, state is not start
  * @tc.type: FUNC
  */
-HWTEST_F(TaskInnerUnitTest, Stop_InsertJob_UpdateTop, TestSize.Level1)
+HWTEST_F(TaskInnerUnitTest, Stop_SubmitJob_UpdateTop, TestSize.Level1)
 {
-    std::shared_ptr<Task> task = std::make_shared<Task>("workTask");
+    std::shared_ptr<Task> task = std::make_shared<Task>("workTask", groupId_, TaskType::SINGLETON,
+        TaskPriority::NORMAL, false);
     std::function<int64_t()> job = []() {
         bool runningState =true;
         int count = 0;
@@ -2360,15 +2357,45 @@ HWTEST_F(TaskInnerUnitTest, Stop_InsertJob_UpdateTop, TestSize.Level1)
         return 0;
     };
     AutoLock lock(mutex_);
-    task->Init();
     task->RegisterJob(job);
+    task->SubmitJob(job, -1, false);
     task->Start();
     task->Stop();
-    task->InsertJob(job, -1, true);
     sleep(1);
-    task->UpdateTop();
-    ASSERT_EQ(false, taskInner->IsTaskRunning());
-    PipeLineThreadPool::GetInstance();->DestroyThread(groupId_);
+    ASSERT_EQ(false, task->IsTaskRunning());
+    PipeLineThreadPool::GetInstance().DestroyThread(groupId_);
+}
+
+/**
+ * @tc.name: Stop_SubmitJobOnce_UpdateTop
+ * @tc.desc: UpdateTop jobQueue no empty, state is not start
+ * @tc.type: FUNC
+ */
+HWTEST_F(TaskInnerUnitTest, Stop_SubmitJobOnce_UpdateTop, TestSize.Level1)
+{
+    std::shared_ptr<Task> task = std::make_shared<Task>("workTask", groupId_, TaskType::SINGLETON,
+        TaskPriority::NORMAL, false);
+    std::function<int64_t()> job = []() {
+        bool runningState =true;
+        int count = 0;
+        while (runningState) {
+            count++;
+            MEDIA_LOG_I("Task WaitFor_Failed running at " PUBLIC_LOG_U32, count);
+            sleep(1);
+            if (count > 10){ //10 second
+                runningState = false;
+            }
+        }
+        return 0;
+    };
+    AutoLock lock(mutex_);
+    task->RegisterJob(job);
+    task->SubmitJobOnce(job, -1, false);
+    task->Start();
+    task->Stop();
+    sleep(1);
+    ASSERT_EQ(false, task->IsTaskRunning());
+    PipeLineThreadPool::GetInstance().DestroyThread(groupId_);
 }
 } // namespace MetaFuncUT
 } // namespace Media
