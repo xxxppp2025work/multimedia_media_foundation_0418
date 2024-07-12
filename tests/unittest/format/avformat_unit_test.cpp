@@ -681,7 +681,6 @@ HWTEST_F(AVFormatUnitTest, Format_RemoveKey_001, TestSize.Level1)
 {
     const std::string_view floatKey = "FloatKey";
     const std::string_view formatVecKey = "formatVecKey";
-    float floatValue = 1.0;
 
     int32_t getIntValue = 0;
     std::vector<Format> formats;
