@@ -57,6 +57,7 @@ public:
     Mutex mutex_;
     std::atomic<bool> isStop_{false};
     std::string modifyMsg_ = "";
+    std::string groupId_ = "";
 };
 
 void TaskInnerUnitTest::SetUpTestCase(void) {}
@@ -2302,6 +2303,134 @@ HWTEST_F(TaskInnerUnitTest, WaitFor_Failed, TestSize.Level1)
     isStop_.store(false);
     auto rtv = cv.WaitFor(lock, timeoutMs, [this] { return isStop_.load(); });
     EXPECT_EQ(false, rtv);
+}
+
+/**
+ * @tc.name: Pause_Pause_Stop_Stop
+ * @tc.desc: Pause_Pause_Stop_Stop
+ * @tc.type: FUNC
+ */
+HWTEST_F(TaskInnerUnitTest, Pause_Pause_Stop_Stop, TestSize.Level1)
+{
+    std::shared_ptr<Task> task = std::make_shared<Task>("workTask");
+    AutoLock lock(mutex_);
+    task->RegisterJob([]() {
+        bool runningState =true;
+        int count = 0;
+        while (runningState) {
+            count++;
+            MEDIA_LOG_I("Task WaitFor_Failed running at " PUBLIC_LOG_U32, count);
+            sleep(1);
+            if (count > 10){ //10 second
+                runningState = false;
+            }
+        }
+        return 0;
+    });
+    task->Start();
+    sleep(1);
+    task->Pause();
+    sleep(1);
+    task->Pause();
+    sleep(1);
+    task->PauseAsync();
+    task->Stop();
+    task->Stop();
+    ASSERT_EQ(false, task->IsTaskRunning());
+    PipeLineThreadPool::GetInstance().DestroyThread(groupId_);
+}
+
+/**
+ * @tc.name: UpdateTop_Empty_MsgQueue
+ * @tc.desc: UpdateTop No SubmitJob
+ * @tc.type: FUNC
+ */
+HWTEST_F(TaskInnerUnitTest, UpdateTop_Empty_MsgQueue, TestSize.Level1)
+{
+    std::shared_ptr<Task> task = std::make_shared<Task>("workTask", groupId_, TaskType::SINGLETON,
+        TaskPriority::NORMAL, false);
+    AutoLock lock(mutex_);
+    task->RegisterJob([]() {
+        bool runningState =true;
+        int count = 0;
+        while (runningState) {
+            count++;
+            MEDIA_LOG_I("Task WaitFor_Failed running at " PUBLIC_LOG_U32, count);
+            sleep(1);
+            if (count > 10){ //10 second
+                runningState = false;
+            }
+        }
+        return 0;
+    });
+    task->Start();
+    sleep(1);
+    ASSERT_EQ(true, task->IsTaskRunning());
+    PipeLineThreadPool::GetInstance().DestroyThread(groupId_);
+}
+
+/**
+ * @tc.name: Stop_SubmitJob_UpdateTop
+ * @tc.desc: UpdateTop jobQueue no empty, state is not start
+ * @tc.type: FUNC
+ */
+HWTEST_F(TaskInnerUnitTest, Stop_SubmitJob_UpdateTop, TestSize.Level1)
+{
+    std::shared_ptr<Task> task = std::make_shared<Task>("workTask", groupId_, TaskType::SINGLETON,
+        TaskPriority::NORMAL, false);
+    std::function<int64_t()> job = []() {
+        bool runningState =true;
+        int count = 0;
+        while (runningState) {
+            count++;
+            MEDIA_LOG_I("Task WaitFor_Failed running at " PUBLIC_LOG_U32, count);
+            sleep(1);
+            if (count > 10){ //10 second
+                runningState = false;
+            }
+        }
+        return 0;
+    };
+    AutoLock lock(mutex_);
+    task->RegisterJob(job);
+    task->SubmitJob(job, -1, false);
+    task->Start();
+    task->Stop();
+    sleep(1);
+    ASSERT_EQ(false, task->IsTaskRunning());
+    PipeLineThreadPool::GetInstance().DestroyThread(groupId_);
+}
+
+/**
+ * @tc.name: Stop_SubmitJobOnce_UpdateTop
+ * @tc.desc: UpdateTop jobQueue no empty, state is not start
+ * @tc.type: FUNC
+ */
+HWTEST_F(TaskInnerUnitTest, Stop_SubmitJobOnce_UpdateTop, TestSize.Level1)
+{
+    std::shared_ptr<Task> task = std::make_shared<Task>("workTask", groupId_, TaskType::SINGLETON,
+        TaskPriority::NORMAL, false);
+    std::function<int64_t()> job = []() {
+        bool runningState =true;
+        int count = 0;
+        while (runningState) {
+            count++;
+            MEDIA_LOG_I("Task WaitFor_Failed running at " PUBLIC_LOG_U32, count);
+            sleep(1);
+            if (count > 10){ //10 second
+                runningState = false;
+            }
+        }
+        return 0;
+    };
+    AutoLock lock(mutex_);
+    task->RegisterJob(job);
+    task->SubmitJobOnce(job, -1, false);
+    task->Start();
+    task->Stop();
+    sleep(1);
+    ASSERT_EQ(false, task->IsTaskRunning());
+    PipeLineThreadPool::GetInstance().DestroyThread(groupId_);
 }
 } // namespace MetaFuncUT
 } // namespace Media
