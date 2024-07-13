@@ -324,6 +324,22 @@ HWTEST_F(AVBufferInnerUnitTest, AVBuffer_CreateWithInvalid_004, TestSize.Level1)
 }
 
 /**
+ * @tc.name: AVBuffer_CreateWithInvalid_005
+ * @tc.desc: create surface memory with invalid surface buffer
+ * @tc.type: FUNC
+ */
+HWTEST_F(AVBufferInnerUnitTest, AVBuffer_CreateWithInvalid_005, TestSize.Level1)
+{
+    buffer_ = AVBuffer::CreateAVBuffer(sptr<SurfaceBuffer>(nullptr));
+    EXPECT_EQ(nullptr, buffer_);
+
+    auto surfaceBuffer = SurfaceBuffer::Create();
+    surfaceBuffer->Alloc(DEFAULT_CONFIG);
+    buffer_ = AVBuffer::CreateAVBuffer(surfaceBuffer);
+    EXPECT_NQ(nullptr, buffer_);
+}
+
+/**
  * @tc.name: AVBuffer_Create_Local_SharedMemory_001
  * @tc.desc: create local shared memory with allocator and align_ = 2
  * @tc.type: FUNC
