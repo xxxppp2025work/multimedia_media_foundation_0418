@@ -46,7 +46,7 @@ void DumpAVBufferToFile(const std::string& para, const std::string& fileName, co
         return;
     }
     char path[PATH_MAX] = {0};
-    auto realPath = realpath(fullPath.c_str(), path);
+    auto realPath = realpath(filePath.c_str(), path);
     FALSE_RETURN(realPath != nullptr);
     FILE* dumpFile = std::fopen(realPath, mode.c_str());
     if (dumpFile == nullptr) {
