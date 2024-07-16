@@ -45,7 +45,10 @@ void DumpAVBufferToFile(const std::string& para, const std::string& fileName, co
     if (filePath == "") {
         return;
     }
-    FILE* dumpFile = std::fopen(filePath.c_str(), mode.c_str());
+    char path[PATH_MAX] = {0};
+    auto realPath = realpath(filePath.c_str(), path);
+    FALSE_RETURN(realPath != nullptr);
+    FILE* dumpFile = std::fopen(realPath, mode.c_str());
     if (dumpFile == nullptr) {
         MEDIA_LOG_E("dump buffer to file failed.");
         return;
