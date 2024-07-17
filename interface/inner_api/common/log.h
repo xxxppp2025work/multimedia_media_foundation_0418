@@ -55,7 +55,7 @@ inline std::string HstGetFileName(const std::string &file)
 #undef LOG_DOMAIN_RECORDER
 #define LOG_DOMAIN_RECORDER      0xD002B2C
 #ifndef LOG_TAG
-#define LOG_TAG "HiStreamer"
+#define LOG_TAG "HST"
 #endif
 #define PUBLIC_LOG "%{public}"
 #else
