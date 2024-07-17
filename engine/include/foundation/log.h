@@ -36,7 +36,7 @@ inline std::string HstGetFileName(const std::string& file)
 #define LOG_DOMAIN 0xD002B0A
 #endif
 #ifndef LOG_TAG
-#define LOG_TAG "HST"
+#define LOG_TAG "HiStreamer"
 #endif
 #include "hilog/log.h"
 #else
