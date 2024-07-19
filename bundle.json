@@ -70,6 +70,7 @@
               "ffrt",
               "ffmpeg",
               "bounds_checking_function",
+              "openmax",
               "pulseaudio",
               "hisysevent",
               "window_manager",
