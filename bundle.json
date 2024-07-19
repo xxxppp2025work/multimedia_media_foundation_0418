@@ -63,6 +63,7 @@
               "graphic_2d",
               "graphic_surface",
               "hdf_core",
+              "hisysevent",
               "c_utils",
               "init",
               "player_framework",
