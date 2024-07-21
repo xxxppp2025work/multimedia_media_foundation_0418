@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include <climits>
+#include <cstdlib>
 #include <ctime>
 #include "log.h"
 #include "monitor_utils.h"
@@ -26,6 +28,17 @@ namespace Media {
 namespace MediaMonitor {
 
 static constexpr int NANOSECOND_TO_SECOND = 1000000000;
+
+bool IsRealPath(const std::string& inputPath)
+{
+    char path[PATH_MAX + 1] = {0x00};
+    if (strlen(inputPath.c_str()) > PATH_MAX ||
+        realpath(inputPath.c_str(), path) == nullptr) {
+        MEDIA_LOG_E("invalid path");
+        return false;
+    }
+    return true;
+}
 
 uint64_t TimeUtils::GetCurSec()
 {
