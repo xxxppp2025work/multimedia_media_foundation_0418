@@ -667,6 +667,33 @@ HWTEST_F(AVFormatUnitTest, Format_GetValueType_002, TestSize.Level1)
     format->SetMeta(std::move(meta));
     CheckValueType(format);
 }
+
+/**
+ * @tc.name: Format_RemoveKey_001
+ * @tc.desc:
+ *     1. set values in format;
+ *     2. push in formatVecMap;
+ *     3. push in formatVecMap;
+ * @tc.type: FUNC
+ * @tc.require: issueI5OWXY issueI5OXCD
+ */
+HWTEST_F(AVFormatUnitTest, Format_RemoveKey_001, TestSize.Level1)
+{
+    const std::string_view floatKey = "FloatKey";
+    const std::string_view formatVecKey = "formatVecKey";
+
+    int32_t getIntValue = 0;
+    std::vector<Format> formats;
+    std::make_shared<Format> format = std::make_shared<Format>();
+
+    EXPECT_TRUE(format->PutIntValue(INT_TESTKEY, INT_VALUE));
+    EXPECT_TRUE(format->GetIntValue(INT_TESTKEY, getIntValue));
+    EXPECT_TRUE(getIntValue == INT_VALUE);
+    
+    formats.emplace_back(floatKey, format);
+    EXPECT_TRUE(format_->PutFormatVector(formatVecKey, formats));
+    EXPECT_TRUE(format_->PutFormatVector(formatVecKey, formats));
+}
 #endif
 } // namespace Media
 } // namespace OHOS
