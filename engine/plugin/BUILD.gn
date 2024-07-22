@@ -130,7 +130,7 @@ if (hst_is_lite_sys) {
     part_name = "media_foundation"
     public_configs = [ ":histreamer_plugin_base_external_config" ]
     deps = [ ":plugin_base" ]
-    external_deps = [ 
+    external_deps = [
       "hilog:libhilog",
       "hitrace:hitrace_meter",
     ]
