@@ -57,6 +57,7 @@
               "hilog",
               "hilog_lite",
               "hitrace",
+              "ability_base",
               "audio_framework",
               "drivers_peripheral_codec",
               "drivers_peripheral_display",
