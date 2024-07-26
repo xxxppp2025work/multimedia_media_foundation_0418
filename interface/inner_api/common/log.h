@@ -296,6 +296,16 @@ inline std::string HstGetFileName(const std::string &file)
     } while (0)
 #endif
 
+#ifndef FALSE_RETURN_V_NO_LOG
+#define FALSE_RETURN_V_NO_LOG(exec, ret)                            \
+    do {                                                     \
+        bool returnValue = (exec);                           \
+        if (!returnValue) {                                  \
+            return ret;                                      \
+        }                                                    \
+    } while (0)
+#endif
+
 #ifndef FALSE_RETURN_V_W
 #define FALSE_RETURN_V_W(exec, ret)                 \
     do {                                            \
