@@ -65,11 +65,11 @@ public:
 };
 
 typedef struct PlayerInfo {
-    std::string serverIpAddress;
-    int64_t averageDownloadRate;
-    int64_t downloadRate;
-    bool isDownloading;
-    int64_t bufferDuration;
+    std::string serverIpAddress {};
+    int64_t averageDownloadRate = 0;
+    int64_t downloadRate = 0;
+    bool isDownloading = false;
+    int64_t bufferDuration = 0;
 } PlayerInfo;
 
 class MediaSource {
