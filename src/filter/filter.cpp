@@ -22,7 +22,7 @@
 #include <algorithm>
 
 namespace {
-constexpr OHOS::HiviewDFX::HiLogLabel LABEL = { LOG_CORE, LOG_DOMAIN_FOUNDATION, "HiStreamer" };
+constexpr OHOS::HiviewDFX::HiLogLabel LABEL = { LOG_ONLY_PRERELEASE, LOG_DOMAIN_FOUNDATION, "HiStreamer" };
 }
 
 namespace OHOS {
@@ -139,9 +139,8 @@ Status Filter::Start()
     MEDIA_LOG_D("Start %{public}s, pState:%{public}d", name_.c_str(), curState_);
     if (filterTask_) {
         filterTask_->SubmitJobOnce([this] {
-            if (StartDone() == Status::OK) {
-                filterTask_->Start();
-            }
+            StartDone();
+            filterTask_->Start();
         });
         for (auto iter : nextFiltersMap_) {
             for (auto filter : iter.second) {
@@ -198,9 +197,8 @@ Status Filter::Resume()
     MEDIA_LOG_D("Resume %{public}s, pState:%{public}d", name_.c_str(), curState_);
     if (filterTask_) {
         filterTask_->SubmitJobOnce([this]() {
-            if (ResumeDone() == Status::OK) {
-                filterTask_->Start();
-            }
+            ResumeDone();
+            filterTask_->Start();
         });
         for (auto iter : nextFiltersMap_) {
             for (auto filter : iter.second) {
@@ -225,6 +223,30 @@ Status Filter::ResumeDone()
     SetErrCode(ret);
     ChangeState(ret == Status::OK ? FilterState::RUNNING : FilterState::ERROR);
     return ret;
+}
+
+Status Filter::ResumeDragging()
+{
+    MEDIA_LOG_D("ResumeDragging %{public}s, pState:%{public}d", name_.c_str(), curState_);
+    if (filterTask_) {
+        filterTask_->SubmitJobOnce([this]() {
+            DoResumeDragging();
+            filterTask_->Start();
+        });
+        for (auto iter : nextFiltersMap_) {
+            for (auto filter : iter.second) {
+                filter->ResumeDragging();
+            }
+        }
+    } else {
+        for (auto iter : nextFiltersMap_) {
+            for (auto filter : iter.second) {
+                filter->ResumeDragging();
+            }
+        }
+        return DoResumeDragging();
+    }
+    return Status::OK;
 }
 
 Status Filter::Stop()
@@ -373,6 +395,11 @@ Status Filter::DoPause()
 }
 
 Status Filter::DoResume()
+{
+    return Status::OK;
+}
+
+Status Filter::DoResumeDragging()
 {
     return Status::OK;
 }
