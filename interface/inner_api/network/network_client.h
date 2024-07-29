@@ -38,9 +38,10 @@ public:
     virtual Status Close() = 0;
     virtual Status Deinit() = 0;
     static std::shared_ptr<NetworkClient> GetInstance(RxHeader headCallback, RxBody bodyCallback, void *userParam);
+    virtual Status GetIp(std::string &ip);
 };
 } // namespace HttpPlugin
 } // namespace Plugins
 } // namespace Media
 } // namespace OHOS
-#endif // HISTREAMER_NETWORK_CLIENT_H
+#endif // HISTREAMER_NETWORK_CLIENT_H
