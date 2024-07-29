@@ -40,7 +40,7 @@ public:
         AutoLock lock(mutex_);
         return que_.size();
     }
-    size_t Capacity()
+    __attribute__((no_sanitize("cfi"))) size_t Capacity()
     {
         AutoLock lock(mutex_);
         return capacity_;
