@@ -2303,6 +2303,32 @@ HWTEST_F(TaskInnerUnitTest, WaitFor_Failed, TestSize.Level1)
     auto rtv = cv.WaitFor(lock, timeoutMs, [this] { return isStop_.load(); });
     EXPECT_EQ(false, rtv);
 }
+
+HWTEST_F(TaskInnerUnitTest, TaskRegisterJobUpdataDelayTime, TestSize.Level1)
+{
+    task59->RegisterJob([]() {
+        bool runningState =true;
+        int count = 0;
+        while (runningState) {
+            count++;
+            MEDIA_LOG_I("Task TaskRegisterJobStopAsync running at " PUBLIC_LOG_U32, count);
+            sleep(1);
+            if (count > 10) { //10 second
+                runningState = false;
+            }
+        }
+        return 0;
+    });
+    task59->Start();
+    sleep(1);
+    int64_t delayUs = 3000000;
+    task59->UpdataDelayTime(delayUs);
+    int64_t nowUs = GetNowUs();
+    int64_t expectedTopProcessUs = nowUs + delayUs;
+    EXPECT_GE(task59->NextJobUs(), expectedTopProcessUs);
+    bool rtv = task59->IsTaskRunning();
+    EXPECT_EQ(false, rtv);
+}
 } // namespace MetaFuncUT
 } // namespace Media
 } // namespace OHOS
