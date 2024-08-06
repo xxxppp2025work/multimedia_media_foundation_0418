@@ -20,7 +20,7 @@
 
 #include "foundation/utils/blocking_queue.h"
 #include "libavcodec/avcodec.h"
-#include "native_avcodec_audioencoder.h"
+#include "native_avcodec_audiodecoder.h"
 #include "plugin/interface/codec_plugin.h"
 
 #ifdef __cplusplus

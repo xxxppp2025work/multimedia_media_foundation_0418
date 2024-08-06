@@ -47,6 +47,9 @@ constexpr int32_t SAMPLE_PER_FRAME = 960;
 constexpr int32_t DEF_RANK = 100;
 constexpr int32_t AUDIO_MPEG_VERSION = 4;
 constexpr int32_t WAIT_TIME_OUT = 10;
+static constexpr std::string_view KEY_AUDIO_SAMPLE_FORMAT = "audio_sample_format";
+static constexpr std::string_view KEY_BITS_PER_CODED_SAMPLE = "bits_per_coded_sample";
+static constexpr std::string_view KEY_COMPLIANCE_LEVEL = "compliance_level";
 
 std::shared_ptr<CodecPlugin> AuFfmpegEncoderCreator(const std::string &name)
 {
@@ -254,15 +257,12 @@ Status AudioOpusEncoderPlugin::Prepare()
     {
         OSAL::ScopedLock lock1(parameterMutex_);
         OH_AVFormat *format = OH_AVFormat_Create();
-        OH_AVFormat_SetIntValue(format, MediaAVCodec::MediaDescriptionKey::MD_KEY_CHANNEL_COUNT.data(), CHANNEL_COUNT);
-        OH_AVFormat_SetIntValue(format, MediaAVCodec::MediaDescriptionKey::MD_KEY_SAMPLE_RATE.data(), SAM_RATE_COUNT);
-        OH_AVFormat_SetLongValue(format, MediaAVCodec::MediaDescriptionKey::MD_KEY_BITRATE.data(), BIT_RATE_COUNT);
-        OH_AVFormat_SetIntValue(format, MediaAVCodec::MediaDescriptionKey::MD_KEY_AUDIO_SAMPLE_FORMAT.data(),
-            SAMPLE_S16LE);
-        OH_AVFormat_SetIntValue(format, MediaAVCodec::MediaDescriptionKey::MD_KEY_BITS_PER_CODED_SAMPLE.data(),
-            BIT_PER_CODE_COUNT);
-        OH_AVFormat_SetIntValue(format, MediaAVCodec::MediaDescriptionKey::MD_KEY_COMPLIANCE_LEVEL.data(),
-            COMPLEXITY_COUNT);
+        OH_AVFormat_SetIntValue(format, MediaDescriptionKey::MD_KEY_CHANNEL_COUNT.data(), CHANNEL_COUNT);
+        OH_AVFormat_SetIntValue(format, MediaDescriptionKey::MD_KEY_SAMPLE_RATE.data(), SAM_RATE_COUNT);
+        OH_AVFormat_SetLongValue(format, MediaDescriptionKey::MD_KEY_BITRATE.data(), BIT_RATE_COUNT);
+        OH_AVFormat_SetIntValue(format, KEY_AUDIO_SAMPLE_FORMAT.data(), SAMPLE_S16LE);
+        OH_AVFormat_SetIntValue(format, KEY_BITS_PER_CODED_SAMPLE.data(), BIT_PER_CODE_COUNT);
+        OH_AVFormat_SetIntValue(format, KEY_COMPLIANCE_LEVEL.data(), COMPLEXITY_COUNT);
         if (Configure(format) != 0) {
             MEDIA_LOG_E("avCodec Configure encoder param fail.");
         }

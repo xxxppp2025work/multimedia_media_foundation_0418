@@ -46,9 +46,6 @@ config("plugin_ffmpeg_adapter_config") {
   include_dirs = [
     "//foundation/multimedia/media_foundation/engine/include/",
     "//foundation/multimedia/media_foundation/engine/plugin/",
-    "//foundation/multimedia/av_codec/interfaces/kits/c",
-    "//foundation/multimedia/av_codec/interfaces/inner_api/native",
-    "//foundation/multimedia/av_codec/services/engine/common/include",
     "//foundation/multimedia/media_foundation/interface/kits/c",
   ]
 }
@@ -187,6 +184,10 @@ ohos_source_set("opus_audio_encoders") {
     "//foundation/multimedia/media_foundation/engine/plugin:histreamer_plugin_base",
     "//foundation/multimedia/media_foundation/src/capi:native_media_core",
   ]
+  public_external_deps = [
+    "av_codec:av_codec_client",
+    "av_codec:native_media_aenc",
+  ]
   if (!hst_is_lite_sys) {
     external_deps = [
       "graphic_surface:surface",
@@ -197,7 +198,7 @@ ohos_source_set("opus_audio_encoders") {
     include_dirs = [ "//third_party/ffmpeg" ]
     print("histreamer audio encoder plugin only supports standard system")
   } else {
-    public_external_deps = [ "ffmpeg:libohosffmpeg" ]
+    public_external_deps += [ "ffmpeg:libohosffmpeg" ]
   }
 }
 
@@ -214,6 +215,10 @@ ohos_source_set("opus_audio_decoders") {
     "//foundation/multimedia/media_foundation/engine/plugin:histreamer_plugin_base",
     "//foundation/multimedia/media_foundation/src/capi:native_media_core",
   ]
+  public_external_deps = [
+    "av_codec:av_codec_client",
+    "av_codec:native_media_adec",
+  ]
   if (!hst_is_lite_sys) {
     external_deps = [
       "graphic_surface:surface",
@@ -224,7 +229,7 @@ ohos_source_set("opus_audio_decoders") {
     include_dirs = [ "//third_party/ffmpeg" ]
     # deps on lite
   } else {
-    public_external_deps = [ "ffmpeg:libohosffmpeg" ]
+    public_external_deps += [ "ffmpeg:libohosffmpeg" ]
   }
 }
 
