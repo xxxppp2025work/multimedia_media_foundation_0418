@@ -23,6 +23,8 @@ group("plugin_ffmpeg_adapter") {
     deps += [
       ":histreamer_plugin_FFmpegAudioDecoders",
       ":histreamer_plugin_FFmpegDemuxer",
+	    ":histreamer_plugin_OpusAudioEncoder",
+	    ":histreamer_plugin_OpusAudioDecoder",
     ]
     if (media_foundation_enable_video) {
       deps += [ ":histreamer_plugin_FFmpegVideoDecoders" ]
@@ -32,6 +34,8 @@ group("plugin_ffmpeg_adapter") {
     deps += [
       ":histreamer_plugin_FFmpegAudioEncoders",
       ":histreamer_plugin_FFmpegMuxers",
+      ":histreamer_plugin_OpusAudioEncoder",
+      ":histreamer_plugin_OpusAudioDecoder",
     ]
     if (media_foundation_enable_video) {
       deps += [ ":histreamer_plugin_FFmpegVideoEncoders" ]
@@ -42,6 +46,10 @@ config("plugin_ffmpeg_adapter_config") {
   include_dirs = [
     "//foundation/multimedia/media_foundation/engine/include/",
     "//foundation/multimedia/media_foundation/engine/plugin/",
+    "//foundation/multimedia/av_codec/interfaces/kits/c",
+    "//foundation/multimedia/av_codec/interfaces/inner_api/native",
+    "//foundation/multimedia/av_codec/services/engine/common/include",
+    "//foundation/multimedia/media_foundation/interface/kits/c",
   ]
 }
 
@@ -160,6 +168,63 @@ ohos_source_set("ffmpeg_audio_encoders") {
   if (hst_is_lite_sys) {
     include_dirs = [ "//third_party/ffmpeg" ]
     print("histreamer audio encoder plugin only supports standard system")
+  } else {
+    public_external_deps = [ "ffmpeg:libohosffmpeg" ]
+  }
+}
+
+ohos_source_set("opus_audio_encoders") {
+  subsystem_name = "multimedia"
+  part_name = "media_foundation"
+  sources = [
+    "audio_encoder/audio_opus_encoder_plugin.cpp",
+  ]
+  public_configs = [
+    ":plugin_ffmpeg_adapter_config",
+    "//foundation/multimedia/media_foundation:histreamer_presets",
+  ]
+  public_deps = [
+    "//foundation/multimedia/media_foundation/engine/foundation:histreamer_foundation",
+    "//foundation/multimedia/media_foundation/engine/plugin:histreamer_ffmpeg_convert",
+    "//foundation/multimedia/media_foundation/engine/plugin:histreamer_plugin_base",
+    "//foundation/multimedia/media_foundation/src/capi:native_media_core",
+  ]
+  if (!hst_is_lite_sys) {
+    external_deps = [
+      "graphic_surface:surface",
+      "hilog:libhilog",
+    ]
+  }
+  if (hst_is_lite_sys) {
+    include_dirs = [ "//third_party/ffmpeg" ]
+    print("histreamer audio encoder plugin only supports standard system")
+  } else {
+    public_external_deps = [ "ffmpeg:libohosffmpeg" ]
+  }
+}
+
+ohos_source_set("opus_audio_decoders") {
+  subsystem_name = "multimedia"
+  part_name = "media_foundation"
+  sources = [ "audio_decoder/audio_opus_decoder_plugin.cpp" ]
+  public_configs = [
+    ":plugin_ffmpeg_adapter_config",
+    "//foundation/multimedia/media_foundation:histreamer_presets",
+  ]
+  public_deps = [
+    "//foundation/multimedia/media_foundation/engine/foundation:histreamer_foundation",
+    "//foundation/multimedia/media_foundation/engine/plugin:histreamer_plugin_base",
+    "//foundation/multimedia/media_foundation/src/capi:native_media_core",
+  ]
+  if (!hst_is_lite_sys) {
+    external_deps = [
+      "graphic_surface:surface",
+      "hilog:libhilog",
+    ]
+  }
+  if (hst_is_lite_sys) {
+    include_dirs = [ "//third_party/ffmpeg" ]
+    # deps on lite
   } else {
     public_external_deps = [ "ffmpeg:libohosffmpeg" ]
   }
@@ -347,6 +412,44 @@ if (hst_is_lite_sys) {
       ":ffmpeg_audio_encoders",
     ]
     external_deps = [ "hilog:libhilog" ]
+    relative_install_dir = "media/histreamer_plugins"
+    subsystem_name = "multimedia"
+    part_name = "media_foundation"
+  }
+  ohos_shared_library("histreamer_plugin_OpusAudioEncoder") {
+    sanitize = {
+      cfi = true
+      cfi_cross_dso = true
+      debug = false
+      integer_overflow = true
+    }
+    deps = [
+      ":opus_audio_encoders",
+    ]
+    external_deps = [
+      "hilog:libhilog",
+      "av_codec:native_media_aenc",
+    ]
+
+    relative_install_dir = "media/histreamer_plugins"
+    subsystem_name = "multimedia"
+    part_name = "media_foundation"
+  }
+  ohos_shared_library("histreamer_plugin_OpusAudioDecoder") {
+    sanitize = {
+      cfi = true
+      cfi_cross_dso = true
+      debug = false
+      integer_overflow = true
+    }
+    deps = [
+      ":opus_audio_decoders",
+    ]
+    external_deps = [
+      "hilog:libhilog",
+      "av_codec:native_media_adec",
+    ]
+
     relative_install_dir = "media/histreamer_plugins"
     subsystem_name = "multimedia"
     part_name = "media_foundation"
