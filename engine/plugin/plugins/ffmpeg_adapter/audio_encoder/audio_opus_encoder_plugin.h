@@ -21,13 +21,13 @@
 #include <queue>
 
 #include "foundation/utils/blocking_queue.h"
+#include "libavcodec/avcodec.h"
 #include "native_avcodec_audioencoder.h"
 #include "plugin/interface/codec_plugin.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-#include "libavcodec/avcodec.h"
 #ifdef __cplusplus
 };
 #endif

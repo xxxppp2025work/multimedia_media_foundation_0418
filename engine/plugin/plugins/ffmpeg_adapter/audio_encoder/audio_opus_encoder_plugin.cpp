@@ -436,10 +436,7 @@ Status AudioOpusEncoderPlugin::SendBufferLocked(const std::shared_ptr<Buffer> &i
             return Status::ERROR_UNKNOWN;
         }
     }
-    if (buffer == nullptr) {
-        MEDIA_LOG_E("buffer is null");
-        return Status::ERROR_NULL_POINTER;
-    }
+
     OH_AVCodecBufferAttr info;
     info.size = srcBufferLen;
     info.offset = 0;
@@ -475,8 +472,8 @@ Status AudioOpusEncoderPlugin::ReceiveBufferLocked(const std::shared_ptr<Buffer>
     }
 
     std::unique_lock<std::mutex> lock(signal_->outMutex_);
-    signal_->outCond_.wait_for(lock, std::chrono::milliseconds(WAIT_TIME_OUT), [this]()
-                               { return signal_->outQueue_.size() > 0; });
+    signal_->outCond_.wait_for(lock, std::chrono::milliseconds(WAIT_TIME_OUT),
+        [this]() { return signal_->outQueue_.size() > 0; });
 
     uint32_t index = signal_->outQueue_.front();
     OH_AVCodecBufferAttr attr = signal_->attrQueue_.front();

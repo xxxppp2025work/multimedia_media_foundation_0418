@@ -1,4 +1,4 @@
-# Copyright (c) 2021-2021 Huawei Device Co., Ltd.
+# Copyright (c) 2021-2024 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -23,8 +23,8 @@ group("plugin_ffmpeg_adapter") {
     deps += [
       ":histreamer_plugin_FFmpegAudioDecoders",
       ":histreamer_plugin_FFmpegDemuxer",
-      ":histreamer_plugin_OpusAudioEncoder",
       ":histreamer_plugin_OpusAudioDecoder",
+      ":histreamer_plugin_OpusAudioEncoder",
     ]
     if (media_foundation_enable_video) {
       deps += [ ":histreamer_plugin_FFmpegVideoDecoders" ]
@@ -34,8 +34,8 @@ group("plugin_ffmpeg_adapter") {
     deps += [
       ":histreamer_plugin_FFmpegAudioEncoders",
       ":histreamer_plugin_FFmpegMuxers",
-      ":histreamer_plugin_OpusAudioEncoder",
       ":histreamer_plugin_OpusAudioDecoder",
+      ":histreamer_plugin_OpusAudioEncoder",
     ]
     if (media_foundation_enable_video) {
       deps += [ ":histreamer_plugin_FFmpegVideoEncoders" ]
@@ -176,9 +176,7 @@ ohos_source_set("ffmpeg_audio_encoders") {
 ohos_source_set("opus_audio_encoders") {
   subsystem_name = "multimedia"
   part_name = "media_foundation"
-  sources = [
-    "audio_encoder/audio_opus_encoder_plugin.cpp",
-  ]
+  sources = [ "audio_encoder/audio_opus_encoder_plugin.cpp" ]
   public_configs = [
     ":plugin_ffmpeg_adapter_config",
     "//foundation/multimedia/media_foundation:histreamer_presets",
@@ -423,12 +421,10 @@ if (hst_is_lite_sys) {
       debug = false
       integer_overflow = true
     }
-    deps = [
-      ":opus_audio_encoders",
-    ]
+    deps = [ ":opus_audio_encoders" ]
     external_deps = [
-      "hilog:libhilog",
       "av_codec:native_media_aenc",
+      "hilog:libhilog",
     ]
 
     relative_install_dir = "media/histreamer_plugins"
@@ -442,12 +438,10 @@ if (hst_is_lite_sys) {
       debug = false
       integer_overflow = true
     }
-    deps = [
-      ":opus_audio_decoders",
-    ]
+    deps = [ ":opus_audio_decoders" ]
     external_deps = [
-      "hilog:libhilog",
       "av_codec:native_media_adec",
+      "hilog:libhilog",
     ]
 
     relative_install_dir = "media/histreamer_plugins"

@@ -503,8 +503,8 @@ Status AudioOpusDecoderPlugin::ReceiveBufferLocked(const std::shared_ptr<Buffer>
     }
 
     std::unique_lock<std::mutex> lock(signal_->outMutex_);
-    signal_->outCond_.wait_for(lock, std::chrono::milliseconds(DECODER_WAIT_TIME), [this]()
-                               { return signal_->outQueue_.size() > 0; });
+    signal_->outCond_.wait_for(lock, std::chrono::milliseconds(DECODER_WAIT_TIME),
+        [this]() { return signal_->outQueue_.size() > 0; });
 
     uint32_t index = signal_->outQueue_.front();
     OH_AVCodecBufferAttr attr = signal_->attrQueue_.front();
