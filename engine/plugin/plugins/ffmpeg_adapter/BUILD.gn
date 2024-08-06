@@ -23,8 +23,8 @@ group("plugin_ffmpeg_adapter") {
     deps += [
       ":histreamer_plugin_FFmpegAudioDecoders",
       ":histreamer_plugin_FFmpegDemuxer",
-	    ":histreamer_plugin_OpusAudioEncoder",
-	    ":histreamer_plugin_OpusAudioDecoder",
+      ":histreamer_plugin_OpusAudioEncoder",
+      ":histreamer_plugin_OpusAudioDecoder",
     ]
     if (media_foundation_enable_video) {
       deps += [ ":histreamer_plugin_FFmpegVideoDecoders" ]
