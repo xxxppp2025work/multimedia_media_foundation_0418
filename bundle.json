@@ -55,6 +55,7 @@
           ],
           "components": [
               "ability_base",
+              "av_codec",
               "hilog",
               "hilog_lite",
               "hitrace",
