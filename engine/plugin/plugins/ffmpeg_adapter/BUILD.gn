@@ -421,11 +421,7 @@ if (hst_is_lite_sys) {
       integer_overflow = true
     }
     deps = [ ":opus_audio_encoders" ]
-    external_deps = [
-      "av_codec:native_media_aenc",
-      "hilog:libhilog",
-    ]
-
+    external_deps = [ "hilog:libhilog" ]
     relative_install_dir = "media/histreamer_plugins"
     subsystem_name = "multimedia"
     part_name = "media_foundation"
@@ -438,11 +434,7 @@ if (hst_is_lite_sys) {
       integer_overflow = true
     }
     deps = [ ":opus_audio_decoders" ]
-    external_deps = [
-      "av_codec:native_media_adec",
-      "hilog:libhilog",
-    ]
-
+    external_deps = [ "hilog:libhilog" ]
     relative_install_dir = "media/histreamer_plugins"
     subsystem_name = "multimedia"
     part_name = "media_foundation"
