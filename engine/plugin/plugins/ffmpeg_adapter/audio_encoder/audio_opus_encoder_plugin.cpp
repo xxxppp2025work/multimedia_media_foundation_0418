@@ -27,6 +27,7 @@
 #include "native_avcodec_base.h"
 #include "native_avformat.h"
 #include "native_avmemory.h"
+#include "plugin_attr_desc.h"
 #include "plugin/common/plugin_caps_builder.h"
 
 namespace {
@@ -221,7 +222,7 @@ Status AudioOpusEncoderPlugin::SetParameter(Tag tag, const ValueType &value)
 {
     OSAL::ScopedLock lock(parameterMutex_);
     audioParameter_.insert(std::make_pair(tag, value));
-    MEDIA_LOG_I("set parameter " PUBLIC_LOG_S " on opus encoder plugin success", Plugin::GetTagStrName(tag));
+    MEDIA_LOG_I("set parameter " PUBLIC_LOG_S " on opus encoder plugin success", GetTagStrName(tag));
     return Status::OK;
 }
 
@@ -239,11 +240,11 @@ Status AudioOpusEncoderPlugin::GetParameter(Tag tag, ValueType &value)
     auto iter = audioParameter_.find(tag);
     if (iter == audioParameter_.end()) {
         MEDIA_LOG_E("Get parameter [ " PUBLIC_LOG_S " ] from encoder plugin fail, no this tag in map",
-            Plugin::GetTagStrName(tag));
+            GetTagStrName(tag));
         return Status::ERROR_UNKNOWN;
     }
     value = audioParameter_[tag];
-    MEDIA_LOG_I("GetParameter [ " PUBLIC_LOG_S " ] from opus encoder plugin success", Plugin::GetTagStrName(tag));
+    MEDIA_LOG_I("GetParameter [ " PUBLIC_LOG_S " ] from opus encoder plugin success", GetTagStrName(tag));
     return Status::OK;
 }
 

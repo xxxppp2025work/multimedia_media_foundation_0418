@@ -28,6 +28,7 @@
 #include "native_avcodec_base.h"
 #include "native_avformat.h"
 #include "native_avmemory.h"
+#include "plugin_attr_desc.h"
 #include "plugin/common/plugin_caps_builder.h"
 
 namespace {
@@ -247,7 +248,7 @@ Status AudioOpusDecoderPlugin::SetParameter(Tag tag, const ValueType &value)
 {
     OSAL::ScopedLock lock(parameterMutex_);
     audioParameter_.insert(std::make_pair(tag, value));
-    MEDIA_LOG_I("set parameter " PUBLIC_LOG_S " on opus decoder plugin success", Plugin::GetTagStrName(tag));
+    MEDIA_LOG_I("set parameter " PUBLIC_LOG_S " on opus decoder plugin success", GetTagStrName(tag));
     return Status::OK;
 }
 
@@ -268,7 +269,7 @@ Status AudioOpusDecoderPlugin::GetParameter(Tag tag, ValueType &value)
         return Status::OK;
     }
 
-    MEDIA_LOG_E("GetParameter [ " PUBLIC_LOG_S " ] from opus decoder plugin fail", Plugin::GetTagStrName(tag));
+    MEDIA_LOG_E("GetParameter [ " PUBLIC_LOG_S " ] from opus decoder plugin fail", GetTagStrName(tag));
     return Status::OK;
 }
 
@@ -284,10 +285,9 @@ Status AudioOpusDecoderPlugin::Prepare()
         OH_AVFormat *format = OH_AVFormat_Create();
         int32_t channelCount = CHANNEL_COUNT;
         int32_t sampleRate = OPUS_SAMPLE_RATE;
-        OH_AVFormat_SetIntValue(format, MediaAVCodec::MediaDescriptionKey::MD_KEY_CHANNEL_COUNT.data(), channelCount);
-        OH_AVFormat_SetIntValue(format, MediaAVCodec::MediaDescriptionKey::MD_KEY_SAMPLE_RATE.data(), sampleRate);
-        OH_AVFormat_SetLongValue(format, MediaAVCodec::MediaDescriptionKey::MD_KEY_BITRATE.data(),
-            BITS_RATE[TYPE_OPUS]);
+        OH_AVFormat_SetIntValue(format, MediaDescriptionKey::MD_KEY_CHANNEL_COUNT.data(), channelCount);
+        OH_AVFormat_SetIntValue(format, MediaDescriptionKey::MD_KEY_SAMPLE_RATE.data(), sampleRate);
+        OH_AVFormat_SetLongValue(format, MediaDescriptionKey::MD_KEY_BITRATE.data(), BITS_RATE[TYPE_OPUS]);
         if (Configure(format) != 0) {
             MEDIA_LOG_E("avCodec Configure encoder param fail.");
         }

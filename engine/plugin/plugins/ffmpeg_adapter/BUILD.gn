@@ -184,10 +184,7 @@ ohos_source_set("opus_audio_encoders") {
     "//foundation/multimedia/media_foundation/engine/plugin:histreamer_plugin_base",
     "//foundation/multimedia/media_foundation/src/capi:native_media_core",
   ]
-  public_external_deps = [
-    "av_codec:av_codec_client",
-    "av_codec:native_media_aenc",
-  ]
+  public_external_deps = [ "av_codec:native_media_aenc" ]
   if (!hst_is_lite_sys) {
     external_deps = [
       "graphic_surface:surface",
@@ -215,10 +212,7 @@ ohos_source_set("opus_audio_decoders") {
     "//foundation/multimedia/media_foundation/engine/plugin:histreamer_plugin_base",
     "//foundation/multimedia/media_foundation/src/capi:native_media_core",
   ]
-  public_external_deps = [
-    "av_codec:av_codec_client",
-    "av_codec:native_media_adec",
-  ]
+  public_external_deps = [ "av_codec:native_media_adec" ]
   if (!hst_is_lite_sys) {
     external_deps = [
       "graphic_surface:surface",
