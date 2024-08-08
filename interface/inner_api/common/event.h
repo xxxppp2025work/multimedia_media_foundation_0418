@@ -51,6 +51,9 @@ enum struct EventType : uint32_t {
     EVENT_AUDIO_TRACK_CHANGE,
     EVENT_VIDEO_TRACK_CHANGE,
     EVENT_SUBTITLE_TRACK_CHANGE,
+    EVENT_VIDEO_LAG,
+    EVENT_AUDIO_LAG,
+    EVENT_STREAM_LAG,
 };
 
 struct Event {
