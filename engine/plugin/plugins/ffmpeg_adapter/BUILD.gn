@@ -23,6 +23,7 @@ group("plugin_ffmpeg_adapter") {
     deps += [
       ":histreamer_plugin_FFmpegAudioDecoders",
       ":histreamer_plugin_FFmpegDemuxer",
+      ":histreamer_plugin_OpusAudioEncoder",
       ":histreamer_plugin_OpusAudioDecoder",
     ]
     if (media_foundation_enable_video) {
@@ -34,6 +35,7 @@ group("plugin_ffmpeg_adapter") {
       ":histreamer_plugin_FFmpegAudioEncoders",
       ":histreamer_plugin_FFmpegMuxers",
       ":histreamer_plugin_OpusAudioEncoder",
+      ":histreamer_plugin_OpusAudioDecoder",
     ]
     if (media_foundation_enable_video) {
       deps += [ ":histreamer_plugin_FFmpegVideoEncoders" ]
