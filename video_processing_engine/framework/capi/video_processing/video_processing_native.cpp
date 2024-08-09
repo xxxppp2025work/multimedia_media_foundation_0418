@@ -53,7 +53,7 @@ VideoProcessing_ErrorCode VideoProcessingNative::Initialize()
         return VIDEO_PROCESSING_ERROR_OPERATION_NOT_PERMITTED;
     }
     worker_ = std::thread([this]() {
-        while (state_load() != VPEState::IDLE) {
+        while (state_.load() != VPEState::IDLE) {
             {
                 std::unique_lock<std::mutex> lock(bufferLock_);
                 if (!WaitCV([this]() {
@@ -446,7 +446,7 @@ void VideoProcessingNative::ProcessBuffers()
         }
         consumer = consumer_;
     }
-    while (state_load() != VPEState::IDLE) {
+    while (state_.load() != VPEState::IDLE) {
         SurfaceBufferInfo srcBufferInfo;
         SurfaceBufferInfo dstBufferInfo;
         {
