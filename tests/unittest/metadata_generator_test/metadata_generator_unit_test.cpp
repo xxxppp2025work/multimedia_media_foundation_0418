@@ -69,22 +69,26 @@ void MetadataGeneratorUnitTest::TearDown(void)
     std::cout << "[TearDown]: over!!!" << std::endl;
 }
 
-GSError SetMetadata(sptr<SurfaceBuffer> &buffer, uint32_t value)
+void SetMetadata(sptr<SurfaceBuffer> &buffer, uint32_t value)
 {
     std::vector<uint8_t> metadata;
     metadata.resize(sizeof(value));
-    (void)memcpy_s(metadata.data(), metadata.size(), &value, sizeof(value));
-    GSError err = buffer->SetMetadata(ATTRKEY_HDR_METADATA_TYPE, metadata);
-    return err;
+    errno_t ret = memcpy_s(metadata.data(), metadata.size(), &value, sizeof(value));
+    if (ret != EOK) {
+        return;
+    }
+    buffer->SetMetadata(ATTRKEY_HDR_METADATA_TYPE, metadata);
 }
 
 GSError SetMetadata(sptr<SurfaceBuffer> &buffer, const CM_ColorSpaceInfo &colorSpaceInfo)
 {
     std::vector<uint8_t> info;
     info.resize(sizeof(CM_ColorSpaceInfo));
-    (void)memcpy_s(info.data(), info.size(), &colorSpaceInfo, sizeof(CM_ColorSpaceInfo));
-    GSError err = buffer->SetMetadata(ATTRKEY_COLORSPACE_INFO, info);
-    return err;
+    errno_t ret = memcpy_s(info.data(), info.size(), &colorSpaceInfo, sizeof(CM_ColorSpaceInfo));
+    if (ret != EOK) {
+        return;
+    }
+    buffer->SetMetadata(ATTRKEY_COLORSPACE_INFO, info);
 }
 
 // normal test
