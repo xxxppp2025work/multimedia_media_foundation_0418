@@ -81,7 +81,8 @@
               "samgr",
               "bundle_framework",
               "openmax",
-              "image_framework"
+              "image_framework",
+              "drivers_interface_display"
           ]
         },
         "build": {

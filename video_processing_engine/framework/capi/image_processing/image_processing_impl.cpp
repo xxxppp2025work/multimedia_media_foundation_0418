@@ -22,6 +22,7 @@
 // NOTE: Add VPE feature header files like below:
 // VPE feature header files begin
 #include "detail_enhancer_image_native.h"
+#include "metadata_generator_image_native.h"
 // VPE feature header files end
 
 using namespace OHOS::Media::VideoProcessingEngine;
@@ -36,6 +37,7 @@ std::shared_ptr<ImageProcessingNative> Create()
 // VPE features begin
 const std::unordered_map<int, std::function<std::shared_ptr<ImageProcessingNative>()>> CREATORS = {
     { IMAGE_PROCESSING_TYPE_DETAIL_ENHANCER, Create<DetailEnhancerImageNative> },
+    { IMAGE_PROCESSING_TYPE_METADATA_GENERATION, Create<MetadataGeneratorImageNative> },
 };
 // VPE features end
 }
