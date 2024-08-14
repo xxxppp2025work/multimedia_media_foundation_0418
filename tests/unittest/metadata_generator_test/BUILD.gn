@@ -20,5 +20,3 @@ group("metadata_generator_unit_test") {
   testonly = true
   deps = [ ":metadata_generator_algorithm_unit_test" ]
 }
-
-###################################################################################################metadata_generator
