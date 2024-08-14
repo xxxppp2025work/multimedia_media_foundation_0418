@@ -22,24 +22,3 @@ group("metadata_generator_unit_test") {
 }
 
 ###################################################################################################metadata_generator
-metadata_generator_unittest_cflags = [
-  "-std=c++17",
-  "-fno-rtti",
-  "-fexceptions",
-  "-Wall",
-  "-fno-common",
-  "-fstack-protector-strong",
-  "-Wshadow",
-  "-FPIC",
-  "-FS",
-  "-O2",
-  "-D_FORTIFY_SOURCE=2",
-  "-fvisibility=hidden",
-  "-Wformat=2",
-  "-Wdate-time",
-  "-Wextra",
-  "-Wimplicit-fallthrough",
-  "-Wsign-compare",
-  "-Dprivate=public",
-  "-Dprotected=public",
-]
