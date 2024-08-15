@@ -70,7 +70,6 @@ ohos_unittest("histreamer_unit_test") {
     "graphic_surface:surface",
     "hdf_core:libpub_utils",
     "hilog:libhilog",
-    "openmax:libopenmax_static",
     "window_manager:libwm_lite",
   ]
 
