@@ -74,12 +74,14 @@ ohos_unittest("histreamer_unit_test") {
   }
 
   external_deps = [
+    "audio_framework:audio_capturer",
+    "image_framework:pixelconvertadapter",
+    "ipc:ipc_core",
+    "graphic_2d:2d_graphics",
     "graphic_surface:surface",
     "hdf_core:libpub_utils",
     "hilog:libhilog",
   ]
-
-  public_configs = [ "//foundation/multimedia/audio_framework/frameworks/native/audiocapturer:audio_capturer_config" ]
 
   sources = [
     "$histreamer_root_dir/engine/include/plugin/common/plugin_types.h",
