@@ -67,4 +67,10 @@ ohos_unittest("filter_unit_inner_test") {
     "$histreamer_root_dir/src:media_foundation",
     "../common:media_foundation_inner_unit_test",
   ]
+
+  external_deps = [
+    "bounds_checking_function:libsec_shared",
+    "c_utils:utils",
+    "ipc:ipc_core"
+  ]
 }
