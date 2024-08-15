@@ -376,13 +376,13 @@ inline std::string HstGetFileName(const std::string &file)
 #endif
 
 #ifndef FALSE_CONTINUE_LOG
-#define FALSE_CONTINUE_LOG(cond)                            \
-    if (1) {                                                \
-        if (!(cond)) {                                      \
-            MEDIA_LOG_I("%{public}, check failed!", #cond); \
-            continue;                                       \
-        }                                                   \
-    } else                                                  \
+#define FALSE_CONTINUE_LOG(cond)                             \
+    if (1) {                                                 \
+        if (!(cond)) {                                       \
+            MEDIA_LOG_I("%{public}s, check failed!", #cond); \
+            continue;                                        \
+        }                                                    \
+    } else                                                   \
         void(0)
 #endif
 
