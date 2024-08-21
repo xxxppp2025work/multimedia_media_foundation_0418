@@ -677,7 +677,7 @@ HWTEST_F(DetailEnhancerImageNdkUnitTest, vpeImageNdk_35_1, TestSize.Level1)
     CreateEmptyPixelmap(&srcImg, 720, 960, PIXEL_FORMAT_RGBA_8888);
     CreateEmptyPixelmap(&gainmap, 720, 960, PIXEL_FORMAT_RGBA_8888);
     CreateEmptyPixelmap(&dstImg, 720, 960, PIXEL_FORMAT_RGBA_8888);
-    OH_ImageProcessing_Create(&instance, IMAGE_PROCESSING_TYPE_DETAIL_ENHANCER);
+    OH_ImageProcessing::Create(&instance, IMAGE_PROCESSING_TYPE_DETAIL_ENHANCER);
     ImageProcessing_ErrorCode ret = instance->GetObj()->Decompose(srcImg, dstImg, gainmap);
     EXPECT_NE(ret, IMAGE_PROCESSING_SUCCESS);
     OH_ImageProcessing::Destroy(instance);
@@ -733,7 +733,7 @@ HWTEST_F(DetailEnhancerImageNdkUnitTest, vpeImageNdk_37, TestSize.Level1)
     OH_PixelmapNative* gainmap = nullptr;
     OH_PixelmapNative* dstImg = nullptr;
     OH_ImageProcessing_Create(&instance, IMAGE_PROCESSING_TYPE_DETAIL_ENHANCER);
-    ImageProcessing_ErrorCode ret = OH_ImageProcessing_Decompose(instance, srcImg, gainmap, dstImg);
+    ImageProcessing_ErrorCode ret = OH_ImageProcessing_Decompose(instance, srcImg, dstImg, gainmap);
     EXPECT_NE(ret, IMAGE_PROCESSING_SUCCESS);
     OH_ImageProcessing_Destroy(instance);
     OH_ImageProcessing_DeinitializeEnvironment();

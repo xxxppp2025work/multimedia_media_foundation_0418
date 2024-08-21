@@ -883,29 +883,6 @@ HWTEST_F(DetailEnhancerVideoNdkUnitTest, vpeVideoNdk_29_1, TestSize.Level1)
     OH_VideoProcessing_DeinitializeEnvironment();
 }
 
-// create callback but register null function impl
-HWTEST_F(DetailEnhancerVideoNdkUnitTest, vpeVideoNdk_29_1, TestSize.Level1)
-{
-    OH_VideoProcessing_InitializeEnvironment();
-    OH_VideoProcessing* instance = nullptr;
-    OH_VideoProcessing::Create(&instance, CREATE_TYPE);
-    VideoProcessing_Callback* callback = nullptr;
-    VideoProcessing_ErrorCode ret = VideoProcessing_Callback::Create(&callback);
-    EXPECT_EQ(ret, VIDEO_PROCESSING_SUCCESS);
-    ret = callback->GetObj()->BindOnError(nullptr);
-    EXPECT_EQ(ret, VIDEO_PROCESSING_SUCCESS);
-    ret = callback->GetObj()->BindOnState(nullptr);
-    EXPECT_EQ(ret, VIDEO_PROCESSING_SUCCESS);
-    ret = callback->GetObj()->BindOnNewOutputBuffer(nullptr);
-    EXPECT_EQ(ret, VIDEO_PROCESSING_SUCCESS);
-    auto userData = VIDEO_PROCESSING_STATE_STOPPED;
-    ret = instance->GetObj()->RegisterCallback(callback, &userData);
-    EXPECT_EQ(ret, VIDEO_PROCESSING_SUCCESS);
-    VideoProcessing_Callback::Destroy(callback);
-    OH_VideoProcessing::Destroy(instance);
-    OH_VideoProcessing_DeinitializeEnvironment();
-}
-
 // createa and destroy callback function with register
 HWTEST_F(DetailEnhancerVideoNdkUnitTest, vpeVideoNdk_30, TestSize.Level1)
 {
@@ -1154,7 +1131,7 @@ HWTEST_F(DetailEnhancerVideoNdkUnitTest, vpeVideoNdk_34_1, TestSize.Level1)
     EXPECT_NE(ret, VIDEO_PROCESSING_SUCCESS);
     ret = instance->GetObj()->Stop();
     EXPECT_NE(ret, VIDEO_PROCESSING_SUCCESS);
-    OH_VideoProcessing_Callback::Destroy(callback);
+    VideoProcessing_Callback::Destroy(callback);
     OH_VideoProcessing::Destroy(instance);
     OH_VideoProcessing::Destroy(instance2);
     OH_VideoProcessing_DeinitializeEnvironment();
