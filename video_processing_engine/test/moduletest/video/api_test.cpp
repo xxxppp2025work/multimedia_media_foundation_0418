@@ -61,10 +61,10 @@ TestConsumerListener::~TestConsumerListener() {}
 
 void TestConsumerListener::OnBufferAvailable() {}
 
-const VideoProcessing_ColorSpaceInfo SRC_INFO = {OH_VIDEO_HDR_VIVID, 
-                                                 OH_COLORSPACE_BT2020_HLG_LIMIT, 
+const VideoProcessing_ColorSpaceInfo SRC_INFO = {OH_VIDEO_HDR_VIVID,
+                                                 OH_COLORSPACE_BT2020_HLG_LIMIT,
                                                  NATIVEBUFFER_PIXEL_FMT_YCBCR_P010};
-const VideoProcessing_ColorSpaceInfo DST_INFO = {OH_VIDEO_HDR_VIVID, 
+const VideoProcessing_ColorSpaceInfo DST_INFO = {OH_VIDEO_HDR_VIVID,
                                                  OH_COLORSPACE_BT2020_PQ_LIMIT,
                                                  NATIVEBUFFER_PIXEL_FMT_YCBCR_P010};
 
@@ -74,13 +74,13 @@ namespace {
 static int32_t g_userValue = 1;
 static int32_t g_Index = 1;
 
-static void onErrorEmptyCallback(OH_VideoProcessing* videoProcessor, VideoProcessing_ErrorCode error, 
+static void onErrorEmptyCallback(OH_VideoProcessing* videoProcessor, VideoProcessing_ErrorCode error,
     void* userData)
 {
     //do nothing
 }
 
-static void onErrorCallback(OH_VideoProcessing* videoProcessor, VideoProcessing_ErrorCode error, 
+static void onErrorCallback(OH_VideoProcessing* videoProcessor, VideoProcessing_ErrorCode error,
     void* userData)
 {
     cout << "onErrorCallback" << endl;
@@ -251,7 +251,7 @@ HWTEST_F(VpeVideoApiTest, VPE_VIDEO_API_TEST_0110, TestSize.Level0)
 {
     OH_VideoProcessing_InitializeEnvironment();
     OH_VideoProcessing** videoProcessor = nullptr;
-    VideoProcessing_ErrorCode ret = OH_VideoProcessing_Create(videoProcessor, 
+    VideoProcessing_ErrorCode ret = OH_VideoProcessing_Create(videoProcessor,
         VIDEO_PROCESSING_TYPE_METADATA_GENERATION);
     ASSERT_EQ(ret, VIDEO_PROCESSING_ERROR_INVALID_INSTANCE);
 }
@@ -316,7 +316,7 @@ HWTEST_F(VpeVideoApiTest, VPE_VIDEO_API_TEST_0150, TestSize.Level0)
     if (!access("/system/lib64/", 0)) {
         ASSERT_EQ(ret, VIDEO_PROCESSING_SUCCESS);
         ret = OH_VideoProcessing_Destroy(videoProcessor);
-        ASSERT_EQ(ret, VIDEO_PROCESSING_SUCCESS); 
+        ASSERT_EQ(ret, VIDEO_PROCESSING_SUCCESS);
     } else {
         ASSERT_NE(ret, VIDEO_PROCESSING_SUCCESS);
     }
@@ -445,7 +445,7 @@ HWTEST_F(VpeVideoApiTest, VPE_VIDEO_API_TEST_0210, TestSize.Level0)
         void* userData = &g_userValue;
         if (!userData)
         {
-            ret = OH_VideoProcessing_RegisterCallback( videoProcessor, callback, userData);
+            ret = OH_VideoProcessing_RegisterCallback(videoProcessor, callback, userData);
             ASSERT_EQ(ret, VIDEO_PROCESSING_SUCCESS);
         }
         OH_VideoProcessing_Destroy(videoProcessor);
@@ -590,7 +590,7 @@ HWTEST_F(VpeVideoApiTest, VPE_VIDEO_API_TEST_0280, TestSize.Level0)
         ASSERT_EQ(ret, VIDEO_PROCESSING_SUCCESS);
         ret = OH_VideoProcessing_GetSurface(videoProcessor, nullptr);
         ASSERT_EQ(ret, VIDEO_PROCESSING_ERROR_INVALID_PARAMETER);
-        OH_VideoProcessing_Destroy(videoProcessor);       
+        OH_VideoProcessing_Destroy(videoProcessor);
     } else {
         ASSERT_NE(ret, VIDEO_PROCESSING_SUCCESS);
     }
@@ -796,7 +796,6 @@ HWTEST_F(VpeVideoApiTest, VPE_VIDEO_API_TEST_0370, TestSize.Level0)
     } else {
         ASSERT_NE(ret, VIDEO_PROCESSING_SUCCESS);
     }
-
 }
 
 /**
