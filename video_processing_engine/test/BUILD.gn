@@ -12,8 +12,8 @@
 # limitations under the License.
 
 import("//build/ohos.gni")
-import(
-    "//foundation/multimedia/media_foundation/video_processing_engine/config.gni")
+import("//foundation/multimedia/media_foundation/config.gni")
+import("$histreamer_root_dir/video_processing_engine/config.gni")
 
 group("vpe_module_test") {
   testonly = true

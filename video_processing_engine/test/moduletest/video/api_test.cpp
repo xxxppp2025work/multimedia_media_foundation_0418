@@ -226,7 +226,6 @@ HWTEST_F(VpeVideoApiTest, VPE_VIDEO_API_TEST_0090, TestSize.Level0)
     } else {
         ASSERT_FALSE(ret);
     }
-    
 }
 
 /**
@@ -287,7 +286,6 @@ HWTEST_F(VpeVideoApiTest, VPE_VIDEO_API_TEST_0130, TestSize.Level0)
     } else {
         ASSERT_NE(ret, VIDEO_PROCESSING_SUCCESS);
     }
-
 }
 
 /**
@@ -365,11 +363,10 @@ HWTEST_F(VpeVideoApiTest, VPE_VIDEO_API_TEST_0180, TestSize.Level0)
         ASSERT_EQ(ret, VIDEO_PROCESSING_SUCCESS);
         ret = OH_VideoProcessing_RegisterCallback(videoProcessor, nullptr, nullptr);
         ASSERT_EQ(ret, VIDEO_PROCESSING_ERROR_INVALID_PARAMETER);
-        OH_VideoProcessing_Destroy(videoProcessor);    
+        OH_VideoProcessing_Destroy(videoProcessor);
     } else {
         ASSERT_NE(ret, VIDEO_PROCESSING_SUCCESS);
     }
-
 }
 
 /**
@@ -397,7 +394,6 @@ HWTEST_F(VpeVideoApiTest, VPE_VIDEO_API_TEST_0190, TestSize.Level0)
     } else {
         ASSERT_NE(ret, VIDEO_PROCESSING_SUCCESS);
     }
-
 }
 
 /**
@@ -423,7 +419,6 @@ HWTEST_F(VpeVideoApiTest, VPE_VIDEO_API_TEST_0200, TestSize.Level0)
     } else {
         ASSERT_NE(ret, VIDEO_PROCESSING_SUCCESS);
     }
-
 }
 
 /**
@@ -453,7 +448,6 @@ HWTEST_F(VpeVideoApiTest, VPE_VIDEO_API_TEST_0210, TestSize.Level0)
     } else {
         ASSERT_NE(ret, VIDEO_PROCESSING_SUCCESS);
     }
-
 }
 
 /**
@@ -508,7 +502,6 @@ HWTEST_F(VpeVideoApiTest, VPE_VIDEO_API_TEST_0240, TestSize.Level0)
     } else {
         ASSERT_NE(ret, VIDEO_PROCESSING_SUCCESS);
     }
-
 }
 
 /**
@@ -539,7 +532,6 @@ HWTEST_F(VpeVideoApiTest, VPE_VIDEO_API_TEST_0250, TestSize.Level0)
     } else {
         ASSERT_NE(ret, VIDEO_PROCESSING_SUCCESS);
     }
-
 }
 
 /**
@@ -624,7 +616,6 @@ HWTEST_F(VpeVideoApiTest, VPE_VIDEO_API_TEST_0290, TestSize.Level0)
     } else {
         ASSERT_NE(ret, VIDEO_PROCESSING_SUCCESS);
     }
-
 }
 
 /**
@@ -658,7 +649,6 @@ HWTEST_F(VpeVideoApiTest, VPE_VIDEO_API_TEST_0310, TestSize.Level0)
     } else {
         ASSERT_NE(ret, VIDEO_PROCESSING_SUCCESS);
     }
-
 }
 
 /**
@@ -691,7 +681,6 @@ HWTEST_F(VpeVideoApiTest, VPE_VIDEO_API_TEST_0320, TestSize.Level0)
     } else {
         ASSERT_NE(ret, VIDEO_PROCESSING_SUCCESS);
     }
-
 }
 
 /**
