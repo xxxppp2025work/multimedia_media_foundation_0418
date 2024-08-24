@@ -365,7 +365,7 @@ HWTEST_F(VpeVideoApiTest, VPE_VIDEO_API_TEST_0180, TestSize.Level0)
         ASSERT_EQ(ret, VIDEO_PROCESSING_SUCCESS);
         ret = OH_VideoProcessing_RegisterCallback(videoProcessor, nullptr, nullptr);
         ASSERT_EQ(ret, VIDEO_PROCESSING_ERROR_INVALID_PARAMETER);
-        OH_VideoProcessing_Destroy(videoProcessor);        
+        OH_VideoProcessing_Destroy(videoProcessor);    
     } else {
         ASSERT_NE(ret, VIDEO_PROCESSING_SUCCESS);
     }
@@ -725,7 +725,6 @@ HWTEST_F(VpeVideoApiTest, VPE_VIDEO_API_TEST_0340, TestSize.Level0)
     } else {
         ASSERT_NE(ret, VIDEO_PROCESSING_SUCCESS);
     }
-
 }
 
 /**
