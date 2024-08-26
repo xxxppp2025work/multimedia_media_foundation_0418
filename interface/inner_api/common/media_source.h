@@ -50,6 +50,8 @@ typedef struct PlayStrategy {
     uint32_t height;
     uint32_t duration;
     bool preferHDR;
+    std::string audioLanguage {""};
+    std::string subtitleLanguage {""};
 } PlayStrategy;
 
 typedef struct DownloadInfo {
