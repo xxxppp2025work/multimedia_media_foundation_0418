@@ -438,8 +438,7 @@ HWTEST_F(VpeVideoApiTest, VPE_VIDEO_API_TEST_0210, TestSize.Level0)
         ret = OH_VideoProcessingCallback_Create(&callback);
         ASSERT_EQ(ret, VIDEO_PROCESSING_SUCCESS);
         void* userData = &g_userValue;
-        if (!userData)
-        {
+        if (!userData) {
             ret = OH_VideoProcessing_RegisterCallback(videoProcessor, callback, userData);
             ASSERT_EQ(ret, VIDEO_PROCESSING_SUCCESS);
         }
