@@ -87,10 +87,10 @@ ohos_static_library("media_foundation_capi_unit_test") {
   deps = [
     "$histreamer_root_dir/src:media_foundation",
     "$histreamer_root_dir/src/capi:capi_packages",
-    "//third_party/bounds_checking_function:libsec_static",
   ]
 
   external_deps = [
+    "bounds_checking_function:libsec_static",
     "c_utils:utils",
     "graphic_2d:libgraphic_utils",
     "graphic_2d:librender_service_client",
@@ -178,10 +178,10 @@ ohos_static_library("media_foundation_inner_unit_test") {
 
   deps = [
     "$histreamer_root_dir/src:media_foundation",
-    "//third_party/bounds_checking_function:libsec_static",
   ]
 
   external_deps = [
+    "bounds_checking_function:libsec_static",
     "c_utils:utils",
     "graphic_2d:libgraphic_utils",
     "graphic_2d:librender_service_client",
