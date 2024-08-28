@@ -87,6 +87,11 @@ ohos_unittest("format_inner_unit_test") {
     "MEDIA_OHOS",
   ]
   public_deps = [ "../common:media_foundation_inner_unit_test" ]
+
+  external_deps = [
+    "c_utils:utils",
+    "ipc:ipc_core"
+  ]
 }
 
 ##################################################################################################################
@@ -107,4 +112,9 @@ ohos_unittest("format_unit_channel_layout_test") {
     "MEDIA_OHOS",
   ]
   public_deps = [ "../common:media_foundation_inner_unit_test" ]
+
+  external_deps = [
+    "c_utils:utils",
+    "ipc:ipc_core"
+  ]
 }
