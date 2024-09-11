@@ -1,0 +1,87 @@
+# Copyright (c) 2022-2023 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+allow render_service bootanimation:binder { call transfer };
+allow render_service bootanimation:fd { use };
+allow render_service bootevent_param:file { map open read };
+allow render_service bootevent_samgr_param:file { map open read };
+allow render_service build_version_param:file { map open read };
+allow render_service const_allow_mock_param:file { map open read };
+allow render_service const_allow_param:file { map open read };
+allow render_service const_build_param:file { map open read };
+allow render_service const_display_brightness_param:file { map open read };
+allow render_service const_param:file { map open read };
+allow render_service const_postinstall_fstab_param:file { map open read };
+allow render_service const_postinstall_param:file { map open read };
+allow render_service const_product_param:file { map open read };
+allow render_service debug_param:file { map open read };
+allow render_service default_param:file { map open read };
+allow render_service dev_dri_file:chr_file { getattr ioctl open read write };
+allow render_service dev_dri_file:dir { search };
+allow render_service dev_graphics_file:chr_file { open read write };
+allow render_service dev_graphics_file:dir { search };
+allow render_service dev_mali:chr_file { getattr ioctl map open read write };
+allow render_service dev_rga:chr_file { ioctl open read write };
+allow render_service distributedsche_param:file { map open read };
+allow render_service hilog_param:file { map open read };
+allow render_service hw_sc_build_os_param:file { map open read };
+allow render_service hw_sc_build_param:file { map open read };
+allow render_service hw_sc_param:file { map open read };
+allow render_service init_param:file { map open read };
+allow render_service init_svc_param:file { map open read };
+allow render_service input_pointer_device_param:file { map open read };
+allow render_service multimodalinput:binder { call transfer };
+allow render_service net_param:file { map open read };
+allow render_service net_tcp_param:file { map open read };
+allow render_service ohos_boot_param:file { map open read };
+allow render_service ohos_param:file { map open read };
+allow render_service param_watcher:binder { call transfer };
+allow render_service persist_param:file { map open read };
+allow render_service persist_sys_param:file { map open read };
+allow render_service proc_boot_id:file { open read };
+allow render_service render_service:capability { sys_nice };
+allow render_service render_service:netlink_kobject_uevent_socket { bind create setopt };
+allow render_service sa_device_service_manager:samgr_class { get };
+allow render_service sa_param_watcher:samgr_class { get };
+allow render_service sa_render_service:samgr_class { add };
+allow render_service security_param:file { map open read };
+allow render_service startup_param:file { map open read };
+allow render_service sys_param:file { map open read };
+allow render_service system_bin_file:dir { search };
+allow render_service system_core_hap_attr:binder { call };
+allow render_service system_core_hap_attr:fd { use };
+allow render_service sys_usb_param:file { map open read };
+allow render_service tracefs:dir { search };
+allow render_service tracefs_trace_marker_file:file { open write };
+allow render_service ui_service:binder { call transfer };
+allow render_service ui_service:fd { use };
+allow render_service allocator_host:binder { call };
+allow render_service allocator_host:fd { use };
+allow render_service composer_host:binder { call transfer };
+allow render_service composer_host:fd { use };
+allow render_service hdf_allocator_service:hdf_devmgr_class { get };
+allow render_service hdf_display_composer_service:hdf_devmgr_class { get };
+allow render_service useriam:binder { call transfer };
+allow render_service useriam:fd { use };
+allow render_service sa_memory_manager_service:samgr_class { get };
+allow render_service memmgrservice:binder { call transfer };
+allow render_service data_system:dir { create open read write getattr setattr unlink link remove_name search add_name};
+allow render_service data_system:file { create open read write getattr setattr unlink link};
+allow render_service chip_prod_file:dir { search read };
+allow render_service chip_prod_file:file { map open read getattr };
+allowxperm render_service dev_dri_file:chr_file ioctl { 0x640d 0x6411 0x641e 0x641f 0x642d 0x64a0 0x64a1 0x64a6 0x64a7 0x64aa 0x64b2 0x64b4 0x64b5 0x64b6 0x64b9 };
+allowxperm render_service dev_mali:chr_file ioctl { 0x8000 0x8001 0x8003 0x8005 0x800e 0x8011 0x8026 0x800f };
+allowxperm render_service dev_rga:chr_file ioctl { 0x601b };
+hdi_call(render_service, hdf_allocator_service)
+allow render_service usb_service:fd { use };
+allow render_service data_service_el1_file:file { map write read };

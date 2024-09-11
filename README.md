@@ -1,89 +1,105 @@
-# HiStreamer<a name="EN-US_TOPIC_0000001148809513"></a>
+# selinux_adapter
 
-- [HiStreamer<a name="EN-US_TOPIC_0000001148809513"></a>](#histreamer)
-  - [Introduction<a name="section1158716411637"></a>](#introduction)
-  - [Logical architecture<a name="section1158716411638"></a>](#logical-architecture)
-  - [List of plug-ins<a name="section1158716411639"></a>](#plugin-list)
-  - [Directory Structure<a name="section1158716411640"></a>](#directory-structure)
-  - [Repositories Involved<a name="section1158716411641"></a>](#repositories-involved)
+## 简介
 
-## Introduction<a name="section1158716411637"></a>
+SELinux （安全增强式 Linux ， Security-Enhanced Linux ）是 Linux 历史上杰出的安全组件, 包含一组内核修改和用户空间工具，并提供了基于安全策略的强制访问控制机制（ Mandatory Access Control ， MAC ）。SELinux 已经被添加到各种 Linux 发行版中。其软件架构力图将软件执行与安全策略设计分离。本部件负责对文件，属性，服务等系统资源提供强制访问控制保护。提供neverallow规则限制系统中的高危操作，减少系统安全风险。
 
-HiStreamer is the foundation module of the multimedia subsystem. It provides a processing pipeline and plug-ins required by the media framework, such as the file source, codecs, muxer and demuxer, and audio and video data processor.
+访问控制基本流程如下图所示：
+![整体架构](docs/images/update.png)
 
-## Logical architecture<a name="section1158716411638"></a>
-As a media engine, HiStreamer connects to player_framework (on a Standard device) or media_lite (on a Mini or Small device) and provides application apis externally. It is divided into three layers:
-- Application scenario Encapsulation layer: for example, HiPlayer and HiRecorder.
-- Pipeline framework layer: including Pipeline framework, each Filter node implementation.
-- Plug-in layer: includes plug-in framework, various plug-ins.
-
-![Logical architecture diagram](images/media_foundation_architecture.png)
-
-## Plugin list<a name="section1158716411639"></a>
-The HiStreamer plug-in list is as follows:
-| The plug-in name   | path      |External dependencies | License  | function         | applicable scene |
-| --         | --          | --  | --       | --           | --          |
-| FFMPEG Adapter| plugins/ffmpeg_adapter | FFMPEG | LGPL etc. | Decapsulation: mp3, m4a, mp4, wav<br>Decode: mp3, aac |Small/Standard devices that support dynamic linking |
-| File Source | plugins/source/file_source | FileSystem | Apache | Reading file data | All the device |
-| Minimp3 Adapter | plugins/minimp3_adapter | minimp3 | CC0 | Decapsulation: mp3<br>decode : mp3 | All the device |
-| Minimp4 Demuxer | plugins/demuxer/minimp4_demuxer | minimp4 | CC0 | Decapsulation: m4a | All the device |
-| Aac Demuxer | plugins/demuxer/aac_demuxer | NA | Apache | Decapsulation: aac | All the device |
-| HDI Sink | plugins/hdi_adapter | Audio HDI | Apache | play music  | mini/small device|
-
-
-
-## Directory Structure<a name="section1158716411640"></a>
-
-The structure of the repository directory is as follows:
+## 目录
 
 ```
-/foundation/multimedia/media_foundation      # HiStreamer media engine component business code
-├─LICENSE                              # The license file
-├─engine                               # The engine code
-│  ├─foundation                        # Basic tool classes, including OS adaptation
-│  ├─include                           # Expose the necessary header files for calling histreamer in other modules, including calling pipeline/filter or calling plugins.
-│  │  ├─foundation                     # Basic tool library of histreamer, including logging, buffer tools, operating system adaptation, language extensions, etc.
-│  │  ├─pipeline                       # Header files for the pipeline framework, mainly the pipeline/filter interface.
-│  │  └─plugin                         # Header files for the "plugin" subfolder of the engine
-│  │  	├─common                       # Basic type header files required for plugin interfaces
-│  │  	└─interface                    # Plugin interfaces
-│  ├─pipeline                          # pipeline framework
-│  │  ├─core                           # pipeline core implementation
-│  │  ├─factory                        # filter factory
-│  │  └─filters                        # Several filter node implementations
-│  │      ├─codec                      # Codec node implementation
-│  │      ├─common                     # Basic type definitions required by filters
-│  │      ├─demux                      # Decapsulation node implementation
-│  │      ├─muxer                      # Capsulation node implementation
-│  │      ├─sink                       # Output node implementation
-│  │      └─source                     # Data source node implementation
-│  ├─plugin                            # plug-in
-│  │  ├─common                         # The underlying type definitions on which the plug-in interface depends
-│  │  ├─core                           # Plug-in framework
-│  │  └─plugins                        # Several plug-in implementations
-│  │      ├─codec_adapter              # Codec adapter
-│  │      ├─minimp3_adapter            # minimp3 adapter
-│  │      ├─ffmpeg_adapter             # FFMPEG adaption (adaption into encapsulation and decapsulation, codec plug-in)
-│  │      ├─hdi_adapter                # HDI adapter (adapter to output plug-in)
-│  │      ├─lite_aac_decoder           # Lite AAC decoder plugin
-│  │      ├─demuxer                    # Unpack plugin
-│  │      ├─sink                       # Output plug-in
-│  │      └─source                     # Data source plug-in
-│  ├─scene                             # Playback and recording scenes
-│  │  ├─common                         # Common basic type definitions
-│  │  ├─lite                           # interface implementation for integration with lite devices
-│  │  ├─player                         # Playback scene
-│  │  ├─recorder                       # Recording scene
-│  │  └─standard                       # interface implementation for integration with standard devices
-└─interface                            # Engine external interface
+.
+├── config                  # 板侧    三方库配置文件
+├── docs                    #         文档资源
+│   └── images
+├── interfaces
+│   ├── policycoreutils     # 板侧    libload_policy.so、librestorecon.so
+│   │   ├── include
+│   │   └── src
+│   └── tools               # 板侧    load_policy、restorecon
+│       ├── load_policy
+│       └── restorecon
+├── scripts                 # 编译侧  策略编译脚本
+├── sepolicy                # 编译侧  策略文件
+└── test                    #         测试程序
 ```
 
-## Repositories Involved<a name="section1158716411641"></a>
+## 约束
 
-- [multimedia Subsystem](https://gitee.com/openharmony/docs/blob/master/en/readme/multimedia.md)
+目前Selinux只支持RK3568
 
-- [player_framework](https://gitee.com/openharmony/multimedia_player_framework)
+## 使用说明
 
-- [media_lite](https://gitee.com/openharmony/multimedia_media_lite)
+### 编译镜像
 
-- **histreamer**
+运行以下命令编译打包支持 SELinux 的镜像：
+
+```
+本模块单独编译命令
+./build.sh --product-name=rk3568 -T selinux_adapter --ccache
+```
+### 运行验证
+
+将镜像烧录到开发板上，开机，通过串口拿到 Shell ，在其中执行：
+
+```
+ls -lZ /         # 查看文件标签
+ls -lLZ /        # 查看link源文件标签
+ps -eZ           # 查看进程标签
+setenforce 1     # 使能selinux强制模式
+setenforce 0     # 是能selinux宽容模式,当前默认宽容模式
+getenforce       # 获取selinux工作模式
+```
+策略文件            /etc/selinux/targeted/policy/policy.31
+
+文件标签规则        /etc/selinux/targeted/policy/file_contexts
+
+selinux模式开关     /etc/selinux/config
+
+验证时，可单独替换上述文件。
+
+### 日志信息
+
+```
+audit: type=1400 audit(1502458430.566:4): avc:  denied  { open } for  pid=1658 comm="setenforce" path="/sys/fs/selinux/enforce" dev="selinuxfs" ino=4 scontext=u:r:hdcd:s0 tcontext=u:object_r:selinuxfs:s0 tclass=file permissive=1
+
+日志解读
+open                                #操作为open
+pid=1658                            #访问主体进程号为1658
+comm="setenforce"                   #访问主体进程名为setenforce
+path="/sys/fs/selinux/enforce"      #被访问客体为/sys/fs/selinux/enforce
+dev="selinuxfs"                     #被访问文件属于selinuxfs这一文件系统
+ino=4                               #文件节点编号为4
+scontext=u:r:hdcd:s0                #访问主体selinux标签为u:r:hdcd:s0
+tcontext=u:object_r:selinuxfs:s0   #被访问客体selinux标签为u:object_r:selinuxfs:s0
+tclass=file                         #当前告警属于file类型的操作
+permissive=1                        #当前selinux处于宽容模式，只告警不做访问拦截。强制模式时，做拦截， permissive=0
+```
+
+### 策略编写
+
+```
+根据avc告警，获取访问信息
+如：
+audit: type=1400 audit(1502458430.566:4): avc:  denied  { open } for  pid=1658 comm="setenforce" path="/sys/fs/selinux/enforce" dev="selinuxfs" ino=4 scontext=u:r:hdcd:s0 tcontext=u:object_r:selinuxfs:s0 tclass=file permissive=1
+对应规则为
+allow hdcd selinuxfs:file open;
+```
+
+## 相关仓 
+
+涉及到的仓库有以下几个：
+
+| 仓库 | 源码目录 | 说明 |
+| --- | --- | --- |
+| [selinux_adapter](https://gitee.com/openharmony/security_selinux_adapter.git) | `base/security/selinux_adapter/` | 策略和一些自研接口 |
+| [third_party_selinux](https://gitee.com/openharmony/third_party_selinux.git) | `third_party/selinux/` | SELinux 的主仓库 |
+| [productdefine_common](https://gitee.com/openharmony/productdefine_common.git) | `productdefine/common/` | 添加 SELinux 组件定义 |
+| [third_party_toybox](https://gitee.com/openharmony/third_party_toybox.git) | `third_party/toybox/` | 完善了 `ls` 的 SELinux 支持 |
+| [startup_init_lite](https://gitee.com/openharmony/startup_init_lite.git) | `base/startup/init_lite/` | 系统启动加载策略并分化服务的标签 |
+| [third_party_FreeBSD](https://gitee.com/openharmony/third_party_FreeBSD.git) | `third_party/FreeBSD/` | 提供 fts 库 |
+| [third_party_pcre](https://gitee.com/openharmony/third_party_pcre2.git) | `third_party/pcre/` | 提供 pcre2 库 |
+| [build](https://gitee.com/openharmony/build.git) | `build/` | 编译控制 |
+
