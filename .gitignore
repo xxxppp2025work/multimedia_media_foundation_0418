@@ -1,22 +1,43 @@
-build*/
-.vscode/
-.idea/
-.ccls
-.ccls-cache
-.clang-format
-__pycache__
-cmake-build-debug/
-ffmpeg-player.exe
-tests/it/CMakeFiles/
-tests/it/CTestTestfile.cmake
-tests/it/Makefile
-tests/it/cmake_install.cmake
-test/unittest/CMakeFiles/
-test/unittest/CTestTestfile.cmake
-test/unittest/Makefile
-test/unittest/cmake_install.cmake
-CMakeCache.txt
-CMakeFiles/
-Makefile
-cmake_install.cmake
-test/scenetest/gen_testsuites
+# Temp
+*~
+*.swap
+
+# Prerequisites
+*.d
+
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Fortran module files
+*.mod
+*.smod
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+
+# Dirs
+sepolicy/hx*
+
+# py
+__pycache__/
+*.pyc
