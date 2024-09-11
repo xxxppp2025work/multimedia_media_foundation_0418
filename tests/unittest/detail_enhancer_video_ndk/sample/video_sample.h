@@ -62,12 +62,12 @@ public:
     int32_t InitVideoSample(VideoProcessParam param);
     int32_t InitVideoSampleImpl(VideoProcessParam param);
     int32_t InputFunc();
-    int32_t SetSurfaceOnRunningImpl()
+    int32_t SetSurfaceOnRunningImpl();
     int32_t StartProcess();
     int32_t StartProcessImpl();
     int32_t WaitAndStopSample();
     int32_t WaitAndStopSampleImpl();
-    int32_t errCount = 0;
+
 private:
     void SetInputWindowParam();
 

@@ -61,7 +61,7 @@ static void OnError(OH_VideoProcessing* videoProcessor, VideoProcessing_ErrorCod
 static void OnState(OH_VideoProcessing* videoProcessor, VideoProcessing_State state, void* userData)
 {
     VideoSample* sample = reinterpret_cast<VideoSample*>(userData);
-    if  (state == VIDEO_PROCESSING_STATE_STOPPED) {
+    if (state == VIDEO_PROCESSING_STATE_STOPPED) {
         sample->NotifyCv();
     }
 }
@@ -96,7 +96,7 @@ VideoSample::~VideoSample()
             callback_ = nullptr;
         } else {
             VideoProcessing_Callback::Destroy(callbackImpl_);
-            callback_ = nullptr;
+            callbackImpl_ = nullptr;
         }
     }
     if (rect_) {
@@ -263,7 +263,7 @@ void VideoSample::OnBufferAvailable()
     sptr<SurfaceBuffer> buffer;
     Rect damage = {};
     int32_t fence = -1;
-    int64_t timestap = 0;
+    int64_t timestamp = 0;
     cs_->AcquireBuffer(buffer, fence, timestamp, damage);
     inputBufferAvilQue_.push(buffer);
     lock.unlock();

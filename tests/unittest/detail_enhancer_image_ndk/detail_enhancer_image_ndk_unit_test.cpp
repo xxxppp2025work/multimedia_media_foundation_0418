@@ -584,7 +584,6 @@ HWTEST_F(DetailEnhancerImageNdkUnitTest, vpeImageNdk_35, TestSize.Level1)
     OH_ImageProcessing_Create(&instance2, IMAGE_PROCESSING_TYPE_DETAIL_ENHANCER);
     OH_ImageProcessing_Decompose(instance2, srcImg, dstImg, gainmap);
     OH_ImageProcessing_Destroy(instance2);
-    OH_ImageProcessing_DeinitializeEnvironment();
     OH_ImageProcessing::Create(&instance, IMAGE_PROCESSING_TYPE_DETAIL_ENHANCER);
     ImageProcessing_ErrorCode ret = instance->GetObj()->Decompose(srcImg, dstImg, gainmap);
     EXPECT_NE(ret, IMAGE_PROCESSING_SUCCESS);
