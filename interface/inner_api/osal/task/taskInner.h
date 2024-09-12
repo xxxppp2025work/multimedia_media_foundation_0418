@@ -60,7 +60,7 @@ public:
     virtual void RegisterJob(const std::function<int64_t()>& job);
 
     virtual void SubmitJobOnce(const std::function<void()>& job, int64_t delay, bool wait);
-    
+
     virtual void SubmitJob(const std::function<void()>& job, int64_t delay, bool wait);
 
     virtual bool IsTaskRunning() { return runningState_ == RunningState::STARTED; }
