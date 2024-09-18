@@ -21,8 +21,6 @@
 namespace OHOS {
 namespace Media {
 namespace Plugins {
-
-
 } // namespace Plugins
 } // namespace Media
 } // namespace OHOS
