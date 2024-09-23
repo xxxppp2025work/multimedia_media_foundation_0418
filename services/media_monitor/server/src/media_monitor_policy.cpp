@@ -131,6 +131,9 @@ void MediaMonitorPolicy::WriteBehaviorEvent(EventId eventId, std::shared_ptr<Eve
             mediaEventBaseWriter_.WriteSetForceDevice(bean);
             break;
         case BACKGROUND_SILENT_PLAYBACK:
+            BundleInfo bundleInfo = GetBundleInfo(appUid);
+            bean->Add("APP_NAME", bundleInfo.appName);
+            bean->Add("APP_VERSION_CODE", bundleInfo.versionCode);
             mediaEventBaseWriter_.WriteBGSilentPlayback(bean);
             break;
         case STREAM_STANDBY:
@@ -139,6 +142,13 @@ void MediaMonitorPolicy::WriteBehaviorEvent(EventId eventId, std::shared_ptr<Eve
         default:
             break;
     }
+}
+
+BundleInfo MediaMonitorPolicy::GetBundleInfo(int32_t appUid) {
+    MediaMonitorWrapper mediaMonitorWrapper;
+    BundleInfo bundleInfo;
+    mediaMonitorWrapper.GetBundleInfo(appUid, bundleInfo);
+    return bundleInfo;
 }
 
 void MediaMonitorPolicy::WriteFaultEvent(EventId eventId, std::shared_ptr<EventBean> &bean)

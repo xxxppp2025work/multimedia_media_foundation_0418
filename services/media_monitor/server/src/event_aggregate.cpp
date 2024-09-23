@@ -20,8 +20,6 @@
 #include "audio_system_manager.h"
 #include "audio_device_info.h"
 
-#include "bundle_mgr_interface.h"
-#include "bundle_mgr_proxy.h"
 #include "iservice_registry.h"
 
 namespace {

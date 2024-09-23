@@ -24,6 +24,7 @@
 #include "event_bean.h"
 #include "monitor_utils.h"
 #include "media_event_base_writer.h"
+#include "media_monitor_wrapper.h"
 
 namespace OHOS {
 namespace Media {
@@ -70,6 +71,7 @@ private:
     void StopTimeThread();
     void TimeFunc();
     void HandleToHiSysEvent();
+    BundleInfo GetBundleInfo(int_32 appUid);
 
     uint64_t curruntTime_ = 0;
     std::unique_ptr<std::thread> timeThread_ = nullptr;
