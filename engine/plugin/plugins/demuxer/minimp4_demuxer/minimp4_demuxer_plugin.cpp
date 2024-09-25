@@ -52,8 +52,8 @@ MiniMP4DemuxerPlugin::MiniMP4DemuxerPlugin(std::string name)
       ioContext_(),
       fileSize_(0),
       inIoBuffer_(nullptr),
-      inIoBufferSize_(MEDIA_IO_SIZE),
       ioDataRemainSize_(0),
+      inIoBufferSize_(MEDIA_IO_SIZE),
       sampleIndex_(0)
 {
     (void)memset_s(&miniMP4_, sizeof(MP4D_demux_t), 0, sizeof(MP4D_demux_t));
