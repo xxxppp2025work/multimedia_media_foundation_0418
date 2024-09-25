@@ -15,28 +15,32 @@
 #ifndef MEDIA_MONITOR_WRAPPER_H
 #define MEDIA_MONITOR_WRAPPER_H
 
+#include <dlfcn.h>
+#include "monitor_error.h"
+#include "event_bean.h"
+#include "log.h"
+
 namespace OHOS {
 namespace Media {
 namespace MediaMonitor {
-
-typedef MediaMonitorErr GetBundleInfoFromUid(int32_t appUid, BundleInfo *bundleInfoRes);
-
 struct BundleInfo
 {
-    string appName;
+    std::string appName;
     int32_t versionCode;
 };
+typedef MediaMonitorErr GetBundleInfoFromUid(const int32_t appUid,const BundleInfo *bundleInfoRes);
+
 
 class MediaMonitorWrapper
 {
 public:
     MediaMonitorWrapper();
     ~MediaMonitorWrapper();
-    GetBundleInfo(int32_t appUid);
+    MediaMonitorErr GetBundleInfo(int32_t appUid, BundleInfo *bundleInfo);
 private:
     void* soHandler_;
-    GetBundleInfoFromUid *getBundleInfoFromUid_;
-}
+    GetBundleInfoFromUid *getBundleInfoFromUid_ = nullptr;
+};
 
 } // namespace MediaMonitor
 } // namespace Media

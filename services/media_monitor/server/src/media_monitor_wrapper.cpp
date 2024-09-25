@@ -13,9 +13,7 @@
  * limitations under the License.
  */
 
-
-#include <dlfcn.h>
-#include "foundation/log.h"
+#include "media_monitor_wrapper.h"
 
 namespace {
 constexpr OHOS::HiviewDFX::HiLogLabel LABEL = {LOG_CORE, LOG_DOMAIN_FOUNDATION, "HiStreamer"};
@@ -24,13 +22,14 @@ constexpr OHOS::HiviewDFX::HiLogLabel LABEL = {LOG_CORE, LOG_DOMAIN_FOUNDATION, 
 namespace OHOS {
 namespace Media {
 namespace MediaMonitor {
-static WRAPPER_DL_PATH = "/system/lib64/libmedia_monitor_wrapper.z.so"
+static std::string WRAPPER_DL_PATH = "/sys/lib64/libmedia_monitor_wrapper.z.so";
+const char *GET_BUNDLE_INFO_FROM_UID = "GetBundleInfoFromUid";
 
 MediaMonitorWrapper::MediaMonitorWrapper()
 {
     
-    auto soHandler_ = ::dlopen(WRAPPER_DL_PATH);
-    if (soHandler_ = nullptr)
+    auto soHandler_ = ::dlopen(WRAPPER_DL_PATH.c_str(), RTLD_NOW);
+    if (!soHandler_)
     {
         MEDIA_LOG_E("dlopen failed due to " PUBLIC_LOG_S, ::dlerror());
     }
@@ -50,6 +49,9 @@ MediaMonitorWrapper::~MediaMonitorWrapper()
 }
 
 MediaMonitorErr MediaMonitorWrapper::GetBundleInfo(int32_t appUid, BundleInfo *bundleInfo) {
+    if(!soHandler_) {
+        MEDIA_LOG_E("exec founction failed.check so exsi." PUBLIC_LOG_S, ::dlerror());
+    }
     return getBundleInfoFromUid_(appUid, bundleInfo);
 }
 

@@ -13,23 +13,17 @@
  * limitations under the License.
  */
 
-#include "event_aggregate.h"
-#include "log.h"
-#include "media_monitor_info.h"
-#include "monitor_utils.h"
-#include "audio_system_manager.h"
-#include "audio_device_info.h"
-
 #include "bundle_mgr_interface.h"
 #include "bundle_mgr_proxy.h"
-#include "iservice_registry.h"
-#include "monitor_error.h"
+#include "media_monitor_wrapper.h"
+
+using namespace OHOS::Media::MediaMonitor;
 
 namespace {
 constexpr OHOS::HiviewDFX::HiLogLabel LABEL = {LOG_CORE, LOG_DOMAIN_FOUNDATION, "HiStreamer"};
 }
 
-static MediaMonitorErr GetBundleInfoFromUid(int32_t appUid, BundleInfo *bundleInfoRes)
+MediaMonitorErr GetBundleInfoFromUid(int32_t appUid, BundleInfo *bundleInfoRes)
 {
     std::string bundleName {""};
     AppExecFwk::BundleInfo bundleInfo;
