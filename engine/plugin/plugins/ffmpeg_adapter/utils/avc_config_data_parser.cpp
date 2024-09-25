@@ -102,7 +102,7 @@ bool AVCConfigDataParser::ParseConfigData()
     return true;
 }
 
-bool AVCConfigDataParser::IsNeedAddFrameHeader() const
+bool AVCConfigDataParser::IsNeedAddFrameHeader()
 {
     return needAddFrameHeader_; // We can add this flag as specific header in newCfgData_, do it later
 }
