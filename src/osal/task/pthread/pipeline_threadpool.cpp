@@ -45,7 +45,7 @@ static ThreadPriority ConvertPriorityType(TaskPriority priority)
         case TaskPriority::HIGHEST:
             return ThreadPriority::HIGHEST;
         default:
-            return ThreadPriority::HIGH;
+            return ThreadPriority::NORMAL;
     }
 }
 
@@ -62,7 +62,7 @@ static std::string TaskTypeConvert(TaskType type)
     if (it != table.end()) {
         return it->second;
     }
-    return "";
+    return "NA";
 }
 
 static int64_t GetNowUs()
