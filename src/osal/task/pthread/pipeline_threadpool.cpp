@@ -204,7 +204,7 @@ void PipeLineThread::RemoveTask(std::shared_ptr<TaskInner> task)
          "PipeLineThread " PUBLIC_LOG_S " remove all Task", name_.c_str());
     }
     if (type_ == TaskType::SINGLETON) {
-        PipeLineThreadPool::GetInstance().DestroyThread(name_);
+        PipeLineThreadPool::GetInstance().DestroyThread(groupId_);
     }
 }
 
