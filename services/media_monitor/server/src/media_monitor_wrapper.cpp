@@ -14,6 +14,7 @@
  */
 
 #include "media_monitor_wrapper.h"
+#include "system_ability.h"
 
 namespace {
 constexpr OHOS::HiviewDFX::HiLogLabel LABEL = {LOG_CORE, LOG_DOMAIN_FOUNDATION, "HiStreamer"};
@@ -33,7 +34,7 @@ MediaMonitorWrapper::MediaMonitorWrapper()
     {
         MEDIA_LOG_E("dlopen failed due to " PUBLIC_LOG_S, ::dlerror());
     }
-    *getBundleInfoFromUid_ =
+    getBundleInfoFromUid_ =
         reinterpret_cast<GetBundleInfoFromUid *>(::dlsym(soHandler_, "GetBundleInfoFromUid"));
     if (!getBundleInfoFromUid_)
     {

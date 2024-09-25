@@ -15,7 +15,9 @@
 
 #include "bundle_mgr_interface.h"
 #include "bundle_mgr_proxy.h"
+#include "iservice_registry.h"
 #include "media_monitor_wrapper.h"
+#include "system_ability_definition.h"
 
 using namespace OHOS::Media::MediaMonitor;
 
@@ -26,27 +28,27 @@ constexpr OHOS::HiviewDFX::HiLogLabel LABEL = {LOG_CORE, LOG_DOMAIN_FOUNDATION, 
 MediaMonitorErr GetBundleInfoFromUid(int32_t appUid, BundleInfo *bundleInfoRes)
 {
     std::string bundleName {""};
-    AppExecFwk::BundleInfo bundleInfo;
-    auto systemAbilityManager = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    OHOS::AppExecFwk::BundleInfo bundleInfo;
+    auto systemAbilityManager = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     FALSE_RETURN_V_MSG_E(systemAbilityManager != nullptr, MediaMonitorErr::ERR_INVALID_OPERATION, "systemAbilityManager is nullptr");
 
-    sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    OHOS::sptr<OHOS::IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(OHOS::BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
     FALSE_RETURN_V_MSG_E(remoteObject != nullptr, MediaMonitorErr::ERR_INVALID_OPERATION, "remoteObject is nullptr");
 
-    sptr<AppExecFwk::IBundleMgr> bundleMgrProxy = OHOS::iface_cast<AppExecFwk::IBundleMgr>(remoteObject);
+    OHOS::sptr<OHOS::AppExecFwk::IBundleMgr> bundleMgrProxy = OHOS::iface_cast<OHOS::AppExecFwk::IBundleMgr>(remoteObject);
     FALSE_RETURN_V_MSG_E(bundleMgrProxy != nullptr, MediaMonitorErr::ERR_INVALID_OPERATION, "bundleMgrProxy is nullptr");
 
     bundleMgrProxy->GetNameForUid(appUid, bundleName);
 
-    bundleMgrProxy->GetBundleInfoV9(bundleName, AppExecFwk::BundleFlag::GET_BUNDLE_DEFAULT |
-        AppExecFwk::BundleFlag::GET_BUNDLE_WITH_ABILITIES |
-        AppExecFwk::BundleFlag::GET_BUNDLE_WITH_REQUESTED_PERMISSION |
-        AppExecFwk::BundleFlag::GET_BUNDLE_WITH_EXTENSION_INFO |
-        AppExecFwk::BundleFlag::GET_BUNDLE_WITH_HASH_VALUE,
+    bundleMgrProxy->GetBundleInfoV9(bundleName, OHOS::AppExecFwk::BundleFlag::GET_BUNDLE_DEFAULT |
+        OHOS::AppExecFwk::BundleFlag::GET_BUNDLE_WITH_ABILITIES |
+        OHOS::AppExecFwk::BundleFlag::GET_BUNDLE_WITH_REQUESTED_PERMISSION |
+        OHOS::AppExecFwk::BundleFlag::GET_BUNDLE_WITH_EXTENSION_INFO |
+        OHOS::AppExecFwk::BundleFlag::GET_BUNDLE_WITH_HASH_VALUE,
         bundleInfo,
-        AppExecFwk::Constants::ALL_USERID);
-    bundleInfoRes.appName = bundleInfo.name;
-    bundleInfoRes.versionCode = static_cast<int32_t> (bundleInfo.versionCode);
+        OHOS::AppExecFwk::Constants::ALL_USERID);
+    bundleInfoRes->appName = bundleInfo.name;
+    bundleInfoRes->versionCode = static_cast<int32_t> (bundleInfo.versionCode);
 
     return MediaMonitorErr::SUCCESS;
 }

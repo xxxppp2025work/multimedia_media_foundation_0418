@@ -247,6 +247,7 @@ if (hst_is_lite_sys) {
       "server/src/media_monitor_policy.cpp",
       "server/src/media_monitor_service.cpp",
       "server/src/media_monitor_stub.cpp",
+      "server/src/media_monitor_wrapper.cpp",
     ]
 
     configs = []
@@ -272,6 +273,7 @@ if (hst_is_lite_sys) {
       "hilog:libhilog",
       "init:libbegetutil",
       "ipc:ipc_single",
+      "safwk:system_ability_fwk",
       "samgr:samgr_proxy",
     ]
 
