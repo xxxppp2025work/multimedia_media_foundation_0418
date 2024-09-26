@@ -301,9 +301,7 @@ if (hst_is_lite_sys) {
     }
     install_enable = true
 
-    sources = [
-      "server/src/boundle_mgr_wrap_to_c.cpp"
-    ]
+    sources = [ "server/src/boundle_mgr_wrap_to_c.cpp" ]
 
     configs = []
 
