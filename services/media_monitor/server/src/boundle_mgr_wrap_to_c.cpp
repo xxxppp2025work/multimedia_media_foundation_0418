@@ -30,13 +30,17 @@ MediaMonitorErr GetBundleInfoFromUid(int32_t appUid, BundleInfo *bundleInfoRes)
     std::string bundleName {""};
     OHOS::AppExecFwk::BundleInfo bundleInfo;
     auto systemAbilityManager = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
-    FALSE_RETURN_V_MSG_E(systemAbilityManager != nullptr, MediaMonitorErr::ERR_INVALID_OPERATION, "systemAbilityManager is nullptr");
+    FALSE_RETURN_V_MSG_E(
+        systemAbilityManager != nullptr, MediaMonitorErr::ERR_INVALID_OPERATION, "systemAbilityManager is nullptr");
 
-    OHOS::sptr<OHOS::IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(OHOS::BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
-    FALSE_RETURN_V_MSG_E(remoteObject != nullptr, MediaMonitorErr::ERR_INVALID_OPERATION, "remoteObject is nullptr");
+    OHOS::sptr<OHOS::IRemoteObject> remoteObject
+        = systemAbilityManager->GetSystemAbility(OHOS::BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    FALSE_RETURN_V_MSG_E(
+        remoteObject != nullptr, MediaMonitorErr::ERR_INVALID_OPERATION, "remoteObject is nullptr");
 
     OHOS::sptr<OHOS::AppExecFwk::IBundleMgr> bundleMgrProxy = OHOS::iface_cast<OHOS::AppExecFwk::IBundleMgr>(remoteObject);
-    FALSE_RETURN_V_MSG_E(bundleMgrProxy != nullptr, MediaMonitorErr::ERR_INVALID_OPERATION, "bundleMgrProxy is nullptr");
+    FALSE_RETURN_V_MSG_E(
+        bundleMgrProxy != nullptr, MediaMonitorErr::ERR_INVALID_OPERATION, "bundleMgrProxy is nullptr");
 
     bundleMgrProxy->GetNameForUid(appUid, bundleName);
 

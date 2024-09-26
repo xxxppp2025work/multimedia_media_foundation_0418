@@ -28,8 +28,8 @@ struct BundleInfo
     std::string appName;
     int32_t versionCode;
 };
-typedef MediaMonitorErr GetBundleInfoFromUid(const int32_t appUid,const BundleInfo *bundleInfoRes);
 
+typedef MediaMonitorErr GetBundleInfoFromUid(const int32_t appUid, const BundleInfo *bundleInfoRes);
 
 class MediaMonitorWrapper
 {

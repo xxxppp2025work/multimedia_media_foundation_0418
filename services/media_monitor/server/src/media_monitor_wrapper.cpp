@@ -28,16 +28,13 @@ const char *GET_BUNDLE_INFO_FROM_UID = "GetBundleInfoFromUid";
 
 MediaMonitorWrapper::MediaMonitorWrapper()
 {
-    
     auto soHandler_ = ::dlopen(WRAPPER_DL_PATH.c_str(), RTLD_NOW);
-    if (!soHandler_)
-    {
+    if (!soHandler_) {
         MEDIA_LOG_E("dlopen failed due to " PUBLIC_LOG_S, ::dlerror());
     }
     getBundleInfoFromUid_ =
         reinterpret_cast<GetBundleInfoFromUid *>(::dlsym(soHandler_, "GetBundleInfoFromUid"));
-    if (!getBundleInfoFromUid_)
-    {
+    if (!getBundleInfoFromUid_) {
         MEDIA_LOG_E("dlsym failed.check so has this function." PUBLIC_LOG_S, ::dlerror());
     }
 }
@@ -49,8 +46,9 @@ MediaMonitorWrapper::~MediaMonitorWrapper()
     soHandler_ = nullptr;
 }
 
-MediaMonitorErr MediaMonitorWrapper::GetBundleInfo(int32_t appUid, BundleInfo *bundleInfo) {
-    if(!soHandler_) {
+MediaMonitorErr MediaMonitorWrapper::GetBundleInfo(int32_t appUid, BundleInfo *bundleInfo)
+{
+    if (!soHandler_) {
         MEDIA_LOG_E("exec founction failed.check so exsi." PUBLIC_LOG_S, ::dlerror());
     }
     return getBundleInfoFromUid_(appUid, bundleInfo);
