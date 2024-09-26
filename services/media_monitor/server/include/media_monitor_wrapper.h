@@ -23,8 +23,7 @@
 namespace OHOS {
 namespace Media {
 namespace MediaMonitor {
-struct BundleInfo
-{
+struct BundleInfo {
     std::string appName;
     int32_t versionCode;
 };
