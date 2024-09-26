@@ -31,8 +31,7 @@ struct BundleInfo
 
 typedef MediaMonitorErr GetBundleInfoFromUid(const int32_t appUid, const BundleInfo *bundleInfoRes);
 
-class MediaMonitorWrapper
-{
+class MediaMonitorWrapper {
 public:
     MediaMonitorWrapper();
     ~MediaMonitorWrapper();

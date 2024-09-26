@@ -153,7 +153,8 @@ void MediaMonitorPolicy::WriteBehaviorEvent(EventId eventId, std::shared_ptr<Eve
     }
 }
 
-BundleInfo MediaMonitorPolicy::GetBundleInfo(int32_t appUid) {
+BundleInfo MediaMonitorPolicy::GetBundleInfo(int32_t appUid)
+{
     auto cachedBundleInfo = cachedBundleInfoMap_.find(appUid);
     if (cachedBundleInfo != cachedBundleInfoMap_.end()) {
         return cachedBundleInfo->second;

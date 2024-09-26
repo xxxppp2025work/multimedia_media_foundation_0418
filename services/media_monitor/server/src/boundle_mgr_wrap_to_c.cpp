@@ -38,7 +38,8 @@ MediaMonitorErr GetBundleInfoFromUid(int32_t appUid, BundleInfo *bundleInfoRes)
     FALSE_RETURN_V_MSG_E(
         remoteObject != nullptr, MediaMonitorErr::ERR_INVALID_OPERATION, "remoteObject is nullptr");
 
-    OHOS::sptr<OHOS::AppExecFwk::IBundleMgr> bundleMgrProxy = OHOS::iface_cast<OHOS::AppExecFwk::IBundleMgr>(remoteObject);
+    OHOS::sptr<OHOS::AppExecFwk::IBundleMgr> bundleMgrProxy
+        = OHOS::iface_cast<OHOS::AppExecFwk::IBundleMgr>(remoteObject);
     FALSE_RETURN_V_MSG_E(
         bundleMgrProxy != nullptr, MediaMonitorErr::ERR_INVALID_OPERATION, "bundleMgrProxy is nullptr");
 
