@@ -33,4 +33,10 @@
 #define VPE_LOGE(fmt, ...) HILOG_ERROR(LOG_CORE, fmt, ##__VA_ARGS__)
 #define VPE_LOGF(fmt, ...) HILOG_FATAL(LOG_CORE, fmt, ##__VA_ARGS__)
 
+#ifndef VPE_FUZZ_TEST
+#define VPE_DLCLOSE dlclose
+#else
+#define VPE_DLCLOSE (void)
+#endif
+
 #endif  // VPE_LOG_H

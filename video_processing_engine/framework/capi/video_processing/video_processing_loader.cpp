@@ -226,7 +226,7 @@ void VideoProcessingNdkLoader::UnloadLibraryLocked()
     }
 
     if (libHandle_ != nullptr)  {
-        dlclose(libHandle_);
+        VPE_DLCLOSE(libHandle_);
         libHandle_ = nullptr;
     }
 

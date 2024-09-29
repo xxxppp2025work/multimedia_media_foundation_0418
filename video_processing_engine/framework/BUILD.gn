@@ -59,6 +59,10 @@ if (hst_is_standard_sys) {
     configs = [ ":vpe_capi_config" ]
     public_configs = [ ":vpe_capi_public_config" ]
 
+    if (use_libfuzzer) {
+      defines = [ "VPE_FUZZ_TEST" ]
+    }
+
     include_dirs = [
       "$vpe_interface_capi_dir",
       "$vpe_interface_inner_dir",
@@ -121,6 +125,10 @@ if (hst_is_standard_sys) {
 
     configs = [ ":vpe_capi_config" ]
     public_configs = [ ":vpe_capi_public_config" ]
+
+    if (use_libfuzzer) {
+      defines = [ "VPE_FUZZ_TEST" ]
+    }
 
     include_dirs = [
       "$vpe_interface_capi_dir",
