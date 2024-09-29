@@ -30,7 +30,7 @@ using namespace OHOS::Media::VideoProcessingEngine;
 const int32_t VIDEO_PROCESSING_TYPE_COLOR_SPACE_CONVERSION = 0x1;
 const int32_t VIDEO_PROCESSING_TYPE_METADATA_GENERATION = 0x2;
 const int32_t VIDEO_PROCESSING_TYPE_DETAIL_ENHANCER = 0x4;
-const char* VIDEO_DETAIL_ENHANCER_PARAMETER_KEY_QUALITY_LEVEL = "QualityLevel";
+extern const char* VIDEO_DETAIL_ENHANCER_PARAMETER_KEY_QUALITY_LEVEL = "QualityLevel";
 
 namespace {
 std::atomic<bool> g_isInit = false;
