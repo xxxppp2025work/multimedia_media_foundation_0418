@@ -49,7 +49,7 @@ MediaMonitorWrapper::~MediaMonitorWrapper()
 MediaMonitorErr MediaMonitorWrapper::GetBundleInfo(int32_t appUid, BundleInfo *bundleInfo)
 {
     if (!soHandler_) {
-        MEDIA_LOG_E("exec founction failed.check so exsi." PUBLIC_LOG_S, ::dlerror());
+        MEDIA_LOG_E("exec founction failed.check so exsit." PUBLIC_LOG_S, ::dlerror());
     }
     return getBundleInfoFromUid_(appUid, bundleInfo);
 }

@@ -102,6 +102,29 @@ void MediaMonitorPolicy::WriteEvent(EventId eventId, std::shared_ptr<EventBean> 
     }
 }
 
+void MediaMonitorPolicy::WriteBehaviorEventPart1(EventId eventId, std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("Write behavior event");
+    BundleInfo bundleInfo = {};
+    switch (eventId) {
+        case BACKGROUND_SILENT_PLAYBACK:
+            bundleInfo = GetBundleInfo(bean->GetIntValue("CLIENT_UID"));
+            bean->Add("APP_NAME", bundleInfo.appName);
+            bean->Add("APP_VERSION_CODE", bundleInfo.versionCode);
+            mediaEventBaseWriter_.WriteBGSilentPlayback(bean);
+            break;
+        case STREAM_STANDBY:
+            mediaEventBaseWriter_.WriteStreamStandby(bean);
+            break;
+        case AI_VOICE_NOISE_SUPPRESSION:
+            mediaEventBaseWriter_.WriteNoiseSuppression(bean);
+            break;
+        default:
+            WriteBehaviorEventPart1();
+            break;
+    }
+}
+
 void MediaMonitorPolicy::WriteBehaviorEvent(EventId eventId, std::shared_ptr<EventBean> &bean)
 {
     MEDIA_LOG_D("Write behavior event");
@@ -139,16 +162,8 @@ void MediaMonitorPolicy::WriteBehaviorEvent(EventId eventId, std::shared_ptr<Eve
             bean->Add("APP_NAME", bundleInfo.appName);
             mediaEventBaseWriter_.WriteSetForceDevice(bean);
             break;
-        case BACKGROUND_SILENT_PLAYBACK:
-            bundleInfo = GetBundleInfo(bean->GetIntValue("CLIENT_UID"));
-            bean->Add("APP_NAME", bundleInfo.appName);
-            bean->Add("APP_VERSION_CODE", bundleInfo.versionCode);
-            mediaEventBaseWriter_.WriteBGSilentPlayback(bean);
-            break;
-        case STREAM_STANDBY:
-            mediaEventBaseWriter_.WriteStreamStandby(bean);
-            break;
         default:
+            WriteBehaviorEventPart1(eventId, bean);
             break;
     }
 }
