@@ -133,12 +133,12 @@ enum MediaServiceExtErrCodeAPI9 : int32_t {
     MSERR_EXT_API12_IO_NETWORK_ABNORMAL = 5411003,              // IO network abnormal.
     MSERR_EXT_API12_IO_NETWORK_UNAVAILABLE = 5411004,           // IO network unavailable.
     MSERR_EXT_API12_IO_NO_PERMISSION = 5411005,                 // IO no permission.
-    MSERR_EXT_API12_IO_REQUEST_DENID = 5411006,                 // IO request denied.
-    MSERR_EXT_API12_IO_RESOURE_NOT_FOUND = 5411007,             // IO resource not found.
+    MSERR_EXT_API12_IO_REQUEST_DENIED = 5411006,                 // IO request denied.
+    MSERR_EXT_API12_IO_RESOURCE_NOT_FOUND = 5411007,             // IO resource not found.
     MSERR_EXT_API12_IO_SSL_CLIENT_CERT_NEEDED = 5411008,        // IO SSL client cert needed.
     MSERR_EXT_API12_IO_SSL_CONNECT_FAIL = 5411009,              // IO SSL connect fail.
     MSERR_EXT_API12_IO_SSL_SERVER_CERT_UNTRUSTED = 5411010,     // IO SSL server cert untrusted.
-    MSERR_EXT_API12_IO_UNSUPPORTTED_REQEST = 5411011,           // IO unsupported request.
+    MSERR_EXT_API12_IO_UNSUPPORTTED_REQUEST = 5411011,           // IO unsupported request.
     MSERR_EXT_API12_IO_DATA_ABNORMAL = 5411012,                 // IO data abnormal.
     MSERR_EXT_API12_IO_FILE_ACCESS_DENIED = 5411013,            // IO file access denied.
     MSERR_EXT_API12_IO_FILE_BAD_HANDLE = 5411014,               // IO file bad handle.
