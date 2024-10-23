@@ -45,6 +45,7 @@ filter_unit_inner_test_cflags = [
 ]
 
 ohos_unittest("filter_unit_inner_test") {
+  testonly = true
   module_out_path = module_output_path
 
   sanitize = {
@@ -66,5 +67,10 @@ ohos_unittest("filter_unit_inner_test") {
   deps = [
     "$histreamer_root_dir/src:media_foundation",
     "../common:media_foundation_inner_unit_test",
+  ]
+
+  external_deps = [
+    "googletest:gmock",
+    "googletest:gtest",
   ]
 }

@@ -14,6 +14,7 @@
  */
 
 #include <gtest/gtest.h>
+#include <gmock/gmock.h>
 #include "filter/filter.h"
 
 using namespace std;
@@ -44,6 +45,15 @@ void FilterUnitTest::TearDownTestCase(void) {}
 void FilterUnitTest::SetUp(void) {}
 
 void FilterUnitTest::TearDown(void) {}
+
+class MockFilterLinkCallback : public FilterLinkCallback {
+public:
+    MockFilterLinkCallback() = default;
+
+    MOCK_METHOD(void, OnLinkedResult, (const sptr<AVBufferQueueProducer>& queue, std::shared_ptr<Meta>& meta), (override));
+    MOCK_METHOD(void, OnUnlinkedResult, (std::shared_ptr<Meta>& meta), (override));
+    MOCK_METHOD(void, OnUpdatedResult, (std::shared_ptr<Meta>& meta), (override));
+};
 
 /**
  * @tc.name: LinkPipline_001
