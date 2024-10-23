@@ -288,6 +288,8 @@ static std::map<TagType, const Any &> g_metadataDefaultValueMap = {
     {Tag::AUDIO_OBJECT_NUMBER, defaultInt32},
     {Tag::AUDIO_MAX_INPUT_SIZE, defaultInt32},
     {Tag::AUDIO_MAX_OUTPUT_SIZE, defaultInt32},
+    {Tag::AUDIO_SOUNDBED_CHANNELS_NUMBER, defaultInt32},
+    {Tag::AUDIO_HOA_ORDER, defaultInt32},
     {Tag::VIDEO_WIDTH, defaultInt32},
     {Tag::VIDEO_HEIGHT, defaultInt32},
     {Tag::VIDEO_DELAY, defaultInt32},
