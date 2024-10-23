@@ -69,6 +69,9 @@ public:
     static constexpr const char MEDIA_LYRICS[] = "lyrics";             ///< lyrics
     static constexpr const char MEDIA_AUTHOR[] = "author";             ///< authoe
     static constexpr const char MEDIA_COMPOSER[] = "composer";         ///< composer
+    static constexpr const char MEDIA_SOFTWARE[] = "software";         ///< software, avi format
+    static constexpr const char MEDIA_PRODUCT[] = "product";           ///< product
+    static constexpr const char MEDIA_SUBJECT[] = "subject";           ///< subject
     static constexpr const char MEDIA_CREATION_TIME[] =
         "creation_time"; ///< creation time, string as YYYY-MM-DD HH:MM:SS.XXX or now
     static constexpr const char MEDIA_LATITUDE[] = "latitude";         ///< latitude, float

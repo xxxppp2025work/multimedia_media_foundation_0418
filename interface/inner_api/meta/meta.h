@@ -379,6 +379,9 @@ public:
         tagCharSeq == Tag::USER_SHARED_MEMORY_FD or
         tagCharSeq == Tag::MEDIA_AUTHOR or
         tagCharSeq == Tag::MEDIA_COMPOSER or
+        tagCharSeq == Tag::MEDIA_SOFTWARE or
+        tagCharSeq == Tag::MEDIA_PRODUCT or
+        tagCharSeq == Tag::MEDIA_SUBJECT or
         tagCharSeq == Tag::MEDIA_LYRICS or
         tagCharSeq == Tag::MEDIA_CREATION_TIME or
         tagCharSeq == Tag::MEDIA_CODEC_NAME or
