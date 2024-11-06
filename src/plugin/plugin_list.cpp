@@ -105,6 +105,7 @@ PluginList::PluginList()
     AddAmrnbAudioEncoderPlugins();
     AddMp3AudioEncoderPlugins();
     AddFFmpegMuxerPlugins();
+    AddTimeAndIndexDemuxerPlugins();
 }
 
 void PluginList::AddDataSourceStreamPlugins()
@@ -317,7 +318,6 @@ void PluginList::AddFFmpegDemuxerPlugins()
     AddMovDemuxerPlugin();
     AddMp3DemuxerPlugin();
     AddMpegDemuxerPlugin();
-    AddTimeAndIndexDemuxerPlugins();
 
     PluginDescription srtDemuxerPlugin;
     srtDemuxerPlugin.pluginName = "avdemux_srt";
