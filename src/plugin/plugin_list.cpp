@@ -105,6 +105,7 @@ PluginList::PluginList()
     AddAmrnbAudioEncoderPlugins();
     AddMp3AudioEncoderPlugins();
     AddFFmpegMuxerPlugins();
+    AddTimeAndIndexDemuxerPlugins();
 }
 
 void PluginList::AddDataSourceStreamPlugins()
@@ -357,6 +358,17 @@ void PluginList::AddFFmpegDemuxerPlugins()
     wavDemuxerPlugin.cap = "";
     wavDemuxerPlugin.rank = DEFAULT_RANK;
     pluginDescriptionList_.push_back(wavDemuxerPlugin);
+}
+
+void PluginList::AddTimeAndIndexDemuxerPlugins()
+{
+    PluginDescription timeAndIndexDemuxerPlugins;
+    timeAndIndexDemuxerPlugins.pluginName = "avdmuex_time_and_index";
+    timeAndIndexDemuxerPlugins.packageName = "FFmpegDemuxer";
+    timeAndIndexDemuxerPlugins.pluginType = PluginType::DEMUXER;
+    timeAndIndexDemuxerPlugins.cap = "";
+    timeAndIndexDemuxerPlugins.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(timeAndIndexDemuxerPlugins);
 }
 
 void PluginList::AddMpegAudioDecoderPlugin()

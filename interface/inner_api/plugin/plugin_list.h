@@ -61,6 +61,7 @@ private:
     void AddMp3DemuxerPlugin();
     void AddMpegDemuxerPlugin();
     void AddFFmpegDemuxerPlugins();
+    void AddTimeAndIndexDemuxerPlugins();
     void AddMpegAudioDecoderPlugin();
     void AddAacAudioDecoderPlugin();
     void AddFFmpegAudioDecodersPlugins();
