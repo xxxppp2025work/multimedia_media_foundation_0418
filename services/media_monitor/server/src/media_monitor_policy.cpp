@@ -480,7 +480,7 @@ void MediaMonitorPolicy::HandleExhaustedToEventVector(std::shared_ptr<EventBean>
     auto isExist = [&uid](const std::shared_ptr<EventBean> &eventBean) {
         if (eventBean->GetEventId() == AUDIO_STREAM_EXHAUSTED_STATS &&
             uid == eventBean->GetIntValue("CLIENT_UID")) {
-+           MEDIA_LOG_I("Find the existing CLIENT_UID");
+            MEDIA_LOG_I("Find the existing CLIENT_UID");
             return true;
         }
         return false;
