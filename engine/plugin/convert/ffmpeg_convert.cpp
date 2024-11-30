@@ -42,6 +42,7 @@ Status Resample::Init(const ResamplePara& resamplePara)
                                         resamplePara_.srcFfFmt, resamplePara_.sampleRate, 0, nullptr);
         if (swr_init(swrContext) != 0) {
             MEDIA_LOG_E("swr init error");
+            swr_free(&swrContext);
             return Status::ERROR_UNKNOWN;
         }
         swrCtx_ = std::shared_ptr<SwrContext>(swrContext, [](SwrContext *ptr) {
