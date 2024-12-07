@@ -365,6 +365,17 @@ void PluginList::AddWavDemuxerPlugin()
     pluginDescriptionList_.push_back(wavDemuxerPlugin);
 }
 
+void PluginList::AddRmDemuxerPlugin()
+{
+    PluginDescription rmDemuxerPlugin;
+    wavDemuxerPlugin.pluginName = "avdemux_rm";
+    wavDemuxerPlugin.packageName = "FFmpegDemuxer";
+    wavDemuxerPlugin.pluginType = PluginType::DEMUXER;
+    wavDemuxerPlugin.cap = "";
+    wavDemuxerPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(rmDemuxerPlugin);
+}
+
 void PluginList::AddFFmpegDemuxerPlugins()
 {
     AddAacDemuxerPlugin();
@@ -386,6 +397,7 @@ void PluginList::AddFFmpegDemuxerPlugins()
     AddWebvttDemuxerPlugin();
     AddOggDemuxerPlugin();
     AddWavDemuxerPlugin();
+    AddRmDemuxerPlugin();
 }
 
 void PluginList::AddMpegAudioDecoderPlugin()
@@ -410,10 +422,22 @@ void PluginList::AddAacAudioDecoderPlugin()
     pluginDescriptionList_.push_back(aacAudioDecoderPlugin);
 }
 
+void PluginList::AddCookAudioDecoderPlugin()
+{
+    PluginDescription cookAudioDecoderPlugin;
+    aacAudioDecoderPlugin.pluginName = "OH.Media.Codec.Decoder.Audio.Cook";
+    aacAudioDecoderPlugin.packageName = "FFmpegAudioDecoders";
+    aacAudioDecoderPlugin.pluginType = PluginType::AUDIO_DECODER;
+    aacAudioDecoderPlugin.cap = "audio/cook";
+    aacAudioDecoderPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(cookAudioDecoderPlugin);
+}
+
 void PluginList::AddFFmpegAudioDecodersPlugins()
 {
     AddMpegAudioDecoderPlugin();
     AddAacAudioDecoderPlugin();
+    AddCookAudioDecoderPlugin();
 
     PluginDescription flacAudioDecoderPlugin;
     flacAudioDecoderPlugin.pluginName = "OH.Media.Codec.Decoder.Audio.Flac";
