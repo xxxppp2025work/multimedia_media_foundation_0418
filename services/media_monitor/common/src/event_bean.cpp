@@ -80,7 +80,7 @@ void EventBean::ReadFromParcel(MessageParcel &parcel)
     eventType_ = static_cast<EventType>(parcel.ReadInt32());
 
     int32_t intMapSize = parcel.ReadInt32();
-    FALSE_RETURN_MSG(intMapSize < MAX_MAP_SIZE,
+    FALSE_RETURN_MSG(intMapSize >0 || intMapSize < MAX_MAP_SIZE,
         "The size of intMapSize exceeds the maximum value");
     for (int32_t index = 0; index < intMapSize; index++) {
         std::string key = parcel.ReadString();

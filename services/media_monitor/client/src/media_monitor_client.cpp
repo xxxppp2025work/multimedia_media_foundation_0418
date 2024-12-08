@@ -60,7 +60,7 @@ int32_t MediaMonitorClient::GetAudioRouteMsg(std::map<PerferredType,
     FALSE_RETURN_V_MSG_E(error == ERR_NONE, error, "get Audio Route failed");
 
     int32_t mapSize = reply.ReadInt32();
-    if (mapSize > MAX_MAP_SIZE) {
+    if (mapSize > MAX_MAP_SIZE || mapSize < 0) {
         MEDIA_LOG_E("The size of mapSize exceeds the maximum value");
         return ERR_INVALID_OPERATION;
     }
