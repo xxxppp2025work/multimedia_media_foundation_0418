@@ -80,7 +80,6 @@
               "samgr",
               "skia",
               "bundle_framework",
-              "openmax",
               "image_framework"
           ]
         },
