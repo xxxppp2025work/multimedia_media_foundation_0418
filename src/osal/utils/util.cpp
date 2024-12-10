@@ -15,6 +15,7 @@
 
 #include "osal/utils/util.h"
 #include <climits>
+#include <charconv>
 
 #ifdef WIN32
 #include <windows.h>
@@ -87,6 +88,12 @@ std::string AVStrError(int errnum)
 #else
     return "AVStrError " + std::to_string(errnum);
 #endif
+}
+
+bool StrToInt64(const std::string& str, int64_t& value)
+{
+    auto [ptr, errCode] = std::from_chars(str.data(), str.data() + str.size(), value);
+    return errCode == std::errc{} && (ptr == str.data() + str.size());
 }
 } // namespace OSAL
 } // namespace Media
