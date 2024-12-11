@@ -34,6 +34,7 @@ namespace OSAL {
 constexpr float MEDIA_FOUNDATION_FLOAT_EPSILON = 0.000001;
 void SleepFor(unsigned ms);
 bool ConvertFullPath(const std::string& partialPath, std::string& fullPath);
+bool StrToInt64(const std::string& str, int64_t& value);
 std::string AVStrError(int errnum);
 inline bool IsFloatEqualZero(float value)
 {
