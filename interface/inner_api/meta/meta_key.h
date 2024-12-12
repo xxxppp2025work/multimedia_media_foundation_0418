@@ -485,6 +485,13 @@ public:
 /* -------------------- vrr tag -------------------- */
     // int32_t, 1 is enabled, 0 is unabled
     static constexpr const char VIDEO_DECODER_OUTPUT_ENABLE_VRR[] = "video_decoder_output_enable_vrr";
+
+/* -------------------- performance detect tag -------------------- */
+    static constexpr const char MAX_FD_READ_SPEED[] = "max_fd_read_speed";
+    static constexpr const char MIN_FD_READ_SPEED[] = "min_fd_read_speed";
+    static constexpr const char AVG_FD_READ_SPEED[] = "avg_fd_read_speed";
+    static constexpr const char VID_DEC_FRAME_RATE_AVG[] = "video_decoder_frame_rete_average";
+    static constexpr const char VID_DEC_FRAME_RATE_LAST[] = "video_decoder_frame_rete_last";
 };
 
 using TagTypeCharSeq = const char *;

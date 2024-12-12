@@ -69,6 +69,9 @@ public:
     void OnEvent(const Event& event) override;
 
     static int32_t GetNextPipelineId();
+
+    Status GetPerformanceInfo(std::shared_ptr<Meta> &meta);
+
 private:
     std::string groupId_;
     Mutex mutex_ {};

@@ -156,6 +156,8 @@ public:
 
     virtual Status WaitAllState(FilterState state) final;
 
+    virtual Status GetPerformanceInfo(std::shared_ptr<Meta> &meta) final;
+
     virtual Status DoInitAfterLink();
 
     virtual Status DoPrepare();
@@ -190,6 +192,8 @@ public:
 
     virtual Status DoProcessOutputBuffer(int recvArg, bool dropFrame, bool byIdx, uint32_t idx, int64_t renderTime);
 
+    virtual Status DoGetPerformanceInfo(std::shared_ptr<Meta> &meta) { return Status::OK; }
+
     virtual void SetParameter(const std::shared_ptr<Meta>& meta);
 
     virtual void GetParameter(std::shared_ptr<Meta>& meta);
@@ -217,6 +221,12 @@ public:
         (void)isMuted;
         return Status::OK;
     }
+
+    virtual void SetPerformanceDetectorEnabled(bool isEnabled)
+    {
+        isPerformanceDetectorEnabled_ = isEnabled;
+    }
+
 protected:
     std::string name_;
 
@@ -236,6 +246,8 @@ protected:
     std::map<StreamType, std::vector<std::shared_ptr<FilterLinkCallback>>> linkCallbackMaps_;
 
     std::string groupId_;
+
+    bool isPerformanceDetectorEnabled_ { false };
 
 private:
     void ChangeState(FilterState state);
