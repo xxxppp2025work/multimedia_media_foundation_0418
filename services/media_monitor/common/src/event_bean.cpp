@@ -80,7 +80,7 @@ void EventBean::ReadFromParcel(MessageParcel &parcel)
     eventType_ = static_cast<EventType>(parcel.ReadInt32());
 
     int32_t intMapSize = parcel.ReadInt32();
-    FALSE_RETURN_MSG(intMapSize < MAX_MAP_SIZE,
+    FALSE_RETURN_MSG(intMapSize > 0 && intMapSize < MAX_MAP_SIZE,
         "The size of intMapSize exceeds the maximum value");
     for (int32_t index = 0; index < intMapSize; index++) {
         std::string key = parcel.ReadString();
@@ -89,7 +89,7 @@ void EventBean::ReadFromParcel(MessageParcel &parcel)
     }
 
     int32_t stringMapSize = parcel.ReadInt32();
-    FALSE_RETURN_MSG(stringMapSize < MAX_MAP_SIZE,
+    FALSE_RETURN_MSG(stringMapSize > 0 && stringMapSize < MAX_MAP_SIZE,
         "The size of stringMapSize exceeds the maximum value");
     for (int32_t index = 0; index < stringMapSize; index++) {
         std::string key = parcel.ReadString();
@@ -98,7 +98,7 @@ void EventBean::ReadFromParcel(MessageParcel &parcel)
     }
 
     int32_t uint64MapSize = parcel.ReadInt32();
-    FALSE_RETURN_MSG(uint64MapSize < MAX_MAP_SIZE,
+    FALSE_RETURN_MSG(uint64MapSize > 0 && uint64MapSize < MAX_MAP_SIZE,
         "The size of uint64MapSize exceeds the maximum value");
     for (int32_t index = 0; index < uint64MapSize; index++) {
         std::string key = parcel.ReadString();
@@ -107,7 +107,7 @@ void EventBean::ReadFromParcel(MessageParcel &parcel)
     }
 
     int32_t floatMapSize = parcel.ReadInt32();
-    FALSE_RETURN_MSG(floatMapSize < MAX_MAP_SIZE,
+    FALSE_RETURN_MSG(floatMapSize > 0 && floatMapSize < MAX_MAP_SIZE,
         "The size of floatMapSize exceeds the maximum value");
     for (int32_t index = 0; index < floatMapSize; index++) {
         std::string key = parcel.ReadString();
