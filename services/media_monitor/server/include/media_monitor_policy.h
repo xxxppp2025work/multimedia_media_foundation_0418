@@ -24,6 +24,7 @@
 #include "event_bean.h"
 #include "monitor_utils.h"
 #include "media_event_base_writer.h"
+#include "media_monitor_wrapper.h"
 
 namespace OHOS {
 namespace Media {
@@ -70,6 +71,8 @@ private:
     void StopTimeThread();
     void TimeFunc();
     void HandleToHiSysEvent();
+    void setAppNameToEventVector(const std::string key, std::shared_ptr<EventBean> &bean);
+    BundleInfo GetBundleInfo(int32_t appUid);
 
     uint64_t curruntTime_ = 0;
     std::unique_ptr<std::thread> timeThread_ = nullptr;
@@ -79,6 +82,7 @@ private:
 
     std::mutex eventVectorMutex_;
     std::vector<std::shared_ptr<EventBean>> eventVector_;
+    std::map<int32_t, BundleInfo> cachedBundleInfoMap_;
 
     int32_t aggregationFrequency_ = DEFAULT_AGGREGATION_FREQUENCY;
     int32_t aggregationTime_ = DEFAULT_AGGREGATION_TIME;
