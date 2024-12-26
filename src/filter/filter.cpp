@@ -577,6 +577,18 @@ Status Filter::WaitAllState(FilterState state)
     return res;
 }
 
+Status Filter::GetPerformanceInfo(std::shared_ptr<Meta> &meta)
+{
+    MEDIA_LOG_D("GetLagInfo %{public}s", name_.c_str());
+    auto ret = DoGetPerformanceInfo(meta);
+    for (auto iter : nextFiltersMap_) {
+        for (auto filter : iter.second) {
+            filter->GetPerformanceInfo(meta);
+        }
+    }
+    return ret;
+}
+
 void Filter::SetErrCode(Status errCode)
 {
     errCode_ = errCode;

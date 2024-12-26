@@ -435,6 +435,11 @@ public:
         tagCharSeq == Tag::VIDEO_DECODER_OUTPUT_ENABLE_VRR, int32_t, AnyValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(
         tagCharSeq == Tag::VIDEO_ENCODER_PER_FRAME_QP_MAP, std::vector<uint8_t>, AnyValueType::VECTOR_UINT8);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::MAX_FD_READ_SPEED or tagCharSeq == Tag::MIN_FD_READ_SPEED or
+                               tagCharSeq == Tag::AVG_FD_READ_SPEED,
+        int32_t, AnyValueType::INT32_T);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VID_DEC_FRAME_RATE_AVG or tagCharSeq == Tag::VID_DEC_FRAME_RATE_LAST,
+        float, AnyValueType::FLOAT);
 
     Meta &operator=(const Meta &other)
     {

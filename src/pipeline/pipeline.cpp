@@ -143,6 +143,22 @@ Status Pipeline::Resume()
     return ret;
 }
 
+Status Pipeline::GetPerformanceInfo(std::shared_ptr<Meta> &meta)
+{
+    Status ret = Status::OK;
+    SubmitJobOnce([&] {
+        AutoLock lock(mutex_);
+        for (auto it = filters_.begin(); it != filters_.end(); ++it) {
+            ret = (*it)->GetPerformanceInfo(meta);
+            if (ret != Status::OK) {
+                return;
+            }
+        }
+    });
+    MEDIA_LOG_I("GetLagInfo done ret = %{public}d", ret);
+    return ret;
+}
+
 Status Pipeline::Stop()
 {
     MEDIA_LOG_I("Stop enter.");
