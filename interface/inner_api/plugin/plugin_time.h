@@ -62,6 +62,11 @@ inline bool Us2HstTime (int64_t us, int64_t& hTime)
     return true;
 }
 
+inline bool Ms2Us(int64_t ms, int64_t& us)
+{
+    return Us2HstTime(ms, us);
+}
+
 inline int64_t HstTime2Ms(int64_t hTime)
 {
     return hTime / HST_MSECOND;

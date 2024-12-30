@@ -161,6 +161,10 @@ public:
 
     virtual Status WaitAllState(FilterState state) final;
 
+    virtual Status SetPerfRecEnabled(bool isPerfRecEnabled) final;
+
+    virtual Status DoSetPerfRecEnabled(bool isPerfRecEnabled);
+
     virtual Status DoInitAfterLink();
 
     virtual Status DoPrepare();
@@ -243,6 +247,8 @@ protected:
     std::map<StreamType, std::vector<std::shared_ptr<FilterLinkCallback>>> linkCallbackMaps_;
 
     std::string groupId_;
+
+    bool isPerfRecEnabled_ { false };
 
 private:
     void ChangeState(FilterState state);

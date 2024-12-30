@@ -60,6 +60,19 @@ struct PluginEvent {
     Any param;
     std::string description;
 };
+
+enum PluginDfxEventType : int32_t {
+    SOURCE,
+    DEMUXER,
+    DECODER,
+    RENDERER,
+    SYNC,
+};
+
+struct PluginDfxEvent {
+    PluginDfxEventType type;
+    Any param;
+};
 } // namespace Plugins
 } // namespace Media
 } // namespace OHOS

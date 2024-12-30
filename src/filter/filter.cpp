@@ -460,6 +460,24 @@ Status Filter::ProcessOutputBuffer(int sendArg, int64_t delayUs, bool byIdx, uin
     return Status::OK;
 }
 
+Status Filter::SetPerfRecEnabled(bool perfRecNeeded)
+{
+    MEDIA_LOG_I("perfRecNeeded %{public}d", perfRecNeeded);
+    auto ret = DoSetPerfRecEnabled(perfRecNeeded);
+    for (auto iter : nextFiltersMap_) {
+        for (auto filter : iter.second) {
+            filter->SetPerfRecEnabled(perfRecNeeded);
+        }
+    }
+    return ret;
+}
+
+Status Filter::DoSetPerfRecEnabled(bool perfRecNeeded)
+{
+    isPerfRecEnabled_ = perfRecNeeded;
+    return Status::OK;
+}
+
 Status Filter::DoInitAfterLink()
 {
     MEDIA_LOG_I("Filter::DoInitAfterLink");

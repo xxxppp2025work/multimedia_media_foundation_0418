@@ -60,6 +60,7 @@ enum struct DfxEventType : uint32_t {
     DFX_INFO_PLAYER_AUDIO_LAG,
     DFX_INFO_PLAYER_STREAM_LAG,
     DFX_INFO_PLAYER_EOS_SEEK,
+    DFX_INFO_PERF_REPORT,
     DFX_EVENT_BUTT,
 };
 
