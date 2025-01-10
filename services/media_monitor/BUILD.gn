@@ -258,8 +258,8 @@ if (hst_is_lite_sys) {
       "client/include",
       "server/include",
       "common/include",
+      "../../engine/include/foundation/utils/",
       "../../interface/inner_api/common/",
-      "../../engine/include/",
     ]
 
     deps = [
