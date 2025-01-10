@@ -28,7 +28,7 @@
 #include <sys/stat.h>
 #include "foundation/log.h"
 #include "foundation/osal/filesystem/file_system.h"
-#include "foundation/utils/number_converter.h"
+#include "foundation/utils/string_converter.h"
 
 namespace OHOS {
 namespace Media {
@@ -148,7 +148,7 @@ Status FileFdSourcePlugin::ParseUriInfo(const std::string& uri)
     FALSE_RETURN_V_MSG_E(ret && fd_ != -1 && OSAL::FileSystem::IsRegularFile(fd_),
         Status::ERROR_INVALID_PARAMETER, "Invalid fd: " PUBLIC_LOG_D32, fd_);
     fileSize_ = GetFileSize(fd_);
-    if (fdUriMatch.size() == 4) { // 4：4 sub match
+    if (fdUriMatch.size() == 4) { // 4: 4 sub match
         FALSE_RETURN_V_MSG_E(StringConverter(fdUriMatch[2].str(), offset_),
             Status::ERROR_INVALID_PARAMETER, "Invalid offset"); // 2: sub match offset subscript
         if (static_cast<uint64_t>(offset_) > fileSize_) {

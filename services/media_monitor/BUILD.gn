@@ -259,12 +259,14 @@ if (hst_is_lite_sys) {
       "server/include",
       "common/include",
       "../../interface/inner_api/common/",
+      "../../engine/include/",
     ]
 
     deps = [
       ":media_monitor.para",
       ":media_monitor.para.dac",
       ":media_monitor_common",
+      "../../engine/foundation:histreamer_foundation",
     ]
 
     external_deps = [

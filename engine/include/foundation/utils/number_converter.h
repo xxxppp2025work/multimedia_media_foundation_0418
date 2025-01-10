@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef NUMBER_CONVERTER_H
-#define NUMBER_CONVERTER_H
+#ifndef STRING_CONVERTER_H
+#define STRING_CONVERTER_H
 
 #include <string>
 
@@ -26,4 +26,4 @@ bool StringConverter(const std::string &str, T &result);
 
 } // Media
 } // OHOS
-#endif // NUMBER_CONVERTER_H
+#endif // STRING_CONVERTER_H

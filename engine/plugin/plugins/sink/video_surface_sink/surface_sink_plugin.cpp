@@ -22,7 +22,7 @@
 #include "foundation/log.h"
 #include "foundation/utils/constants.h"
 #include "securec.h"
-#include "foundation/utils/number_converter.h"
+#include "foundation/utils/string_converter.h"
 
 namespace {
 using namespace OHOS::Media::Plugin;
@@ -152,7 +152,7 @@ Status SurfaceSinkPlugin::Prepare()
         MEDIA_LOG_E("surface can not support decode output pixel fmt: " PUBLIC_LOG_U32, decodeOutputPixelFmt_);
         return Status::ERROR_UNKNOWN;
     }
-    uint64_t pixelFormatCode = 0;
+    int32_t pixelFormatCode = 0;
     FALSE_RETURN_V_MSG_E(StringConverter(surface_->GetUserData("SURFACE_FORMAT"), pixelFormatCode),
         Status::ERROR_INVALID_PARAMETER, "Invalid SURFACE_FORMAT");
     auto surfacePixelFmt = static_cast<PixelFormat>(pixelFormatCode);
