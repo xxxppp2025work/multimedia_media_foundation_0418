@@ -273,6 +273,7 @@ int32_t MediaAudioEncoder::ParseAudioArgs(const std::string &fileName, AudioEnco
     if (IsSupportAudioArgs(sampleRate, SupportedSampleRates) &&
         IsSupportAudioArgs(channel, SupportedChannels) &&
         IsSupportAudioArgs(sampleFormat, SupportedSampleFormats)) {
+        MEDIA_LOG_I("123");
         config.sampleRate = static_cast<uint32_t>(std::stoi(sampleRate));
         config.channels =  static_cast<uint32_t>(std::stoi(channel));
         config.sampleFmt = static_cast<SampleFormat>(std::stoi(sampleFormat));

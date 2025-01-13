@@ -152,6 +152,7 @@ Status SurfaceSinkPlugin::Prepare()
         return Status::ERROR_UNKNOWN;
     }
     auto surfacePixelFmt = static_cast<PixelFormat>(std::stoi(surface_->GetUserData("SURFACE_FORMAT")));
+    MEDIA_LOG_E("test");
     if (decodeOutputSurfacePixelFmt != surfacePixelFmt) {
         MEDIA_LOG_W("decode output surface pixel fmt: " PUBLIC_LOG_U32 " is diff from surface pixel fmt: "
             PUBLIC_LOG_U32, static_cast<uint32_t>(decodeOutputSurfacePixelFmt), static_cast<uint32_t>(surfacePixelFmt));
