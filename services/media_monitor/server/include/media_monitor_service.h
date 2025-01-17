@@ -73,7 +73,7 @@ public:
 
     void WriteLogMsg(std::shared_ptr<EventBean> &bean)  override;
 
-    int32_t GetAudioRouteMsg(std::map<PerferredType, std::shared_ptr<MonitorDeviceInfo>> &perferredDevices) override;
+    int32_t GetAudioRouteMsg(std::map<PreferredType, std::shared_ptr<MonitorDeviceInfo>> &preferredDevices) override;
 
     int32_t SetMediaParameters(const std::string &dumpType, const std::string &dumpEnable) override;
 
@@ -85,7 +85,7 @@ public:
 
     int32_t GetPcmDumpStatus(int32_t &dumpEnable) override;
 
-    int32_t ErasePreferredDeviceByType(const PerferredType preferredType) override;
+    int32_t ErasePreferredDeviceByType(const PreferredType preferredType) override;
 private:
     MediaMonitorService();
     void MessageLoopFunc();

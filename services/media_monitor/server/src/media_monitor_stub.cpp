@@ -48,13 +48,13 @@ void MediaMonitorStub::HandleWriteLogMsg(MessageParcel &data, MessageParcel &rep
 void MediaMonitorStub::HandleGetAudioRouteMsg(MessageParcel &data, MessageParcel &reply)
 {
     MEDIA_LOG_I("HandleGetAudioRouteMsg in");
-    std::map<PerferredType, std::shared_ptr<MonitorDeviceInfo>> perferredDevices;
+    std::map<PreferredType, std::shared_ptr<MonitorDeviceInfo>> preferredDevices;
 
-    int32_t ret = GetAudioRouteMsg(perferredDevices);
+    int32_t ret = GetAudioRouteMsg(preferredDevices);
 
-    int32_t mapSize = static_cast<int32_t>(perferredDevices.size());
+    int32_t mapSize = static_cast<int32_t>(preferredDevices.size());
     reply.WriteInt32(mapSize);
-    for (auto &it : perferredDevices) {
+    for (auto &it : preferredDevices) {
         reply.WriteInt32(static_cast<int32_t>(it.first));
         reply.WriteInt32(it.second->deviceType_);
         reply.WriteString(it.second->deviceName_);
@@ -153,7 +153,7 @@ void MediaMonitorStub::HandleErasePreferredDeviceByType(MessageParcel &data, Mes
         reply.WriteInt32(ERR_INVALID_PARAM);
         return;
     }
-    int32_t ret = ErasePreferredDeviceByType(static_cast<PerferredType>(preferredType));
+    int32_t ret = ErasePreferredDeviceByType(static_cast<PreferredType>(preferredType));
     reply.WriteInt32(ret);
 }
 } // namespace MediaMonitor

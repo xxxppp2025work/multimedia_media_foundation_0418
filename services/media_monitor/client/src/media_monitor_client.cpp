@@ -47,8 +47,8 @@ void MediaMonitorClient::WriteLogMsg(std::shared_ptr<EventBean> &bean)
         static_cast<uint32_t>(MediaMonitorInterfaceCode::WRITE_LOG_MSG), data, reply, option);
 }
 
-int32_t MediaMonitorClient::GetAudioRouteMsg(std::map<PerferredType,
-    std::shared_ptr<MonitorDeviceInfo>> &perferredDevices)
+int32_t MediaMonitorClient::GetAudioRouteMsg(std::map<PreferredType,
+    std::shared_ptr<MonitorDeviceInfo>> &preferredDevices)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -66,13 +66,13 @@ int32_t MediaMonitorClient::GetAudioRouteMsg(std::map<PerferredType,
     }
     for (int32_t index = 0; index < mapSize; index++) {
         shared_ptr<MonitorDeviceInfo> deviceInfo = std::make_shared<MonitorDeviceInfo>();
-        PerferredType perferredType = static_cast<PerferredType>(reply.ReadInt32());
+        PreferredType preferredType = static_cast<PreferredType>(reply.ReadInt32());
         deviceInfo->deviceType_ = reply.ReadInt32();
         deviceInfo->deviceName_ = reply.ReadString();
         deviceInfo->address_ = reply.ReadString();
         deviceInfo->deviceCategory_ = reply.ReadInt32();
         deviceInfo->usageOrSourceType_ = reply.ReadInt32();
-        perferredDevices.emplace(perferredType, deviceInfo);
+        preferredDevices.emplace(preferredType, deviceInfo);
     }
     return reply.ReadInt32();
 }
@@ -179,7 +179,7 @@ int32_t MediaMonitorClient::GetPcmDumpStatus(int32_t &dumpEnable)
     return reply.ReadInt32();
 }
 
-int32_t MediaMonitorClient::ErasePreferredDeviceByType(const PerferredType preferredType)
+int32_t MediaMonitorClient::ErasePreferredDeviceByType(const PreferredType preferredType)
 {
     MessageParcel data;
     MessageParcel reply;

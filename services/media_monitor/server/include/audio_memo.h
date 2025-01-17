@@ -37,20 +37,20 @@ public:
     ~AudioMemo() = default;
 
     void UpdataRouteInfo(std::shared_ptr<EventBean> &bean);
-    int32_t GetAudioRouteMsg(std::map<PerferredType, std::shared_ptr<MonitorDeviceInfo>> &perferredDevices);
+    int32_t GetAudioRouteMsg(std::map<PreferredType, std::shared_ptr<MonitorDeviceInfo>> &preferredDevices);
 
     void WriteInfo(int32_t fd, std::string &dumpString);
 
-    int32_t ErasePreferredDeviceByType(const PerferredType &preferredType);
+    int32_t ErasePreferredDeviceByType(const PreferredType &preferredType);
 private:
-    PerferredType GetPerferredType(std::shared_ptr<EventBean> &bean);
-    PerferredType GetPerferredRenderType(int32_t streamUsage);
-    PerferredType GetPerferredCaptureType(int32_t AudioScene);
+    PreferredType GetPreferredType(std::shared_ptr<EventBean> &bean);
+    PreferredType GetPreferredRenderType(int32_t streamUsage);
+    PreferredType GetPreferredCaptureType(int32_t AudioScene);
 
-    std::string GetPerferredNameFromType(const PerferredType &type);
+    std::string GetPreferredNameFromType(const PreferredType &type);
 
-    std::mutex perferredDeviceMutex_;
-    std::map<PerferredType, std::shared_ptr<MonitorDeviceInfo>> perferredDevices_;
+    std::mutex preferredDeviceMutex_;
+    std::map<PreferredType, std::shared_ptr<MonitorDeviceInfo>> preferredDevices_;
 };
 
 } // namespace MediaMonitor

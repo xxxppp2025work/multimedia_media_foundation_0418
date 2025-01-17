@@ -102,7 +102,7 @@ void MediaMonitorManager::WriteLogMsg(std::shared_ptr<EventBean> &bean)
     gamp->WriteLogMsg(bean);
 }
 
-void MediaMonitorManager::GetAudioRouteMsg(std::map<PerferredType, shared_ptr<MonitorDeviceInfo>> &perferredDevices)
+void MediaMonitorManager::GetAudioRouteMsg(std::map<PreferredType, shared_ptr<MonitorDeviceInfo>> &preferredDevices)
 {
     MEDIA_LOG_D("Get audio route devices");
     sptr<IMediaMonitor> gamp = GetMediaMonitorProxy();
@@ -110,7 +110,7 @@ void MediaMonitorManager::GetAudioRouteMsg(std::map<PerferredType, shared_ptr<Mo
         MEDIA_LOG_E("gamp is nullptr.");
         return;
     }
-    gamp->GetAudioRouteMsg(perferredDevices);
+    gamp->GetAudioRouteMsg(preferredDevices);
 }
 
 void MediaMonitorManager::WriteAudioBuffer(const std::string &fileName, void *ptr, size_t size)
@@ -230,7 +230,7 @@ int32_t MediaMonitorManager::SetMediaParameters(const std::vector<std::pair<std:
     return ret;
 }
 
-int32_t MediaMonitorManager::ErasePreferredDeviceByType(const PerferredType preferredType)
+int32_t MediaMonitorManager::ErasePreferredDeviceByType(const PreferredType preferredType)
 {
     MEDIA_LOG_D("Erase preferred device by type");
     sptr<IMediaMonitor> gamp = GetMediaMonitorProxy();

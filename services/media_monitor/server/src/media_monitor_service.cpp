@@ -159,12 +159,12 @@ void MediaMonitorService::AddMessageToQueue(std::shared_ptr<EventBean> &message)
     signal_->messageCond_.notify_all();
 }
 
-int32_t MediaMonitorService::GetAudioRouteMsg(std::map<PerferredType,
-    std::shared_ptr<MonitorDeviceInfo>> &perferredDevices)
+int32_t MediaMonitorService::GetAudioRouteMsg(std::map<PreferredType,
+    std::shared_ptr<MonitorDeviceInfo>> &preferredDevices)
 {
     FALSE_RETURN_V_MSG_E(VerifyIsAudio(), ERROR, "client permission denied");
     MEDIA_LOG_D("MediaMonitorService GetAudioRouteMsg");
-    return audioMemo_.GetAudioRouteMsg(perferredDevices);
+    return audioMemo_.GetAudioRouteMsg(preferredDevices);
 }
 
 void MediaMonitorService::AudioEncodeDump()
@@ -504,7 +504,7 @@ bool MediaMonitorService::DeleteHistoryFile(const std::string &filePath)
     return true;
 }
 
-int32_t MediaMonitorService::ErasePreferredDeviceByType(const PerferredType preferredType)
+int32_t MediaMonitorService::ErasePreferredDeviceByType(const PreferredType preferredType)
 {
     FALSE_RETURN_V_MSG_E(VerifyIsAudio(), ERROR, "client permission denied");
     MEDIA_LOG_D("ErasePreferredDeviceByType enter");

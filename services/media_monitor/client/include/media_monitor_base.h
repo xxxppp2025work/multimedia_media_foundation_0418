@@ -40,10 +40,10 @@ public:
     /**
      * Sets GetAudioRouteMsg.
      *
-     * @param perferredDevices MonitorDeviceInfo map
+     * @param preferredDevices MonitorDeviceInfo map
      */
-    virtual int32_t GetAudioRouteMsg(std::map<PerferredType,
-        std::shared_ptr<MonitorDeviceInfo>> &perferredDevices) = 0;
+    virtual int32_t GetAudioRouteMsg(std::map<PreferredType,
+        std::shared_ptr<MonitorDeviceInfo>> &preferredDevices) = 0;
 
     virtual int32_t WriteAudioBuffer(const std::string &fileName, void *ptr, size_t size) = 0;
 
@@ -55,7 +55,7 @@ public:
 
     virtual int32_t GetPcmDumpStatus(int32_t &dumpEnable) = 0;
 
-    virtual int32_t ErasePreferredDeviceByType(const PerferredType preferredType) = 0;
+    virtual int32_t ErasePreferredDeviceByType(const PreferredType preferredType) = 0;
 
 public:
     DECLARE_INTERFACE_DESCRIPTOR(u"IMediaMonitor");

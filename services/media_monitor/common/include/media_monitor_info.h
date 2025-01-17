@@ -76,10 +76,12 @@ enum EventType {
 
 struct MonitorDeviceInfo {
     int32_t deviceType_ = -1;
-    std::string deviceName_ = "";
-    std::string address_ = "";
     int32_t deviceCategory_ = -1;
     int32_t usageOrSourceType_ = -1;
+    int32_t AudioDeviceUsage = -1;
+    std::string deviceName_ = "";
+    std::string address_ = "";
+    std::string networkId_ = "";
 };
 
 enum RendererState {
@@ -139,7 +141,7 @@ enum ServiceType {
     AUDIO_POLICY_SERVICE = 3,
 };
 
-enum PerferredType {
+enum PreferredType {
     MEDIA_RENDER = 0,
     CALL_RENDER = 1,
     CALL_CAPTURE = 2,
