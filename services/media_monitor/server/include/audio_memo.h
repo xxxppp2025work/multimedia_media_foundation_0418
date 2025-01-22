@@ -42,6 +42,10 @@ public:
     void WriteInfo(int32_t fd, std::string &dumpString);
 
     int32_t ErasePreferredDeviceByType(const PreferredType &preferredType);
+
+    void UpdateExcludedDevice(std::shared_ptr<EventBean> &bean);
+    void GetAudioExcludedDevicesMsg(std::map<AudioDeviceUsage,
+        std::vector<std::shared_ptr<MonitorDeviceInfo>>>& excludedDevices);
 private:
     PreferredType GetPreferredType(std::shared_ptr<EventBean> &bean);
     PreferredType GetPreferredRenderType(int32_t streamUsage);
@@ -49,8 +53,14 @@ private:
 
     std::string GetPreferredNameFromType(const PreferredType &type);
 
+    void UpdateExcludedDeviceInner(AudioDeviceUsage audioDevUsage, std::shared_ptr<MediaMonitorInfo> &deviceInfo,
+        int32_t exclusionStatus);
+
     std::mutex preferredDeviceMutex_;
     std::map<PreferredType, std::shared_ptr<MonitorDeviceInfo>> preferredDevices_;
+
+    std::mutex excludedDeviceMutex_;
+    std::map<AudioDeviceUsage, std::vector<std::shared_ptr<MonitorDeviceInfo>>> excludedDevices_;
 };
 
 } // namespace MediaMonitor

@@ -167,6 +167,14 @@ int32_t MediaMonitorService::GetAudioRouteMsg(std::map<PreferredType,
     return audioMemo_.GetAudioRouteMsg(preferredDevices);
 }
 
+int32_t MediaMonitorService::GetAudioExcludedDevicesMsg(std::map<AudioDeviceUsage,
+    std::vector<std::shared_ptr<MonitorDeviceInfo>> &excludedDevices)
+{
+    FALSE_RETURN_V_MSG_E(VerifyIsAudio(), ERROR, "client permission denied");
+    MEDIA_LOG_D("MediaMonitorService GetAudioExcludedDevicesMsg");
+    return audioMemo_.GetAudioExcludedDevicesMsg(excludedDevices);
+}
+
 void MediaMonitorService::AudioEncodeDump()
 {
     MEDIA_LOG_I("encode pcm start");

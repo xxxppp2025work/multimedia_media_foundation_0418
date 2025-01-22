@@ -113,6 +113,18 @@ void MediaMonitorManager::GetAudioRouteMsg(std::map<PreferredType, shared_ptr<Mo
     gamp->GetAudioRouteMsg(preferredDevices);
 }
 
+void MediaMonitorManager::GetAudioExcludedDevicesMsg(std::map<AudioDeviceUsage,
+    std::vector<std::shared_ptr<MonitorDeviceInfo>> &excludedDevices)
+{
+    MEDIA_LOG_D("Get audio excluded devices");
+    sptr<IMediaMonitor> gamp = GetMediaMonitorProxy();
+    if (gamp == nullptr) {
+        MEDIA_LOG_E("gamp is nullptr.");
+        return;
+    }
+    gamp->GetAudioExcludedDevicesMsg(excludedDevices);
+}
+
 void MediaMonitorManager::WriteAudioBuffer(const std::string &fileName, void *ptr, size_t size)
 {
     if (!dumpEnable_) {

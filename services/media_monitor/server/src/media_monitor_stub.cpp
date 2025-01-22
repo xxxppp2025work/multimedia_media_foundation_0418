@@ -66,6 +66,30 @@ void MediaMonitorStub::HandleGetAudioRouteMsg(MessageParcel &data, MessageParcel
     MEDIA_LOG_I("MediaMonitorStub::HandleGetAudioRouteMsg out");
 }
 
+void MediaMonitorStub::HandleGetAudioExcludedDevicesMsg(MessageParcel &data, MessageParcel &reply)
+{
+    MEDIA_LOG_I("HandleGetAudioExcludedDevicesMsg in");
+    std::map<AudioDeviceUsage, std::vector<std::shared_ptr<MonitorDeviceInfo>>> excludedDevices;
+    int32_t ret = GetAudioExcludedDevicesMsg(excludedDevices);
+    int32_t mapSize = static_cast<int32_t>(excludedDevices.size());
+    reply.WriteInt32(mapSize);
+    for (auto &it : excludedDevices) {
+        reply.WriteInt32(static_cast<int32_t>(it.first));
+        reply.WriteInt32(static_cast<int32_t>(it.second.size()));
+        for (auto &device : it.second) {
+            reply.WriteInt32(device->deviceType_);
+            reply.WriteInt32(device->deviceCategory_);
+            reply.WriteInt32(device->usageOrSourceType_);
+            reply.WriteInt32(device->audioDevUsage_);
+            reply.WriteString(device->deviceName_);
+            reply.WriteString(device->address_);
+            reply.WriteString(device->networkId_);
+        }
+    }
+    reply.WriteInt32(ret);
+    MEDIA_LOG_I("HandleGetAudioExcludedDevicesMsg out");
+}
+
 void MediaMonitorStub::HandleSetMediaParams(MessageParcel &data, MessageParcel &reply)
 {
     std::string dumpType;

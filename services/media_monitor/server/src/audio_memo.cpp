@@ -22,6 +22,8 @@
 
 namespace {
 constexpr OHOS::HiviewDFX::HiLogLabel LABEL = {LOG_CORE, LOG_DOMAIN_FOUNDATION, "AudioMemo"};
+constexpr int32_t EXCLUDED = 0;
+constexpr int32_t UNEXCLUDED = 1;
 }
 
 namespace OHOS {
@@ -148,6 +150,59 @@ int32_t AudioMemo::ErasePreferredDeviceByType(const PreferredType &preferredType
         return SUCCESS;
     }
     return ERROR;
+}
+
+void AudioMemo::UpdateExcludedDevice(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("Begin updata excluded device");
+    if (bean == nullptr) {
+        MEDIA_LOG_E("eventBean is nullptr");
+        return;
+    }
+    AudioDeviceUsage audioDeviceUsage = static_cast<AudioDeviceUsage>(bean->GetIntValue("AUDIO_DEVICE_USAGE"));
+    std::map<AudioDeviceUsage, std::vector<std::shared_ptr<MonitorDeviceInfo>>>::iterator iter;
+    std::lock_guard<std::mutex> lockEventMap(excludedDeviceMutex_);
+    std::shared_ptr<MonitorDeviceInfo> deviceInfo = std::make_shared<MonitorDeviceInfo>();
+    deviceInfo->deviceType_ = bean->GetIntValue("DEVICE_TYPE");
+    deviceInfo->deviceCategory_ = bean->GetIntValue("BT_TYPE");
+    deviceInfo->usageOrSourceType_ = bean->GetIntValue("STREAM_TYPE");
+    deviceInfo->audioDeviceUsage_ = bean->GetIntValue("AUDIO_DEVICE_USAGE");
+    deviceInfo->deviceName_ = bean->GetStringValue("DEVICE_NAME");
+    deviceInfo->address_ = bean->GetStringValue("ADDRESS");
+    deviceInfo->networkId_ = bean->GetStringValue("NETWORKID");
+    int32_t exclusionStatus = bean->GetIntValue("EXCLUSION_STATUS");
+    UpdateExcludedDeviceInner(audioDeviceUsage, deviceInfo, exclusionStatus);
+}
+
+void UpdateExcludedDeviceInner(AudioDeviceUsage audioDevUsage, std::shared_ptr<MonitorDeviceInfo> &deviceInfo,
+    int32_t exclusionStatus)
+{
+    auto isPresent = [&deviceInfo](const std::shared_ptr<MonitorDeviceInfo> &device) {
+        return device->deviceType_ == deviceInfo->deviceType_ &&
+            device->address_ == deviceInfo->address_ &&
+            device->networkId_ == deviceInfo->networkId_;
+    };
+    if (exclusionStatus == EXCLUDED) {
+        auto it = find_if(excludedDevices_[audioDeviceUsage].begin(), excludedDevices_[audioDeviceUsage].end(),
+            isPresent);
+        if (it == excludedDevices_[audioDeviceUsage].end()) {
+            excludedDevices_[audioDeviceUsage].push_back(deviceInfo);
+        }
+    } else {
+        auto it = find_if(excludedDevices_[audioDeviceUsage].begin(), excludedDevices_[audioDeviceUsage].end(),
+            isPresent);
+        if (it != excludedDevices_[audioDeviceUsage].end()) {
+            excludedDevices_[audioDeviceUsage].erase(it);
+        }
+    }
+}
+
+void AudioMemo::GetAudioExcludedDevicesMsg(std::map<AudioDeviceUsage,
+    std::vector<std::shared_ptr<MonitorDeviceInfo>>>& excludedDevices)
+{
+    MEDIA_LOG_D("Begin get excluded device");
+    std::lock_guard<std::mutex> lockEventMap(excludedDeviceMutex_);
+    excludedDevices = excludedDevices_;
 }
 } // namespace MediaMonitor
 } // namespace Media

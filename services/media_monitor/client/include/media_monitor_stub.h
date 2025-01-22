@@ -35,6 +35,7 @@ private:
     void HandleInputBufferFilled(MessageParcel &data, MessageParcel &reply);
     void HandleGetPcmDumpStatus(MessageParcel &data, MessageParcel &reply);
     void HandleErasePreferredDeviceByType(MessageParcel &data, MessageParcel &reply);
+    void HandleGetAudioExcludedDevicesMsg(MessageParcel &data, MessageParcel &reply);
     using HandlerFunc = void (MediaMonitorStub::*)(MessageParcel &data, MessageParcel &reply);
     static inline HandlerFunc handlers[] = {
         &MediaMonitorStub::HandleWriteLogMsg,
@@ -44,6 +45,7 @@ private:
         &MediaMonitorStub::HandleInputBufferFilled,
         &MediaMonitorStub::HandleGetPcmDumpStatus,
         &MediaMonitorStub::HandleErasePreferredDeviceByType,
+        &MediaMonitorStub::HandleGetAudioExcludedDevicesMsg,
     };
     static constexpr size_t handlersNums = sizeof(handlers) / sizeof(HandlerFunc);
 };

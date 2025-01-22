@@ -147,6 +147,10 @@ void MediaMonitorPolicy::WriteBehaviorEvent(EventId eventId, std::shared_ptr<Eve
         case AI_VOICE_NOISE_SUPPRESSION:
             mediaEventBaseWriter_.WriteNoiseSuppression(bean);
             break;
+        case EXCLUDE_OUTPUT_DEVICE:
+            setAppNameToEventVector("CLIENT_UID", bean);
+            mediaEventBaseWriter_.WriteExcludeOutputDevice(bean);
+            break;
         default:
             WriteBehaviorEventExpansion(eventId, bean);
             break;

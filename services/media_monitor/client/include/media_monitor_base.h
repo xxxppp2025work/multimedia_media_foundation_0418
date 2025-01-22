@@ -57,6 +57,9 @@ public:
 
     virtual int32_t ErasePreferredDeviceByType(const PreferredType preferredType) = 0;
 
+    virtual int32_t GetAudioExcludedDevicesMsg(std::map<AudioDeviceUsage,
+        std::vector<std::shared_ptr<MonitorDeviceInfo>> &excludedDevices) = 0;
+
 public:
     DECLARE_INTERFACE_DESCRIPTOR(u"IMediaMonitor");
 };

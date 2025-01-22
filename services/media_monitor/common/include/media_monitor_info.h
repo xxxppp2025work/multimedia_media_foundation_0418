@@ -63,7 +63,9 @@ enum EventId {
     AI_VOICE_NOISE_SUPPRESSION = 23,
     VOLUME_SUBSCRIBE = 24,
     SMARTPA_STATUS = 25,
-    JANK_PLAYBACK = 26
+    JANK_PLAYBACK = 26,
+
+    EXCLUDE_OUTPUT_DEVICE = 27,
 };
 
 enum EventType {
@@ -78,7 +80,7 @@ struct MonitorDeviceInfo {
     int32_t deviceType_ = -1;
     int32_t deviceCategory_ = -1;
     int32_t usageOrSourceType_ = -1;
-    int32_t AudioDeviceUsage = -1;
+    int32_t audioDeviceUsage_ = -1;
     std::string deviceName_ = "";
     std::string address_ = "";
     std::string networkId_ = "";
@@ -162,6 +164,16 @@ enum PipeChangeReason {
 enum EffectEngineType {
     AUDIO_EFFECT_PROCESS_ENGINE = 0,
     AUDIO_CONVERTER_ENGINE = 1,
+};
+
+enum AudioDeviceUsage {
+    MEDIA_OUTPUT_DEVICES = 1,
+    MEDIA_INPUT_DEVICES = 2,
+    ALL_MEDIA_DEVICES = 3,
+    CALL_OUTPUT_DEVICES = 4,
+    CALL_INPUT_DEVICES = 8,
+    ALL_CALL_DEVICES = 12,
+    D_ALL_DEVICES = 15,
 };
 } // namespace MediaMonitor
 } // namespace Media

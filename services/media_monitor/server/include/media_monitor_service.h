@@ -86,6 +86,9 @@ public:
     int32_t GetPcmDumpStatus(int32_t &dumpEnable) override;
 
     int32_t ErasePreferredDeviceByType(const PreferredType preferredType) override;
+
+    int32_t GetAudioExcludedDevicesMsg(std::map<AudioDeviceUsage,
+        std::vector<std::shared_ptr<MonitorDeviceInfo>> &excludedDevices) override;
 private:
     MediaMonitorService();
     void MessageLoopFunc();

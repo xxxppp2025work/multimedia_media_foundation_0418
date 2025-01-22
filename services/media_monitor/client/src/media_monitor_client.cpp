@@ -213,6 +213,43 @@ int32_t MediaMonitorClient::LoadDumpBufferWrap(const std::string &dumpEnable)
     }
     return SUCCESS;
 }
+
+int32_t MediaMonitorClient::GetAudioExcludedDevicesMsg(std::map<AudioDeviceUsage,
+    std::vector<std::shared_ptr<MonitorDeviceInfo>> &excludedDevices)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    data.WriteInterfaceToken(GetDescriptor());
+    int32_t error = Remote()->SendRequest(
+        static_cast<uint32_t>(MediaMonitorInterfaceCode::GET_EXCLUDED_DEVICES_MSG), data, reply, option);
+    FALSE_RETURN_V_MSG_E(error == ERR_NONE, error, "get excluded devices failed");
+
+    int32_t mapSize = reply.ReadInt32();
+    if (mapSize > MAX_MAP_SIZE) {
+        MEDIA_LOG_E("The size of mapSize exceeds the maximum value");
+        return ERR_INVALID_OPERATION;
+    }
+    for (int32_t index = 0; index < mapSize; index++) {
+        AudioDeviceUsage deviceUsage = static_cast<AudioDeviceUsage>(reply.ReadInt32());
+        int32_t vectorSize = reply.ReadInt32();
+        std::vector<std::shared_ptr<MonitorDeviceInfo>> deviceInfoVec;
+        for (int32_t i = 0; i < vectorSize; i++) {
+            shared_ptr<MonitorDeviceInfo> deviceInfo = make_shared<MonitorDeviceInfo>();
+            deviceInfo->deviceType_ = reply.ReadInt32();
+            deviceInfo->deviceCategory_ = reply.ReadInt32();
+            deviceInfo->usageOrSourceType_ = reply.ReadInt32();
+            deviceInfo->audioDevUsage_ = reply.ReadInt32();
+            deviceInfo->deviceName_ = reply.ReadString();
+            deviceInfo->address_ = reply.ReadString();
+            deviceInfo->networkId_ = reply.ReadString();
+            deviceInfoVec.push_back(deviceInfo);
+        }
+        excludedDevices.emplace(deviceUsage, deviceInfoVec);
+    }
+    return reply.ReadInt32();
+}
 } // namespace MediaMonitor
 } // namespace Media
 } // namespace OHOS

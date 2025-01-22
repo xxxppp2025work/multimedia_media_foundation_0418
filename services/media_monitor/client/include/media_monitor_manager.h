@@ -43,6 +43,9 @@ public:
 
     int32_t ErasePreferredDeviceByType(const PreferredType preferredType);
 
+    void GetAudioExcludedDevicesMsg(std::map<AudioDeviceUsage,
+        std::vector<std::shared_ptr<MonitorDeviceInfo>>> &excludedDevices);
+
 private:
     MediaMonitorManager();
     ~MediaMonitorManager() {}
