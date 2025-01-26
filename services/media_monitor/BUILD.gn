@@ -11,7 +11,20 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import("//build/config/components/idl_tool/idl.gni")
 import("//foundation/multimedia/media_foundation/config.gni")
+
+idl_interface_sources = [
+  "${target_gen_dir}/media_monitor_proxy.cpp",
+  "${target_gen_dir}/media_monitor_stub.cpp",
+]
+
+idl_gen_interface("media_monitor_interface") {
+  src_idl = rebase_path("IMediaMonitor.idl")
+  dst_file = string_join(",", idl_interface_sources)
+  log_domain = "0xD002B12"
+  log_tag = "AFWK"
+}
 
 if (hst_is_lite_sys) {
   group("media_monitor_packages") {
@@ -249,6 +262,7 @@ if (hst_is_lite_sys) {
       "server/src/media_monitor_policy.cpp",
       "server/src/media_monitor_service.cpp",
       "server/src/media_monitor_stub.cpp",
+      "${root_out_dir}/gen/foundation/multimedia/media_foundation/services/media_monitor/media_monitor_stub.cpp",
       "server/src/media_monitor_wrapper.cpp",
     ]
 
@@ -259,13 +273,18 @@ if (hst_is_lite_sys) {
       "client/include",
       "server/include",
       "common/include",
+      "../../interface/inner_api/buffer/"
       "../../interface/inner_api/common/",
+      "${root_out_dir}/gen/foundation/multimedia/media_foundation/services/media_monitor/",
     ]
 
     deps = [
       ":media_monitor.para",
       ":media_monitor.para.dac",
       ":media_monitor_common",
+      ":media_monitor_buffer",
+      ":media_monitor_interface",
+      "../../src:media_foundation",
     ]
 
     external_deps = [
@@ -376,7 +395,7 @@ if (hst_is_lite_sys) {
     install_enable = true
 
     sources = [
-      "client/src/media_monitor_client.cpp",
+      "${root_out_dir}/gen/foundation/multimedia/media_foundation/services/media_monitor/media_monitor_proxy.cpp"
       "client/src/media_monitor_manager.cpp",
     ]
 
@@ -385,7 +404,10 @@ if (hst_is_lite_sys) {
       "client/include",
       "server/include",
       "common/include",
+      "../../interface/inner_api/",
       "../../interface/inner_api/common/",
+      "../../interface/inner_api/buffer",
+      "${root_out_dir}/gen/foundation/multimedia/media_foundation/services/media_monitor",
     ]
 
     deps = [ ":media_monitor_common" ]
