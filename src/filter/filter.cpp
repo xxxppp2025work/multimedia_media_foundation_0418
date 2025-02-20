@@ -468,7 +468,6 @@ Status Filter::ProcessOutputBuffer(int sendArg, int64_t delayUs, bool byIdx, uin
             processIdx = ++jobIdx_;
         }
         filterTask_->SubmitJob([this, sendArg, processIdx, byIdx, idx, renderTime]() {
- 
             // drop frame after flush
             bool isDrop;
             {
