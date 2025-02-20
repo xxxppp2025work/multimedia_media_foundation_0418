@@ -88,6 +88,9 @@ public:
     virtual Status SetConsumerListener(sptr<IConsumerListener>& listener);
 
     Status SetQueueSizeAndAttachBuffer(uint32_t size, std::shared_ptr<AVBuffer>& buffer, bool isFilled) override;
+
+    uint32_t GetFilledBufferSize() override;
+
 protected:
     std::string name_;
 
