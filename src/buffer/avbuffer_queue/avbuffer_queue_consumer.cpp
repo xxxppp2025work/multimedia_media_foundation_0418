@@ -67,5 +67,10 @@ Status AVBufferQueueConsumerImpl::SetQueueSizeAndAttachBuffer(uint32_t size,
 {
     return bufferQueue_->SetQueueSizeAndAttachBuffer(size, buffer, isFilled);
 }
+
+uint32_t AVBufferQueueConsumerImpl::GetFilledBufferSize()
+{
+    return bufferQueue_->GetFilledBufferSize();
+}
 } // namespace Media
 } // namespace OHOS

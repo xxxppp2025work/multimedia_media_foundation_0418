@@ -685,5 +685,11 @@ Status AVBufferQueueImpl::SetConsumerListener(sptr<IConsumerListener>& listener)
     return Status::OK;
 }
 
+uint32_t AVBufferQueueImpl::GetFilledBufferSize()
+{
+    std::lock_guard<std::mutex> lockGuard(queueMutex_);
+    return dirtyBufferList_.size();
+}
+
 } // namespace Media
 } // namespace OHOS

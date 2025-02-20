@@ -41,6 +41,8 @@ public:
     Status SetBufferAvailableListener(sptr<IConsumerListener>& listener) override;
     Status SetQueueSizeAndAttachBuffer(uint32_t size, std::shared_ptr<AVBuffer>& buffer, bool isFilled) override;
 
+    uint32_t GetFilledBufferSize() override;
+
 private:
     std::shared_ptr<AVBufferQueueImpl> bufferQueue_;
 };
