@@ -65,7 +65,6 @@ void Filter::LinkPipeLine(const std::string &groupId, bool needTurbo)
             case FilterType::VIDEO_CAPTURE:
                 taskType = TaskType::SINGLETON;
                 break;
-            case FilterType::FILTERTYPE_ASINK:
             case FilterType::AUDIO_CAPTURE:
                 taskType = TaskType::AUDIO;
                 break;
