@@ -349,6 +349,39 @@ void PluginList::AddWebvttDemuxerPlugin()
     pluginDescriptionList_.push_back(vttDemuxerPlugin);
 }
 
+void PluginList::AddLrcDemuxerPlugin()
+{
+    PluginDescription lrcDemuxerPlugin;
+    lrcDemuxerPlugin.pluginName = "avdemux_lrc";
+    lrcDemuxerPlugin.packageName = "FFmpegDemuxer";
+    lrcDemuxerPlugin.pluginType = PluginType::DEMUXER;
+    lrcDemuxerPlugin.cap = "";
+    lrcDemuxerPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(lrcDemuxerPlugin);
+}
+
+void PluginList::AddSamiDemuxerPlugin()
+{
+    PluginDescription samiDemuxerPlugin;
+    samiDemuxerPlugin.pluginName = "avdemux_sami";
+    samiDemuxerPlugin.packageName = "FFmpegDemuxer";
+    samiDemuxerPlugin.pluginType = PluginType::DEMUXER;
+    samiDemuxerPlugin.cap = "";
+    samiDemuxerPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(samiDemuxerPlugin);
+}
+
+void PluginList::AddAssDemuxerPlugin()
+{
+    PluginDescription assDemuxerPlugin;
+    assDemuxerPlugin.pluginName = "avdemux_ass";
+    assDemuxerPlugin.packageName = "FFmpegDemuxer";
+    assDemuxerPlugin.pluginType = PluginType::DEMUXER;
+    assDemuxerPlugin.cap = "";
+    assDemuxerPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(assDemuxerPlugin);
+}
+
 void PluginList::AddOggDemuxerPlugin()
 {
     PluginDescription oggDemuxerPlugin;
@@ -416,6 +449,9 @@ void PluginList::AddFFmpegDemuxerPlugins()
     AddAviDemuxerPlugin();
     AddSrtDemuxerPlugin();
     AddWebvttDemuxerPlugin();
+    AddLrcDemuxerPlugin();
+    AddSamiDemuxerPlugin();
+    AddAssDemuxerPlugin();
     AddOggDemuxerPlugin();
     AddWavDemuxerPlugin();
 #ifdef SUPPORT_CODEC_RM
