@@ -198,7 +198,7 @@ Status AVBufferQueueImpl::PopFromFreeBufferList(std::shared_ptr<AVBuffer>& buffe
     buffer = cachedBufferMap_[freeBufferList_.front()].buffer;
     freeBufferList_.pop_front();
 
-    return Status::OK;
+    return Status::ERROR_NO_FREE_BUFFER;
 }
 
 Status AVBufferQueueImpl::PopFromDirtyBufferList(std::shared_ptr<AVBuffer>& buffer)
