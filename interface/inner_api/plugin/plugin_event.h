@@ -78,6 +78,11 @@ enum PluginDfxEventType : int32_t {
     PERF_MAX,
 
     EVENT_MAX,
+
+    EVENT_SOURCE_LAG,
+
+    EVENT_FREEZE_TIMES,
+    EVENT_SOURCE_DFX_INFO,
 };
 
 struct PluginDfxEvent {
