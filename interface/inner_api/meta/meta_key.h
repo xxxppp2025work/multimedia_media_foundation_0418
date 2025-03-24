@@ -459,6 +459,21 @@ public:
     static constexpr const char AV_PLAYER_SEI_PAYLOAD_TYPE[] = "payloadType";
     static constexpr const char AV_PLAYER_SEI_PLAYBACK_POSITION[] = "av_player_sei_playback_position";
     static constexpr const char AV_PLAYER_SEI_PLAYBACK_GROUP[] = "av_player_sei_playback_group";
+
+    static constexpr const char AV_PLAYER_TRACK_ID[] = "av_player_track_Id";
+    static constexpr const char AV_PLAYER_SLOW_READ_COUNT[] = "av_player_slow_read_count";
+    static constexpr const char AV_PLAYER_READ_FREQUENCY[] = "av_player_read_frequency";
+    static constexpr const char AV_PLAYER_BITRATE[] = "av_player_bitrate";
+    static constexpr const char AV_PLAYER_VIDEO_FRAME_RATE[] = "av_player_video_frame_rate";
+    static constexpr const char AV_PLAYER_SOURCE_BITRATE[] = "av_player_source_bitrate";
+    static constexpr const char AV_PLAYER_TRACK_WARN_TIMES[] = "av_player_track_warn_times";
+    static constexpr const char AV_PLAYER_AUDIORENDER_WARNING[] = "av_palyer_audiorender_warn_times";
+    static constexpr const char AV_PLAYER_SAMPLE_RATE[] = "av_player_audio_sample_rate";
+    static constexpr const char AV_PLAYER_AUDIO_CHANNEL_COUNT[] = "av_player_audio_channel_count";
+
+    static constexpr const char AV_PLAYER_DOWNLOAD_BITRATE[] = "av_player_download_bitrate";
+    static constexpr const char AV_PLAYER_READ_BITRATE[] = "av_player_read_bitrate";
+    static constexpr const char AV_PLAYER_BUFFER_SIZE[] = "av_player_buffer_size";
 /* -------------------- av transcoder tag -------------------- */
     static constexpr const char AV_TRANSCODER_ERR_CODE[] = "av_transcoder_errCode";
     static constexpr const char AV_TRANSCODER_ERR_MSG[] = "av_transcoder_errMsg";
