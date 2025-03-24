@@ -54,16 +54,12 @@ void MediaWarn::TimerCallback(void *data)
     }
 }
 
-// 设置 warn 超时任务
 std::vector<int32_t> MediaWarn::SetWarnTimer(const std::string& name, uint32_t warnTimeout, WarnCallback warnCallback)
 {
-    MEDIA_LOG_I("MediaWarn::SetWarnTimer in");
     std::vector<int32_t> ids;
 #ifdef MEDIA_WARN_ENABLE
-    MEDIA_LOG_I("warnTimeout = %{public}d", warnTimeout);
     int32_t warnId = timeoutChecker.addTask(warnTimeout, warnCallback, this);
     if (warnId != -1) {
-        MEDIA_LOG_I("warnId is valid");
         std::lock_guard<std::mutex> lock(mutex_);
         dfxDumper_.emplace(warnId, name);
     }
@@ -74,7 +70,6 @@ std::vector<int32_t> MediaWarn::SetWarnTimer(const std::string& name, uint32_t w
     return ids;
 }
 
-// 取消 warn 任务
 void MediaWarn::CancelWarnTimer(int32_t id)
 {
     timeoutChecker.removeTask(id);
