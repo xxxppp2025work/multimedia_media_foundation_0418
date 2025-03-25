@@ -102,10 +102,8 @@ std::vector<int32_t> MediaXCollie::SetTimer(const std::string &name, bool recove
 std::vector<int32_t> MediaXCollie::SetTimerTask(
     const std::string &name, uint32_t freezeTimeout, XcollieCallback freezeCallback, bool recovery)
 {
-    MEDIA_LOG_I("MediaXCollie::SetTimerTask in");
     std::vector<int32_t> ids;
 #ifdef MEDIA_HICOLLIE_ENABLE
-    MEDIA_LOG_I("MediaXCollie::SetTimerTask in MEDIA_HICOLLIE_ENABLE");
     unsigned int flag = HiviewDFX::XCOLLIE_FLAG_LOG | HiviewDFX::XCOLLIE_FLAG_NOOP;
     if (recovery) {
         flag |= HiviewDFX::XCOLLIE_FLAG_RECOVERY;
