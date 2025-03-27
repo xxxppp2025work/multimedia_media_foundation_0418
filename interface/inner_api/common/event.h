@@ -97,7 +97,7 @@ enum struct DfxEventType : uint32_t {
     DFX_INFO_SOURCE_PLUGIN_FREEZE,
     DFX_INFO_DEMUXER_DTS,
     DFX_INFO_PTS,
-    DFX_INFO_AUDIORENDER;
+    DFX_INFO_AUDIORENDER,
 };
 
 struct Event {
