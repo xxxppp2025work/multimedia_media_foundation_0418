@@ -466,9 +466,7 @@ public:
     static constexpr const char AV_PLAYER_BITRATE[] = "av_player_bitrate";
     static constexpr const char AV_PLAYER_VIDEO_FRAME_RATE[] = "av_player_video_frame_rate";
     static constexpr const char AV_PLAYER_SOURCE_BITRATE[] = "av_player_source_bitrate";
-    static constexpr const char AV_PLAYER_TRACK_WARN_TIMES[] = "av_player_track_warn_times";
-    static constexpr const char AV_PLAYER_AUDIORENDER_WARNING[] = "av_palyer_audiorender_warn_times";
-    static constexpr const char AV_PLAYER_SAMPLE_RATE[] = "av_player_audio_sample_rate";
+    static constexpr const char AV_PLAYER_SAMPLE_RATE[] = "av_player_sample_rate";
     static constexpr const char AV_PLAYER_AUDIO_CHANNEL_COUNT[] = "av_player_audio_channel_count";
 
     static constexpr const char AV_PLAYER_DOWNLOAD_BITRATE[] = "av_player_download_bitrate";
