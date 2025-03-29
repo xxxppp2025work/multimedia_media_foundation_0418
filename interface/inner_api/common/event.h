@@ -53,6 +53,8 @@ enum struct EventType : uint32_t {
     EVENT_SUBTITLE_TRACK_CHANGE,
     EVENT_SEI_INFO,
     EVENT_SUPER_RESOLUTION_CHANGED,
+    EVENT_VIDEO_FIRST_FRAME,
+    EVENT_FLV_AUTO_SELECT_BITRATE,
 };
 
 // DFX events and infos reported from filters, modules, and plugins
