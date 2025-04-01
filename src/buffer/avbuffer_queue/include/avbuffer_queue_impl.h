@@ -89,6 +89,8 @@ public:
     virtual Status SetProducerListener(sptr<IProducerListener>& listener);
     virtual Status SetConsumerListener(sptr<IConsumerListener>& listener);
 
+    virtual uint32_t GetMemoryUsage() override;
+
     Status SetQueueSizeAndAttachBuffer(uint32_t size, std::shared_ptr<AVBuffer>& buffer, bool isFilled) override;
 
     uint32_t GetFilledBufferSize() override;

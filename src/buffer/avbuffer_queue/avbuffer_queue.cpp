@@ -489,6 +489,17 @@ Status AVBufferQueueImpl::ReturnBuffer(const std::shared_ptr<AVBuffer>& buffer, 
     return ReturnBuffer(buffer->GetUniqueId(), available);
 }
 
+uint32_t AVBufferQueueImpl::GetMemoryUsage()
+{
+    std::lock_guard<std::mutex> lockGuard(queueMutex_);
+    uint32_t usage = 0;
+    for (auto &[id, element] : cachedBufferMap_) {
+        FALSE_RETURN_V(element.config.capacity >= 0, 0); // capacity < 0 : unbelievable
+        usage += element.config.capacity;
+    }
+    return usage;
+}
+
 Status AVBufferQueueImpl::SetQueueSizeAndAttachBuffer(uint32_t size,
     std::shared_ptr<AVBuffer>& buffer, bool isFilled)
 {
