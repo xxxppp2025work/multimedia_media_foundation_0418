@@ -308,6 +308,9 @@ public:
         "video_encoder_mse"; ///< double, key for describing video frame mean squared error. This is a part of a video
                              ///< encoder statistics export feature. This value is emitted from video encoder for a
                              ///< video frame.
+    static constexpr const char VIDEO_ENCODER_FRAME_TEMPORAL_ID[] =
+        "video_encoder_frame_temporal_id"; ///< int32_t, key for describing the temporal ID of the frame when SVC is
+                                           ///< enabled. This value is emitted from video encoder for a video frame.
     static constexpr const char VIDEO_ENCODER_PER_FRAME_DISCARD[] =
         "video_encoder_per_frame_discard"; ///< bool, key for describing whether the current frame is not encoded.
     static constexpr const char VIDEO_ENCODER_ENABLE_WATERMARK[] =
@@ -339,9 +342,6 @@ public:
         "video_decoder_output_colorspace"; ///< int32_t, Key for video color space of the video decoder output.
                                            ///< See {@link OH_NativeBuffer_ColorSpace} for value, and only
                                            ///< {@link OH_COLORSPACE_BT709_LIMIT} is valid. It is used in configure.
-    static constexpr const char VIDEO_ENCODER_FRAME_TEMPORAL_ID[] =
-        "video_encoder_frame_temporal_id"; ///< int32_t, key for describing the temporal ID of the frame when SVC is
-                                           ///< enabled. This value is emitted from video encoder for a video frame.
     static constexpr const char VIDEO_DECODER_DESIRED_PRESENT_TIMESTAMP[] =
         "video_decoder_desired_present_timestamp"; ///< int64_t, key for describing the desired present timestamp of
                                                    ///< video decoder frame set by the caller. This is an optional key
