@@ -212,6 +212,10 @@ void MediaMonitorPolicy::WriteFaultEvent(EventId eventId, std::shared_ptr<EventB
             mediaEventBaseWriter_.WriteLoadEffectEngineError(bean);
             break;
         case JANK_PLAYBACK:
+            // update bundle name
+            BundleInfo bundleInfo = GetBundleInfo(bean->GetIntValue("UID"));
+            bean->Add("APP_NAME", bundleInfo.appName);
+            MEDIA_LOG_I("Handle jank event of app:" PUBLIC_LOG_S, bundleInfo.appName.c_str());
             mediaEventBaseWriter_.WriteJankPlaybackError(bean);
             break;
         default:
