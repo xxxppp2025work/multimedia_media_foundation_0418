@@ -273,6 +273,8 @@ public:
     static constexpr const char VIDEO_ENCODER_QP_START[] =
         "video_encoder_qp_start"; ///< int32_t, key for describing the start quantization parameter allowed for video
                                   ///< encoder. This is an optional key that applies only to video encoder input loop.
+    static constexpr const char VIDEO_ENCODER_TARGET_QP[] =
+        "video_encoder_target_qp"; ///< int32_t, key for video encoder target qp.
     static constexpr const char VIDEO_ENCODER_ENABLE_SURFACE_INPUT_CALLBACK[] =
         "video_encoder_enable_surface_input_callback"; ///< bool, the associated value is an bool (true or false): true
                                                        ///< is enabled, false is closed.
