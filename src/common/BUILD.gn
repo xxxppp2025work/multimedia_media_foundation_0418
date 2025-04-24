@@ -92,6 +92,7 @@ if (hst_is_lite_sys) {
     deps = [ "//third_party/bounds_checking_function:libsec_shared" ]
     external_deps = [
       "graphic_surface:surface",
+      "hiappevent:hiappevent_innerapi",
       "hilog:libhilog",
       "hitrace:hitrace_meter",
     ]
