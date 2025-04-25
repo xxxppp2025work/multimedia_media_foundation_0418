@@ -26,14 +26,13 @@ namespace Media {
 class HiAppEventAgent {
 public:
     void Begin();
-    void WriteEndEvent(
-        const std::string& transId, const int errCode, const std::string& message, HiviewDFX::HiTraceId traceId = HiviewDFX::HiTraceId());
+    void WriteEndEvent(const std::string& transId,
+        const int errCode, const std::string& message, HiviewDFX::HiTraceId traceId = HiviewDFX::HiTraceId());
     std::string GenerateSecureTransId();
 
 private:
     int64_t AddProcessor();
     int64_t processorId_ = -1;
-    std::mutex mutex_;     
 };
 
 } // namespace Media

@@ -20,6 +20,14 @@
 #include "log.h"
 #include "media_core.h"
 
+namespace {
+    constexpr auto kName = "ha_app_event";
+    constexpr auto kAppId = "com_huawei_hmos_avplayer";
+    constexpr int32_t kTimeOut = 90;
+    constexpr int32_t kCondRow = 30;
+    constexpr int32_t INVALID_PROCESSOR_ID = -200;
+}
+
 namespace OHOS {
 namespace Media {
 
@@ -29,11 +37,11 @@ using namespace OHOS::HiviewDFX::HiAppEvent;
 int64_t HiAppEventAgent::AddProcessor()
 {
     ReportConfig config;
-    config.name = "ha_app_event";
-    config.appId = "com_huawei_hmos_avplayer";
+    config.name = kName;
+    config.appId = kAppId;
     config.routeInfo = "AUTO";
-    config.triggerCond.timeout = 90;
-    config.triggerCond.row = 30;
+    config.triggerCond.timeout = kTimeOut;
+    config.triggerCond.row = kCondRow;
     config.eventConfigs.clear();
     {
         EventConfig event1;
@@ -61,7 +69,6 @@ int64_t HiAppEventAgent::AddProcessor()
 
 void HiAppEventAgent::Begin()
 {
-    std::lock_guard<std::mutex> lock(mutex_);
     if (processorId_ == -1) {
         processorId_ = AddProcessor();
     }
@@ -86,7 +93,8 @@ void HiAppEventAgent::WriteEndEvent(
     Write(event);
 }
 
-std::string HiAppEventAgent::GenerateSecureTransId() {
+std::string HiAppEventAgent::GenerateSecureTransId()
+{
     std::random_device rd;
     std::mt19937 gen(rd());
     std::uniform_int_distribution<int64_t> dist(0, 1e12);
