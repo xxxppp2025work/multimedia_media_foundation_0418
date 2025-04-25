@@ -64,6 +64,9 @@ private:
     void AddAviDemuxerPlugin();
     void AddSrtDemuxerPlugin();
     void AddWebvttDemuxerPlugin();
+    void AddLrcDemuxerPlugin();
+    void AddSamiDemuxerPlugin();
+    void AddAssDemuxerPlugin();
     void AddOggDemuxerPlugin();
     void AddWavDemuxerPlugin();
     void AddFFmpegDemuxerPlugins();
