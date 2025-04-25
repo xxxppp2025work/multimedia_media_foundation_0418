@@ -21,10 +21,10 @@
 #include "media_core.h"
 
 namespace {
-    constexpr auto kName = "ha_app_event";
-    constexpr auto kAppId = "com_huawei_hmos_avplayer";
-    constexpr int32_t kTimeOut = 90;
-    constexpr int32_t kCondRow = 30;
+    constexpr auto KNAME = "ha_app_event";
+    constexpr auto KAPPID = "com_hmos_avplayer";
+    constexpr int32_t KTIMEOUT = 90;
+    constexpr int32_t KCONDROW = 30;
     constexpr int32_t INVALID_PROCESSOR_ID = -200;
 }
 
@@ -37,11 +37,11 @@ using namespace OHOS::HiviewDFX::HiAppEvent;
 int64_t HiAppEventAgent::AddProcessor()
 {
     ReportConfig config;
-    config.name = kName;
-    config.appId = kAppId;
+    config.name = KNAME;
+    config.appId = KAPPID;
     config.routeInfo = "AUTO";
-    config.triggerCond.timeout = kTimeOut;
-    config.triggerCond.row = kCondRow;
+    config.triggerCond.timeout = KTIMEOUT;
+    config.triggerCond.row = KCONDROW;
     config.eventConfigs.clear();
     {
         EventConfig event1;
@@ -73,7 +73,7 @@ void HiAppEventAgent::Begin()
         processorId_ = AddProcessor();
     }
 
-    if (processorId_ == -200) {
+    if (processorId_ == INVALID_PROCESSOR_ID) {
         return;
     }
 }
