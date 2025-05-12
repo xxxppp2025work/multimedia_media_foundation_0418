@@ -763,7 +763,7 @@ static void FfmpegLogInit()
 }
 } // namespace
 
-PLUGIN_DEFINITION(Demuxer, LicenseType::LGPL, RegisterPlugins, [] { g_pluginInputFormat.clear(); });
+PLUGIN_DEFINITION(FFmpegDemuxer, LicenseType::LGPL, RegisterPlugins, [] { g_pluginInputFormat.clear(); });
 } // namespace Ffmpeg
 } // namespace Plugin
 } // namespace Media

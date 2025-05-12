@@ -139,7 +139,7 @@ action("gen_plugin_static_header") {
   if (hst_is_mini_sys) {
     if (media_foundation_enable_plugin_ffmpeg_adapter) {
       args += [
-        "Demuxer",
+        "FFmpegDemuxer",
         "FFmpegAudioDecoders",
       ]
     }

@@ -168,7 +168,7 @@ void PluginList::AddAacDemuxerPlugin()
 {
     PluginDescription aacDemuxerPlugin;
     aacDemuxerPlugin.pluginName = "avdemux_aac";
-    aacDemuxerPlugin.packageName = "Demuxer";
+    aacDemuxerPlugin.packageName = "FFmpegDemuxer";
     aacDemuxerPlugin.pluginType = PluginType::DEMUXER;
     aacDemuxerPlugin.cap = "";
     aacDemuxerPlugin.rank = DEFAULT_RANK;
@@ -179,7 +179,7 @@ void PluginList::AddAmrDemuxerPlugin()
 {
     PluginDescription amrDemuxerPlugin;
     amrDemuxerPlugin.pluginName = "avdemux_amr";
-    amrDemuxerPlugin.packageName = "Demuxer";
+    amrDemuxerPlugin.packageName = "FFmpegDemuxer";
     amrDemuxerPlugin.pluginType = PluginType::DEMUXER;
     amrDemuxerPlugin.cap = "";
     amrDemuxerPlugin.rank = DEFAULT_RANK;
@@ -190,7 +190,7 @@ void PluginList::AddAmrnbDemuxerPlugin()
 {
     PluginDescription amrnbDemuxerPlugin;
     amrnbDemuxerPlugin.pluginName = "avdemux_amrnb";
-    amrnbDemuxerPlugin.packageName = "Demuxer";
+    amrnbDemuxerPlugin.packageName = "FFmpegDemuxer";
     amrnbDemuxerPlugin.pluginType = PluginType::DEMUXER;
     amrnbDemuxerPlugin.cap = "";
     amrnbDemuxerPlugin.rank = DEFAULT_RANK;
@@ -201,7 +201,7 @@ void PluginList::AddAmrwbDemuxerPlugin()
 {
     PluginDescription amrwbDemuxerPlugin;
     amrwbDemuxerPlugin.pluginName = "avdemux_amrwb";
-    amrwbDemuxerPlugin.packageName = "Demuxer";
+    amrwbDemuxerPlugin.packageName = "FFmpegDemuxer";
     amrwbDemuxerPlugin.pluginType = PluginType::DEMUXER;
     amrwbDemuxerPlugin.cap = "";
     amrwbDemuxerPlugin.rank = DEFAULT_RANK;
@@ -212,7 +212,7 @@ void PluginList::AddApeDemuxerPlugin()
 {
     PluginDescription apeDemuxerPlugin;
     apeDemuxerPlugin.pluginName = "avdemux_ape";
-    apeDemuxerPlugin.packageName = "Demuxer";
+    apeDemuxerPlugin.packageName = "FFmpegDemuxer";
     apeDemuxerPlugin.pluginType = PluginType::DEMUXER;
     apeDemuxerPlugin.cap = "";
     apeDemuxerPlugin.rank = DEFAULT_RANK;
@@ -223,7 +223,7 @@ void PluginList::AddAsfDemuxerPlugin()
 {
     PluginDescription asfDemuxerPlugin;
     asfDemuxerPlugin.pluginName = "avdemux_asf";
-    asfDemuxerPlugin.packageName = "Demuxer";
+    asfDemuxerPlugin.packageName = "FFmpegDemuxer";
     asfDemuxerPlugin.pluginType = PluginType::DEMUXER;
     asfDemuxerPlugin.cap = "";
     asfDemuxerPlugin.rank = DEFAULT_RANK;
@@ -234,7 +234,7 @@ void PluginList::AddAsfoDemuxerPlugin()
 {
     PluginDescription asfoDemuxerPlugin;
     asfoDemuxerPlugin.pluginName = "avdemux_asf_o";
-    asfoDemuxerPlugin.packageName = "Demuxer";
+    asfoDemuxerPlugin.packageName = "FFmpegDemuxer";
     asfoDemuxerPlugin.pluginType = PluginType::DEMUXER;
     asfoDemuxerPlugin.cap = "";
     asfoDemuxerPlugin.rank = DEFAULT_RANK;
@@ -245,7 +245,7 @@ void PluginList::AddFlacDemuxerPlugin()
 {
     PluginDescription flacDemuxerPlugin;
     flacDemuxerPlugin.pluginName = "avdemux_flac";
-    flacDemuxerPlugin.packageName = "Demuxer";
+    flacDemuxerPlugin.packageName = "FFmpegDemuxer";
     flacDemuxerPlugin.pluginType = PluginType::DEMUXER;
     flacDemuxerPlugin.cap = "";
     flacDemuxerPlugin.rank = DEFAULT_RANK;
@@ -256,7 +256,7 @@ void PluginList::AddFlvDemuxerPlugin()
 {
     PluginDescription flvDemuxerPlugin;
     flvDemuxerPlugin.pluginName = "avdemux_flv";
-    flvDemuxerPlugin.packageName = "Demuxer";
+    flvDemuxerPlugin.packageName = "FFmpegDemuxer";
     flvDemuxerPlugin.pluginType = PluginType::DEMUXER;
     flvDemuxerPlugin.cap = "";
     flvDemuxerPlugin.rank = DEFAULT_RANK;
@@ -267,7 +267,7 @@ void PluginList::AddMatroskaDemuxerPlugin()
 {
     PluginDescription matroskaDemuxerPlugin;
     matroskaDemuxerPlugin.pluginName = "avdemux_matroska,webm";
-    matroskaDemuxerPlugin.packageName = "Demuxer";
+    matroskaDemuxerPlugin.packageName = "FFmpegDemuxer";
     matroskaDemuxerPlugin.pluginType = PluginType::DEMUXER;
     matroskaDemuxerPlugin.cap = "";
     matroskaDemuxerPlugin.rank = DEFAULT_RANK;
@@ -278,7 +278,7 @@ void PluginList::AddMovDemuxerPlugin()
 {
     PluginDescription movDemuxerPlugin;
     movDemuxerPlugin.pluginName = "avdemux_mov,mp4,m4a,3gp,3g2,mj2";
-    movDemuxerPlugin.packageName = "Demuxer";
+    movDemuxerPlugin.packageName = "FFmpegDemuxer";
     movDemuxerPlugin.pluginType = PluginType::DEMUXER;
     movDemuxerPlugin.cap = "";
     movDemuxerPlugin.rank = DEFAULT_RANK;
@@ -289,7 +289,7 @@ void PluginList::AddMp3DemuxerPlugin()
 {
     PluginDescription mp3DemuxerPlugin;
     mp3DemuxerPlugin.pluginName = "avdemux_mp3";
-    mp3DemuxerPlugin.packageName = "Demuxer";
+    mp3DemuxerPlugin.packageName = "FFmpegDemuxer";
     mp3DemuxerPlugin.pluginType = PluginType::DEMUXER;
     mp3DemuxerPlugin.cap = "";
     mp3DemuxerPlugin.rank = DEFAULT_RANK;
@@ -300,7 +300,7 @@ void PluginList::AddMpegDemuxerPlugin()
 {
     PluginDescription mpegDemuxerPlugin;
     mpegDemuxerPlugin.pluginName = "avdemux_mpeg";
-    mpegDemuxerPlugin.packageName = "Demuxer";
+    mpegDemuxerPlugin.packageName = "FFmpegDemuxer";
     mpegDemuxerPlugin.pluginType = PluginType::DEMUXER;
     mpegDemuxerPlugin.cap = "";
     mpegDemuxerPlugin.rank = DEFAULT_RANK;
@@ -311,7 +311,7 @@ void PluginList::AddMpegtsDemuxerPlugin()
 {
     PluginDescription mpegtsDemuxerPlugin;
     mpegtsDemuxerPlugin.pluginName = "avdemux_mpegts";
-    mpegtsDemuxerPlugin.packageName = "Demuxer";
+    mpegtsDemuxerPlugin.packageName = "FFmpegDemuxer";
     mpegtsDemuxerPlugin.pluginType = PluginType::DEMUXER;
     mpegtsDemuxerPlugin.cap = "";
     mpegtsDemuxerPlugin.rank = DEFAULT_RANK;
@@ -322,7 +322,7 @@ void PluginList::AddAviDemuxerPlugin()
 {
     PluginDescription aviDemuxerPlugin;
     aviDemuxerPlugin.pluginName = "avdemux_avi";
-    aviDemuxerPlugin.packageName = "Demuxer";
+    aviDemuxerPlugin.packageName = "FFmpegDemuxer";
     aviDemuxerPlugin.pluginType = PluginType::DEMUXER;
     aviDemuxerPlugin.cap = "";
     aviDemuxerPlugin.rank = DEFAULT_RANK;
@@ -333,7 +333,7 @@ void PluginList::AddSrtDemuxerPlugin()
 {
     PluginDescription srtDemuxerPlugin;
     srtDemuxerPlugin.pluginName = "avdemux_srt";
-    srtDemuxerPlugin.packageName = "Demuxer";
+    srtDemuxerPlugin.packageName = "FFmpegDemuxer";
     srtDemuxerPlugin.pluginType = PluginType::DEMUXER;
     srtDemuxerPlugin.cap = "";
     srtDemuxerPlugin.rank = DEFAULT_RANK;
@@ -344,7 +344,7 @@ void PluginList::AddWebvttDemuxerPlugin()
 {
     PluginDescription vttDemuxerPlugin;
     vttDemuxerPlugin.pluginName = "avdemux_webvtt";
-    vttDemuxerPlugin.packageName = "Demuxer";
+    vttDemuxerPlugin.packageName = "FFmpegDemuxer";
     vttDemuxerPlugin.pluginType = PluginType::DEMUXER;
     vttDemuxerPlugin.cap = "";
     vttDemuxerPlugin.rank = DEFAULT_RANK;
@@ -355,7 +355,7 @@ void PluginList::AddOggDemuxerPlugin()
 {
     PluginDescription oggDemuxerPlugin;
     oggDemuxerPlugin.pluginName = "avdemux_ogg";
-    oggDemuxerPlugin.packageName = "Demuxer";
+    oggDemuxerPlugin.packageName = "FFmpegDemuxer";
     oggDemuxerPlugin.pluginType = PluginType::DEMUXER;
     oggDemuxerPlugin.cap = "";
     oggDemuxerPlugin.rank = DEFAULT_RANK;
@@ -366,7 +366,7 @@ void PluginList::AddWavDemuxerPlugin()
 {
     PluginDescription wavDemuxerPlugin;
     wavDemuxerPlugin.pluginName = "avdemux_wav";
-    wavDemuxerPlugin.packageName = "Demuxer";
+    wavDemuxerPlugin.packageName = "FFmpegDemuxer";
     wavDemuxerPlugin.pluginType = PluginType::DEMUXER;
     wavDemuxerPlugin.cap = "";
     wavDemuxerPlugin.rank = DEFAULT_RANK;
@@ -378,7 +378,7 @@ void PluginList::AddRmDemuxerPlugin()
 {
     PluginDescription rmDemuxerPlugin;
     rmDemuxerPlugin.pluginName = "avdemux_rm";
-    rmDemuxerPlugin.packageName = "Demuxer";
+    rmDemuxerPlugin.packageName = "FFmpegDemuxer";
     rmDemuxerPlugin.pluginType = PluginType::DEMUXER;
     rmDemuxerPlugin.cap = "";
     rmDemuxerPlugin.rank = DEFAULT_RANK;
@@ -391,7 +391,7 @@ void PluginList::AddAc3DemuxerPlugin()
 {
     PluginDescription ac3DemuxerPlugin;
     ac3DemuxerPlugin.pluginName = "avdemux_ac3";
-    ac3DemuxerPlugin.packageName = "Demuxer";
+    ac3DemuxerPlugin.packageName = "FFmpegDemuxer";
     ac3DemuxerPlugin.pluginType = PluginType::DEMUXER;
     ac3DemuxerPlugin.cap = "";
     ac3DemuxerPlugin.rank = DEFAULT_RANK;
@@ -432,7 +432,7 @@ void PluginList::AddMp4DemuxerPlugin()
 {
     PluginDescription mp4DemuxerPlugin;
     mp4DemuxerPlugin.pluginName = "avdemux_mp4";
-    mp4DemuxerPlugin.packageName = "Demuxer";
+    mp4DemuxerPlugin.packageName = "Mp4Demuxer";
     mp4DemuxerPlugin.pluginType = PluginType::DEMUXER;
     mp4DemuxerPlugin.cap = "";
     mp4DemuxerPlugin.rank = DEFAULT_RANK;
