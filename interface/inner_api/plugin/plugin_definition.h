@@ -19,6 +19,8 @@
 #include <functional>
 #include <string>
 #include <memory>
+#include <arpa/inet.h>
+#include <cstdint>
 #include "plugin_caps.h"
 #include "plugin_base.h"
 #include "plugin/plugin_buffer.h"
@@ -142,7 +144,7 @@ struct DataSource {
         *value = 0;
 
         uint8_t temp[1];
-        if(ReadAt(offset,temp,1) != 1) {
+        if(ReadAt(offset, temp, 1) != 1) {
             return false;
         }
 
@@ -159,7 +161,7 @@ struct DataSource {
         *value = 0;
 
         uint8_t temp[2];
-        if(ReadAt(offset,temp,2) != 2) {
+        if(ReadAt(offset, temp, 2) != 2) {
             return false;
         }
 
@@ -177,7 +179,7 @@ struct DataSource {
         *value = 0;
 
         uint8_t temp[3];
-        if(ReadAt(offset,temp,3) != 3) {
+        if(ReadAt(offset, temp, 3) != 3) {
             return false;
         }
 
@@ -194,7 +196,7 @@ struct DataSource {
         *value = 0;
 
         uint32_t temp;
-        if(ReadAt(offset,&temp,4) != 4) {
+        if(ReadAt(offset, &temp, 4) != 4) {
             return false;
         }
 
@@ -211,7 +213,7 @@ struct DataSource {
         *value = 0;
 
         uint64_t temp;
-        if(ReadAt(offset,&temp,4) != 4) {
+        if(ReadAt(offset, &temp, 4) != 4) {
             return false;
         }
 
