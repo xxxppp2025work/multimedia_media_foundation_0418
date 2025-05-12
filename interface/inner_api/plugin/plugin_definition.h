@@ -128,7 +128,98 @@ struct DataSource {
     virtual int32_t GetStreamID() = 0;
 
     virtual bool IsDash() = 0;
+
+    // Convenience function to get specified size data
+    bool ReadUInt8(off64_t offset, uint8_t *x){
+        *x = 0;
+
+        uint8_t byte[1];
+        if(ReadAt(offset,byte,1) != 1) {
+            return false;
+        }
+
+        *x = byte[0];
+
+        return true;
+}
+
+    bool ReadUInt16(off64_t offset, uint16_t *x){
+        *x = 0;
+
+        uint8_t byte[2];
+        if(ReadAt(offset,byte,2) != 2) {
+            return false;
+        }
+
+        *x = (byte[0] << 8) | byte[1];
+
+        return true;
+}
+
+    // 3 byte int, returned as a 32-bit int
+    bool ReadUInt24(off64_t offset, uint32_t *x){
+        *x = 0;
+
+        uint8_t byte[3];
+        if(ReadAt(offset,byte,3) != 3) {
+            return false;
+        }
+
+        *x = (byte[0] << 16) | (byte[1] << 8) | byte[2];
+
+        return true;
+}
+
+    bool ReadUInt32(off64_t offset, uint32_t *x){
+        *x = 0;
+
+        uint32_t tmp;
+        if(ReadAt(offset,&tmp,4) != 4) {
+            return false;
+        }
+
+        *x = ntohl(tmp);
+
+        return true;
+}
+
+    uint64_t ntoh64(uint64_t x){
+        return ((uint64_t)ntohl(x & 0x ffffffff) << 32) | ntohl(x >> 32);
+}
+
+    bool ReadUInt64(off64_t offset, uint64_t *x){
+        *x = 0;
+
+        uint64_t tmp;
+        if(ReadAt(offset,&tmp,4) != 4) {
+            return false;
+        }
+
+        *x = ntoh64(tmp);
+
+        return true;
+}
 };
+
+void FourccToString(int32_t fourcc, char* out) {
+    out[0] = (fourcc >> 24) & 0xFF;
+    out[1] = (fourcc >> 16) & 0xFF;
+    out[2] = (fourcc >> 8) & 0xFF;
+    out[3] = fourcc & 0xFF;
+    out[4] = '\0';
+}
+
+constexpr int FOURCC(unsigned char a, unsigned char b, unsigned char c, unsigned char d)
+{
+    return ((a) << 24 | (b) << 16 | (c) << 8 | (d));
+}
+template<size_t N>
+
+constexpr int32_t FOURCC(const char (&str)[N])
+{
+    static_assert(N == 5, "FOURCC string must be 4 characters plus null terminator");
+    return ((str[0]) << 24 | (str[1]) << 16 | (str[2]) << 8 | (str[3]));
+}
 
 /// Plugin create function. All plugins must implement this function.
 template <typename T>
