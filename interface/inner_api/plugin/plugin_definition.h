@@ -84,6 +84,10 @@ struct PackageDef {
                         ///< The plugin framework processing in the plugin running state based on different license.
 };
 
+uint64_t ntoh64(uint64_t x){
+    return ((uint64_t)ntohl(x & 0x ffffffff) << 32) | ntohl(x >> 32);
+}
+
 /**
  * @brief Data source operation interface.
  *
@@ -181,10 +185,6 @@ struct DataSource {
         *x = ntohl(tmp);
 
         return true;
-}
-
-    uint64_t ntoh64(uint64_t x){
-        return ((uint64_t)ntohl(x & 0x ffffffff) << 32) | ntohl(x >> 32);
 }
 
     bool ReadUInt64(off64_t offset, uint64_t *x){
