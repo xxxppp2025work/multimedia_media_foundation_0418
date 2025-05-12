@@ -135,67 +135,87 @@ struct DataSource {
 
     // Convenience function to get specified size data
     bool ReadUInt8(off64_t offset, uint8_t *x){
-        *x = 0;
-
-        uint8_t byte[1];
-        if(ReadAt(offset,byte,1) != 1) {
+        if (x == nullptr) {
             return false;
         }
 
-        *x = byte[0];
+        *x = 0;
+
+        uint8_t value[1];
+        if(ReadAt(offset,value,1) != 1) {
+            return false;
+        }
+
+        *x = value[0];
 
         return true;
 }
 
     bool ReadUInt16(off64_t offset, uint16_t *x){
-        *x = 0;
-
-        uint8_t byte[2];
-        if(ReadAt(offset,byte,2) != 2) {
+        if (x == nullptr) {
             return false;
         }
 
-        *x = (byte[0] << 8) | byte[1];
+        *x = 0;
+
+        uint8_t value[2];
+        if(ReadAt(offset,value,2) != 2) {
+            return false;
+        }
+
+        *x = (value[0] << 8) | value[1];
 
         return true;
 }
 
     // 3 byte int, returned as a 32-bit int
     bool ReadUInt24(off64_t offset, uint32_t *x){
-        *x = 0;
-
-        uint8_t byte[3];
-        if(ReadAt(offset,byte,3) != 3) {
+        if (x == nullptr) {
             return false;
         }
 
-        *x = (byte[0] << 16) | (byte[1] << 8) | byte[2];
+        *x = 0;
+
+        uint8_t value[3];
+        if(ReadAt(offset,value,3) != 3) {
+            return false;
+        }
+
+        *x = (value[0] << 16) | (value[1] << 8) | value[2];
 
         return true;
 }
 
     bool ReadUInt32(off64_t offset, uint32_t *x){
-        *x = 0;
-
-        uint32_t tmp;
-        if(ReadAt(offset,&tmp,4) != 4) {
+        if (x == nullptr) {
             return false;
         }
 
-        *x = ntohl(tmp);
+        *x = 0;
+
+        uint32_t value;
+        if(ReadAt(offset,&value,4) != 4) {
+            return false;
+        }
+
+        *x = ntohl(value);
 
         return true;
 }
 
     bool ReadUInt64(off64_t offset, uint64_t *x){
-        *x = 0;
-
-        uint64_t tmp;
-        if(ReadAt(offset,&tmp,4) != 4) {
+        if (x == nullptr) {
             return false;
         }
 
-        *x = ntoh64(tmp);
+        *x = 0;
+
+        uint64_t value;
+        if(ReadAt(offset,&value,4) != 4) {
+            return false;
+        }
+
+        *x = ntoh64(value);
 
         return true;
 }
@@ -209,15 +229,15 @@ void FourccToString(int32_t fourcc, char* out) {
     out[4] = '\0';
 }
 
-constexpr int FOURCC(unsigned char a, unsigned char b, unsigned char c, unsigned char d)
+constexpr int Fourcc(unsigned char a, unsigned char b, unsigned char c, unsigned char d)
 {
     return ((a) << 24 | (b) << 16 | (c) << 8 | (d));
 }
 template<size_t N>
 
-constexpr int32_t FOURCC(const char (&str)[N])
+constexpr int32_t Fourcc(const char (&str)[N])
 {
-    static_assert(N == 5, "FOURCC string must be 4 characters plus null terminator");
+    static_assert(N == 5, "Error: FOURCC string must be exactly 4 characters plus a null terminator");
     return ((str[0]) << 24 | (str[1]) << 16 | (str[2]) << 8 | (str[3]));
 }
 
