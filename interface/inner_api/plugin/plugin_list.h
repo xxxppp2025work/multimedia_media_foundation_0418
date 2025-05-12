@@ -67,6 +67,7 @@ private:
     void AddOggDemuxerPlugin();
     void AddWavDemuxerPlugin();
     void AddFFmpegDemuxerPlugins();
+    void AddMp4DemuxerPlugin();
     void AddMpegAudioDecoderPlugin();
     void AddAacAudioDecoderPlugin();
     void AddFFmpegAudioDecodersPlugins();
