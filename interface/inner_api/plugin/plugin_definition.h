@@ -19,6 +19,8 @@
 #include <functional>
 #include <string>
 #include <memory>
+#include <arpa/inet.h>
+#include <cstdint>
 #include "plugin_caps.h"
 #include "plugin_base.h"
 #include "plugin/plugin_buffer.h"
@@ -84,6 +86,10 @@ struct PackageDef {
                         ///< The plugin framework processing in the plugin running state based on different license.
 };
 
+uint64_t Ntoh64(uint64_t temp){
+    return ((uint64_t)ntohl(temp & 0x ffffffff) << 32) | ntohl(temp >> 32);
+}
+
 /**
  * @brief Data source operation interface.
  *
@@ -128,7 +134,118 @@ struct DataSource {
     virtual int32_t GetStreamID() = 0;
 
     virtual bool IsDash() = 0;
+
+    // Convenience function to get specified size data
+    bool ReadUInt8(off64_t offset, uint8_t *value){
+        if (value == nullptr) {
+            return false;
+        }
+
+        *value = 0;
+
+        uint8_t temp[1];
+        if(ReadAt(offset, temp, 1) != 1) {
+            return false;
+        }
+
+        *value = temp[0];
+
+        return true;
+}
+
+    bool ReadUInt16(off64_t offset, uint16_t *value){
+        if (value == nullptr) {
+            return false;
+        }
+
+        *value = 0;
+
+        uint8_t temp[2];
+        if(ReadAt(offset, temp, 2) != 2) {
+            return false;
+        }
+
+        *value = (temp[0] << 8) | temp[1];
+
+        return true;
+}
+
+    // 3 byte int, returned as a 32-bit int
+    bool ReadUInt24(off64_t offset, uint32_t *value){
+        if (value == nullptr) {
+            return false;
+        }
+
+        *value = 0;
+
+        uint8_t temp[3];
+        if(ReadAt(offset, temp, 3) != 3) {
+            return false;
+        }
+
+        *value = (temp[0] << 16) | (temp[1] << 8) | temp[2];
+
+        return true;
+}
+
+    bool ReadUInt32(off64_t offset, uint32_t *value){
+        if (value == nullptr) {
+            return false;
+        }
+
+        *value = 0;
+
+        uint32_t temp;
+        if(ReadAt(offset, &temp, 4) != 4) {
+            return false;
+        }
+
+        *value = ntohl(temp);
+
+        return true;
+}
+
+    bool ReadUInt64(off64_t offset, uint64_t *value){
+        if (value == nullptr) {
+            return false;
+        }
+
+        *value = 0;
+
+        uint64_t temp;
+        if(ReadAt(offset, &temp, 4) != 4) {
+            return false;
+        }
+
+        *value = ntoh64(temp);
+
+        return true;
+}
 };
+
+void FourccToString(int32_t fourcc, char* out) {
+    std::snprintf(out, 5, "%c%c%c%c",
+                  (fourcc >> 24) & 0xFF,
+                  (fourcc >> 16) & 0xFF,
+                  (fourcc >> 8) & 0xFF,
+                  fourcc & 0xFF);
+}
+
+constexpr int FourccType(unsigned char a, unsigned char b, unsigned char c, unsigned char d)
+{
+    return (static_cast<int>(a) << 24) | (static_cast<int>(b) << 16) | 
+           (static_cast<int>(c) << 8) | static_cast<int>(d);
+}
+
+template<size_t N>
+constexpr int32_t FourccType(const char (&str)[N])
+{
+    static_assert(N == 5, "Error: FourccType string must be exactly 4 characters plus a null terminator");
+    return FourccType(static_cast<unsigned char>(str[0]), 
+                      static_cast<unsigned char>(str[1]), 
+                      static_cast<unsigned char>(str[2]), 
+                      static_cast<unsigned char>(str[3]));
+}
 
 /// Plugin create function. All plugins must implement this function.
 template <typename T>
