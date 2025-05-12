@@ -222,23 +222,27 @@ struct DataSource {
 };
 
 void FourccToString(int32_t fourcc, char* out) {
-    out[0] = (fourcc >> 24) & 0xFF;
-    out[1] = (fourcc >> 16) & 0xFF;
-    out[2] = (fourcc >> 8) & 0xFF;
-    out[3] = fourcc & 0xFF;
-    out[4] = '\0';
+    std::snprintf(out, 5, "%c%c%c%c",
+                  (fourcc >> 24) & 0xFF,
+                  (fourcc >> 16) & 0xFF,
+                  (fourcc >> 8) & 0xFF,
+                  fourcc & 0xFF);
 }
 
 constexpr int FourccType(unsigned char a, unsigned char b, unsigned char c, unsigned char d)
 {
-    return ((a) << 24 | (b) << 16 | (c) << 8 | (d));
+    return (static_cast<int>(a) << 24) | (static_cast<int>(b) << 16) | 
+           (static_cast<int>(c) << 8) | static_cast<int>(d);
 }
-template<size_t N>
 
+template<size_t N>
 constexpr int32_t FourccType(const char (&str)[N])
 {
-    static_assert(N == 5, "Error: FOURCC string must be exactly 4 characters plus a null terminator");
-    return ((str[0]) << 24 | (str[1]) << 16 | (str[2]) << 8 | (str[3]));
+    static_assert(N == 5, "Error: FourccType string must be exactly 4 characters plus a null terminator");
+    return FourccType(static_cast<unsigned char>(str[0]), 
+                      static_cast<unsigned char>(str[1]), 
+                      static_cast<unsigned char>(str[2]), 
+                      static_cast<unsigned char>(str[3]));
 }
 
 /// Plugin create function. All plugins must implement this function.
