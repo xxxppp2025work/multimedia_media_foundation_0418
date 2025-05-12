@@ -85,7 +85,7 @@ struct PackageDef {
 };
 
 uint64_t ntoh64(uint64_t temp){
-    return ((uint64_t)ntohl(temp & 0temp ffffffff) << 32) | ntohl(temp >> 32);
+    return ((uint64_t)ntohl(temp & 0x ffffffff) << 32) | ntohl(temp >> 32);
 }
 
 /**
