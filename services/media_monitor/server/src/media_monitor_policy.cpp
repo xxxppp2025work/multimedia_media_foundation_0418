@@ -219,6 +219,11 @@ void MediaMonitorPolicy::WriteFaultEvent(EventId eventId, std::shared_ptr<EventB
             MEDIA_LOG_I("Handle jank event of app:" PUBLIC_LOG_S, bundleInfo.appName.c_str());
             mediaEventBaseWriter_.WriteJankPlaybackError(bean);
             break;
+        case STREAM_FREEZEN:
+            bundleInfo = GetBundleInfo(bean->GetIntValue("UID"));
+            bean->Add("APP_NAME", bundleInfo.appName);
+            MEDIA_LOG_I("Handle stream freezen of app:" PUBLIC_LOG_S, bundleInfo.appName.c_str());
+            mediaEventBaseWriter_.WriteStreamChannelFreezenError(bean);
         default:
             break;
     }

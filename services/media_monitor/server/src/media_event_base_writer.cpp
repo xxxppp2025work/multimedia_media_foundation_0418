@@ -213,6 +213,21 @@ void MediaEventBaseWriter::WriteJankPlaybackError(std::shared_ptr<EventBean> &be
 #endif
 }
 
+void MediaEventBaseWriter::WriteStreamChannelFreezenError(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("Write stream freezen error");
+    if (bean == nullptr) {
+        MEDIA_LOG_E("eventBean is nullptr");
+        return;
+    }
+#ifdef MONITOR_ENABLE_HISYSEVENT
+    HiSysEventWrite(HiviewDFX::HiSysEvent::Domain::AUDIO, "STREAM_CHANNEL_FREEZEN",
+        HiviewDFX::HiSysEvent::EventType::FAULT,
+        "APP_NAME", bean->GetStringValue("APP_NAME"),
+        "TIME_INTERVAL", static_cast<uint32_t>(bean->GetIntValue("TIME_INTERVAL")))
+#endif
+}
+
 void MediaEventBaseWriter::WriteAudioStartupError(std::shared_ptr<EventBean> &bean)
 {
     MEDIA_LOG_D("Write audio startup error");
