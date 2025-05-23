@@ -61,6 +61,8 @@ public:
     void WriteStreamPropertyStatistic(std::shared_ptr<EventBean> &bean);
     void WriteVolumeSubscribe(std::shared_ptr<EventBean> &bean);
     void WriteExcludeOutputDevice(std::shared_ptr<EventBean> &bean);
+    void WriteHapticPlayer(std::shared_ptr<EventBean> &bean);
+    void WriteMessageZone(std::shared_ptr<EventBean> &bean);
 };
 
 } // namespace MediaMonitor

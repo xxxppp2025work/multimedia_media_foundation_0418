@@ -522,6 +522,47 @@ void MediaEventBaseWriter::WriteVolumeSubscribe(std::shared_ptr<EventBean> &bean
     }
 #endif
 }
+
+void MediaEventBaseWriter::WriteHapticPlayer(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("Write haptic player");
+    if (bean == nullptr) {
+        MEDIA_LOG_E("eventBean is nullptr");
+        return;
+    }
+#ifdef MONITOR_ENABLE_HISYSEVENT
+    HiSysEventWrite(HiviewDFX::HiSysEvent::Domain::AUDIO, "HAPTIC_PLAYER",
+        HiviewDFX::HiSysEvent::EventType::BEHAVIOR,
+        "ERROR_CODE", static_cast<int32_t>(bean->GetIntValue("ERROR_CODE")),
+        "ERROR_REASON", bean->GetStringValue("ERROR_REASON"));
+
+#endif
+}
+
+void MediaEventBaseWriter::WriteMessageZone(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("Write message zone");
+    if (bean == nullptr) {
+        MEDIA_LOG_E("eventBean is nullptr");
+        return;
+    }
+#ifdef MONITOR_ENABLE_HISYSEVENT
+    HiSysEventWrite(HiviewDFX::HiSysEvent::Domain::AUDIO, "SYSTEM_TONE_PLAYBACK",
+        HiviewDFX::HiSysEvent::EventType::BEHAVIOR,
+        "TIME_STAMP", static_cast<uint64_t>(bean->GetUint64Value("TIME_STAMP")),
+        "SYSTEM_TONE_TYPE", static_cast<int32_t>(bean->GetIntValue("SYSTEM_TONE_TYPE")),
+        "CLIENT_UID", static_cast<int32_t>(bean->GetIntValue("CLIENT_UID")),
+        "DEVICE_TYPE", static_cast<int32_t>(bean->GetIntValue("DEVICE_TYPE")),
+        "ERROR_CODE", static_cast<int32_t>(bean->GetIntValue("ERROR_CODE")),
+        "ERROR_REASON", bean->GetStringValue("ERROR_REASON"),
+        "MUTE_STATE", static_cast<bool>(bean->GetIntValue("MUTE_STATE")),
+        "MUTE_HAPTICS", static_cast<bool>(bean->GetIntValue("MUTE_HAPTICS")),
+        "RING_MODE", static_cast<int32_t>(bean->GetIntValue("RING_MODE")),
+        "STREAM_TYPE" ,static_cast<int32_t>(bean->GetIntValue("STREAM_TYPE")),
+        "VIBRATION_STATE", static_cast<bool>(bean->GetIntValue("VIBRATION_STATE")),
+        "VOLUME_LEVEL", static_cast<int32_t>(bean->GetIntValue("VOLUME_LEVEL")));
+#endif
+}
 } // namespace MediaMonitor
 } // namespace Media
 } // namespace OHOS
