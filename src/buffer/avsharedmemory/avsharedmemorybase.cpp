@@ -210,5 +210,17 @@ int32_t AVSharedMemoryBase::GetUsedSize() const
 {
     return size_;
 }
+
+std::shared_ptr<AVSharedMemory> AVSharedMemoryBase::CreateSharedMemory(int32_t fd, int32_t size, uint32_t flags,
+    const std::string &name)
+{
+    std::shared_ptr<AVSharedMemoryBase> memory = std::make_shared<AVSharedMemoryBaseImpl>(fd, size, flags, name);
+    int32_t ret = memory->Init();
+    if (ret != static_cast<int32_t>(Status::OK)) {
+        MEDIA_LOG_E("Create avsharedmemory failed, ret = %{public}d", ret);
+        return nullptr;
+    }
+    return memory;
+}
 } // namespace Media
 } // namespace OHOS
