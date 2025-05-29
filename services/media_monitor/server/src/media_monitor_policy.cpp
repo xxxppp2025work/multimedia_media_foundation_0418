@@ -27,6 +27,7 @@ namespace Media {
 namespace MediaMonitor {
 
 static constexpr int32_t INITIAL_VALUE = 1;
+const int32_t MAX_PLAY_COUNT = 100;
 
 MediaMonitorPolicy::MediaMonitorPolicy()
     : mediaEventBaseWriter_(MediaEventBaseWriter::GetMediaEventBaseWriter())
@@ -171,8 +172,51 @@ void MediaMonitorPolicy::WriteBehaviorEventExpansion(EventId eventId, std::share
             setAppNameToEventVector("CLIENT_UID", bean);
             mediaEventBaseWriter_.WriteExcludeOutputDevice(bean);
             break;
+        case SYSTEM_TONE_PLAYBACK:
+            TriggerSystemTonePlaybackEvent(bean);
+            break;
         default:
             break;
+    }
+}
+
+void MediaMonitorPolicy::TriggerSystemTonePlaybackEvent(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("Trigger system tone playback event .");
+    std::lock_guard<std::mutex> lockEventVector(eventVectorMutex_);
+    if (systemTonePlayerCount_ == 0) {
+        lastTriggerTime_ = std::chrono::steady_clock::now();
+    }
+    ++systemTonePlayerCount_;
+    systemTonePlayEventVector_.push_back(bean);
+
+    if (systemTonePlayerCount_ >= MAX_PLAY_COUNT || (std::chrono::steady_clock::now() - lastTriggerTime_) > timeout) {
+        auto dfxResult = std::make_unique<DfxSystemTonePlaybackResult>();
+        CollectDataToDfxResult(dfxResult.get());
+        mediaEventBaseWriter_.WriteSystemTonePlayback(std::move(dfxResult));
+        systemTonePlayerCount_ = 0;
+        lastTriggerTime_ = std::chrono::steady_clock::now();
+        systemTonePlayEventVector_.clear();
+        return;
+    }
+}
+
+ void MediaMonitorPolicy::CollectDataToDfxResult(DfxSystemTonePlaybackResult* result)
+{
+    MEDIA_LOG_D("Collect data to dfx result .");
+    for (const auto& bean : systemTonePlayEventVector_) {
+        result->timeStamp.push_back(bean->GetUint64Value("TIME_STAMP"));
+        result->systemToneType.push_back(bean->GetIntValue("SYSTEM_TONE_TYPE"));
+        result->clientUid.push_back(bean->GetIntValue("CLIENT_UID"));
+        result->deviceType.push_back(bean->GetIntValue("DEVICE_TYPE"));
+        result->errorCode.push_back(bean->GetIntValue("ERROR_CODE"));
+        result->errorReason.push_back(bean->GetStringValue("ERROR_REASON"));
+        result->muteState.push_back(bean->GetIntValue("MUTE_STATE"));
+        result->muteHaptics.push_back(bean->GetIntValue("MUTE_HAPTICS"));
+        result->ringMode.push_back(bean->GetIntValue("RING_MODE"));
+        result->streamType.push_back(bean->GetIntValue("STREAM_TYPE"));
+        result->vibrationState.push_back(bean->GetIntValue("VIBRATION_STATE"));
+        result->volumeLevel.push_back(bean->GetIntValue("VOLUME_LEVEL"));
     }
 }
 
