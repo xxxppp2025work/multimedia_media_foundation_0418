@@ -47,11 +47,6 @@ public:
     void WriteBehaviorEventExpansion(EventId eventId, std::shared_ptr<EventBean> &bean);
     void WriteFaultEvent(EventId eventId, std::shared_ptr<EventBean> &bean);
     void WriteAggregationEvent(EventId eventId, std::shared_ptr<EventBean> &bean);
-    void WriteHapticPlayerEvent(EventId eventId, std::shared_ptr<EventBean> &bean);
-    void WriteMessageZoneEvent(EventId eventId, std::shared_ptr<EventBean> &bean);
-
-    void TriggerHapticPlayerEvent(std::shared_ptr<EventBean> &bean);
-    void TriggerMessageZoneEvent(std::shared_ptr<EventBean> &bean);
 
     void HandDeviceUsageToEventVector(std::shared_ptr<EventBean> &deviceUsage);
     void HandStreamUsageToEventVector(std::shared_ptr<EventBean> &streamUsage);
@@ -64,8 +59,6 @@ public:
     void HandleCaptureMutedToEventVector(std::shared_ptr<EventBean> &bean);
     void HandleVolumeToEventVector(std::shared_ptr<EventBean> &bean);
     void HandStreamPropertyToEventVector(std::shared_ptr<EventBean> &streamProperty);
-    void HandleHapticPlayerVector(std::shared_ptr<EventBean> &bean);
-    void HandleMessageZoneVector(std::shared_ptr<EventBean> &bean);
 
     void WhetherToHiSysEvent();
     void WriteInfo(int32_t fd, std::string &dumpString);
@@ -90,19 +83,10 @@ private:
 
     std::mutex eventVectorMutex_;
     std::vector<std::shared_ptr<EventBean>> eventVector_;
-    std::vector<std::shared_ptr<EventBean>> hapticPlayerVector_;
-    std::vector<std::shared_ptr<EventBean>> messageZoneVector_;
-    std::vector<std::shared_ptr<EventBean>> eventVector_;
     std::map<int32_t, BundleInfo> cachedBundleInfoMap_;
 
     int32_t aggregationFrequency_ = DEFAULT_AGGREGATION_FREQUENCY;
     int32_t aggregationTime_ = DEFAULT_AGGREGATION_TIME;
-
-    const std::chrono::minutes timeout = std::chrono::minutes(120);
-    int32_t hapticPlayerCount_ = 0;
-    int32_t messageZoneCount_ = 0;
-    std::chrono::steady_clock::time_point lastTriggerTime_;
-    std::chrono::steady_clock::time_point lastTriggerHapticTime_;
 };
 
 } // namespace MediaMonitor

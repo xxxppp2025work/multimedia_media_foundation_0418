@@ -120,37 +120,8 @@ void EventAggregate::UpdateAggregateEventList(std::shared_ptr<EventBean> &bean)
             HandleExcludedOutputDevices(bean);
             break;
         default:
-            UpdateAggregateEventListExpansion(bean);
             break;
     }
-}
-
-void EventAggregate::UpdateAggregateEventListExpansion(std::shared_ptr<EventBean> &bean)
-{
-    MEDIA_LOG_D("Update Aggregate Event List Expansion");
-    EventId eventId = bean->GetEventId();
-    switch (eventId) {
-        case HAPTIC_PLAYER:
-            HandleHapticPlayer(bean);
-            break;
-        case SYSTEM_TONE_PLAYBACK:
-            HandleMessageZone(bean);
-            break;
-        default:
-            break;
-    }
-}
-
-void EventAggregate::HandleHapticPlayer(std::shared_ptr<EventBean> &bean)
-{
-    MEDIA_LOG_D("Handle Hapti cPlayer event");
-    mediaMonitorPolicy_.HandleHapticPlayerVector(bean);
-}
-
-void EventAggregate::HandleMessageZone(std::shared_ptr<EventBean> &bean)
-{
-    MEDIA_LOG_D("Handle message zone event");
-    mediaMonitorPolicy_.HandleMessageZoneVector(bean);
 }
 
 void EventAggregate::HandleDeviceChangeEvent(std::shared_ptr<EventBean> &bean)
