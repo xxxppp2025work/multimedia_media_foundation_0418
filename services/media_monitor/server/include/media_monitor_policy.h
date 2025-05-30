@@ -47,6 +47,9 @@ public:
     void WriteBehaviorEventExpansion(EventId eventId, std::shared_ptr<EventBean> &bean);
     void WriteFaultEvent(EventId eventId, std::shared_ptr<EventBean> &bean);
     void WriteAggregationEvent(EventId eventId, std::shared_ptr<EventBean> &bean);
+    void WriteSystemTonePlaybackEvent(EventId eventId, std::shared_ptr<EventBean> &bean);
+    void TriggerSystemTonePlaybackEvent(std::shared_ptr<EventBean> &bean);
+    void CollectDataToDfxResult(DfxSystemTonePlaybackResult* result);
 
     void HandDeviceUsageToEventVector(std::shared_ptr<EventBean> &deviceUsage);
     void HandStreamUsageToEventVector(std::shared_ptr<EventBean> &streamUsage);
@@ -84,7 +87,11 @@ private:
     std::mutex eventVectorMutex_;
     std::vector<std::shared_ptr<EventBean>> eventVector_;
     std::map<int32_t, BundleInfo> cachedBundleInfoMap_;
+    std::vector<std::shared_ptr<EventBean>> systemTonePlayEventVector_;
 
+    const std::chrono::minutes timeout = std::chrono::minutes(120);
+    int32_t systemTonePlayerCount_ = 0;
+    std::chrono::steady_clock::time_point lastTriggerTime_;
     int32_t aggregationFrequency_ = DEFAULT_AGGREGATION_FREQUENCY;
     int32_t aggregationTime_ = DEFAULT_AGGREGATION_TIME;
 };
