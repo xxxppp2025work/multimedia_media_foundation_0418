@@ -69,6 +69,7 @@ enum EventId {
     EXCLUDE_OUTPUT_DEVICE = 27,
     HAPTIC_PLAYER = 28,
     MESSAGE_ZONE = 29,
+    STREAM_FREEZEN = 30
 };
 
 enum EventType {

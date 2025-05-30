@@ -51,6 +51,7 @@ public:
 
 private:
     void UpdateAggregateEventList(std::shared_ptr<EventBean> &bean);
+    void UpdateAggregateEventListTwo(td::shared_ptr<EventBean> &bean);
     void HandleDeviceChangeEvent(std::shared_ptr<EventBean> &bean);
     void HandleStreamChangeEvent(std::shared_ptr<EventBean> &bean);
 
@@ -69,6 +70,7 @@ private:
     void HandlePipeChange(std::shared_ptr<EventBean> &bean);
     void HandleFocusMigrate(std::shared_ptr<EventBean> &bean);
     void HandleJankPlaybackEvent(std::shared_ptr<EventBean> &bean);
+    void HandleStreamChannelFreezenEvent(std::shared_ptr<EventBean> &bean);
 
     void AddToDeviceUsage(std::shared_ptr<EventBean> &bean, uint64_t curruntTime);
     void AddToStreamUsage(std::shared_ptr<EventBean> &bean, uint64_t curruntTime);

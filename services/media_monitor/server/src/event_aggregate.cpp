@@ -120,6 +120,20 @@ void EventAggregate::UpdateAggregateEventList(std::shared_ptr<EventBean> &bean)
             HandleExcludedOutputDevices(bean);
             break;
         default:
+            UpdateAggregateEventListTwo(bean);
+            break;
+    }
+}
+
+void EventAggregate::UpdateAggregateEventListTwo(td::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("Update Aggregate two event list");
+    EventId eventId = bean->GetEventId();
+    switch (eventId) {
+        case STREAM_FREEZEN:
+            HandleStreamChannelFreezenEvent(bean);
+            break;
+        default:
             break;
     }
 }
@@ -641,6 +655,12 @@ void EventAggregate::HandleFocusMigrate(std::shared_ptr<EventBean> &bean)
 void EventAggregate::HandleJankPlaybackEvent(std::shared_ptr<EventBean> &bean)
 {
     MEDIA_LOG_D("Handle jank playback event");
+    mediaMonitorPolicy_.WriteEvent(bean->GetEventId(), bean);
+}
+
+void EventAggregate::HandleStreamChannelFreezenEvent(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("Handle stream freezen event");
     mediaMonitorPolicy_.WriteEvent(bean->GetEventId(), bean);
 }
 
