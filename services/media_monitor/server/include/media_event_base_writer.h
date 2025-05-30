@@ -78,6 +78,7 @@ public:
     void WriteExcludeOutputDevice(std::shared_ptr<EventBean> &bean);
     void WriteSystemTonePlayback(const std::unique_ptr<DfxSystemTonePlaybackResult> &result);
 };
+
 } // namespace MediaMonitor
 } // namespace Media
 } // namespace OHOS
