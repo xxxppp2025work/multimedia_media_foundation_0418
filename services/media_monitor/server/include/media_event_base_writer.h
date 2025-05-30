@@ -77,7 +77,6 @@ public:
     void WriteVolumeSubscribe(std::shared_ptr<EventBean> &bean);
     void WriteExcludeOutputDevice(std::shared_ptr<EventBean> &bean);
     void WriteSystemTonePlayback(const std::unique_ptr<DfxSystemTonePlaybackResult> &result);
-    std::shared_ptr<EventBean>CreateCombinedEventBean
 };
 } // namespace MediaMonitor
 } // namespace Media
