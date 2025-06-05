@@ -241,7 +241,6 @@ public:
         tagCharSeq == Tag::VIDEO_MAX_SURFACE_NUM or
         tagCharSeq == Tag::VIDEO_H264_LEVEL or
         tagCharSeq == Tag::MEDIA_TRACK_COUNT or
-        tagCharSeq == Tag::MEDIA_TRACK_ID or
         tagCharSeq == Tag::MEDIA_TIME_SCALE or
         tagCharSeq == Tag::AUDIO_AAC_IS_ADTS or
         tagCharSeq == Tag::AUDIO_COMPRESSION_LEVEL or

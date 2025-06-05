@@ -88,7 +88,6 @@ public:
     static constexpr const char MEDIA_TYPE[] =
         "track_type"; ///< enum MediaType: Audio Video Subtitle... int32_t, see {link @MediaTrackType}
     static constexpr const char MEDIA_TRACK_COUNT[] = "track_count";           ///< track count in file
-    static constexpr const char MEDIA_TRACK_ID[] = "track_id";                 ///< track_id
     static constexpr const char MEDIA_TIME_SCALE[] = "time_scale";             ///< time_scale
     static constexpr const char MEDIA_FILE_TYPE[] = "file_type";               ///< @see FileType, track type
     static constexpr const char MEDIA_STREAM_TYPE[] = "media.stream.type";     ///< stream type of track data
