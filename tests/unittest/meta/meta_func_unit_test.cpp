@@ -507,6 +507,7 @@ map<TagType, bool> testBoolData = {
     {Tag::MEDIA_HAS_VIDEO, true},
     {Tag::MEDIA_HAS_AUDIO, false},
     {Tag::MEDIA_HAS_TIMEDMETA, true},
+    {Tag::MEDIA_HAS_AUXILIARY, true},
     {Tag::MEDIA_END_OF_STREAM, true},
     {Tag::VIDEO_IS_HDR_VIVID, true},
     {Tag::VIDEO_FRAME_RATE_ADAPTIVE_MODE, true},

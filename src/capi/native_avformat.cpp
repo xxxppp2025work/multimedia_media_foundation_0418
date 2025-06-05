@@ -216,6 +216,23 @@ bool OH_AVFormat_GetBuffer(struct OH_AVFormat *format, const char *key, uint8_t 
     return format->format_.GetBuffer(key, addr, *size);
 }
 
+bool OH_AVFormat_GetIntBuffer(struct OH_AVFormat *format, const char *key, int32_t **addr, size_t *size)
+{
+    FALSE_RETURN_V_MSG_E(format != nullptr, false, "input format is nullptr!");
+    FALSE_RETURN_V_MSG_E(format->magic_ == MFMagic::MFMAGIC_FORMAT, false, "magic error!");
+    FALSE_RETURN_V_MSG_E(key != nullptr, false, "key is nullptr!");
+    FALSE_RETURN_V_MSG_E(addr != nullptr, false, "addr is nullptr!");
+    FALSE_RETURN_V_MSG_E(size != nullptr, false, "size is nullptr!");
+    size_t uint8Size = 0;
+    uint8_t *uint8Values = nullptr;
+    bool ret = format->format_.GetBuffer(key, &uint8Values, uint8Size);
+    FALSE_RETURN_V_MSG_E(ret == true, ret, "get values failed!");
+    FALSE_RETURN_V_MSG_E(uint8Size % sizeof(int32_t) == 0, false, "value is invalid!");
+    *addr = reinterpret_cast<int32_t*>(uint8Values);
+    *size = uint8Size / sizeof(int32_t);
+    return true;
+}
+
 const char *OH_AVFormat_DumpInfo(struct OH_AVFormat *format)
 {
     FALSE_RETURN_V_MSG_E(format != nullptr, nullptr, "input format is nullptr!");

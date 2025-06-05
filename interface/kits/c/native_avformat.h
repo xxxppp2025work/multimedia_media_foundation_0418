@@ -360,6 +360,22 @@ bool OH_AVFormat_GetStringValue(struct OH_AVFormat *format, const char *key, con
 bool OH_AVFormat_GetBuffer(struct OH_AVFormat *format, const char *key, uint8_t **addr, size_t *size);
 
 /**
+ * @brief Read a list of int32_t data of specified length from OH_AVFormat.
+ *
+ * @syscap SystemCapability.Multimedia.Media.Core
+ * @param format pointer to an OH_AVFormat instance
+ * @param key Key value for reading and writing data
+ * @param addr The life cycle is held by the format, with the destruction of the format,
+ * if the caller needs to hold it for a long time, it must copy the memory
+ * @param size Length of read and write data
+ * @return The return value is TRUE for success, FALSE for failure
+ * Possible failure causes: 1. input format is nullptr. 2. input format's magic error. 3. key is nullptr.
+ * 4. addr is nullptr. 5. size is nullptr.
+ * @since 20
+ */
+bool OH_AVFormat_GetIntBuffer(struct OH_AVFormat *format, const char *key, int32_t **addr, size_t *size);
+
+/**
  * @brief Return a string consisting of key and values contained in OH_AVFormat.
  * the max string that can be returned is 1024 bytes,
  * and the string pointer is released when the format is destroyed.
