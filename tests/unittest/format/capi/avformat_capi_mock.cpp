@@ -160,9 +160,9 @@ bool AVFormatCapiMock::PutBuffer(const std::string_view &key, const uint8_t *add
 
 bool AVFormatCapiMock::GetIntBuffer(const std::string_view &key, int32_t **addr, size_t &size)
 {
-    // if (format_ != nullptr) {
-    //     return OH_AVFormat_GetIntBuffer(format_, key.data(), addr, &size);
-    // }
+    if (format_ != nullptr) {
+        return OH_AVFormat_GetIntBuffer(format_, key.data(), addr, &size);
+    }
     return false;
 }
 

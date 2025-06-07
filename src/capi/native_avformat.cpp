@@ -227,9 +227,12 @@ bool OH_AVFormat_GetIntBuffer(struct OH_AVFormat *format, const char *key, int32
     uint8_t *uint8Values = nullptr;
     bool ret = format->format_.GetBuffer(key, &uint8Values, uint8Size);
     FALSE_RETURN_V_MSG_E(ret == true, ret, "get values failed!");
-    FALSE_RETURN_V_MSG_E(uint8Size % sizeof(int32_t) == 0, false, "value is invalid!");
-    *addr = reinterpret_cast<int32_t*>(uint8Values);
-    *size = uint8Size / sizeof(int32_t);
+    std::vector<int32_t> int32ValuesVec;
+    for (auto i = 0; i < uint8Size; i++) {
+        int32ValuesVec.push_back(static_cast<int32_t>(*(uint8Values + i)));
+    }
+    *addr = int32ValuesVec.data();
+    *size = int32ValuesVec.size();
     return true;
 }
 
