@@ -223,17 +223,8 @@ bool OH_AVFormat_GetIntBuffer(struct OH_AVFormat *format, const char *key, int32
     FALSE_RETURN_V_MSG_E(key != nullptr, false, "key is nullptr!");
     FALSE_RETURN_V_MSG_E(addr != nullptr, false, "addr is nullptr!");
     FALSE_RETURN_V_MSG_E(size != nullptr, false, "size is nullptr!");
-    size_t uint8Size = 0;
-    uint8_t *uint8Values = nullptr;
-    bool ret = format->format_.GetBuffer(key, &uint8Values, uint8Size);
-    FALSE_RETURN_V_MSG_E(ret == true, ret, "get values failed!");
-    std::vector<int32_t> int32ValuesVec;
-    for (auto i = 0; i < uint8Size; i++) {
-        int32ValuesVec.push_back(static_cast<int32_t>(*(uint8Values + i)));
-    }
-    *addr = int32ValuesVec.data();
-    *size = int32ValuesVec.size();
-    return true;
+    
+    return format->format_.GetIntBuffer(key, addr, *size);
 }
 
 const char *OH_AVFormat_DumpInfo(struct OH_AVFormat *format)

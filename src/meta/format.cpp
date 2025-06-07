@@ -274,6 +274,21 @@ bool Format::GetBuffer(const std::string_view &key, uint8_t **addr, size_t &size
     return false;
 }
 
+bool Format::GetIntBuffer(const std::string_view &key, int32_t **addr, size_t &size) const
+{
+    using Buf = std::vector<int32_t>;
+    auto iter = meta_->Find(std::string(key));
+    if ((iter != meta_->end()) && Any::IsSameTypeWith<Buf>(iter->second)) {
+        Any *value = const_cast<Any *>(&(iter->second));
+        if (AnyCast<Buf>(value) != nullptr) {
+            *addr = (AnyCast<Buf>(value))->data();
+            size = (AnyCast<Buf>(value))->size();
+            return true;
+        }
+    }
+    return false;
+}
+
 bool Format::PutFormatVector(const std::string_view &key, std::vector<Format> &value)
 {
     RemoveKey(key);

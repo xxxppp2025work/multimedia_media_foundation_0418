@@ -212,6 +212,18 @@ public:
     bool GetBuffer(const std::string_view &key, uint8_t **addr, size_t &size) const;
 
     /**
+     * @brief Obtains the metadata value of the string type.
+     *
+     * @param key Indicates the metadata key.
+     * @param addr Indicates the metadata addr to obtain, which is a int32_t **.
+     * @param size Indicates the metadata addr size to obtain, which is a size_t.
+     * @return Returns <b>true</b> if the string is successfully obtained; returns <b>false</b> otherwise.
+     * @since 10
+     * @version 1.0
+     */
+    bool GetIntBuffer(const std::string_view &key, int32_t **addr, size_t &size) const;
+
+    /**
      * @brief Obtains the metadata value of the format vector type.
      *
      * @param key Indicates the metadata key.

@@ -109,6 +109,7 @@ enum struct AnyValueType : int32_t {
     FLOAT,
     DOUBLE,
     VECTOR_UINT8,
+    VECTOR_INT32,
     VECTOR_UINT32,
     STRING
 };

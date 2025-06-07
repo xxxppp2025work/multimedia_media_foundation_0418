@@ -94,8 +94,7 @@ bool AVFormatInnerMock::PutBuffer(const std::string_view &key, const uint8_t *ad
 
 bool AVFormatInnerMock::GetIntBuffer(const std::string_view &key, int32_t **addr, size_t &size)
 {
-    // return format_.GetBuffer(key, addr, size);
-    return false;
+    return format_.GetIntBuffer(key, addr, size);
 }
 
 void AVFormatInnerMock::InitAudioTrackFormat(const std::string_view &mimeType, int32_t sampleRate, int32_t channelCount)
