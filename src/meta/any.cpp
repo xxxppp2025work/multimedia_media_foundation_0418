@@ -44,7 +44,7 @@ const BaseTypesMap &GetBaseTypesMap()
         Any defaultVecUint8 = std::vector<uint8_t>();
         typeMap[std::string(defaultVecUint8.TypeName())] = AnyValueType::VECTOR_UINT8;
         Any defaultVecInt32 = std::vector<int32_t>();
-        typeMap[std::string(defaultVecUint8.TypeName())] = AnyValueType::VECTOR_INT32;
+        typeMap[std::string(defaultVecInt32.TypeName())] = AnyValueType::VECTOR_INT32;
         return typeMap;
     }());
     return baseTypeMap;
