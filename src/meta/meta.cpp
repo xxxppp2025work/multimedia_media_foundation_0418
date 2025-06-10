@@ -553,6 +553,7 @@ static std::map<AnyValueType, const Any &> g_ValueTypeDefaultValueMap = {
     {AnyValueType::FLOAT, defaultFloat},
     {AnyValueType::DOUBLE, defaultDouble},
     {AnyValueType::VECTOR_UINT8, defaultVectorUInt8},
+    {AnyValueType::VECTOR_INT32, defaultVectorInt32},
     {AnyValueType::VECTOR_UINT32, defaultVectorUInt32},
     {AnyValueType::STRING, defaultString},
 };
