@@ -128,6 +128,20 @@ struct DataSource {
     virtual int32_t GetStreamID() = 0;
 
     virtual bool IsDash() = 0;
+
+    virtual uint64_t CombineToUint64(const uint8_t* buffer) = 0;
+
+    virtual Status ReadUintData(int64_t offset, uint8_t* buffer, size_t size) = 0;
+
+    virtual Status ReadUint8(int64_t offset, uint8_t* value) = 0;
+
+    virtual Status ReadUint16(int64_t offset, uint16_t* value) = 0;
+
+    virtual Status ReadUint24(int64_t offset, uint32_t* value) = 0;
+
+    virtual Status ReadUint32(int64_t offset, uint32_t* value) = 0;
+
+    virtual Status ReadUint64(int64_t offset, uint64_t* value) = 0;
 };
 
 /// Plugin create function. All plugins must implement this function.
