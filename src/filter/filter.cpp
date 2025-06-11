@@ -53,11 +53,12 @@ void Filter::Init(const std::shared_ptr<EventReceiver>& receiver,
     interruptMonitor_ = monitor;
 }
 
-void Filter::LinkPipeLine(const std::string &groupId, bool needTurbo)
+void Filter::LinkPipeLine(const std::string &groupId, bool needTurbo, bool needInit)
 {
     groupId_ = groupId;
     MEDIA_LOG_I("Filter %{public}s LinkPipeLine:%{public}s, isAsyncMode_:%{public}d",
         name_.c_str(), groupId.c_str(), isAsyncMode_);
+    Status ret = Status::OK;
     if (isAsyncMode_) {
         TaskType taskType;
         switch (filterType_) {
@@ -78,13 +79,22 @@ void Filter::LinkPipeLine(const std::string &groupId, bool needTurbo)
         if (needTurbo) {
             filterTask_->UpdateThreadPriority(THREAD_PRIORITY_41, "media_service");
         }
-        filterTask_->SubmitJobOnce([this] {
-            Status ret = DoInitAfterLink();
+        MEDIA_LOG_I(" needInit is: " PUBLIC_LOG_U32, needInit);
+        if (needInit) {
+            filterTask_->SubmitJobOnce([this] {
+                Status ret = DoInitAfterLink();
+                SetErrCode(ret);
+                ChangeState(ret == Status::OK ? FilterState::INITIALIZED : FilterState::ERROR);
+            });
+        } else {
             SetErrCode(ret);
+            MEDIA_LOG_I("mzb: ret is: " PUBLIC_LOG_U32, ret);
             ChangeState(ret == Status::OK ? FilterState::INITIALIZED : FilterState::ERROR);
-        });
+        }
     } else {
-        Status ret = DoInitAfterLink();
+        if (needInit) {
+            ret = DoInitAfterLink();
+        }
         SetErrCode(ret);
         ChangeState(ret == Status::OK ? FilterState::INITIALIZED : FilterState::ERROR);
     }
@@ -644,6 +654,16 @@ Status Filter::DoProcessOutputBuffer(int recvArg, bool dropFrame, bool byIdx, ui
     return Status::OK;
 }
 
+Status Filter::DoReleaseVideoDecoder()
+{
+    return Status::OK;
+}
+
+Status Filter::DoReInitAndStart()
+{
+    return Status::OK;
+}
+
 void Filter::ChangeState(FilterState state)
 {
     AutoLock lock(stateMutex_);
@@ -681,6 +701,53 @@ Status Filter::WaitAllState(FilterState state)
         }
     }
     return res;
+}
+
+Status Filter::ReleaseVideoDecoder()
+{
+    if (filterTask_) {
+        MEDIA_LOG_I("ReleaseVideoDecoder Async");
+        filterTask_->SubmitJobOnce([this] {
+            Status ret = DoReleaseVideoDecoder();
+            SetErrCode(ret);
+            ChangeState(ret == Status::OK ? FilterState::CREATED : FilterState::ERROR);
+            if (ret == Status::OK) {
+                MEDIA_LOG_I("ReleaseVideoDecoder success");
+            }
+        });
+    } else {
+        Status ret = DoReleaseVideoDecoder();
+        SetErrCode(ret);
+        ChangeState(ret == Status::OK ? FilterState::CREATED : FilterState::ERROR);
+        FALSE_RETURN_V_MSG(ret == Status::OK, ret, "ReleaseVideoDecoder failed");
+        return ret;
+    }
+
+    return Status::OK;
+}
+
+Status Filter::ReInitAndStart()
+{
+    MEDIA_LOG_I("ReInitAndStart isAsyncMode_: %d", isAsyncMode_);
+    if (filterTask_) {
+        MEDIA_LOG_I("ReInitAndStart Async");
+        filterTask_->SubmitJobOnce([this] {
+            Status ret = DoReInitAndStart();
+            SetErrCode(ret);
+            ChangeState(ret == Status::OK ? FilterState::RUNNING : FilterState::ERROR);
+            if (ret == Status::OK) {
+                MEDIA_LOG_I("DoReInitAndStart success");
+            }
+        });
+    } else {
+        Status ret = DoReInitAndStart();
+        SetErrCode(ret);
+        ChangeState(ret == Status::OK ? FilterState::RUNNING : FilterState::ERROR);
+        FALSE_RETURN_V_MSG(ret == Status::OK, ret, "ReInitAndStart failed");
+        return ret;
+    }
+
+    return Status::OK;
 }
 
 void Filter::SetErrCode(Status errCode)
