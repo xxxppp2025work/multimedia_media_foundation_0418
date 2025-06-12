@@ -253,7 +253,6 @@ public:
         (void)isMuted;
         return Status::OK;
     }
-
     
     virtual Status ReleaseVideoDecoder() final;
 
