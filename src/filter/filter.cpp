@@ -79,7 +79,7 @@ void Filter::LinkPipeLine(const std::string &groupId, bool needTurbo, bool needI
         if (needTurbo) {
             filterTask_->UpdateThreadPriority(THREAD_PRIORITY_41, "media_service");
         }
-        MEDIA_LOG_I(" needInit is: " PUBLIC_LOG_U32, needInit);
+        MEDIA_LOG_I("needInit is: " PUBLIC_LOG_U32, needInit);
         if (needInit) {
             filterTask_->SubmitJobOnce([this] {
                 Status ret = DoInitAfterLink();
@@ -88,7 +88,6 @@ void Filter::LinkPipeLine(const std::string &groupId, bool needTurbo, bool needI
             });
         } else {
             SetErrCode(ret);
-            MEDIA_LOG_I("mzb: ret is: " PUBLIC_LOG_U32, ret);
             ChangeState(ret == Status::OK ? FilterState::INITIALIZED : FilterState::ERROR);
         }
     } else {
