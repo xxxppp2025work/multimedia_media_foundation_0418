@@ -57,7 +57,7 @@ private:
     void AddFlacDemuxerPlugin();
     void AddFlvDemuxerPlugin();
     void AddMatroskaDemuxerPlugin();
-    void AddMovDemuxerPlugin();
+    // void AddMovDemuxerPlugin();
     void AddMp3DemuxerPlugin();
     void AddMpegDemuxerPlugin();
     void AddMpegtsDemuxerPlugin();
