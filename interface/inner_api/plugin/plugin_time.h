@@ -113,6 +113,13 @@ inline int64_t GetCurrentMicrosecond()
     int64_t time = std::chrono::duration_cast<std::chrono::microseconds>(duration).count();
     return time;
 }
+
+inline int64_t GetCurrentMillisecond()
+{
+    std::chrono::system_clock::duration duration = std::chrono::system_clock::now().time_since_epoch();
+    int64_t time = std::chrono::duration_cast<std::chrono::milliseconds>(duration).count();
+    return time;
+}
 } // Plugins
 } // Media
 } // OHOS
