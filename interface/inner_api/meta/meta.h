@@ -327,11 +327,15 @@ public:
         tagCharSeq == Tag::AV_TRANSCODER_SOURCE_DURATION or
         tagCharSeq == Tag::AV_TRANSCODER_TRANSCODER_DURATION or
         tagCharSeq == Tag::AV_TRANSCODER_SRC_VIDEO_BITRATE or
+        tagCharSeq == Tag::AV_TRANSCODER_SRC_VIDEO_WIDTH or
+        tagCharSeq == Tag::AV_TRANSCODER_SRC_VIDEO_HEIGHT or
         tagCharSeq == Tag::AV_TRANSCODER_SRC_HDR_TYPE or
         tagCharSeq == Tag::AV_TRANSCODER_SRC_AUDIO_SAMPLE_RATE or
         tagCharSeq == Tag::AV_TRANSCODER_SRC_AUDIO_CHANNEL_COUNT or
         tagCharSeq == Tag::AV_TRANSCODER_SRC_AUDIO_BITRATE or
         tagCharSeq == Tag::AV_TRANSCODER_DST_VIDEO_BITRATE or
+        tagCharSeq == Tag::AV_TRANSCODER_DST_VIDEO_WIDTH or
+        tagCharSeq == Tag::AV_TRANSCODER_DST_VIDEO_HEIGHT or
         tagCharSeq == Tag::AV_TRANSCODER_DST_HDR_TYPE or
         tagCharSeq == Tag::AV_TRANSCODER_DST_COLOR_SPACE or
         tagCharSeq == Tag::AV_TRANSCODER_DST_AUDIO_SAMPLE_RATE or
