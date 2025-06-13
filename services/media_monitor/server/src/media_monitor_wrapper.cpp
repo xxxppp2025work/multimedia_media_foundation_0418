@@ -23,7 +23,7 @@ constexpr OHOS::HiviewDFX::HiLogLabel LABEL = {LOG_CORE, LOG_DOMAIN_FOUNDATION, 
 namespace OHOS {
 namespace Media {
 namespace MediaMonitor {
-#if (defined(__aarch64__) || defined(__x86_64__))
+#if (defined(__aarch64__) || defined(__loongarch_lp64) || defined(__x86_64__))
 const std::string WRAPPER_DL_PATH = "/system/lib64/libmedia_monitor_wrapper.z.so";
 #else
 const std::string WRAPPER_DL_PATH = "/system/lib/libmedia_monitor_wrapper.z.so";
