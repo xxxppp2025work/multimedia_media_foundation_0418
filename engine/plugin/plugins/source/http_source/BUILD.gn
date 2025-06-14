@@ -40,6 +40,9 @@ ohos_source_set("httpsource") {
   ]
   if (hst_is_lite_sys) {
     include_dirs += [ "//third_party/curl/include" ]
+    external_deps = [
+      "hitrace:hitrace_meter",
+    ]
     if (hst_is_mini_sys) {
       public_deps += [ "//third_party/curl:libcurl_static" ]
     } else {

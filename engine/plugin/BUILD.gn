@@ -46,6 +46,9 @@ if (hst_is_lite_sys) {
       ":hst_plugin_intf_config",
       "//foundation/multimedia/media_foundation:histreamer_presets",
     ]
+    external_deps = [
+      "hitrace:hitrace_meter",
+    ]
     if (hst_is_mini_sys) {
       public_deps = [ "//third_party/bounds_checking_function:libsec_static" ]
     } else {
@@ -66,7 +69,10 @@ if (hst_is_lite_sys) {
       "//foundation/multimedia/media_foundation:histreamer_presets",
     ]
     public_external_deps = [ "player_framework:media_client" ]
-    external_deps = [ "bounds_checking_function:libsec_shared" ]
+    external_deps = [
+      "bounds_checking_function:libsec_shared",
+      "hitrace:hitrace_meter",
+    ]
     if (media_foundation_enable_video) {
       public_external_deps += [
         "c_utils:utilsbase",
@@ -103,6 +109,9 @@ ohos_source_set("plugin_base") {
   ]
   public_configs =
       [ "//foundation/multimedia/media_foundation:histreamer_presets" ]
+  external_deps = [
+    "hitrace:hitrace_meter",
+  ]
 }
 
 config("histreamer_plugin_base_external_config") {
@@ -154,10 +163,13 @@ ohos_source_set("ffmpeg_convert") {
     "//foundation/multimedia/media_foundation/engine/foundation:histreamer_foundation",
     "//foundation/multimedia/media_foundation/engine/pipeline:histreamer_base",
   ]
+  external_deps = [
+    "hitrace:hitrace_meter",
+  ]
 
   if (hst_is_standard_sys) {
     public_external_deps = [ "ffmpeg:libohosffmpeg" ]
-    external_deps = [ "hilog:libhilog" ]
+    external_deps += [ "hilog:libhilog" ]
   } else {
     include_dirs += [ "//third_party/ffmpeg" ]
   }
@@ -224,6 +236,9 @@ ohos_source_set("histreamer_plugin_core") {
     "plugins:gen_plugin_static_header",
     "//foundation/multimedia/media_foundation/engine/foundation:histreamer_foundation",
   ]
+  external_deps = [
+    "hitrace:hitrace_meter",
+  ]
   if (hst_is_lite_sys) {
     defines += [
       "HST_PLUGIN_PATH=\"/usr/lib\"",
@@ -248,7 +263,7 @@ ohos_source_set("histreamer_plugin_core") {
       "HST_PLUGIN_PATH=${hst_plugin_path}",
       "HST_PLUGIN_FILE_TAIL=\".z.so\"",
     ]
-    external_deps = [
+    external_deps += [
       "bounds_checking_function:libsec_shared",
       "c_utils:utilsbase",
       "graphic_surface:surface",
