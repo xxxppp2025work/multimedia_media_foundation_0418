@@ -133,6 +133,7 @@ public:
         VECTOR_UINT8,
         VECTOR_UINT32,
         STRING,
+        VECTOR_INT32,
     };
 
     DECLARE_INFO_CLASS;
@@ -189,6 +190,7 @@ public:
         tagCharSeq == Tag::MEDIA_HAS_SUBTITLE or
         tagCharSeq == Tag::MEDIA_HAS_TIMEDMETA or
         tagCharSeq == Tag::MEDIA_END_OF_STREAM or
+        tagCharSeq == Tag::AV_CODEC_ENABLE_SYNC_MODE or
         tagCharSeq == Tag::VIDEO_ENCODER_PER_FRAME_MARK_LTR or
         tagCharSeq == Tag::VIDEO_FRAME_RATE_ADAPTIVE_MODE or
         tagCharSeq == Tag::VIDEO_ENCODER_ENABLE_TEMPORAL_SCALABILITY or
@@ -455,7 +457,7 @@ public:
     DEFINE_INSERT_GET_FUNC(
         tagCharSeq == Tag::VIDEO_ENCODER_PER_FRAME_QP_MAP, std::vector<uint8_t>, AnyValueType::VECTOR_UINT8);
     DEFINE_INSERT_GET_FUNC(
-        tagCharSeq == Tag::REFERENCE_TRACK_IDS, std::vector<uint8_t>, AnyValueType::VECTOR_UINT8);
+        tagCharSeq == Tag::REFERENCE_TRACK_IDS, std::vector<int32_t>, AnyValueType::VECTOR_INT32);
     DEFINE_INSERT_GET_FUNC(
         tagCharSeq == Tag::TRACK_REFERENCE_TYPE or
         tagCharSeq == Tag::TRACK_DESCRIPTION, std::string, AnyValueType::STRING);
