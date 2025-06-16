@@ -87,6 +87,7 @@ PluginList::PluginList()
     AddFileSourcePlugins();
     AddHttpSourcePlugins();
     AddFFmpegDemuxerPlugins();
+    AddMp4DemuxerPlugin();
     AddFFmpegAudioDecodersPlugins();
     AddAudioVividDecodersPlugins();
     AddL2hcEncodersPlugins();
@@ -274,16 +275,16 @@ void PluginList::AddMatroskaDemuxerPlugin()
     pluginDescriptionList_.push_back(matroskaDemuxerPlugin);
 }
 
-void PluginList::AddMovDemuxerPlugin()
-{
-    PluginDescription movDemuxerPlugin;
-    movDemuxerPlugin.pluginName = "avdemux_mov,mp4,m4a,3gp,3g2,mj2";
-    movDemuxerPlugin.packageName = "FFmpegDemuxer";
-    movDemuxerPlugin.pluginType = PluginType::DEMUXER;
-    movDemuxerPlugin.cap = "";
-    movDemuxerPlugin.rank = DEFAULT_RANK;
-    pluginDescriptionList_.push_back(movDemuxerPlugin);
-}
+// void PluginList::AddMovDemuxerPlugin()
+// {
+//     PluginDescription movDemuxerPlugin;
+//     movDemuxerPlugin.pluginName = "avdemux_mov,mp4,m4a,3gp,3g2,mj2";
+//     movDemuxerPlugin.packageName = "FFmpegDemuxer";
+//     movDemuxerPlugin.pluginType = PluginType::DEMUXER;
+//     movDemuxerPlugin.cap = "";
+//     movDemuxerPlugin.rank = DEFAULT_RANK;
+//     pluginDescriptionList_.push_back(movDemuxerPlugin);
+// }
 
 void PluginList::AddMp3DemuxerPlugin()
 {
@@ -448,7 +449,7 @@ void PluginList::AddFFmpegDemuxerPlugins()
     AddFlacDemuxerPlugin();
     AddFlvDemuxerPlugin();
     AddMatroskaDemuxerPlugin();
-    AddMovDemuxerPlugin();
+    // AddMovDemuxerPlugin();
     AddMp3DemuxerPlugin();
     AddMpegDemuxerPlugin();
     AddMpegtsDemuxerPlugin();
@@ -470,6 +471,17 @@ void PluginList::AddFFmpegDemuxerPlugins()
 #ifdef SUPPORT_DEMUXER_ASS
     AddAssDemuxerPlugin();
 #endif
+}
+
+void PluginList::AddMp4DemuxerPlugin()
+{
+    PluginDescription mp4DemuxerPlugin;
+    mp4DemuxerPlugin.pluginName = "avdemux_mp4";
+    mp4DemuxerPlugin.packageName = "Mp4Demuxer";
+    mp4DemuxerPlugin.pluginType = PluginType::DEMUXER;
+    mp4DemuxerPlugin.cap = "";
+    mp4DemuxerPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(mp4DemuxerPlugin);
 }
 
 void PluginList::AddMpegAudioDecoderPlugin()
