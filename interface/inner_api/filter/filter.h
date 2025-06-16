@@ -254,7 +254,7 @@ public:
         return Status::OK;
     }
     
-    virtual Status ReleaseVideoDecoder() final;
+    virtual Status DoReset() final;
 
     virtual Status ReInitAndStart() final;
 

@@ -59,41 +59,42 @@ void Filter::LinkPipeLine(const std::string &groupId, bool needTurbo, bool needI
     MEDIA_LOG_I("Filter %{public}s LinkPipeLine:%{public}s, isAsyncMode_:%{public}d",
         name_.c_str(), groupId.c_str(), isAsyncMode_);
     Status ret = Status::OK;
-    if (isAsyncMode_) {
-        TaskType taskType;
-        switch (filterType_) {
-            case FilterType::FILTERTYPE_VENC:
-            case FilterType::FILTERTYPE_VDEC:
-            case FilterType::VIDEO_CAPTURE:
-                taskType = TaskType::SINGLETON;
-                break;
-            case FilterType::FILTERTYPE_ASINK: // fall-through
-            case FilterType::AUDIO_CAPTURE:
-                taskType = TaskType::AUDIO;
-                break;
-            default:
-                taskType = TaskType::SINGLETON;
-                break;
-        }
-        filterTask_ = std::make_unique<Task>(name_, groupId_, taskType, TaskPriority::HIGH, false);
-        if (needTurbo) {
-            filterTask_->UpdateThreadPriority(THREAD_PRIORITY_41, "media_service");
-        }
-        MEDIA_LOG_I("needInit is: " PUBLIC_LOG_U32, needInit);
-        if (needInit) {
-            filterTask_->SubmitJobOnce([this] {
-                Status ret = DoInitAfterLink();
-                SetErrCode(ret);
-                ChangeState(ret == Status::OK ? FilterState::INITIALIZED : FilterState::ERROR);
-            });
-        } else {
-            SetErrCode(ret);
-            ChangeState(ret == Status::OK ? FilterState::INITIALIZED : FilterState::ERROR);
-        }
-    } else {
+    if (!isAsyncMode_) {
         if (needInit) {
             ret = DoInitAfterLink();
         }
+        SetErrCode(ret);
+        ChangeState(ret == Status::OK ? FilterState::INITIALIZED : FilterState::ERROR);
+        return;
+    }
+    
+    // 异步模式处理
+    TaskType taskType = TaskType::SINGLETON; // 默认值
+    switch (filterType_) {
+        case FilterType::FILTERTYPE_ASINK: // fall-through
+        case FilterType::AUDIO_CAPTURE:
+            taskType = TaskType::AUDIO;
+            break;
+        // 其他类型保持默认的SINGLETON
+        default:
+            break;
+    }
+    
+    filterTask_ = std::make_unique<Task>(name_, groupId_, taskType, TaskPriority::HIGH, false);
+    
+    if (needTurbo) {
+        filterTask_->UpdateThreadPriority(THREAD_PRIORITY_41, "media_service");
+    }
+    
+    MEDIA_LOG_I("needInit is: " PUBLIC_LOG_U32, needInit);
+    
+    if (needInit) {
+        filterTask_->SubmitJobOnce([this] {
+            Status ret = DoInitAfterLink();
+            SetErrCode(ret);
+            ChangeState(ret == Status::OK ? FilterState::INITIALIZED : FilterState::ERROR);
+        });
+    } else {
         SetErrCode(ret);
         ChangeState(ret == Status::OK ? FilterState::INITIALIZED : FilterState::ERROR);
     }
@@ -702,7 +703,7 @@ Status Filter::WaitAllState(FilterState state)
     return res;
 }
 
-Status Filter::ReleaseVideoDecoder()
+Status Filter::DoReset()
 {
     if (filterTask_) {
         MEDIA_LOG_I("ReleaseVideoDecoder Async");
@@ -727,7 +728,6 @@ Status Filter::ReleaseVideoDecoder()
 
 Status Filter::ReInitAndStart()
 {
-    MEDIA_LOG_I("ReInitAndStart isAsyncMode_: %d", isAsyncMode_);
     if (filterTask_) {
         MEDIA_LOG_I("ReInitAndStart Async");
         filterTask_->SubmitJobOnce([this] {
