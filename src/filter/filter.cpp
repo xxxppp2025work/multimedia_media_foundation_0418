@@ -703,23 +703,23 @@ Status Filter::WaitAllState(FilterState state)
     return res;
 }
 
-Status Filter::DoReset()
+Status Filter::ReleaseOnMuted()
 {
     if (filterTask_) {
-        MEDIA_LOG_I("ReleaseVideoDecoder Async");
+        MEDIA_LOG_I("ReleaseOnMuted Async");
         filterTask_->SubmitJobOnce([this] {
-            Status ret = DoReleaseVideoDecoder();
+            Status ret = DoReleaseOnMuted();
             SetErrCode(ret);
             ChangeState(ret == Status::OK ? FilterState::CREATED : FilterState::ERROR);
             if (ret == Status::OK) {
-                MEDIA_LOG_I("ReleaseVideoDecoder success");
+                MEDIA_LOG_I("ReleaseOnMuted success");
             }
         });
     } else {
-        Status ret = DoReleaseVideoDecoder();
+        Status ret = DoReleaseOnMuted();
         SetErrCode(ret);
         ChangeState(ret == Status::OK ? FilterState::CREATED : FilterState::ERROR);
-        FALSE_RETURN_V_MSG(ret == Status::OK, ret, "ReleaseVideoDecoder failed");
+        FALSE_RETURN_V_MSG(ret == Status::OK, ret, "ReleaseOnMuted failed");
         return ret;
     }
 

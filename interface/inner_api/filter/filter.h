@@ -254,11 +254,11 @@ public:
         return Status::OK;
     }
     
-    virtual Status DoReset() final;
+    virtual Status ReleaseOnMuted() final;
 
     virtual Status ReInitAndStart() final;
 
-    virtual Status DoReleaseVideoDecoder();
+    virtual Status DoReleaseOnMuted();
 
     virtual Status DoReInitAndStart();
 protected:
