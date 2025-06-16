@@ -275,16 +275,16 @@ void PluginList::AddMatroskaDemuxerPlugin()
     pluginDescriptionList_.push_back(matroskaDemuxerPlugin);
 }
 
-// void PluginList::AddMovDemuxerPlugin()
-// {
-//     PluginDescription movDemuxerPlugin;
-//     movDemuxerPlugin.pluginName = "avdemux_mov,mp4,m4a,3gp,3g2,mj2";
-//     movDemuxerPlugin.packageName = "FFmpegDemuxer";
-//     movDemuxerPlugin.pluginType = PluginType::DEMUXER;
-//     movDemuxerPlugin.cap = "";
-//     movDemuxerPlugin.rank = DEFAULT_RANK;
-//     pluginDescriptionList_.push_back(movDemuxerPlugin);
-// }
+void PluginList::AddMovDemuxerPlugin()
+{
+    PluginDescription movDemuxerPlugin;
+    movDemuxerPlugin.pluginName = "avdemux_mov,mp4,m4a,3gp,3g2,mj2";
+    movDemuxerPlugin.packageName = "FFmpegDemuxer";
+    movDemuxerPlugin.pluginType = PluginType::DEMUXER;
+    movDemuxerPlugin.cap = "";
+    movDemuxerPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(movDemuxerPlugin);
+}
 
 void PluginList::AddMp3DemuxerPlugin()
 {
@@ -449,7 +449,7 @@ void PluginList::AddFFmpegDemuxerPlugins()
     AddFlacDemuxerPlugin();
     AddFlvDemuxerPlugin();
     AddMatroskaDemuxerPlugin();
-    // AddMovDemuxerPlugin();
+    AddMovDemuxerPlugin();
     AddMp3DemuxerPlugin();
     AddMpegDemuxerPlugin();
     AddMpegtsDemuxerPlugin();
