@@ -36,7 +36,6 @@ ohos_source_set("histreamer_recorder") {
   subsystem_name = "multimedia"
   part_name = "media_foundation"
   if (media_foundation_enable_recorder) {
-    include_dirs = [ "//base/hiviewdfx/hitrace/interfaces/native/innerkits/include/hitrace_meter" ]
     sources = [
       "internal/state.cpp",
       "internal/state_machine.cpp",
@@ -47,6 +46,9 @@ ohos_source_set("histreamer_recorder") {
       "//foundation/multimedia/media_foundation:histreamer_presets",
     ]
     deps = [ "//foundation/multimedia/media_foundation/engine/foundation:histreamer_foundation" ]
+    external_deps = [
+      "hitrace:hitrace_meter",
+    ]
     if (hst_is_standard_sys) {
       sources += [
         "standard/hirecorder_impl.cpp",
@@ -56,7 +58,7 @@ ohos_source_set("histreamer_recorder") {
         "//foundation/multimedia/media_foundation/engine/pipeline:histreamer_base",
         "//foundation/multimedia/media_foundation/engine/pipeline:histreamer_engine_filters",
       ]
-      external_deps = [
+      external_deps += [
         "graphic_surface:surface",
         "hilog:libhilog",
       ]
