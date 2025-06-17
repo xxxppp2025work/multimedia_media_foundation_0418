@@ -33,6 +33,8 @@ public:
 
     Status RequestBuffer(std::shared_ptr<AVBuffer>& outBuffer,
                          const AVBufferConfig& config, int32_t timeoutMs) override = 0;
+    Status RequestBufferWaitUs(std::shared_ptr<AVBuffer>& outBuffer,
+                         const AVBufferConfig& config, int64_t timeoutUs) override = 0;
     Status PushBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool available) override = 0;
     Status ReturnBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool available) override = 0;
 
@@ -79,6 +81,8 @@ public:
 
     Status RequestBuffer(std::shared_ptr<AVBuffer>& buffer,
                           const AVBufferConfig& config, int32_t timeoutMs) override;
+    Status RequestBufferWaitUs(std::shared_ptr<AVBuffer>& buffer,
+                          const AVBufferConfig& config, int64_t timeoutUs) override;
     Status PushBuffer(const std::shared_ptr<AVBuffer>& buffer, bool available) override;
     Status ReturnBuffer(const std::shared_ptr<AVBuffer>& buffer, bool available) override;
 
