@@ -31,6 +31,8 @@ public:
 
     virtual Status RequestBuffer(std::shared_ptr<AVBuffer>& outBuffer,
                                  const AVBufferConfig& config, int32_t timeoutMs) = 0;
+    virtual Status RequestBufferWaitUs(std::shared_ptr<AVBuffer>& outBuffer,
+                                 const AVBufferConfig& config, int64_t timeoutUs) = 0;
     virtual Status PushBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool available) = 0;
     virtual Status ReturnBuffer(const std::shared_ptr<AVBuffer>& inBuffer, bool available) = 0;
 
