@@ -649,7 +649,7 @@ Status Filter::DoProcessOutputBuffer(int recvArg, bool dropFrame, bool byIdx, ui
     return Status::OK;
 }
 
-Status Filter::DoReleaseVideoDecoder()
+Status Filter::DoReleaseOnMuted()
 {
     return Status::OK;
 }
