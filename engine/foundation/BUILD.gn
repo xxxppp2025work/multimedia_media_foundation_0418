@@ -26,7 +26,6 @@ config("histreamer_foundation_config") {
 
 if (hst_is_lite_sys) {
   source_set("histreamer_foundation") {
-    include_dirs = [ "//base/hiviewdfx/hitrace/interfaces/native/innerkits/include/hitrace_meter" ]
     sources = [
       "osal/filesystem/file_system.cpp",
       "osal/thread/condition_variable.cpp",
@@ -45,6 +44,9 @@ if (hst_is_lite_sys) {
       "//foundation/multimedia/media_foundation:histreamer_presets",
     ]
     deps = [ "//foundation/multimedia/media_utils_lite:media_common" ]
+    external_deps = [
+      "hitrace:hitrace_meter",
+    ]
     if (hst_is_mini_sys) {
       deps += [ "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static" ]
       public_deps = [ "//third_party/bounds_checking_function:libsec_static" ]

@@ -31,8 +31,11 @@ ohos_source_set("demuxer_filter") {
     "../../../foundation:histreamer_foundation",
     "../../../pipeline:histreamer_base",
   ]
+  external_deps = [
+    "hitrace:hitrace_meter",
+  ]
   if (hst_is_standard_sys) {
-    external_deps = [
+    external_deps += [
       "graphic_surface:surface",
       "hilog:libhilog",
       "ipc:ipc_single",

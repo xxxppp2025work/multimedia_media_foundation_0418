@@ -89,6 +89,7 @@
               "openmax",
               "image_framework",
               "qos_manager",
+              "memory_utils",
               "resource_schedule_service"
           ]
         },
