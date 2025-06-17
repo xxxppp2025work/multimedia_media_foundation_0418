@@ -79,6 +79,12 @@ PipeLineThreadPool& PipeLineThreadPool::GetInstance()
     return instance;
 }
 
+PipeLineThreadPool::~PipeLineThreadPool()
+{
+    std::lock_guard<Mutex> lock(mutex_);
+    workerGroupMap.clear();
+}
+
 std::shared_ptr<PipeLineThread> PipeLineThreadPool::FindThread(const std::string &groupId,
     TaskType taskType, TaskPriority priority)
 {
