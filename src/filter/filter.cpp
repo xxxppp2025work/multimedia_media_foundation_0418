@@ -68,14 +68,12 @@ void Filter::LinkPipeLine(const std::string &groupId, bool needTurbo, bool needI
         return;
     }
     
-    // 异步模式处理
-    TaskType taskType = TaskType::SINGLETON; // 默认值
+    TaskType taskType = TaskType::SINGLETON;
     switch (filterType_) {
         case FilterType::FILTERTYPE_ASINK: // fall-through
         case FilterType::AUDIO_CAPTURE:
             taskType = TaskType::AUDIO;
             break;
-        // 其他类型保持默认的SINGLETON
         default:
             break;
     }
@@ -88,16 +86,13 @@ void Filter::LinkPipeLine(const std::string &groupId, bool needTurbo, bool needI
     
     MEDIA_LOG_I("needInit is: " PUBLIC_LOG_U32, needInit);
     
-    if (needInit) {
-        filterTask_->SubmitJobOnce([this] {
+    filterTask_->SubmitJobOnce([this, needInit] {
+        if (needInit) {
             Status ret = DoInitAfterLink();
             SetErrCode(ret);
             ChangeState(ret == Status::OK ? FilterState::INITIALIZED : FilterState::ERROR);
-        });
-    } else {
-        SetErrCode(ret);
-        ChangeState(ret == Status::OK ? FilterState::INITIALIZED : FilterState::ERROR);
-    }
+        }
+    });
 }
 
 Status Filter::Prepare()
