@@ -72,6 +72,7 @@ enum EventId {
     ADD_REMOVE_CUSTOMIZED_TONE = 30,
     RECORD_ERROR = 31,
     STREAM_OCCUPANCY = 32,
+    STREAM_FREEZEN = 33,
 };
 
 enum EventType {
