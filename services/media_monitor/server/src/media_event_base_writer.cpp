@@ -614,6 +614,26 @@ void MediaEventBaseWriter::WriteAudioRecordError(std::shared_ptr<EventBean> &bea
     }
 #endif
 }
+
+void MediaEventBaseWriter::WriteStreamFreezenError(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("Write stream freezen error");
+    if (bean == nullptr) {
+        MEDIA_LOG_E("eventBean is nullptr");
+        return;
+    }
+#ifdef MONITOR_ENABLE_HISYSEVENT
+    auto ret = HiSysEventWrite(HiviewDFX::HiSysEvent::Domain::AUDIO, "STREAM_FREEZEN",
+        HiviewDFX::HiSysEvent::EventType::FAULT,
+        "APP_NAME", bean->GetStringValue("APP_NAME"),
+        "TIME_INTERVAL", bean->GetUint64Value("TIME_INTERVAL"),
+        "STATE_CHANGE_TYPE", bean->GetIntValue("STATE_CHANGE_TYPE"),
+        "STREAM_USAGE", bean->GetIntValue("STREAM_USAGE"));
+    if (ret) {
+        MEDIA_LOG_E("write event fail: STREAM_FREEZEN, ret = %{public}d", ret);
+    }
+#endif
+}
 } // namespace MediaMonitor
 } // namespace Media
 } // namespace OHOS

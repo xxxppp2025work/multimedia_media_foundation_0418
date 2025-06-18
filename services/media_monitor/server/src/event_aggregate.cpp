@@ -69,6 +69,7 @@ void EventAggregate::WriteEvent(std::shared_ptr<EventBean> &bean)
         case ADD_REMOVE_CUSTOMIZED_TONE:
         case RECORD_ERROR:
         case STREAM_OCCUPANCY:
+        case STREAM_FREEZEN:
             mediaMonitorPolicy_.WriteEvent(bean->GetEventId(), bean);
             break;
         default:
