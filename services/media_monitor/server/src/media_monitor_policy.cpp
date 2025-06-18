@@ -302,6 +302,9 @@ void MediaMonitorPolicy::WriteFaultEvent(EventId eventId, std::shared_ptr<EventB
             SetBundleNameToEvent("ACTIVE_UID", bean, "ACTIVE_PKG");
             mediaEventBaseWriter_.WriteAudioRecordError(bean);
             break;
+        case STREAM_FREEZEN:
+            mediaEventBaseWriter_.WriteStreamFreezenError(bean);
+            break;
         default:
             break;
     }
