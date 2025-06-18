@@ -71,15 +71,16 @@ void MediaMonitorPolicy::TimeFunc()
 {
     while (startThread_.load(std::memory_order_acquire)) {
         curruntTime_ = TimeUtils::GetCurSec();
-        startAudioTime_ = curruntTime_;
         std::this_thread::sleep_for(std::chrono::minutes(systemTonePlaybackTime_));
-        lastAudioTime_ = TimeUtils::GetCurSec();
-        if (lastAudioTime_ - startAudioTime_ >= systemTonePlaybackSleepTime_) {
-            HandleToSystemTonePlaybackEvent();
-            startAudioTime_ = TimeUtils::GetCurSec();
+        afterSleepTime_ = TimeUtils::GetCurSec();
+        if (afterSleepTime_ - lastAudioTime_ >= aggregationSleepTime_) {
+            HandleToHiSysEvent();
+            lastAudioTime_ = TimeUtils::GetCurSec();
         }
-        std::this_thread::sleep_for(std::chrono::minutes(aggregationTime_));
-        HandleToHiSysEvent();
+        if (afterSleepTime_ - lastSystemTonePlaybackTime_ >= systemTonePlaybackSleepTime_) {
+            HandleToSystemTonePlaybackEvent();
+            lastSystemTonePlaybackTime_ = TimeUtils::GetCurSec();
+        }
     }
 }
 
@@ -179,6 +180,9 @@ void MediaMonitorPolicy::WriteBehaviorEventExpansion(EventId eventId, std::share
             setAppNameToEventVector("CLIENT_UID", bean);
             mediaEventBaseWriter_.WriteExcludeOutputDevice(bean);
             break;
+        case ADD_REMOVE_CUSTOMIZED_TONE:
+            mediaEventBaseWriter_.WriteCustomizedToneChange(bean);
+            break;
         case SYSTEM_TONE_PLAYBACK:
             systemTonePlayEventVector_.push_back(bean);
             TriggerSystemTonePlaybackEvent(bean);
@@ -190,15 +194,18 @@ void MediaMonitorPolicy::WriteBehaviorEventExpansion(EventId eventId, std::share
 
 void MediaMonitorPolicy::TriggerSystemTonePlaybackEvent(std::shared_ptr<EventBean> &bean)
 {
-    MEDIA_LOG_D("Trigger system tone playback event .");
-    std::lock_guard<std::mutex> lockEventVector(eventVectorMutex_);
-    ++systemTonePlayerCount_;
+    MEDIA_LOG_D("Trigger system tone playback event . ");
 
+    std::lock_guard<std::mutex> lockEventVector(eventVectorMutex_);
+    systemTonePlayerCount_++;
+    MEDIA_LOG_I("systemTonePlayerCount_ . = %{public}d", systemTonePlayerCount_);
     if (systemTonePlayerCount_ >= MAX_PLAY_COUNT) {
         auto dfxResult = std::make_unique<DfxSystemTonePlaybackResult>();
         CollectDataToDfxResult(dfxResult.get());
+
         mediaEventBaseWriter_.WriteSystemTonePlayback(std::move(dfxResult));
         systemTonePlayerCount_ = 0;
+        lastSystemTonePlaybackTime_ = TimeUtils::GetCurSec();
         systemTonePlayEventVector_.clear();
         return;
     }
@@ -216,10 +223,14 @@ void MediaMonitorPolicy::TriggerSystemTonePlaybackTimeEvent(std::shared_ptr<Even
     return;
 }
 
- void MediaMonitorPolicy::CollectDataToDfxResult(DfxSystemTonePlaybackResult* result)
+ void MediaMonitorPolicy::CollectDataToDfxResult(DfxSystemTonePlaybackResult *result)
 {
     MEDIA_LOG_D("Collect data to dfx result .");
     for (const auto& bean : systemTonePlayEventVector_) {
+        if (bean == nullptr || result == nullptr) {
+            MEDIA_LOG_E("The incoming data is invalid or data is nullptr.");
+            return;
+        }
         result->timeStamp.push_back(bean->GetUint64Value("TIME_STAMP"));
         result->systemToneType.push_back(bean->GetIntValue("SYSTEM_TONE_TYPE"));
         result->clientUid.push_back(bean->GetIntValue("CLIENT_UID"));
@@ -239,6 +250,14 @@ void MediaMonitorPolicy::setAppNameToEventVector(const std::string key, std::sha
 {
     BundleInfo bundleInfo = GetBundleInfo(bean->GetIntValue(key));
     bean->Add("APP_NAME", bundleInfo.appName);
+}
+
+void MediaMonitorPolicy::SetBundleNameToEvent(const std::string key, std::shared_ptr<EventBean> &bean,
+    const std::string &bundleNameKey)
+{
+    FALSE_RETURN_MSG(bean != nullptr, "eventBean is nullptr");
+    BundleInfo bundleInfo = GetBundleInfo(bean->GetIntValue(key));
+    bean->Add(bundleNameKey, bundleInfo.appName);
 }
 
 BundleInfo MediaMonitorPolicy::GetBundleInfo(int32_t appUid)
@@ -277,6 +296,11 @@ void MediaMonitorPolicy::WriteFaultEvent(EventId eventId, std::shared_ptr<EventB
             bean->Add("APP_NAME", bundleInfo.appName);
             MEDIA_LOG_I("Handle jank event of app:" PUBLIC_LOG_S, bundleInfo.appName.c_str());
             mediaEventBaseWriter_.WriteJankPlaybackError(bean);
+            break;
+        case RECORD_ERROR:
+            SetBundleNameToEvent("INCOMING_UID", bean, "INCOMING_PKG");
+            SetBundleNameToEvent("ACTIVE_UID", bean, "ACTIVE_PKG");
+            mediaEventBaseWriter_.WriteAudioRecordError(bean);
             break;
         default:
             break;
@@ -329,6 +353,19 @@ void MediaMonitorPolicy::WriteAggregationEvent(EventId eventId, std::shared_ptr<
             break;
         case MUTED_CAPTURE_STATS:
             mediaEventBaseWriter_.WriteMutedCapture(bean);
+            break;
+        default:
+            WriteAggregationEventExpansion(eventId, bean);
+            break;
+    }
+}
+
+void MediaMonitorPolicy::WriteAggregationEventExpansion(EventId eventId, std::shared_ptr<EventBean> &bean)
+{
+    switch (eventId) {
+        case STREAM_OCCUPANCY:
+            SetBundleNameToEvent("UID", bean, "PKGNAME");
+            mediaEventBaseWriter_.WriteStreamOccupancy(bean);
             break;
         default:
             break;

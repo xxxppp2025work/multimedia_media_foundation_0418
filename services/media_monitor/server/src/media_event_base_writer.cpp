@@ -523,6 +523,30 @@ void MediaEventBaseWriter::WriteVolumeSubscribe(std::shared_ptr<EventBean> &bean
 #endif
 }
 
+void MediaEventBaseWriter::WriteCustomizedToneChange(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("Write customzed tone change subscription");
+    if (bean == nullptr) {
+        MEDIA_LOG_E("eventBean is nullptr");
+        return;
+    }
+#ifdef MONITOR_ENABLE_HISYSEVENT
+    auto ret = HiSysEventWrite(HiviewDFX::HiSysEvent::Domain::AUDIO, "ADD_REMOVE_CUSTOMIZED_TONE",
+        HiviewDFX::HiSysEvent::EventType::BEHAVIOR,
+        "ADD_REMOVE_OPERATION", static_cast<bool>(bean->GetIntValue("ADD_REMOVE_OPERATION")),
+        "APP_NAME", bean->GetStringValue("APP_NAME"),
+        "FILE_SIZE", static_cast<uint32_t>(bean->GetUint64Value("FILE_SIZE")),
+        "RINGTONE_CATEGORY", bean->GetIntValue("RINGTONE_CATEGORY"),
+        "MEDIA_TYPE", static_cast<int8_t>(bean->GetIntValue("MEDIA_TYPE")),
+        "MIME_TYPE", bean->GetStringValue("MIME_TYPE"),
+        "TIMESTAMP", bean->GetUint64Value("TIMESTAMP"),
+        "RESULT", static_cast<int8_t>(bean->GetIntValue("RESULT")));
+    if (ret) {
+        MEDIA_LOG_E("write event fail: ADD_REMOVE_CUSTOMIZED_TONE, ret = %{public}d", ret);
+    }
+#endif
+}
+
 void MediaEventBaseWriter::WriteSystemTonePlayback(const std::unique_ptr<DfxSystemTonePlaybackResult> &result)
 {
 #ifdef MONITOR_ENABLE_HISYSEVENT
@@ -542,6 +566,52 @@ void MediaEventBaseWriter::WriteSystemTonePlayback(const std::unique_ptr<DfxSyst
         "VIBRATION_STATE", result->vibrationState,
         "VOLUME_LEVEL", result->volumeLevel);
     MEDIA_LOG_I("Write system tone playback end");
+#endif
+}
+
+void MediaEventBaseWriter::WriteStreamOccupancy(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("Write stream occupancy");
+    if (bean == nullptr) {
+        MEDIA_LOG_E("eventBean is nullptr");
+        return;
+    }
+#ifdef MONITOR_ENABLE_HISYSEVENT
+    auto ret = HiSysEventWrite(HiviewDFX::HiSysEvent::Domain::AUDIO, "STREAM_OCCUPANCY",
+        HiviewDFX::HiSysEvent::EventType::STATISTIC,
+        "IS_PLAYBACK", static_cast<bool>(bean->GetIntValue("IS_PLAYBACK")),
+        "SESSIONID", bean->GetIntValue("SESSIONID"),
+        "UID", bean->GetIntValue("UID"),
+        "PKGNAME", bean->GetStringValue("PKGNAME"),
+        "STREAM_OR_SOURCE_TYPE", bean->GetIntValue("STREAM_OR_SOURCE_TYPE"),
+        "START_TIME", static_cast<int64_t>(bean->GetUint64Value("START_TIME")),
+        "UPLOAD_TIME", static_cast<int64_t>(bean->GetUint64Value("UPLOAD_TIME")));
+    if (ret) {
+        MEDIA_LOG_E("write event fail: STREAM_OCCUPANCY, ret = %{public}d", ret);
+    }
+#endif
+}
+
+void MediaEventBaseWriter::WriteAudioRecordError(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("Write audio record error");
+    if (bean == nullptr) {
+        MEDIA_LOG_E("eventBean is nullptr");
+        return;
+    }
+#ifdef MONITOR_ENABLE_HISYSEVENT
+    auto ret = HiSysEventWrite(HiviewDFX::HiSysEvent::Domain::AUDIO, "RECORD_ERROR",
+        HiviewDFX::HiSysEvent::EventType::FAULT,
+        "INCOMING_SOURCE", static_cast<uint8_t>(bean->GetIntValue("INCOMING_SOURCE")),
+        "INCOMING_PID", bean->GetIntValue("INCOMING_PID"),
+        "INCOMING_PKG", bean->GetStringValue("INCOMING_PKG"),
+        "ACTIVE_SOURCE", static_cast<uint8_t>(bean->GetIntValue("ACTIVE_SOURCE")),
+        "ACTIVE_PID", bean->GetIntValue("ACTIVE_PID"),
+        "ACTIVE_PKG", bean->GetStringValue("ACTIVE_PKG"),
+        "REASON", bean->GetIntValue("REASON"));
+    if (ret) {
+        MEDIA_LOG_E("write event fail: RECORD_ERROR, ret = %{public}d", ret);
+    }
 #endif
 }
 } // namespace MediaMonitor

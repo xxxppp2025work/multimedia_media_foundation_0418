@@ -66,14 +66,7 @@ void Filter::LinkPipeLine(const std::string &groupId, bool needTurbo)
             case FilterType::VIDEO_CAPTURE:
                 taskType = TaskType::SINGLETON;
                 break;
-            case FilterType::FILTERTYPE_ASINK: {
-                bool isCallback =
-                    system::GetParameter("debug.media_service.audio.audiosink_callback", "1") == "1";
-                MEDIA_LOG_I("Filter %{public}s LinkPipeLine:%{public}s, isAsyncMode_:%{public}d, isCallback:%{public}d",
-                    name_.c_str(), groupId.c_str(), isAsyncMode_, isCallback);
-                taskType = isCallback ? TaskType::SINGLETON : TaskType::AUDIO;
-                break;
-            }
+            case FilterType::FILTERTYPE_ASINK: // fall-through
             case FilterType::AUDIO_CAPTURE:
                 taskType = TaskType::AUDIO;
                 break;
@@ -183,6 +176,55 @@ Status Filter::Pause()
         }
     }
     return ret;
+}
+
+Status Filter::Freeze()
+{
+    MEDIA_LOG_I("Freeze %{public}s, pState:%{public}d, innerState:%{public}d",
+                name_.c_str(), curState_, state_);
+    // In offload case, we need pause to interrupt audio_sink_plugin write function,  so do not use asyncmode
+    auto ret = DoFreeze();
+    if (filterTask_) {
+        filterTask_->Pause();
+    }
+    for (auto iter : nextFiltersMap_) {
+        for (auto filter : iter.second) {
+            auto curRet = filter->Freeze();
+            if (curRet != Status::OK) {
+                ret = curRet;
+            }
+        }
+    }
+    return ret;
+}
+
+Status Filter::UnFreeze()
+{
+    MEDIA_LOG_I("UnFreeze %{public}s, pState:%{public}d, innerState:%{public}d",
+                name_.c_str(), curState_, state_);
+    auto ret =  DoUnFreeze();
+    if (filterTask_ && state_ == FilterState::RUNNING) {
+        filterTask_->Start();
+    }
+    for (auto iter : nextFiltersMap_) {
+        for (auto filter : iter.second) {
+            auto curRet = filter->UnFreeze();
+            if (curRet != Status::OK) {
+                ret = curRet;
+            }
+        }
+    }
+    return ret;
+}
+
+Status Filter::DoFreeze()
+{
+    return Status::OK;
+}
+
+Status Filter::DoUnFreeze()
+{
+    return Status::OK;
 }
 
 Status Filter::PauseDragging()

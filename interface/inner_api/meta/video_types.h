@@ -24,7 +24,7 @@ namespace Plugins {
 enum class VideoScaleType {
     VIDEO_SCALE_TYPE_FIT,
     VIDEO_SCALE_TYPE_FIT_CROP,
-    VIDEO_SCALE_TYPE_FIT_ASPECT,
+    VIDEO_SCALE_TYPE_SCALED_ASPECT,
 };
 
 /**
@@ -100,7 +100,6 @@ enum VideoEncodeBitrateMode : int32_t {
 };
 
 enum VideoEncodeBFrameGopMode : int32_t {
-    VIDEO_ENCODE_GOP_DEFAULT_P_MODE = 0, // defaulte p mode
     VIDEO_ENCODE_GOP_ADAPTIVE_B_MODE  = 1, // adaptive gop mode for b frame
     VIDEO_ENCODE_GOP_H3B_MODE = 2, // only h3b mode for b freme
 };

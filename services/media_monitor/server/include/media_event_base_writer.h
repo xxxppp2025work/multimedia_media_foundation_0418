@@ -75,8 +75,11 @@ public:
     void WritePlaybackVolume(std::shared_ptr<EventBean> &bean);
     void WriteStreamPropertyStatistic(std::shared_ptr<EventBean> &bean);
     void WriteVolumeSubscribe(std::shared_ptr<EventBean> &bean);
+    void WriteCustomizedToneChange(std::shared_ptr<EventBean> &bean);
     void WriteExcludeOutputDevice(std::shared_ptr<EventBean> &bean);
     void WriteSystemTonePlayback(const std::unique_ptr<DfxSystemTonePlaybackResult> &result);
+    void WriteStreamOccupancy(std::shared_ptr<EventBean> &bean);
+    void WriteAudioRecordError(std::shared_ptr<EventBean> &bean);
 };
 
 } // namespace MediaMonitor
