@@ -180,9 +180,6 @@ void MediaMonitorPolicy::WriteBehaviorEventExpansion(EventId eventId, std::share
             setAppNameToEventVector("CLIENT_UID", bean);
             mediaEventBaseWriter_.WriteExcludeOutputDevice(bean);
             break;
-        case ADD_REMOVE_CUSTOMIZED_TONE:
-            mediaEventBaseWriter_.WriteCustomizedToneChange(bean);
-            break;
         case SYSTEM_TONE_PLAYBACK:
             systemTonePlayEventVector_.push_back(bean);
             TriggerSystemTonePlaybackEvent(bean);
@@ -268,6 +265,7 @@ BundleInfo MediaMonitorPolicy::GetBundleInfo(int32_t appUid)
     }
     MediaMonitorWrapper mediaMonitorWrapper;
     BundleInfo bundleInfo;
+    bundleInfo.appName = "uid:" + std::to_string(appUid); // if no name found, use uid as default
     MediaMonitorErr err = mediaMonitorWrapper.GetBundleInfo(appUid, &bundleInfo);
     if (err != MediaMonitorErr::SUCCESS) {
         return bundleInfo;
@@ -289,6 +287,15 @@ void MediaMonitorPolicy::WriteFaultEvent(EventId eventId, std::shared_ptr<EventB
             break;
         case LOAD_EFFECT_ENGINE_ERROR:
             mediaEventBaseWriter_.WriteLoadEffectEngineError(bean);
+            break;
+        case APP_WRITE_MUTE:
+            bundleInfo = GetBundleInfo(bean->GetIntValue("UID"));
+            bean->Add("APP_BUNDLE_NAME", bundleInfo.appName);
+            MEDIA_LOG_I("Handle mute event of app:" PUBLIC_LOG_S, bundleInfo.appName.c_str());
+            mediaEventBaseWriter_.WriteAppWriteMute(bean);
+            break;
+        case HDI_EXCEPTION:
+            mediaEventBaseWriter_.WriteHdiException(bean);
             break;
         case JANK_PLAYBACK:
             // update bundle name
@@ -366,6 +373,9 @@ void MediaMonitorPolicy::WriteAggregationEventExpansion(EventId eventId, std::sh
         case STREAM_OCCUPANCY:
             SetBundleNameToEvent("UID", bean, "PKGNAME");
             mediaEventBaseWriter_.WriteStreamOccupancy(bean);
+            break;
+        case ADD_REMOVE_CUSTOMIZED_TONE:
+            mediaEventBaseWriter_.WriteCustomizedToneChange(bean);
             break;
         default:
             break;
