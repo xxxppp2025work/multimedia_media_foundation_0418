@@ -468,6 +468,7 @@ public:
     DEFINE_INSERT_GET_FUNC(
         tagCharSeq == Tag::VIDEO_DECODER_INPUT_STREAM_ERROR, uint32_t, AnyValueType::UINT32_T);
     );
+
     Meta &operator=(const Meta &other)
     {
         map_ = other.map_;
