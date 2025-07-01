@@ -10,7 +10,7 @@
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
- * limitations under the License.
+ * limitations under the License.f
  */
 
 #include "media_audio_encoder.h"
@@ -288,12 +288,6 @@ int32_t MediaAudioEncoder::ParseAudioArgs(const std::string &fileName, AudioEnco
     } else {
         MEDIA_LOG_I("parser error filename: %{public}s", fileName.c_str());
         return ERROR;
-    }
-    if (fileName.find(BLUETOOTCH_FILE) != std::string::npos) {
-        uint8_t sampleFormatValue = 0;
-        FALSE_RETURN_V_MSG_E(StringConverter(sampleFormat, sampleFormatValue), ERROR,
-            "parse sampleFormat error, %{public}s", sampleFormat.c_str());
-        config.sampleFmt = static_cast<SampleFormat>(sampleFormatValue - BLUETOOTH_SAMPLE_FORMAT_OFFSET);
     }
     return SUCCESS;
 }
