@@ -52,7 +52,6 @@ const mode_t MODE = 0775;
 const std::string PCM_FILE = ".pcm";
 const std::string FLAC_FILE = ".flac";
 const std::string BLUETOOTCH_FILE = "bluetooth";
-const uint8_t BLUETOOTH_SAMPLE_FORMAT_OFFSET = 1;
 // samples(flac: 4608) * formatSize(f32: 4) * channles(6)
 constexpr size_t MAX_BUFFER_LEN = 4608 * 4 * 6;
 // samples(flac: 4608) * formatSize(s16: 2) * channles(2)
