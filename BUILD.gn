@@ -15,7 +15,7 @@ import("//foundation/multimedia/media_foundation/config.gni")
 config("histreamer_presets") {
   include_dirs = [
     "//foundation/multimedia/media_foundation/engine",
-    "//foundation/multimedia/media_foundation/engine/include"
+    "//foundation/multimedia/media_foundation/engine/include "
   ]
   defines = [
     "HST_ANY_WITH_NO_RTTI",
