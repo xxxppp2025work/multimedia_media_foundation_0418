@@ -708,7 +708,7 @@ Status VideoFfmpegDecoderPlugin::FillFrameBuffer(const std::shared_ptr<Buffer>& 
     MEDIA_LOG_DD("receive one frame: " PUBLIC_LOG_D32 ", picture type: " PUBLIC_LOG_D32 ", pixel format: "
                  PUBLIC_LOG_D32 ", packet size: " PUBLIC_LOG_D32, cachedFrame_->key_frame,
                  static_cast<int32_t>(cachedFrame_->pict_type), cachedFrame_->format, cachedFrame_->pkt_size);
-    FALSE_RETURN_V_MSG_E((static_cast<int32_t>(cachedFrame_->flags) &AV_FRAME_FLAG_CORRUPT) == 0,
+    FALSE_RETURN_V_MSG_E((static_cast<int32_t>(cachedFrame_->flags) & AV_FRAME_FLAG_CORRUPT) == 0,
                          Status::ERROR_INVALID_DATA,
                          "decoded frame is corrupt");
     auto ret = ScaleVideoFrame();
