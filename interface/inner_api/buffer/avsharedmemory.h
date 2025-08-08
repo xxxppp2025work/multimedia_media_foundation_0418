@@ -29,6 +29,10 @@
 #include <memory>
 #include <string>
 
+#include "message_parcel.h"
+#include "ipc_file_descriptor.h"
+#include <unistd.h>
+
 namespace OHOS {
 namespace Media {
 /**
@@ -36,7 +40,7 @@ namespace Media {
  * mechanism. For those platforms that do not support multi-process, it may
  * simply encapsulate ordinary memory blocks, not really multi-process shareable memory.
  */
-class __attribute__((visibility("default"))) AVSharedMemory {
+class __attribute__((visibility("default"))) AVSharedMemory : public Parcelable {
 public:
     virtual ~AVSharedMemory() = default;
 
@@ -87,6 +91,89 @@ public:
     virtual uint64_t GetSharedMemoryID() const
     {
         return uniqueSharedMemoryID_;
+    }
+
+    virtual std::shared_ptr<AVSharedMemory> CreateSharedMemory(int32_t fd, int32_t size, uint32_t flags,
+                                                            const std::string &name) = 0;
+    virtual int32_t GetFd() const = 0;
+
+    virtual std::string GetName() const  = 0;
+
+    bool WriteFileDescriptor(Parcel &parcel, int fd) const
+    {
+        if (fd < 0) {
+            return false;
+        }
+        int dupFd = dup(fd);
+        if (dupFd < 0) {
+            return false;
+        }
+        sptr<IPCFileDescriptor> descriptor = new (std::nothrow) IPCFileDescriptor(dupFd);
+        if (descriptor == nullptr) {
+            close(dupFd);
+            return false;
+        }
+        if (!parcel.WriteObject<IPCFileDescriptor>(descriptor)) {
+            close(dupFd);
+            return false;
+        }
+        return true;
+    }
+
+    bool Marshalling(Parcel &parcel) const
+    {
+        int32_t fd = GetFd();
+        if (fd < 0) {
+            return false;
+        }
+
+        int32_t size = GetSize();
+
+        bool res = WriteFileDescriptor(parcel, fd);
+
+        res = (res && parcel.WriteInt32(size));
+        res = (res && parcel.WriteUint32(GetFlags()));
+        res = (res && parcel.WriteString(GetName()));
+
+        return res;
+    }
+
+    static int ReadFileDescriptor(Parcel &parcel)
+    {
+        sptr<IPCFileDescriptor> descriptor = parcel.ReadObject<IPCFileDescriptor>();
+        if (descriptor == nullptr) {
+            return -1;
+        }
+        int fd = descriptor->GetFd();
+        if (fd < 0) {
+            return -1;
+        }
+
+        int dupFd = dup(fd);
+        if (dupFd < 0) {
+        }
+        return dupFd;
+    }
+
+
+    static AVSharedMemory *Unmarshalling(Parcel &parcel)
+    {
+        std::shared_ptr<AVSharedMemory> aVSharedMemory;
+        int32_t fd  = ReadFileDescriptor(parcel);
+        if (fd < 0) {
+            return nullptr;
+        }
+
+        int32_t size = parcel.ReadInt32();
+        uint32_t flags = parcel.ReadUint32();
+        std::string name = parcel.ReadString();
+
+        std::shared_ptr<AVSharedMemory> memory = aVSharedMemory->CreateSharedMemory(fd, size, flags, name);
+        if (memory == nullptr && memory->GetBase() == nullptr) {
+            return nullptr;
+        }
+        (void)::close(fd);
+        return memory.get();
     }
 
 public:

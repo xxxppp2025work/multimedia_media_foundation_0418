@@ -70,15 +70,18 @@ public:
      * chunk is allocated through the ashmem.
      * @return the memory's fd if the memory is allocated through the ashmem, otherwise -1.
      */
-    int32_t GetFd() const
+    virtual int32_t GetFd() const override
     {
         return fd_;
     }
 
-    std::string GetName() const
+    virtual std::string GetName() const override
     {
         return name_;
     }
+
+    virtual std::shared_ptr<AVSharedMemory> CreateSharedMemory(int32_t fd, int32_t size, uint32_t flags,
+                                                            const std::string &name) override;
 
     int32_t Write(const uint8_t *in, int32_t writeSize, int32_t position = INVALID_POSITION);
 
