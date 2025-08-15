@@ -128,14 +128,6 @@
               },
               {
                 "type": "so",
-                "name": "//foundation/multimedia/media_foundation/engine/plugin:histreamer_ffmpeg_convert",
-                "header": {
-                  "header_files": [],
-                  "header_base": "//foundation/multimedia/media_foundation/engine/include"
-                }
-              },
-              {
-                "type": "so",
                 "name": "//foundation/multimedia/media_foundation/engine/plugin:histreamer_plugin_base",
                 "header": {
                   "header_files": [],
