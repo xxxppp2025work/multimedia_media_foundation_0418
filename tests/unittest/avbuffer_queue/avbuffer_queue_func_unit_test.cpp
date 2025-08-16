@@ -17,6 +17,7 @@
 #include "status.h"
 #include "buffer/avbuffer_queue.h"
 #include "avbuffer_queue_impl.h"
+#include "buffer/avbuffer_queue_producer_proxy.h"
 
 using namespace std;
 using namespace testing::ext;
@@ -540,6 +541,155 @@ HWTEST_F(AVBufferQueueInnerUnitTest, RequestBufferWaitUs_001, TestSize.Level1)
 
     EXPECT_EQ(avBufferQueueImpl_->AcquireBuffer(bufferConsumer), Status::ERROR_NO_DIRTY_BUFFER);
     EXPECT_EQ(avBufferQueueImpl_->GetFilledBufferSize(), 0);
+}
+
+/**
+ * @tc.name: Create_001
+ * @tc.desc: Test Create interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(AVBufferQueueInnerUnitTest, Create_001, TestSize.Level1)
+{
+    std::shared_ptr<AVBufferQueueProducerProxy> proxy = std::make_shared<AVBufferQueueProducerProxy>();
+    IRemoteObject object;
+    std::shared_ptr<AVBufferQueueProducerProxy> proxyInstance = proxy->Create(object);
+    EXPECT_NE(proxyInstance, nullptr);
+    proxyInstance = nullptr;
+}
+
+/**
+ * @tc.name: RequestBuffer_001
+ * @tc.desc: Test RequestBuffer interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(AVBufferQueueInnerUnitTest, RequestBuffer_001, TestSize.Level1)
+{
+    std::shared_ptr<AVBufferQueueProducerProxy> proxy = std::make_shared<AVBufferQueueProducerProxy>();
+    IRemoteObject object;
+    std::shared_ptr<AVBufferQueueProducerProxy> proxyInstance = proxy->Create(object);
+    AVBuffer outBuffer;
+    AVBufferConfig config;
+    EXPECT_EQ(proxyInstance->RequestBuffer(outBuffer, config, 100), Status::OK);
+    proxyInstance = nullptr;
+}
+
+/**
+ * @tc.name: PushBuffer_001
+ * @tc.desc: Test PushBuffer interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(AVBufferQueueInnerUnitTest, PushBuffer_001, TestSize.Level1)
+{
+    std::shared_ptr<AVBufferQueueProducerProxy> proxy = std::make_shared<AVBufferQueueProducerProxy>();
+    IRemoteObject object;
+    std::shared_ptr<AVBufferQueueProducerProxy> proxyInstance = proxy->Create(object);
+    AVBuffer inBuffer;
+    EXPECT_EQ(proxyInstance->PushBuffer(inBuffer, true), Status::OK);
+    proxyInstance = nullptr;
+}
+
+/**
+ * @tc.name: ReturnBuffer_001
+ * @tc.desc: Test ReturnBuffer interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(AVBufferQueueInnerUnitTest, ReturnBuffer_001, TestSize.Level1)
+{
+    std::shared_ptr<AVBufferQueueProducerProxy> proxy = std::make_shared<AVBufferQueueProducerProxy>();
+    IRemoteObject object;
+    std::shared_ptr<AVBufferQueueProducerProxy> proxyInstance = proxy->Create(object);
+    AVBuffer inBuffer;
+    EXPECT_EQ(proxyInstance->ReturnBuffer(inBuffer, true), Status::OK);
+    proxyInstance = nullptr;
+}
+
+/**
+ * @tc.name: AttachBuffer_001
+ * @tc.desc: Test AttachBuffer interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(AVBufferQueueInnerUnitTest, AttachBuffer_001, TestSize.Level1)
+{
+    std::shared_ptr<AVBufferQueueProducerProxy> proxy = std::make_shared<AVBufferQueueProducerProxy>();
+    IRemoteObject object;
+    std::shared_ptr<AVBufferQueueProducerProxy> proxyInstance = proxy->Create(object);
+    AVBuffer inBuffer;
+    EXPECT_EQ(proxyInstance->AttachBuffer(inBuffer, true), Status::OK);
+    proxyInstance = nullptr;
+}
+
+/**
+ * @tc.name: DetachBuffer_001
+ * @tc.desc: Test DetachBuffer interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(AVBufferQueueInnerUnitTest, DetachBuffer_001, TestSize.Level1)
+{
+    std::shared_ptr<AVBufferQueueProducerProxy> proxy = std::make_shared<AVBufferQueueProducerProxy>();
+    IRemoteObject object;
+    std::shared_ptr<AVBufferQueueProducerProxy> proxyInstance = proxy->Create(object);
+    AVBuffer outBuffer;
+    EXPECT_EQ(proxyInstance->DetachBuffer(outBuffer), Status::OK);
+    proxyInstance = nullptr;
+}
+
+/**
+ * @tc.name: SetBufferFilledListener_001
+ * @tc.desc: Test SetBufferFilledListener interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(AVBufferQueueInnerUnitTest, SetBufferFilledListener_001, TestSize.Level1)
+{
+    std::shared_ptr<AVBufferQueueProducerProxy> proxy = std::make_shared<AVBufferQueueProducerProxy>();
+    IRemoteObject object;
+    std::shared_ptr<AVBufferQueueProducerProxy> proxyInstance = proxy->Create(object);
+    IBrokerListener listener;
+    EXPECT_EQ(proxyInstance->SetBufferFilledListener(listener), Status::OK);
+    proxyInstance = nullptr;
+}
+
+/**
+ * @tc.name: RemoveBufferFilledListener_001
+ * @tc.desc: Test RemoveBufferFilledListener interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(AVBufferQueueInnerUnitTest, RemoveBufferFilledListener_001, TestSize.Level1)
+{
+    std::shared_ptr<AVBufferQueueProducerProxy> proxy = std::make_shared<AVBufferQueueProducerProxy>();
+    IRemoteObject object;
+    std::shared_ptr<AVBufferQueueProducerProxy> proxyInstance = proxy->Create(object);
+    IBrokerListener listener;
+    EXPECT_EQ(proxyInstance->RemoveBufferFilledListener(listener), Status::OK);
+    proxyInstance = nullptr;
+}
+
+/**
+ * @tc.name: SetBufferAvailableListener_001
+ * @tc.desc: Test SetBufferAvailableListener interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(AVBufferQueueInnerUnitTest, SetBufferAvailableListener_001, TestSize.Level1)
+{
+    std::shared_ptr<AVBufferQueueProducerProxy> proxy = std::make_shared<AVBufferQueueProducerProxy>();
+    IRemoteObject object;
+    std::shared_ptr<AVBufferQueueProducerProxy> proxyInstance = proxy->Create(object);
+    IProducerListener listener;
+    EXPECT_EQ(proxyInstance->SetBufferAvailableListener(listener), Status::OK);
+    proxyInstance = nullptr;
+}
+
+/**
+ * @tc.name: clear_001
+ * @tc.desc: Test clear interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(AVBufferQueueInnerUnitTest, clear_001, TestSize.Level1)
+{
+    std::shared_ptr<AVBufferQueueProducerProxy> proxy = std::make_shared<AVBufferQueueProducerProxy>();
+    IRemoteObject object;
+    std::shared_ptr<AVBufferQueueProducerProxy> proxyInstance = proxy->Create(object);
+    EXPECT_EQ(proxyInstance->clear(), Status::OK);
+    proxyInstance = nullptr;
 }
 } // namespace AVBufferQueueFuncUT
 } // namespace Media
