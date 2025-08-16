@@ -433,6 +433,201 @@ HWTEST_F(FilterUnitTest, ReInitAndStart_002, TestSize.Level1)
     EXPECT_EQ(Status::OK, filter->ReInitAndStart());
     sleep(sleepTime_);
 }
+
+/**
+ * @tc.name: SetPlayRange_001
+ * @tc.desc: Test SetPlayRange interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(FilterUnitTest, SetPlayRange_001, TestSize.Level1)
+{
+    std::shared_ptr<Filter> filter = std::make_shared<Filter>("testFilter", FilterType::FILTERTYPE_VENC, true);
+    EXPECT_EQ(Status::OK, filter->SetPlayRange(0, 0));
+}
+
+/**
+ * @tc.name: DoSetPlayRange_001
+ * @tc.desc: Test DoSetPlayRange interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(FilterUnitTest, DoSetPlayRange_001, TestSize.Level1)
+{
+    std::shared_ptr<Filter> filter = std::make_shared<Filter>("testFilter", FilterType::FILTERTYPE_VENC, true);
+    EXPECT_EQ(Status::OK, filter->DoSetPlayRange(0, 0));
+}
+
+/**
+ * @tc.name: Flush_001
+ * @tc.desc: Test Flush interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(FilterUnitTest, Flush_001, TestSize.Level1)
+{
+    std::shared_ptr<Filter> filter = std::make_shared<Filter>("testFilter", FilterType::FILTERTYPE_VENC, true);
+    EXPECT_EQ(Status::OK, filter->Flush());
+}
+
+/**
+ * @tc.name: DoFlush_001
+ * @tc.desc: Test DoFlush interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(FilterUnitTest, DoFlush_001, TestSize.Level1)
+{
+    std::shared_ptr<Filter> filter = std::make_shared<Filter>("testFilter", FilterType::FILTERTYPE_VENC, true);
+    EXPECT_EQ(Status::OK, filter->DoFlush());
+}
+
+/**
+ * @tc.name: HandleFormatChange_001
+ * @tc.desc: Test HandleFormatChange interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(FilterUnitTest, HandleFormatChange_001, TestSize.Level1)
+{
+    std::shared_ptr<Filter> filter = std::make_shared<Filter>("testFilter", FilterType::FILTERTYPE_VENC, true);
+    EXPECT_EQ(Status::OK, filter->HandleFormatChange());
+}
+
+/**
+ * @tc.name: DoSetPerfRecEnabled_001
+ * @tc.desc: Test DoSetPerfRecEnabled interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(FilterUnitTest, DoSetPerfRecEnabled_001, TestSize.Level1)
+{
+    std::shared_ptr<Filter> filter = std::make_shared<Filter>("testFilter", FilterType::FILTERTYPE_VENC, true);
+    EXPECT_EQ(Status::OK, filter->DoSetPerfRecEnabled(true));
+}
+
+/**
+ * @tc.name: DoProcessInputBuffer_001
+ * @tc.desc: Test DoProcessInputBuffer interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(FilterUnitTest, DoProcessInputBuffer_001, TestSize.Level1)
+{
+    std::shared_ptr<Filter> filter = std::make_shared<Filter>("testFilter", FilterType::FILTERTYPE_VENC, true);
+    EXPECT_EQ(Status::OK, filter->DoProcessInputBuffer(0, true));
+}
+
+/**
+ * @tc.name: SetParameter_001
+ * @tc.desc: Test SetParameter interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(FilterUnitTest, SetParameter_001, TestSize.Level1)
+{
+    std::shared_ptr<Filter> filter = std::make_shared<Filter>("testFilter", FilterType::FILTERTYPE_VENC, true);
+    Meta inMeta;
+    Meta outMeta;
+    filter->SetParameter(inMeta);
+    filter->GetParameter(outMeta);
+    EXPECT_EQ(inMeta, outMeta);
+}
+
+/**
+ * @tc.name: GetParameter_001
+ * @tc.desc: Test GetParameter interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(FilterUnitTest, GetParameter_001, TestSize.Level1)
+{
+    std::shared_ptr<Filter> filter = std::make_shared<Filter>("testFilter", FilterType::FILTERTYPE_VENC, true);
+    Meta inMeta;
+    Meta outMeta;
+    filter->SetParameter(inMeta);
+    filter->GetParameter(outMeta);
+    EXPECT_EQ(inMeta, outMeta);
+}
+
+/**
+ * @tc.name: OnUpdated_001
+ * @tc.desc: Test OnUpdated interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(FilterUnitTest, OnUpdated_001, TestSize.Level1)
+{
+    std::shared_ptr<Filter> filter = std::make_shared<Filter>("testFilter", FilterType::FILTERTYPE_VENC, true);
+    StreamType streamType = StreamType::STREAMTYPE_PACKED
+    Meta meta;
+    FilterLinkCallback cb;
+    EXPECT_EQ(Status::OK, filter->OnUpdated(streamType, meta, cb));
+}
+
+/**
+ * @tc.name: OnUnLinked_001
+ * @tc.desc: Test OnUnLinked interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(FilterUnitTest, OnUnLinked_001, TestSize.Level1)
+{
+    std::shared_ptr<Filter> filter = std::make_shared<Filter>("testFilter", FilterType::FILTERTYPE_VENC, true);
+    StreamType streamType = StreamType::STREAMTYPE_PACKED
+    FilterLinkCallback cb;
+    EXPECT_EQ(Status::OK, filter->OnUnLinked(streamType, cb));
+}
+
+/**
+ * @tc.name: SetMuted_001
+ * @tc.desc: Test SetMuted interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(FilterUnitTest, SetMuted_001, TestSize.Level1)
+{
+    std::shared_ptr<Filter> filter = std::make_shared<Filter>("testFilter", FilterType::FILTERTYPE_VENC, true);
+    EXPECT_EQ(Status::OK, filter->SetMuted(true));
+}
+
+/**
+ * @tc.name: NotifyRelease_001
+ * @tc.desc: Test NotifyRelease interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(FilterUnitTest, NotifyRelease_001, TestSize.Level1)
+{
+    std::shared_ptr<FilterCallback> filterCb = std::make_shared<FilterCallback>();
+    FilterCallback->NotifyRelease();
+    EXPECT_NE(nullptr, filterCb);
+}
+
+/**
+ * @tc.name: OnDfxEvent_001
+ * @tc.desc: Test OnDfxEvent interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(FilterUnitTest, OnDfxEvent_001, TestSize.Level1)
+{
+    std::shared_ptr<EventReceiver> eventReceiver = std::make_shared<EventReceiver>();
+    DfxEvent event;
+    eventReceiver->OnDfxEvent(event);
+    EXPECT_NE(nullptr, eventReceiver);
+}
+
+/**
+ * @tc.name: NotifyRelease_002
+ * @tc.desc: Test NotifyRelease interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(FilterUnitTest, NotifyRelease_002, TestSize.Level1)
+{
+    std::shared_ptr<EventReceiver> eventReceiver = std::make_shared<EventReceiver>();
+    eventReceiver->NotifyRelease();
+    EXPECT_NE(nullptr, eventReceiver);
+}
+
+/**
+ * @tc.name: OnMemoryUsageEvent_001
+ * @tc.desc: Test OnMemoryUsageEvent interface
+ * @tc.type: FUNC
+ */
+HWTEST_F(FilterUnitTest, OnMemoryUsageEvent_001, TestSize.Level1)
+{
+    std::shared_ptr<EventReceiver> eventReceiver = std::make_shared<EventReceiver>();
+    DfxEvent event;
+    eventReceiver->OnMemoryUsageEvent(event);
+    EXPECT_NE(nullptr, eventReceiver);
+}
 } // namespace FilterUnitTest
 } // namespace Media
 } // namespace OHOS
