@@ -150,7 +150,11 @@ HWTEST_F(EventBeanInnerUnitTest, UpdateFloatMap_001, TestSize.Level1)
  */
 HWTEST_F(EventBeanInnerUnitTest, GetIntMap_001, TestSize.Level1)
 {
+<<<<<<< HEAD
     eventBean_->Add(strKey, int32Value_);
+=======
+    eventBean_->Add(strKey,int32Value_);
+>>>>>>> ac06daf0a25e1dcad35fd6d23dec2e1629d578d0
     int32Map_ = eventBean_->GetIntMap();
     EXPECT_EQ(int32Value_, int32Map_[strKey]);
     int32Map_.clear();
@@ -176,7 +180,11 @@ HWTEST_F(EventBeanInnerUnitTest, GetStringMap_001, TestSize.Level1)
  */
 HWTEST_F(EventBeanInnerUnitTest, GetUint64Map_001, TestSize.Level1)
 {
+<<<<<<< HEAD
     eventBean_->Add(strKey, uint64Value_);
+=======
+    eventBean_->Add(strKey,uint64Value_);
+>>>>>>> ac06daf0a25e1dcad35fd6d23dec2e1629d578d0
     uint64Map_ = eventBean_->GetUint64Map();
     EXPECT_EQ(uint64Value_, uint64Map_[strKey]);
     uint64Map_.clear();
@@ -202,7 +210,11 @@ HWTEST_F(EventBeanInnerUnitTest, GetFloatMap_001, TestSize.Level1)
  */
 HWTEST_F(EventBeanInnerUnitTest, ReadFromParcel_001, TestSize.Level1)
 {
+<<<<<<< HEAD
     MessageParcel parcel;
+=======
+    MessageParcel parcel; 
+>>>>>>> ac06daf0a25e1dcad35fd6d23dec2e1629d578d0
     parcel.WriteInt32(1);
     parcel.WriteString(strKey);
     parcel.WriteUint64(uint64Value_);
