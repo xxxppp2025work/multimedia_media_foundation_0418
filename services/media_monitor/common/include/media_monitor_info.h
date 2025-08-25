@@ -80,6 +80,8 @@ enum EventId {
     // for storing collaborative service state
     SET_DEVICE_COLLABORATIVE_STATE = 37,
     APP_BACKGROUND_STATE = 38,
+
+    VOLUME_API_INVOKE = 39,
 };
 
 enum EventType {

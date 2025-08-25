@@ -81,6 +81,10 @@ void MediaMonitorPolicy::TimeFunc()
             HandleToSystemTonePlaybackEvent();
             lastSystemTonePlaybackTime_ = TimeUtils::GetCurSec();
         }
+        if (afterSleepTime_ - lastVolumeApiInvokeTime_ >= volumeApiInvokeSleepTime_) {
+            HandleToVolumeApiInvokeEvent();
+            lastVolumeApiInvokeTime_ = TimeUtils::GetCurSec();
+        }
     }
 }
 
@@ -538,7 +542,7 @@ void MediaMonitorPolicy::HandStreamPropertyToEventVector(std::shared_ptr<EventBe
     if (!isInEventMap) {
         std::shared_ptr<EventBean> eventBean = std::make_shared<EventBean>(ModuleId::AUDIO,
             EventId::STREAM_PROPERTY_STATS, EventType::DURATION_AGGREGATION_EVENT);
-        
+
         eventBean->Add("IS_PLAYBACK", streamProperty->GetIntValue("IS_PLAYBACK"));
         eventBean->Add("STREAM_TYPE", streamProperty->GetIntValue("STREAM_TYPE"));
         eventBean->Add("APP_NAME", streamProperty->GetStringValue("APP_NAME"));
@@ -797,6 +801,32 @@ void MediaMonitorPolicy::HandleToSystemTonePlaybackEvent()
         }
         TriggerSystemTonePlaybackTimeEvent(desc);
     }
+}
+
+void MediaMonitorPolicy::AddToVolumeApiInvokeQueue(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("add to volume api invoke queue");
+    setAppNameToEventVector("CLIENT_UID", bean);
+    std::string key = bean->GetStringValue("APP_NAME") +
+        bean->GetStringValue("FUNC_NAME") +
+        stdd::to_string(bean->GetIntValue("PARAM_VALUE"));
+    if (volumeApiInvokeRecordSet_.find(key) == volumeApiInvokeRecordSet_.end()) {
+        volumeApiInvokeRecordSet_.emplace(key);
+        volumeApiInvokeEventQueue_.push(bean);
+    }
+}
+
+void MediaMonitorPolicy::HandleToVolumeApiInvokeEvent()
+{
+    MEDIA_LOG_D("Handle to volume api invoke event");
+    int32_t eventCount = 0;
+    while (eventCount < volumeApiInvokeOnceEvent_ && !volumeApiInvokeEventQueue_.empty()) {
+        auto event = volumeApiInvokeEventQueue_.front();
+        volumeApiInvokeEventQueue_.pop();
+        eventCount++;
+        mediaEventBaseWriter_.WriteVolumeApiInvoke(event);
+    }
+
 }
 
 void MediaMonitorPolicy::WriteInfo(int32_t fd, std::string &dumpString)

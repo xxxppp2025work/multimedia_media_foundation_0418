@@ -705,6 +705,25 @@ void MediaEventBaseWriter::WriteAppBackgroundState(std::shared_ptr<EventBean> &b
         HiviewDFX::HiSysEvent::EventType::BEHAVIOR);
 #endif
 }
+
+void MediaEventBaseWriter::WriteVolumeApiInvoke(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("Write volume api invoke");
+    if (bean == nullptr) {
+        MEDIA_LOG_E("eventBean is nullptr");
+        return;
+    }
+#ifdef MONITOR_ENABLE_HISYSEVENT
+    auto ret = HiSysEventWrite(HiviewDFX::HiSysEvent::Domain::AUDIO, "VOLUME_API_INVOKE",
+        HiviewDFX::HiSysEvent::EventType::STATISTIC,
+        "APP_NAME", bean->GetStringValue("APP_NAME"),
+        "FUNC_NAME", bean->GetStringValue("FUNC_NAME"),
+        "PARAM_VALUE", bean->GetIntValue("PARAM_VALUE"));
+    if (ret) {
+        MEDIA_LOG_E("write event fail: RECORD_ERROR, ret = %{public}d", ret);
+    }
+#endif
+}
 } // namespace MediaMonitor
 } // namespace Media
 } // namespace OHOS
