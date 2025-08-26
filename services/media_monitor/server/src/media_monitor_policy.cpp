@@ -813,7 +813,7 @@ void MediaMonitorPolicy::AddToVolumeApiInvokeQueue(std::shared_ptr<EventBean> &b
     setAppNameToEventVector("CLIENT_UID", bean);
     std::string key = bean->GetStringValue("APP_NAME") +
         bean->GetStringValue("FUNC_NAME") +
-        std:to_string(bean->GetIntValue("PARAM_VALUE"));
+        std::to_string(bean->GetIntValue("PARAM_VALUE"));
 
     std::lock_guard<std::mutex> lock(volumeApiInvokeMutex_);
     if (volumeApiInvokeRecordSet_.find(key) == volumeApiInvokeRecordSet_.end() &&
