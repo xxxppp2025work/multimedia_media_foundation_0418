@@ -714,7 +714,7 @@ void MediaEventBaseWriter::WriteVolumeApiInvoke(std::shared_ptr<EventBean> &bean
         return;
     }
 #ifdef MONITOR_ENABLE_HISYSEVENT
-    auto ret = HiSysEventWrite(HiviewDFX::HiSysEvent::Domain::AUDIO, "VOLUME_API_INVOKE",
+    HiSysEventWrite(HiviewDFX::HiSysEvent::Domain::AUDIO, "VOLUME_API_INVOKE",
         HiviewDFX::HiSysEvent::EventType::STATISTIC,
         "APP_NAME", bean->GetStringValue("APP_NAME"),
         "FUNC_NAME", bean->GetStringValue("FUNC_NAME"),
