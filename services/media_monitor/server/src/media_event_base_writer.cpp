@@ -719,9 +719,6 @@ void MediaEventBaseWriter::WriteVolumeApiInvoke(std::shared_ptr<EventBean> &bean
         "APP_NAME", bean->GetStringValue("APP_NAME"),
         "FUNC_NAME", bean->GetStringValue("FUNC_NAME"),
         "PARAM_VALUE", bean->GetIntValue("PARAM_VALUE"));
-    if (ret) {
-        MEDIA_LOG_E("write event fail: RECORD_ERROR, ret = %{public}d", ret);
-    }
 #endif
 }
 } // namespace MediaMonitor

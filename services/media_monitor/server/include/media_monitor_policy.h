@@ -113,6 +113,9 @@ private:
     std::queue<std::shared_ptr<EventBean>> volumeApiInvokeEventQueue_;
     std::unordered_set<std::string> volumeApiInvokeRecordSet_;
 
+    int32_t volumeApiInvokeRecordSetSize_ = 20 * 30 * 12;
+    std::mutex volumeApiInvokeMutex_;
+
     int32_t systemTonePlayerCount_ = 0;
     int32_t aggregationFrequency_ = DEFAULT_AGGREGATION_FREQUENCY;
     int32_t aggregationTime_ = DEFAULT_AGGREGATION_TIME;
