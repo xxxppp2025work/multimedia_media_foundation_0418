@@ -838,7 +838,6 @@ void MediaMonitorPolicy::HandleToVolumeApiInvokeEvent()
         eventCount++;
         mediaEventBaseWriter_.WriteVolumeApiInvoke(event);
     }
-
 }
 
 void MediaMonitorPolicy::WriteInfo(int32_t fd, std::string &dumpString)

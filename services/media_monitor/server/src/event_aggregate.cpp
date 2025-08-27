@@ -125,9 +125,6 @@ void EventAggregate::UpdateAggregateEventList(std::shared_ptr<EventBean> &bean)
         case EXCLUDE_OUTPUT_DEVICE:
             HandleExcludedOutputDevices(bean);
             break;
-        case VOLUME_API_INVOKE:
-            HandleVolumeApiInvokeEvent(bean);
-            break;
         default:
             UpdateAggregateStateEventList(bean);
             break;
@@ -144,6 +141,9 @@ void EventAggregate::UpdateAggregateStateEventList(std::shared_ptr<EventBean> &b
             break;
         case APP_BACKGROUND_STATE:
             HandleAppBackgroundStateChange(bean);
+            break;
+        case VOLUME_API_INVOKE:
+            HandleVolumeApiInvokeEvent(bean);
             break;
         default:
             break;
