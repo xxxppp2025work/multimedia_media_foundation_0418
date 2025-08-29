@@ -851,7 +851,7 @@ ValueType AnyCast(const Any& other)
                   "remove_cv_t<remove_reference_t<ValueType>>&");
     auto ptr = AnyCast<U>(&other);
     if (ptr == nullptr) {
-        throw BadAnyCast();
+        return BadAnyCast();
     }
     return static_cast<ValueType>(*ptr);
 }
