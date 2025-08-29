@@ -144,6 +144,8 @@ void EventAggregate::UpdateAggregateStateEventList(std::shared_ptr<EventBean> &b
         case APP_BACKGROUND_STATE:
             HandleAppBackgroundStateChange(bean);
             break;
+        case DISTRIBUTED_DEVICE_STATE:
+            HandleDistributedDeviceStateChange(bean);
         default:
             break;
     }
@@ -679,6 +681,11 @@ void EventAggregate::HandleExcludedOutputDevices(std::shared_ptr<EventBean> &bea
 void EventAggregate::HandleAppBackgroundStateChange(std::shared_ptr<EventBean> &bean)
 {
     audioMemo_.UpdateAppBackgroundState(bean);
+}
+
+void EventAggregate::HandleDistributedDeviceStateChange(std::shared_ptr<EventBean> &bean)
+{
+    audioMemo_.UpdateDistributedDeviceState(bean);
 }
 
 void EventAggregate::WriteInfo(int32_t fd, std::string &dumpString)
