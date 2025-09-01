@@ -160,6 +160,16 @@ void MediaMonitorManager::GetAudioAppStateMsg(std::map<int32_t, std::shared_ptr<
     }
 }
 
+void MediaMonitorManager::GetDistributedDeviceInfo(std::vector<std::string> &deviceInfos)
+{
+    MEDIA_LOG_D("Get distributed device info");
+    sptr<IMediaMonitor> proxy = GetMediaMonitorProxy();
+    FALSE_RETURN_MSG(proxy != nullptr, "proxy is nullptr");
+    int32_t ret = ERROR;
+    proxy->GetDistributedDeviceInfo(deviceInfos, ret);
+    FALSE_RETURN_MSG(ret == SUCCESS, "GetDistributedDeviceInfo with error %{public}d", ret);
+}
+
 void MediaMonitorManager::WriteAudioBuffer(const std::string &fileName, void *ptr, size_t size)
 {
     if (!dumpEnable_) {

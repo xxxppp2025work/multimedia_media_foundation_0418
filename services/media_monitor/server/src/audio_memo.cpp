@@ -26,6 +26,7 @@ constexpr int32_t EXCLUDED = 0;
 constexpr int32_t UNEXCLUDED = 1;
 constexpr int32_t ADD = 1;
 constexpr int32_t REMOVE = 0;
+constexpr int32_t SERVIE_STATUS_STOP = 2;
 }
 
 namespace OHOS {
@@ -268,6 +269,35 @@ int32_t AudioMemo::GetAudioAppStateMsg(std::map<int32_t, std::shared_ptr<Monitor
     return SUCCESS;
 }
 
+void AudioMemo::UpdateDistributedDeviceState(std::shared_ptr<EventBean> &bean)
+{
+    FALSE_RETURN_MSG(bean != nullptr, "event bean is null");
+    std::lock_guard<std::mutex> lockEventMap(distributedDeviceMutex_);
+    int32_t serviceStatus = bean->GetIntValue("SERVICE_STATUS");
+    if (serviceStatus == SERVIE_STATUS_STOP) {
+        distributedDeviceMap_.clear();
+        return;
+    }
+    int32_t isAdd = bean->GetIntValue("IS_ADD");
+    std::string networkID = bean->GetStringValue("NETWORK_ID");
+    int32_t hdiPin = bean->GetIntValue("HDI_PIN");
+    std::string deviceInfo = bean->GetStringValue("DEVICE_INFO");
+    std::string key = networkID + std::to_string(hdiPin);
+    if (isAdd == ADD) {
+        distributedDeviceMap_[key] = deviceInfo;
+    } else {
+        distributedDeviceMap_.erase(key);
+    }
+}
+
+int32_t AudioMemo::GetDistributedDeviceInfo(std::vector<std::string> &deviceInfos)
+{
+    std::lock_guard<std::mutex> lockEventMap(distributedDeviceMutex_);
+    for (const auto &iter : distributedDeviceMap_) {
+        deviceInfos.push_back(iter.second);
+    }
+    return SUCCESS;
+}
 } // namespace MediaMonitor
 } // namespace Media
 } // namespace OHOS

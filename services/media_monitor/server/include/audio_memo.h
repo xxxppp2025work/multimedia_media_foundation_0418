@@ -52,6 +52,9 @@ public:
 
     void UpdateAppBackgroundState(std::shared_ptr<EventBean> &bean);
     int32_t GetAudioAppStateMsg(std::map<int32_t, std::shared_ptr<MonitorAppStateInfo>> &appStateMap);
+
+    void UpdateDistributedDeviceState(std::shared_ptr<EventBean> &bean);
+    int32_t GetDistributedDeviceInfo(std::vector<std::string> &deviceInfos);
 private:
     PreferredType GetPreferredType(std::shared_ptr<EventBean> &bean);
     PreferredType GetPreferredRenderType(int32_t streamUsage);
@@ -74,6 +77,9 @@ private:
 
     std::mutex appStateMutex_;
     std::map<int32_t, std::shared_ptr<MonitorAppStateInfo>> appStateMap_;
+
+    std::mutex distributedDeviceMutex_;
+    std::map<std::string, std::string> distributedDeviceMap_;
 };
 
 } // namespace MediaMonitor
