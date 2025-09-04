@@ -549,6 +549,11 @@ public:
     static constexpr const char VIDEO_DECODER_OUTPUT_ENABLE_VRR[] = "video_decoder_output_enable_vrr";
 /* ----------------- input err tag ----------------- */
     static constexpr const char VIDEO_DECODER_INPUT_STREAM_ERROR[] = "video_decoder_input_stream_error";
+/* ----------------- input err tag ----------------- */
+    static constexpr const char STATISTIC_CODEC_NUM[] = "statistic_codec_num";
+    static constexpr const char STATISTIC_BACKGROUND_TIME[] = "statistic_background_time";
+    static constexpr const char STATISTIC_ERROR_CODE[] = "statistic_error_code";
+    static constexpr const char STATISTIC_IS_CAPABILITY[] = "statistic_is_capability";
 };
 
 using TagTypeCharSeq = const char *;

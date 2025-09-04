@@ -470,6 +470,13 @@ public:
         tagCharSeq == Tag::VIDEO_ENCODER_ENABLE_PTS_BASED_RATECONTROL, int32_t, AnyValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(
         tagCharSeq == Tag::VIDEO_DECODER_INPUT_STREAM_ERROR, int32_t, AnyValueType::INT32_T);
+    DEFINE_INSERT_GET_FUNC(
+        tagCharSeq == Tag::STATISTIC_CODEC_NUM or
+        tagCharSeq == Tag::STATISTIC_ERROR_CODE, int32_t, AnyValueType::INT32_T);
+    DEFINE_INSERT_GET_FUNC(
+        tagCharSeq == Tag::STATISTIC_BACKGROUND_TIME, double, AnyValueType::DOUBLE);
+    DEFINE_INSERT_GET_FUNC(
+        tagCharSeq == Tag::STATISTIC_IS_CAPABILITY, bool, AnyValueType::BOOL);
 
     Meta &operator=(const Meta &other)
     {
