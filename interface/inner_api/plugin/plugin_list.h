@@ -97,6 +97,7 @@ private:
 #endif
     void AddAc3DemuxerPlugin();
     void AddAc3AudioDecoderPlugins();
+    void AddEac3DemuxerPlugin();
 #ifdef SUPPORT_DEMUXER_LRC
     void AddLrcDemuxerPlugin();
 #endif
