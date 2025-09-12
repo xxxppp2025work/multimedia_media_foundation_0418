@@ -437,6 +437,17 @@ void PluginList::AddAc3DemuxerPlugin()
     pluginDescriptionList_.push_back(ac3DemuxerPlugin);
 }
 
+void PluginList::AddEac3DemuxerPlugin()
+{
+    PluginDescription eac3DemuxerPlugin;
+    eac3DemuxerPlugin.pluginName = "avdemux_eac3";
+    eac3DemuxerPlugin.packageName = "FFmpegDemuxer";
+    eac3DemuxerPlugin.pluginType = PluginType::DEMUXER;
+    eac3DemuxerPlugin.cap = "";
+    eac3DemuxerPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(eac3DemuxerPlugin);
+}
+
 void PluginList::AddFFmpegDemuxerPlugins()
 {
     AddAacDemuxerPlugin();
@@ -459,6 +470,7 @@ void PluginList::AddFFmpegDemuxerPlugins()
     AddOggDemuxerPlugin();
     AddWavDemuxerPlugin();
     AddAc3DemuxerPlugin();
+    AddEac3DemuxerPlugin();
 #ifdef SUPPORT_CODEC_RM
     AddRmDemuxerPlugin();
 #endif
