@@ -67,6 +67,7 @@ public:
     void HandStreamPropertyToEventVector(std::shared_ptr<EventBean> &streamProperty);
     void TriggerSystemTonePlaybackTimeEvent(std::shared_ptr<EventBean> &bean);
     void AddToVolumeApiInvokeQueue(std::shared_ptr<EventBean> &bean);
+    void AddToCallSessionQueue(std::shared_ptr<EventBean> &bean);
 
     void WhetherToHiSysEvent();
     void WriteInfo(int32_t fd, std::string &dumpString);

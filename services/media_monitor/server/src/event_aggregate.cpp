@@ -147,10 +147,20 @@ void EventAggregate::UpdateAggregateStateEventList(std::shared_ptr<EventBean> &b
         case VOLUME_API_INVOKE:
             HandleVolumeApiInvokeEvent(bean);
             break;
+        case VOLUME_API_INVOKE:
+            HandleCallSessionEvent(bean);
+            break;
         default:
             break;
     }
 }
+
+void EventAggregate::HandleCallSessionEvent(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("Handle call audio session event");
+    mediaMonitorPolicy_.AddToCallSessionQueue(bean);
+}
+
 
 void EventAggregate::HandleDeviceChangeEvent(std::shared_ptr<EventBean> &bean)
 {
