@@ -153,6 +153,7 @@ enum class FileType : int32_t {
     RM = 108,
     AC3 = 109,
     EAC3 = 110,
+    WMA = 111,
     AMR = 201,
     AAC = 202,
     MP3 = 203,
