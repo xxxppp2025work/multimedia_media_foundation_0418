@@ -31,6 +31,9 @@ public:
     static constexpr const char VIDEO_VVC[] = "video/vvc";
     static constexpr const char VIDEO_RV30[] = "video/rv30";
     static constexpr const char VIDEO_RV40[] = "video/rv40";
+    static constexpr const char VIDEO_AV1[] = "video/av1";
+    static constexpr const char VIDEO_MSVIDEO1[] = "video/msvideo1";
+    static constexpr const char VIDEO_VC1[] = "video/vc1";
 
     static constexpr const char AUDIO_AMR_NB[] = "audio/3gpp";
     static constexpr const char AUDIO_AMR_WB[] = "audio/amr-wb";
@@ -49,6 +52,10 @@ public:
     static constexpr const char AUDIO_AC3[] = "audio/ac3";
     static constexpr const char AUDIO_EAC3[] = "audio/eac3";
     static constexpr const char AUDIO_MIME_L2HC[] = "audio/l2hc";
+    static constexpr const char AUDIO_WMAV1[] = "audio/wmav1";
+    static constexpr const char AUDIO_WMAV2[] = "audio/wmav2";
+    static constexpr const char AUDIO_ADPCM_G722[] = "audio/adpcm_g722";
+    static constexpr const char AUDIO_GSM_MS[] = "audio/gsm_ms";
 
     static constexpr const char IMAGE_JPG[] = "image/jpeg";
     static constexpr const char IMAGE_PNG[] = "image/png";

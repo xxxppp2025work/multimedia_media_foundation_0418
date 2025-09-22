@@ -152,6 +152,7 @@ enum class FileType : int32_t {
     MOV = 107,
     RM = 108,
     AC3 = 109,
+    WMA = 111,
     EAC3 = 110,
     AMR = 201,
     AAC = 202,
