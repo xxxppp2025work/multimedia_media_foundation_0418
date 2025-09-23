@@ -251,6 +251,18 @@ public:
     static constexpr std::string_view VIDEO_DECODER_MPEG2_NAME = "OH.Media.Codec.Decoder.Video.MPEG2";
     static constexpr std::string_view VIDEO_DECODER_MPEG4_NAME = "OH.Media.Codec.Decoder.Video.MPEG4";
     static constexpr std::string_view VIDEO_DECODER_H263_NAME = "OH.Media.Codec.Decoder.Video.H263";
+    static constexpr std::string_view VIDEO_DECODER_MPEG_NAME = "OH.Media.Codec.Decoder.Video.MPEG";
+    static constexpr std::string_view VIDEO_DECODER_AV1_NAME = "OH.Media.Codec.Decoder.Video.AV1";
+    static constexpr std::string_view VIDEO_DECODER_VP8_NAME = "OH.Media.Codec.Decoder.Video.VP8";
+    static constexpr std::string_view VIDEO_DECODER_VP9_NAME = "OH.Media.Codec.Decoder.Video.VP9";
+    static constexpr std::string_view VIDEO_DECODER_VC1_NAME = "OH.Media.Codec.Decoder.Video.VC1";
+    static constexpr std::string_view VIDEO_DECODER_MSVIDEO1_NAME = "OH.Media.Codec.Decoder.Video.MSVIDEO1";
+    static constexpr std::string_view VIDEO_DECODER_WMV3_NAME = "OH.Media.Codec.Decoder.Video.WMV3";
+    static constexpr std::string_view VIDEO_DECODER_MPEG1_NAME = "OH.Media.Codec.Decoder.Video.MPEG1";
+    static constexpr std::string_view VIDEO_DECODER_WVC1_NAME = "OH.Media.Codec.Decoder.Video.WVC1";
+    static constexpr std::string_view VIDEO_DECODER_AVS_NAME = "OH.Media.Codec.Decoder.Video.AVS";
+    static constexpr std::string_view VIDEO_DECODER_CINEPAL_NAME = "OH.Media.Codec.Decoder.Video.CINEPAL";
+    static constexpr std::string_view VIDEO_DECODER_RAWVIDEO_NAME = "OH.Media.Codec.Decoder.Video.RAWVIDEO";
 private:
     CodecName() = delete;
     ~CodecName() = delete;
