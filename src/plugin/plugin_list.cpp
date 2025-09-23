@@ -87,6 +87,7 @@ PluginList::PluginList()
     AddFileSourcePlugins();
     AddHttpSourcePlugins();
     AddFFmpegDemuxerPlugins();
+    AddMp4DemuxerPlugin();
     AddFFmpegAudioDecodersPlugins();
     AddAudioVividDecodersPlugins();
     AddL2hcEncodersPlugins();
@@ -487,6 +488,17 @@ void PluginList::AddFFmpegDemuxerPlugins()
 #ifdef SUPPORT_DEMUXER_EAC3
     AddEac3DemuxerPlugin();
 #endif
+}
+
+void PluginList::AddMp4DemuxerPlugin()
+{
+    PluginDescription mp4DemuxerPlugin;
+    mp4DemuxerPlugin.pluginName = "avdemux_mp4";
+    mp4DemuxerPlugin.packageName = "Mp4Demuxer";
+    mp4DemuxerPlugin.pluginType = PluginType::DEMUXER;
+    mp4DemuxerPlugin.cap = "";
+    mp4DemuxerPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(mp4DemuxerPlugin);
 }
 
 void PluginList::AddMpegAudioDecoderPlugin()
