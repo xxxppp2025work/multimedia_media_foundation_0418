@@ -99,6 +99,13 @@ public:
     ErrCode GetAudioAppStateMsg(std::unordered_map<int32_t, MonitorAppStateInfo> &appStateMapOut,
         int32_t &funcResult) override;
 
+    ErrCode GetDistributedDeviceInfo(std::vector<MonitorDistributedDeviceInfo> &deviceInfos,
+        int32_t &funcResult) override;
+
+    ErrCode SetCastRouteInfo(int32_t scenario, int32_t direction, int32_t &funcResult) override;
+
+    ErrCode GetCastRouteInfo(int32_t &scenario, int32_t &direction, int32_t &funcResult) override;
+
     std::shared_ptr<DumpBufferWrap> dumpBufferWrap_ = nullptr;
 private:
     MediaMonitorService();

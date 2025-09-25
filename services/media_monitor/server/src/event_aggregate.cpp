@@ -150,6 +150,9 @@ void EventAggregate::UpdateAggregateStateEventList(std::shared_ptr<EventBean> &b
         case HAP_CALL_AUDIO_SESSION:
             HandleCallSessionEvent(bean);
             break;
+        case DISTRIBUTED_SERVICE_STATUS:
+            HandleDistributedServiceStateChange(bean);
+            break;
         default:
             break;
     }
@@ -691,6 +694,11 @@ void EventAggregate::HandleExcludedOutputDevices(std::shared_ptr<EventBean> &bea
 void EventAggregate::HandleAppBackgroundStateChange(std::shared_ptr<EventBean> &bean)
 {
     audioMemo_.UpdateAppBackgroundState(bean);
+}
+
+void EventAggregate::HandleDistributedServiceStateChange(std::shared_ptr<EventBean> &bean)
+{
+    audioMemo_.UpdateDistributedSeviceState(bean);
 }
 
 void EventAggregate::WriteInfo(int32_t fd, std::string &dumpString)

@@ -26,6 +26,8 @@ constexpr int32_t EXCLUDED = 0;
 constexpr int32_t UNEXCLUDED = 1;
 constexpr int32_t ADD = 1;
 constexpr int32_t REMOVE = 0;
+constexpr int32_t SERVIE_STATUS_STOP = 2;
+constexpr int32_t UNSET_VALUE = -1;
 }
 
 namespace OHOS {
@@ -268,6 +270,53 @@ int32_t AudioMemo::GetAudioAppStateMsg(std::map<int32_t, std::shared_ptr<Monitor
     return SUCCESS;
 }
 
+void AudioMemo::UpdateDistributedSeviceState(std::shared_ptr<EventBean> &bean)
+{
+    FALSE_RETURN_MSG(bean != nullptr, "event bean is null");
+    std::lock_guard<std::mutex> lock(distributedDeviceMutex_);
+    int32_t serviceStatus = bean->GetIntValue("SERVICE_STATUS");
+    if (serviceStatus == SERVIE_STATUS_STOP) {
+        distributedDeviceMap_.clear();
+        castRouteInfo_ = { UNSET_VALUE, UNSET_VALUE };
+        return;
+    }
+    int32_t isAdd = bean->GetIntValue("IS_ADD");
+    std::string networkID = bean->GetStringValue("NETWORK_ID");
+    int32_t hdiPin = bean->GetIntValue("HDI_PIN");
+    std::string originalInfo = bean->GetStringValue("ORIGINAL_INFO");
+    std::string key = networkID + std::to_string(hdiPin);
+    if (isAdd == ADD) {
+        MonitorDistributedDeviceInfo info {};
+        info.networkId_ = networkID;
+        info.originalInfo_ = originalInfo;
+        distributedDeviceMap_[key] = info;
+    } else {
+        distributedDeviceMap_.erase(key);
+    }
+}
+
+int32_t AudioMemo::GetDistributedDeviceInfo(std::vector<MonitorDistributedDeviceInfo> &deviceInfos)
+{
+    std::lock_guard<std::mutex> lock(distributedDeviceMutex_);
+    std::transform(distributedDeviceMap_.begin(), distributedDeviceMap_.end(), std::back_inserter(deviceInfos),
+        [](const auto &item) { return item.second; });
+    return SUCCESS;
+}
+
+int32_t AudioMemo::SetCastRouteInfo(int32_t scenario, int32_t direction)
+{
+    std::lock_guard<std::mutex> lock(distributedDeviceMutex_);
+    castRouteInfo_ = { scenario, direction };
+    return SUCCESS;
+}
+
+int32_t AudioMemo::GetCastRouteInfo(int32_t &scenario, int32_t &direction)
+{
+    std::lock_guard<std::mutex> lock(distributedDeviceMutex_);
+    scenario = castRouteInfo_.first;
+    direction = castRouteInfo_.second;
+    return SUCCESS;
+}
 } // namespace MediaMonitor
 } // namespace Media
 } // namespace OHOS
