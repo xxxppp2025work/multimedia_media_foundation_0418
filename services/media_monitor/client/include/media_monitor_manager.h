@@ -50,6 +50,11 @@ public:
 
     void GetAudioAppStateMsg(std::map<int32_t, std::shared_ptr<MonitorAppStateInfo>> &appStateMap);
 
+    void GetDistributedDeviceInfo(std::vector<MonitorDistributedDeviceInfo> &deviceInfos);
+
+    void SetCastRouteInfo(int32_t scenario, int32_t direction);
+
+    void GetCastRouteInfo(int32_t &scenario, int32_t &direction);
 private:
     MediaMonitorManager();
     ~MediaMonitorManager() {}

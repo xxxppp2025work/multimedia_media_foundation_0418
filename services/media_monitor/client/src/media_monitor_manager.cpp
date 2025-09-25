@@ -160,6 +160,33 @@ void MediaMonitorManager::GetAudioAppStateMsg(std::map<int32_t, std::shared_ptr<
     }
 }
 
+void MediaMonitorManager::GetDistributedDeviceInfo(std::vector<MonitorDistributedDeviceInfo> &deviceInfos)
+{
+    MEDIA_LOG_D("Get distributed device info");
+    sptr<IMediaMonitor> proxy = GetMediaMonitorProxy();
+    FALSE_RETURN_MSG(proxy != nullptr, "proxy is nullptr");
+    int32_t ret = ERROR;
+    proxy->GetDistributedDeviceInfo(deviceInfos, ret);
+}
+
+void MediaMonitorManager::SetCastRouteInfo(int32_t scenario, int32_t direction)
+{
+    MEDIA_LOG_D("Set cast route info");
+    sptr<IMediaMonitor> proxy = GetMediaMonitorProxy();
+    FALSE_RETURN_MSG(proxy != nullptr, "proxy is nullptr");
+    int32_t ret = ERROR;
+    proxy->SetCastRouteInfo(scenario, direction, ret);
+}
+
+void MediaMonitorManager::GetCastRouteInfo(int32_t &scenario, int32_t &direction)
+{
+    MEDIA_LOG_D("Get cast route info");
+    sptr<IMediaMonitor> proxy = GetMediaMonitorProxy();
+    FALSE_RETURN_MSG(proxy != nullptr, "proxy is nullptr");
+    int32_t ret = ERROR;
+    proxy->GetCastRouteInfo(scenario, direction, ret);
+}
+
 void MediaMonitorManager::WriteAudioBuffer(const std::string &fileName, void *ptr, size_t size)
 {
     if (!dumpEnable_) {

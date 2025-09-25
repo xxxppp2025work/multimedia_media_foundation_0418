@@ -85,6 +85,7 @@ enum EventId {
 
     VOLUME_API_INVOKE = 41,
     HAP_CALL_AUDIO_SESSION = 42,
+    DISTRIBUTED_SERVICE_STATUS = 43,
 };
 
 enum EventType {
@@ -255,6 +256,28 @@ enum AudioDeviceUsage {
     D_ALL_DEVICES = 15,
 };
 
+struct MonitorDistributedDeviceInfo : public Parcelable {
+    std::string networkId_ = "";
+    std::string originalInfo_ = "";
+
+    bool Marshalling(Parcel &parcel) const override
+    {
+        return parcel.WriteString(networkId_) &&
+            parcel.WriteString(originalInfo_);
+    }
+
+    static MonitorDistributedDeviceInfo *Unmarshalling(Parcel &data)
+    {
+        MonitorDistributedDeviceInfo *info = new (std::nothrow) MonitorDistributedDeviceInfo();
+        if (info == nullptr) {
+            return nullptr;
+        }
+
+        data.ReadString(info->networkId_);
+        data.ReadString(info->originalInfo_);
+        return info;
+    }
+};
 } // namespace MediaMonitor
 } // namespace Media
 } // namespace OHOS

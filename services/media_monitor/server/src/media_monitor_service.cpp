@@ -203,6 +203,28 @@ ErrCode MediaMonitorService::GetAudioAppStateMsg(std::unordered_map<int32_t, Mon
     return funcResult;
 }
 
+ErrCode MediaMonitorService::GetDistributedDeviceInfo(std::vector<MonitorDistributedDeviceInfo> &deviceInfos,
+    int32_t &funcResult)
+{
+    FALSE_UPDATE_RETURN_V_MSG_E(VerifyIsAudio(), funcResult, ERROR, "client permission denied");
+    funcResult = audioMemo_.GetDistributedDeviceInfo(deviceInfos);
+    return funcResult;
+}
+
+ErrCode MediaMonitorService::SetCastRouteInfo(int32_t scenario, int32_t direction, int32_t &funcResult)
+{
+    FALSE_UPDATE_RETURN_V_MSG_E(VerifyIsAudio(), funcResult, ERROR, "client permission denied");
+    funcResult = audioMemo_.SetCastRouteInfo(scenario, direction);
+    return funcResult;
+}
+
+ErrCode MediaMonitorService::GetCastRouteInfo(int32_t &scenario, int32_t &direction, int32_t &funcResult)
+{
+    FALSE_UPDATE_RETURN_V_MSG_E(VerifyIsAudio(), funcResult, ERROR, "client permission denied");
+    funcResult = audioMemo_.GetCastRouteInfo(scenario, direction);
+    return funcResult;
+}
+
 void MediaMonitorService::AudioEncodeDump()
 {
     MEDIA_LOG_I("encode pcm start");
