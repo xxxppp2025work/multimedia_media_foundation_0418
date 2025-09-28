@@ -89,6 +89,7 @@ private:
     void AddFFmpegMuxerPlugins();
     void AddFFmpegFlacMuxerplugins();
     void AddAudioVendorAacEncodersPlugin();
+    void AddGsmAudioDecoderPlugin();
 #ifdef SUPPORT_CODEC_RM
     void AddRmDemuxerPlugin();
 #endif

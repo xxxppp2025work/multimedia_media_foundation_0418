@@ -111,6 +111,7 @@ PluginList::PluginList()
 #ifdef SUPPORT_CODEC_EAC3
     AddEac3AudioDecoderPlugins();
 #endif
+    AddGsmAudioDecoderPlugin();
 #ifdef SUPPORT_CODEC_COOK
     AddCookAudioDecoderPlugins();
 #endif
@@ -684,6 +685,17 @@ void PluginList::AddEac3AudioDecoderPlugins()
     pluginDescriptionList_.push_back(eac3AudioDecoderPlugin);
 }
 #endif
+
+void PluginList::AddGsmAudioDecoderPlugin()
+{
+    PluginDescription gsmDecoderPlugin;
+    gsmDecoderPlugin.pluginName = "OH.Media.Codec.Decoder.Audio.GSM_MS";
+    gsmDecoderPlugin.packageName = "FFmpegAudioDecoders";
+    gsmDecoderPlugin.pluginType = PluginType::AUDIO_DECODER;
+    gsmDecoderPlugin.cap = "";
+    gsmDecoderPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(gsmDecoderPlugin);
+}
 
 void PluginList::AddAudioServerSinkPlugins()
 {
