@@ -60,6 +60,7 @@ public:
     static constexpr const char AUDIO_ADPCM_IMA_WAV[] = "audio/adpcm_ima_wav";
     static constexpr const char AUDIO_ADPCM_MS[] = "audio/adpcm_ms";
     static constexpr const char AUDIO_ADPCM_YAMAHA[] = "audio/adpcm_yamaha";
+    static constexpr const char AUDIO_GSM_MS[] = "audio/gsm_ms";
 
     static constexpr const char IMAGE_JPG[] = "image/jpeg";
     static constexpr const char IMAGE_PNG[] = "image/png";
