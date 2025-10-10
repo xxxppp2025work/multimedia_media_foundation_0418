@@ -108,7 +108,7 @@ PluginList::PluginList()
     AddFFmpegMuxerPlugins();
     AddFFmpegFlacMuxerplugins();
     AddAc3AudioDecoderPlugins();
-	AddWmaV1AudioDecoderPlugins();
+    AddWmaV1AudioDecoderPlugins();
     AddWmaV2AudioDecoderPlugins();
     AddWmaProAudioDecoderPlugins();
 #ifdef SUPPORT_CODEC_EAC3
