@@ -110,7 +110,7 @@ PluginList::PluginList()
     AddAc3AudioDecoderPlugins();
     AddGsmMsAudioDecoderPlugin();
     AddGsmAudioDecoderPlugin();
-	AddWmaV1AudioDecoderPlugins();
+    AddWmaV1AudioDecoderPlugins();
     AddWmaV2AudioDecoderPlugins();
     AddWmaProAudioDecoderPlugins();
 #ifdef SUPPORT_CODEC_EAC3
