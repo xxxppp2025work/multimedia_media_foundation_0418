@@ -132,6 +132,7 @@ struct AudioRenderInfo {
     int32_t streamUsage {0};
     int32_t rendererFlags {0};
     int32_t volumeMode {0};
+    int32_t privacyType {0};
 };
 
 enum class AudioInterruptMode {
