@@ -34,6 +34,8 @@ public:
     static constexpr const char VIDEO_RV30[] = "video/rv30";
     static constexpr const char VIDEO_RV40[] = "video/rv40";
     static constexpr const char VIDEO_MJPEG[] = "video/mjpeg";
+    static constexpr const char VIDEO_WMV1[] = "video/wmv1";
+    static constexpr const char VIDEO_WMV2[] = "video/wmv2";
     static constexpr const char VIDEO_WMV3[] = "video/wmv3";
     static constexpr const char VIDEO_MSVIDEO1[] = "video/msvideo1";
 
