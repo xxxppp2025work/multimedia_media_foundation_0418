@@ -106,6 +106,7 @@ enum struct Tag : uint32_t {
     APP_FULL_TOKEN_ID,                ///< uint64_t, app full token id
     APP_UID,                          ///< int32_t, app uid
     APP_PID,                          ///< int32_t, app pid
+    PRIVACY_TYPE,                     ///< int32_t, privacy_type
     AUDIO_RENDER_INFO,                ///< AudioRenderInfo, audio render info
     AUDIO_INTERRUPT_MODE,             ///< AudioInterruptMode, audio interrupt mode
     VIDEO_SCALE_TYPE,                 ///< VideoScaleType, video scale type
