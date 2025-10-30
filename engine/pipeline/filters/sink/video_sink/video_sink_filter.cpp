@@ -246,21 +246,21 @@ bool VideoSinkFilter::Configure(const std::string& inPort, const std::shared_ptr
 ErrorCode VideoSinkFilter::ConfigurePluginParams(const std::shared_ptr<const Plugin::Meta>& meta)
 {
     auto err = ErrorCode::SUCCESS;
-    uint32_t width;
+    uint32_t width = 0;
     if (meta->Get<Plugin::Tag::VIDEO_WIDTH>(width)) {
         err = TranslatePluginStatus(plugin_->SetParameter(Tag::VIDEO_WIDTH, width));
         FAIL_RETURN_MSG(err, "Set plugin width fail");
     } else {
         MEDIA_LOG_W("Get VIDEO_WIDTH failed.");
     }
-    uint32_t height;
+    uint32_t height = 0;
     if (meta->Get<Plugin::Tag::VIDEO_HEIGHT>(height)) {
         err = TranslatePluginStatus(plugin_->SetParameter(Tag::VIDEO_HEIGHT, height));
         FAIL_RETURN_MSG(err, "Set plugin height fail");
     } else {
         MEDIA_LOG_W("Get VIDEO_HEIGHT fail");
     }
-    Plugin::VideoPixelFormat pixelFormat;
+    Plugin::VideoPixelFormat pixelFormat = Plugin::VideoPixelFormat::UNKNOWN;
     if (meta->Get<Plugin::Tag::VIDEO_PIXEL_FORMAT>(pixelFormat)) {
         err = TranslatePluginStatus(plugin_->SetParameter(Tag::VIDEO_PIXEL_FORMAT, pixelFormat));
         FAIL_RETURN_MSG(err, "Set plugin pixel format fail");
