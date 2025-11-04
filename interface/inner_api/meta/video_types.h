@@ -338,6 +338,13 @@ enum class TemporalGopReferenceMode : int32_t {
     UNIFORMLY_SCALED_REFERENCE = 2,
     UNKNOWN,
 };
+
+enum class HDRType : int32_t {
+    HLG = 0,
+    HDR_10 = 1,
+    HDR_VIVID = 2,
+    UNKNOWN = -1,
+};
 } // namespace Plugins
 } // namespace Media
 } // namespace OHOS
