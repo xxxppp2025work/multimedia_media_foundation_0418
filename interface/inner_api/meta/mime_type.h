@@ -32,7 +32,6 @@ public:
     static constexpr const char VIDEO_VP9[] = "video/x-vnd.on2.vp9";
     static constexpr const char VIDEO_VVC[] = "video/vvc";
     static constexpr const char VIDEO_VC1[] = "video/vc1";
-    static constexpr const char VIDEO_RV20[] = "video/rv20";
     static constexpr const char VIDEO_RV30[] = "video/rv30";
     static constexpr const char VIDEO_RV40[] = "video/rv40";
     static constexpr const char VIDEO_MJPEG[] = "video/mjpeg";
