@@ -115,6 +115,7 @@ PluginList::PluginList()
     AddWmaV2AudioDecoderPlugins();
     AddWmaProAudioDecoderPlugins();
     AddAdpcmAudioDecoderPlugins();
+    AddTwinVQAudioDecoderPlugins();
 #ifdef SUPPORT_CODEC_EAC3
     AddEac3AudioDecoderPlugins();
 #endif
@@ -803,6 +804,17 @@ void PluginList::AddWmaProAudioDecoderPlugins()
     wmvProAudioDecoderPlugin.cap = "audio/wmapro";
     wmvProAudioDecoderPlugin.rank = DEFAULT_RANK;
     pluginDescriptionList_.push_back(wmvProAudioDecoderPlugin);
+}
+
+void PluginList::AddTwinVQAudioDecoderPlugins()
+{
+    PluginDescription twinvqProAudioDecoderPlugin;
+    twinvqProAudioDecoderPlugin.pluginName = "OH.Media.Codec.Decoder.Audio.TwinVQ";
+    twinvqProAudioDecoderPlugin.packageName = "FFmpegAudioDecoders";
+    twinvqProAudioDecoderPlugin.pluginType = PluginType::AUDIO_DECODER;
+    twinvqProAudioDecoderPlugin.cap = "audio/twinvq";
+    twinvqProAudioDecoderPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(twinvqProAudioDecoderPlugin);
 }
 
 void PluginList::AddAudioServerSinkPlugins()
