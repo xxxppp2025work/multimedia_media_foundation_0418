@@ -67,6 +67,7 @@ private:
     void AddOggDemuxerPlugin();
     void AddWavDemuxerPlugin();
     void AddFFmpegDemuxerPlugins();
+    void AddVqfDemuxerPlugins();
     void AddMpegAudioDecoderPlugin();
     void AddAacAudioDecoderPlugin();
     void AddFFmpegAudioDecodersPlugins();
@@ -95,6 +96,7 @@ private:
     void AddWmaV2AudioDecoderPlugins();
     void AddWmaProAudioDecoderPlugins();
     void AddAdpcmAudioDecoderPlugins();
+    void AddTwinVQAudioDecoderPlugins();
 #ifdef SUPPORT_CODEC_RM
     void AddRmDemuxerPlugin();
 #endif
