@@ -115,6 +115,7 @@ PluginList::PluginList()
     AddWmaV2AudioDecoderPlugins();
     AddWmaProAudioDecoderPlugins();
     AddAdpcmAudioDecoderPlugins();
+    AddDtsAudioDecoderPlugins();
 #ifdef SUPPORT_CODEC_EAC3
     AddEac3AudioDecoderPlugins();
 #endif
@@ -803,6 +804,17 @@ void PluginList::AddWmaProAudioDecoderPlugins()
     wmvProAudioDecoderPlugin.cap = "audio/wmapro";
     wmvProAudioDecoderPlugin.rank = DEFAULT_RANK;
     pluginDescriptionList_.push_back(wmvProAudioDecoderPlugin);
+}
+
+void PluginList::AddDtsAudioDecoderPlugins()
+{
+    PluginDescription dtsAudioDecoderPlugin;
+    dtsAudioDecoderPlugin.pluginName = "OH.Media.Codec.Decoder.Audio.DTS";
+    dtsAudioDecoderPlugin.packageName = "FFmpegAudioDecoders";
+    dtsAudioDecoderPlugin.pluginType = PluginType::AUDIO_DECODER;
+    dtsAudioDecoderPlugin.cap = "audio/dts";
+    dtsAudioDecoderPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(dtsAudioDecoderPlugin);
 }
 
 void PluginList::AddAudioServerSinkPlugins()
