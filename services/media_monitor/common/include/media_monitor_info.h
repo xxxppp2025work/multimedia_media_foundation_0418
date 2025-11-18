@@ -94,6 +94,9 @@ enum EventId {
     SUITE_ENGINE_EXCEPTION = 47,
 
     DM_DEVICE_INFO = 48,
+
+    // Ringtone playback failure event
+    TONE_PLAYBACK_FAILED = 49,
 };
 
 enum EventType {
