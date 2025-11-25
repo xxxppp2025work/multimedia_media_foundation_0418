@@ -23,6 +23,7 @@
 
 namespace OHOS {
 namespace Media {
+
 /**
  * @brief Class that encapsulates some types of media buffer.
  */
@@ -113,7 +114,7 @@ public:
     bool ReadFromMessageParcel(MessageParcel &parcel, bool isSurfaceBuffer = false);
 
     using MetaData = std::vector<uint8_t>;
-
+    const static int TIMESTAMP_NUM = 6;
     int64_t pts_;
     int64_t dts_;
     int64_t duration_;
