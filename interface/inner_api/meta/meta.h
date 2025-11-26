@@ -117,6 +117,20 @@ extern std::optional<Any> GetDefaultAnyValueOpt(const TagType& tag);
  * @example GetDefaultAnyValue("media.file.type", AnyValueType::INT32_T);
  */
 extern Any GetDefaultAnyValue(const TagType& tag, AnyValueType type);
+enum class StallingStage : int64_t {
+    DEMUXER = 100,
+    DECODER = 200,
+    RENDERER = 300,
+    CUSTOM_CUR_FRAME = 501,
+    CUSTOM_PRE_FRAME = 502,
+    CUSTOM_FRAME_INTERVAL = 503,
+};
+
+enum class StallingSubStage : int64_t {
+    START = 1,
+    END = 2,
+};
+
 class Meta {
 public:
     enum struct ValueType : int32_t {
@@ -134,6 +148,7 @@ public:
         VECTOR_UINT32,
         STRING,
         VECTOR_INT32,
+        VECTOR_INT64,
     };
 
     DECLARE_INFO_CLASS;
@@ -221,6 +236,7 @@ public:
         Plugins::ChromaLocation, AnyValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_ENCODER_TEMPORAL_GOP_REFERENCE_MODE,
                            Plugins::TemporalGopReferenceMode, AnyValueType::INT32_T);
+    DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::STALLING_TIMESTAMP, std::vector<int64_t>, AnyValueType::VECTOR_INT64);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::APP_UID or
         tagCharSeq == Tag::APP_PID or
         tagCharSeq == Tag::APP_TOKEN_ID or
