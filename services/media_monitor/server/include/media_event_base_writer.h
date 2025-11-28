@@ -91,7 +91,7 @@ public:
     void WriteAppCallSession(std::shared_ptr<EventBean> &bean);
     void WriteAudioMainThreadEvent(std::shared_ptr<EventBean> &bean);
     void WriteSuiteEngineUtilizationStats(
-        std::shared_ptr<EventBean> &bean, std::vector<std::string> appNameList, std::vector<uint32_t> nodeCountList);
+        std::shared_ptr<EventBean> &bean, std::vector<std::string> &appNameList, std::vector<uint32_t> &nodeCountList);
     void WriteSuiteEngineException(std::shared_ptr<EventBean> &bean);
     void WriteMuteBundleName(std::shared_ptr<EventBean> &bean);
     void WriteVolumeSettingStatistics(std::shared_ptr<EventBean> &bean);
