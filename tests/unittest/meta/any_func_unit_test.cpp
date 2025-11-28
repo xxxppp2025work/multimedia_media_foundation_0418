@@ -430,6 +430,26 @@ HWTEST(AnyTest, testHeapFunctionTable_005, TestSize.Level1) {
     int32_t valueOutNew = AnyCast<int32_t>(anyIntParcel);
     EXPECT_EQ(valueOutNew, 125);
 }
+
+/**
+ * @tc.name: Any_Parcel_VectorInt64
+ * @tc.desc: Cover BaseTypesToParcel case AnyValueType::VECTOR_INT64 by writing and reading vector<int64_t>.
+ * @tc.type: FUNC
+ */
+HWTEST_F(AnyInnerUnitTest, Any_Parcel_VectorInt64, TestSize.Level1)
+{
+    MessageParcel metaParcel;
+    std::vector<int64_t> vecIn{101, 1000, 102, 1100};
+    Any anyVec = vecIn;
+
+    anyVec.ToParcel(metaParcel);
+
+    Any anyVecParcel(std::vector<int64_t>{});
+    anyVecParcel.FromParcel(metaParcel);
+    auto vecOut = AnyCast<std::vector<int64_t>>(anyVecParcel);
+    ASSERT_EQ(vecOut.size(), vecIn.size());
+    EXPECT_EQ(vecOut, vecIn);
+}
 } // namespace AnyFuncUT
 } // namespace Media
 } // namespace OHOS
