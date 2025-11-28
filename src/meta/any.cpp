@@ -45,6 +45,8 @@ const BaseTypesMap &GetBaseTypesMap()
         typeMap[std::string(defaultVecUint8.TypeName())] = AnyValueType::VECTOR_UINT8;
         Any defaultVecInt32 = std::vector<int32_t>();
         typeMap[std::string(defaultVecInt32.TypeName())] = AnyValueType::VECTOR_INT32;
+        Any defaultVecInt64 = std::vector<int64_t>();
+        typeMap[std::string(defaultVecInt64.TypeName())] = AnyValueType::VECTOR_INT64;
         return typeMap;
     }());
     return baseTypeMap;
@@ -86,6 +88,9 @@ bool Any::BaseTypesToParcel(const Any *operand, MessageParcel &parcel) noexcept
         case AnyValueType::VECTOR_INT32:
             ret = ret && parcel.WriteInt32Vector(*AnyCast<std::vector<int32_t>>(operand));
             break;
+        case AnyValueType::VECTOR_INT64:
+            ret = ret && parcel.WriteInt64Vector(*AnyCast<std::vector<int64_t>>(operand));
+            break;
         default: {
             parcel.WriteInt32(static_cast<int32_t>(AnyValueType::INVALID_TYPE));
             return false;
@@ -112,6 +117,14 @@ static void BaseTypesVectorInt32(Any *operand, MessageParcel &parcel)
 {
     std::vector<int32_t> val;
     (void)parcel.ReadInt32Vector(&val);
+    Any tmp(val);
+    operand->Swap(tmp);
+}
+
+static void BaseTypesVectorInt64(Any *operand, MessageParcel &parcel)
+{
+    std::vector<int64_t> val;
+    (void)parcel.ReadInt64Vector(&val);
     Any tmp(val);
     operand->Swap(tmp);
 }
@@ -157,6 +170,10 @@ int Any::BaseTypesFromParcel(Any *operand, MessageParcel &parcel) noexcept
         }
         case AnyValueType::VECTOR_INT32: {
             BaseTypesVectorInt32(operand, parcel);
+            break;
+        }
+        case AnyValueType::VECTOR_INT64: {
+            BaseTypesVectorInt64(operand, parcel);
             break;
         }
         case AnyValueType::INVALID_TYPE:
