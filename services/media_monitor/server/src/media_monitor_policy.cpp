@@ -908,14 +908,22 @@ void MediaMonitorPolicy::AddToSuiteEngineNodeStatsMap(std::shared_ptr<EventBean>
         bean->GetIntValue("AUDIO_NODE_COUNT") != -1 ? bean->GetIntValue("AUDIO_NODE_COUNT") : 0,
         bean->GetIntValue("RT_MODE_RENDER_COUNT") != -1 ? bean->GetIntValue("RT_MODE_RENDER_COUNT") : 0,
         bean->GetIntValue("RT_MODE_RTF_OVER_BASE_COUNT") != -1 ? bean->GetIntValue("RT_MODE_RTF_OVER_BASE_COUNT") : 0,
-        bean->GetIntValue("RT_MODE_RTF_OVER_110BASE_COUNT") != -1 ? bean->GetIntValue("RT_MODE_RTF_OVER_110BASE_COUNT") : 0,
-        bean->GetIntValue("RT_MODE_RTF_OVER_120BASE_COUNT") != -1 ? bean->GetIntValue("RT_MODE_RTF_OVER_120BASE_COUNT") : 0,
-        bean->GetIntValue("RT_MODE_RTF_OVER_100_COUNT") != -1 ? bean->GetIntValue("RT_MODE_RTF_OVER_100_COUNT") : 0,
-        bean->GetIntValue("EDIT_MODE_RENDER_COUNT") != -1 ? bean->GetIntValue("EDIT_MODE_RENDER_COUNT") : 0,
-        bean->GetIntValue("EDIT_MODE_RTF_OVER_BASE_COUNT") != -1 ? bean->GetIntValue("EDIT_MODE_RTF_OVER_BASE_COUNT") : 0,
-        bean->GetIntValue("EDIT_MODE_RTF_OVER_110BASE_COUNT") != -1 ? bean->GetIntValue("EDIT_MODE_RTF_OVER_110BASE_COUNT") : 0,
-        bean->GetIntValue("EDIT_MODE_RTF_OVER_120BASE_COUNT") != -1 ? bean->GetIntValue("EDIT_MODE_RTF_OVER_120BASE_COUNT") : 0,
-        bean->GetIntValue("EDIT_MODE_RTF_OVER_100_COUNT") != -1 ? bean->GetIntValue("EDIT_MODE_RTF_OVER_100_COUNT") : 0};
+        bean->GetIntValue("RT_MODE_RTF_OVER_110BASE_COUNT") != -1
+            ? bean->GetIntValue("RT_MODE_RTF_OVER_110BASE_COUNT") : 0,
+        bean->GetIntValue("RT_MODE_RTF_OVER_120BASE_COUNT") != -1
+            ? bean->GetIntValue("RT_MODE_RTF_OVER_120BASE_COUNT") : 0,
+        bean->GetIntValue("RT_MODE_RTF_OVER_100_COUNT") != -1
+            ? bean->GetIntValue("RT_MODE_RTF_OVER_100_COUNT") : 0,
+        bean->GetIntValue("EDIT_MODE_RENDER_COUNT") != -1
+            ? bean->GetIntValue("EDIT_MODE_RENDER_COUNT") : 0,
+        bean->GetIntValue("EDIT_MODE_RTF_OVER_BASE_COUNT") != -1
+            ? bean->GetIntValue("EDIT_MODE_RTF_OVER_BASE_COUNT") : 0,
+        bean->GetIntValue("EDIT_MODE_RTF_OVER_110BASE_COUNT") != -1
+            ? bean->GetIntValue("EDIT_MODE_RTF_OVER_110BASE_COUNT") : 0,
+        bean->GetIntValue("EDIT_MODE_RTF_OVER_120BASE_COUNT") != -1
+            ? bean->GetIntValue("EDIT_MODE_RTF_OVER_120BASE_COUNT") : 0,
+        bean->GetIntValue("EDIT_MODE_RTF_OVER_100_COUNT") != -1
+            ? bean->GetIntValue("EDIT_MODE_RTF_OVER_100_COUNT") : 0};
 
     std::lock_guard<std::mutex> lock(suiteStatsEventMutex_);
     auto &nodeTypeAppStatsMap = suiteEngineNodeStatsMap_[nodeType];
