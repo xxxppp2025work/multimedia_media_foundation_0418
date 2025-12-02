@@ -243,10 +243,6 @@ public:
      */
     virtual sptr<SurfaceBuffer> GetSurfaceBuffer();
 
-    uint64_t GetUid() const;
-
-    void SetUid(uint64_t uid);
-
 protected:
     AVMemory();
     virtual Status Init();

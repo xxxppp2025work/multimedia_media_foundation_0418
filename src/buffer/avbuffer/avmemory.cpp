@@ -386,15 +386,5 @@ sptr<SurfaceBuffer> AVMemory::GetSurfaceBuffer()
 {
     return nullptr;
 }
-
-uint64_t AVMemory::GetUid() const
-{
-    return uid_;
-}
-
-void AVMemory::SetUid(uint64_t uid)
-{
-    uid_ = uid;
-}
 } // namespace Media
 } // namespace OHOS
