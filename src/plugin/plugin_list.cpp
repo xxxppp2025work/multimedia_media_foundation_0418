@@ -116,6 +116,10 @@ PluginList::PluginList()
     AddWmaProAudioDecoderPlugins();
     AddAdpcmAudioDecoderPlugins();
     AddDtsAudioDecoderPlugins();
+    AddIlbcAudioDecoderPlugins();
+    AddTrueHdAudioDecoderPlugin();
+    AddTwinVQAudioDecoderPlugins();
+
 #ifdef SUPPORT_CODEC_EAC3
     AddEac3AudioDecoderPlugins();
 #endif
@@ -815,6 +819,39 @@ void PluginList::AddDtsAudioDecoderPlugins()
     dtsAudioDecoderPlugin.cap = "audio/dts";
     dtsAudioDecoderPlugin.rank = DEFAULT_RANK;
     pluginDescriptionList_.push_back(dtsAudioDecoderPlugin);
+}
+
+void PluginList::AddIlbcAudioDecoderPlugins()
+{
+    PluginDescription ilbcDecoderPlugin;
+    ilbcDecoderPlugin.pluginName = "OH.Media.Codec.Decoder.Audio.ILBC";
+    ilbcDecoderPlugin.packageName = "FFmpegAudioDecoders";
+    ilbcDecoderPlugin.pluginType = PluginType::AUDIO_DECODER;
+    ilbcDecoderPlugin.cap = "audio/ilbc";
+    ilbcDecoderPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(ilbcDecoderPlugin);
+}
+
+void PluginList::AddTrueHdAudioDecoderPlugin()
+{
+    PluginDescription trueHdAudioDecoderPlugin;
+    trueHdAudioDecoderPlugin.pluginName = "OH.Media.Codec.Decoder.Audio.TrueHD";
+    trueHdAudioDecoderPlugin.packageName = "FFmpegAudioDecoders";
+    trueHdAudioDecoderPlugin.pluginType = PluginType::AUDIO_DECODER;
+    trueHdAudioDecoderPlugin.cap = "audio/truehd";
+    trueHdAudioDecoderPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(trueHdAudioDecoderPlugin);
+}
+
+void PluginList::AddTwinVQAudioDecoderPlugins()
+{
+    PluginDescription twinvqProAudioDecoderPlugin;
+    twinvqProAudioDecoderPlugin.pluginName = "OH.Media.Codec.Decoder.Audio.TwinVQ";
+    twinvqProAudioDecoderPlugin.packageName = "FFmpegAudioDecoders";
+    twinvqProAudioDecoderPlugin.pluginType = PluginType::AUDIO_DECODER;
+    twinvqProAudioDecoderPlugin.cap = "audio/twinvq";
+    twinvqProAudioDecoderPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(twinvqProAudioDecoderPlugin);
 }
 
 void PluginList::AddAudioServerSinkPlugins()

@@ -28,8 +28,8 @@ public:
     static constexpr const char VIDEO_MPEG2[] = "video/mpeg2";
     static constexpr const char VIDEO_HEVC[] = "video/hevc";
     static constexpr const char VIDEO_MPEG4[] = "video/mp4v-es";
-    static constexpr const char VIDEO_VP8[] = "video/x-vnd.on2.vp8";
-    static constexpr const char VIDEO_VP9[] = "video/x-vnd.on2.vp9";
+    static constexpr const char VIDEO_VP8[] = "video/vp8";
+    static constexpr const char VIDEO_VP9[] = "video/vp9";
     static constexpr const char VIDEO_VVC[] = "video/vvc";
     static constexpr const char VIDEO_VC1[] = "video/vc1";
     static constexpr const char VIDEO_RV30[] = "video/rv30";
@@ -60,6 +60,7 @@ public:
     static constexpr const char AUDIO_WMAV1[] = "audio/wmav1";
     static constexpr const char AUDIO_WMAV2[] = "audio/wmav2";
     static constexpr const char AUDIO_WMAPRO[] = "audio/wmapro";
+    static constexpr const char AUDIO_TWINVQ[] = "audio/twinvq";
     static constexpr const char AUDIO_ADPCM_MS[] = "audio/adpcm_ms";
     static constexpr const char AUDIO_ADPCM_IMA_QT[] = "audio/adpcm_ima_qt";
     static constexpr const char AUDIO_ADPCM_IMA_WAV[] = "audio/adpcm_ima_wav";
@@ -93,6 +94,8 @@ public:
     static constexpr const char AUDIO_WMV[] = "audio/x-ms-wma";
     static constexpr const char AUDIO_ALAC[] = "audio/alac";
     static constexpr const char AUDIO_DTS[] = "audio/dts";
+    static constexpr const char AUDIO_ILBC[] = "audio/ilbc";
+    static constexpr const char AUDIO_TRUEHD[] = "audio/truehd";
 
     static constexpr const char IMAGE_JPG[] = "image/jpeg";
     static constexpr const char IMAGE_PNG[] = "image/png";

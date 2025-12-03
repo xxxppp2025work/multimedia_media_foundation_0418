@@ -830,6 +830,47 @@ void MediaEventBaseWriter::WriteSuiteEngineException(std::shared_ptr<EventBean> 
         "ERROR_DESCRIPTION", bean->GetStringValue("ERROR_DESCRIPTION"));
 #endif
 }
+
+void MediaEventBaseWriter::WriteVolumeSettingStatistics(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("audio volume setting statistics");
+#ifdef MONITOR_ENABLE_HISYSEVENT
+    HiSysEventWrite(HiviewDFX::HiSysEvent::Domain::AUDIO, "VOLUME_SETTING_STATISTICS",
+        HiviewDFX::HiSysEvent::EventType::STATISTIC,
+        "LOUD_VOLUME_TIMES", static_cast<int32_t>(bean->GetIntValue("LOUD_VOLUME_TIMES")),
+        "SCENE_TYPE", static_cast<uint8_t>(bean->GetIntValue("SCENE_TYPE")));
+#endif
+}
+
+void MediaEventBaseWriter::WriteMuteBundleName(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("Write mute bundle name");
+    if (bean == nullptr) {
+        MEDIA_LOG_E("eventBean is nullptr");
+        return;
+    }
+#ifdef MONITOR_ENABLE_HISYSEVENT
+    HiSysEventWrite(HiviewDFX::HiSysEvent::Domain::AUDIO, "MUTE_BUNDLE_NAME",
+        HiviewDFX::HiSysEvent::EventType::STATISTIC,
+        "MUTETYPE", bean->GetStringValue("MUTETYPE"),
+        "BUNDLENAME", bean->GetStringValue("BUNDLENAME"));
+#endif
+}
+
+void MediaEventBaseWriter::WriteTonePlaybackFailed(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("tone playback failed");
+    if (bean == nullptr) {
+        MEDIA_LOG_E("eventBean is nullptr");
+        return;
+    }
+#ifdef MONITOR_ENABLE_HISYSEVENT
+    HiSysEventWrite(HiviewDFX::HiSysEvent::Domain::AUDIO, "TONE_PLAYBACK_FAILED",
+        HiviewDFX::HiSysEvent::EventType::FAULT,
+        "ERROR_CODE", bean->GetIntValue("APP_NAME"),
+        "ERROR_REASON", bean->GetStringValue("ERROR_REASON"));
+#endif
+}
 } // namespace MediaMonitor
 } // namespace Media
 } // namespace OHOS

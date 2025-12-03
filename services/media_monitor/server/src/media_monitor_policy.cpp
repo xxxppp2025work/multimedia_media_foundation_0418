@@ -89,6 +89,10 @@ void MediaMonitorPolicy::TimeFunc()
             HandleToSuiteEngineUtilizationStatsEvent();
             lastSuiteStatsTime_ = TimeUtils::GetCurSec();
         }
+        if (afterSleepTime_ - lastTimeDefaultDaily_ >= defaultDailySleepTime_) {
+            HandleToVolumeSettingStatisticsEvent();
+            lastTimeDefaultDaily_ = TimeUtils::GetCurSec();
+        }
     }
 }
 
@@ -198,6 +202,9 @@ void MediaMonitorPolicy::WriteBehaviorEventExpansion(EventId eventId, std::share
             break;
         case APP_BACKGROUND_STATE:
             mediaEventBaseWriter_.WriteAppBackgroundState(bean);
+            break;
+        case MUTE_BUNDLE_NAME:
+            mediaEventBaseWriter_.WriteMuteBundleName(bean);
             break;
         default:
             break;
@@ -348,6 +355,9 @@ void MediaMonitorPolicy::WriteFaultEventExpansion(EventId eventId, std::shared_p
             bundleInfo = GetBundleInfo(bean->GetIntValue("CLIENT_UID"));
             bean->Add("APP_NAME", bundleInfo.appName);
             mediaEventBaseWriter_.WriteSuiteEngineException(bean);
+            break;
+        case TONE_PLAYBACK_FAILED:
+            mediaEventBaseWriter_.WriteTonePlaybackFailed(bean);
             break;
         default:
             break;
@@ -942,6 +952,50 @@ void MediaMonitorPolicy::HandleToSuiteEngineUtilizationStatsEvent()
             mediaEventBaseWriter_.WriteSuiteEngineUtilizationStats(event, appNameList, nodeCountList);
         }
     }
+}
+
+void MediaMonitorPolicy::HandleVolumeSettingStatistics(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("handle volume setting statistics");
+    uint8_t sceneType = static_cast<uint8_t>(bean->GetIntValue("SCENE_TYPE"));
+    switch (sceneType) {
+        case LOUD_VOLUME_SCENE:
+            AddLoudVolumeTimes();
+            break;
+        default:
+            break;
+    }
+}
+
+void MediaMonitorPolicy::AddLoudVolumeTimes()
+{
+    MEDIA_LOG_D("add loud volume times");
+    loudVolumeTimes_.fetch_add(1);
+}
+ 
+void MediaMonitorPolicy::HandleToVolumeSettingStatisticsEvent()
+{
+    MEDIA_LOG_D("Handle to loud volume setting statistics event");
+    for (VolumeStatisticsSceneType sceneType  : sceneTypes) {
+        std::shared_ptr<EventBean> eventBean = std::make_shared<EventBean>(ModuleId::AUDIO,
+            EventId::VOLUME_SETTING_STATISTICS, EventType::FREQUENCY_AGGREGATION_EVENT);
+        eventBean->Add("SCENE_TYPE", sceneType);
+        if (sceneType == LOUD_VOLUME_SCENE) {
+            HandleToLoudVolumeSceneEvent(eventBean);
+        }
+    }
+}
+
+void MediaMonitorPolicy::HandleToLoudVolumeSceneEvent(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("Handle to loud volume Scene event");
+    int32_t loudVolumeTimes = loudVolumeTimes_.load();
+    if (loudVolumeTimes == 0) {
+        return;
+    }
+    bean->Add("LOUD_VOLUME_TIMES", loudVolumeTimes);
+    mediaEventBaseWriter_.WriteVolumeSettingStatistics(bean);
+    loudVolumeTimes_.fetch_sub(loudVolumeTimes);
 }
 
 void MediaMonitorPolicy::WriteInfo(int32_t fd, std::string &dumpString)

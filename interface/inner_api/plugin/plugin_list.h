@@ -96,6 +96,9 @@ private:
     void AddWmaProAudioDecoderPlugins();
     void AddAdpcmAudioDecoderPlugins();
     void AddDtsAudioDecoderPlugins();
+    void AddIlbcAudioDecoderPlugins();
+    void AddTrueHdAudioDecoderPlugin();
+    void AddTwinVQAudioDecoderPlugins();
 #ifdef SUPPORT_CODEC_RM
     void AddRmDemuxerPlugin();
 #endif
