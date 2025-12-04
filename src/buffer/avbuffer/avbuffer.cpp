@@ -219,9 +219,6 @@ Status AVBuffer::Init(sptr<SurfaceBuffer> surfaceBuffer)
 
 uint64_t AVBuffer::GetUniqueId()
 {
-    if (memory_ == nullptr) {
-        return 0;
-    }
     return uniqueId_;
 }
 
@@ -229,7 +226,8 @@ bool AVBuffer::WriteToMessageParcel(MessageParcel &parcel)
 {
 #ifdef MEDIA_OHOS
     MessageParcel bufferParcel;
-    bool ret = bufferParcel.WriteUint64(GetUniqueId()) && bufferParcel.WriteInt64(pts_) &&
+    auto uid = memory_ == nullptr ? 0 : GetUniqueId();
+    bool ret = bufferParcel.WriteUint64(uid) && bufferParcel.WriteInt64(pts_) &&
                bufferParcel.WriteInt64(dts_) && bufferParcel.WriteInt64(duration_) && bufferParcel.WriteUint32(flag_) &&
                meta_->ToParcel(bufferParcel);
 
