@@ -1357,6 +1357,40 @@ HWTEST_F(MetaInnerUnitTest, Meta_GetData_All_As_VectorInt32_Using_ParcelPackage,
         EXPECT_EQ(valueIn, valueOut);
     }
 }
+
+/**
+ * @tc.name: Meta_GetData_VectorInt64_GetValueType_And_Parcel
+ * @tc.desc:
+ *     1. set vector<int64_t> to meta via Tag::STALLING_TIMESTAMP;
+ *     2. verify Meta::GetValueType(key) returns AnyValueType::VECTOR_INT64;
+ *     3. meta trans by parcel and read back the vector<int64_t> correctly.
+ * @tc.type: FUNC
+ */
+HWTEST_F(MetaInnerUnitTest, Meta_GetData_VectorInt64_GetValueType_And_Parcel, TestSize.Level1)
+{
+    std::string key = Tag::STALLING_TIMESTAMP;
+    std::vector<int64_t> valueIn = {101, 1000, 102, 1100};
+
+    // Put into Meta through Format to align with existing pattern
+    MessageParcel parcelLocal;
+    std::shared_ptr<Format> format = std::make_shared<Format>();
+    std::shared_ptr<Meta> meta = std::make_shared<Meta>();
+
+    // Direct SetData on Meta is supported for Tag::STALLING_TIMESTAMP
+    meta->SetData(key, valueIn);
+    AnyValueType type = meta->GetValueType(key);
+    ASSERT_TRUE(type == AnyValueType::VECTOR_INT64);
+
+    // Parcel roundtrip to cover BaseTypesToParcel case VECTOR_INT64
+    ASSERT_TRUE(meta->ToParcel(parcelLocal));
+    std::shared_ptr<Meta> metaBack = std::make_shared<Meta>();
+    ASSERT_TRUE(metaBack->FromParcel(parcelLocal));
+
+    std::vector<int64_t> valueOut;
+    EXPECT_TRUE(metaBack->GetData(key, valueOut));
+    ASSERT_EQ(valueOut.size(), valueIn.size());
+    EXPECT_EQ(valueOut, valueIn);
+}
 } // namespace MetaFuncUT
 } // namespace Media
 } // namespace OHOS
