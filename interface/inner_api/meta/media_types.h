@@ -158,7 +158,6 @@ enum class FileType : int32_t {
     VOB = 113,
     FT_3G2 = 114, //3g2
     FT_3GP = 115, //3gp
-    AIFF = 119,
     AMR = 201,
     AAC = 202,
     MP3 = 203,
@@ -168,6 +167,7 @@ enum class FileType : int32_t {
     WAV = 207,
     APE = 208,
     WMA = 209,
+    AIFF = 210,
     SRT = 301,
     VTT = 302,
     LRC = 303,
