@@ -77,7 +77,7 @@ typedef struct DownloadInfo {
     int64_t firstFrameDecapsulationTime {0};
     int32_t loadingCount {0};
     int64_t totalLoadingTime {0};
-    int64_t totalDownLoadBytes {0};
+    int64_t totalDownloadBytes {0};
 } DownloadInfo;
 
 typedef struct PlaybackInfo {
