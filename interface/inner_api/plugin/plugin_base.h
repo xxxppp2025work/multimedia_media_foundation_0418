@@ -52,7 +52,7 @@ struct Callback {
      */
     virtual void OnEvent(const PluginEvent &event) = 0;
 
-    virtual void OnDfxEvent(const PluginDfxEvent &event) {}
+    virtual void OnDfxEvent([[maybe_unused]] const PluginDfxEvent &event) {}
 
     virtual void SetSelectBitRateFlag(bool flag, uint32_t desBitRate)
     {
