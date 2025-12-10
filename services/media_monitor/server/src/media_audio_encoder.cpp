@@ -175,7 +175,7 @@ int32_t MediaAudioEncoder::EncodePcmFiles(const std::string &fileDir)
 }
 bool MediaAudioEncoder::CheckBufferLenIsValid(size_t bufferLen)
 {
-    FALSE_RETURN_V_MSG_E(!(bufferLen == 0 || bufferLen > MAX_BUFFER_LEN), true);
+    FALSE_RETURN_V_NOLOG(!(bufferLen == 0 || bufferLen > MAX_BUFFER_LEN), true);
     Release();
     return false;
 }
