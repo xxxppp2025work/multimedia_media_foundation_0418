@@ -175,7 +175,7 @@ int32_t MediaAudioEncoder::EncodePcmFiles(const std::string &fileDir)
 }
 bool MediaAudioEncoder::CheckBufferLenIsValid(size_t bufferLen)
 {
-    FALSE_RETURN_V_MSG_E(!(bufferLen == 0 || bufferLen > MAX_BUFFER_LEN),true);
+    FALSE_RETURN_V_MSG_E(!(bufferLen == 0 || bufferLen > MAX_BUFFER_LEN), true);
     Release();
     return false;
 }
@@ -190,7 +190,7 @@ int32_t MediaAudioEncoder::EncodePcmToFlac(const std::string &in)
         return ERROR;
     }
     size_t bufferLen = PcmDataSize();
-    FALSE_RETURN_V_MSG_E(CheckBufferLenIsValid(bufferLen),ERROR,"buffer is error.");
+    FALSE_RETURN_V_MSG_E(CheckBufferLenIsValid(bufferLen), ERROR, "buffer is error.");
     uint8_t *buffer = reinterpret_cast<uint8_t *>(malloc(bufferLen));
     if (buffer == nullptr) {
         Release();
