@@ -94,6 +94,7 @@ private:
     void CopyS24ToS32(int32_t *dst, const uint8_t *src, size_t count);
     void ResetEncoderCtx();
     bool DeleteSrcFile(const std::string &filePath);
+    bool CheckBufferLenIsValid(size_t bufferLen);
     bool isInit_ = false;
     std::string fileName_;
     SampleFormat srcSampleFormat_ = SampleFormat::S16LE;
