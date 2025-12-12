@@ -105,6 +105,11 @@ typedef enum OH_AVErrCode {
      */
     AV_ERR_HARDWARE_FAILED = 12,
     /**
+     * @error codec unsupport function
+     * @since 22
+     */
+    AV_ERR_CODEC_UNSUPPORTED_FUNCTION = 13,
+    /**
      * extend err start.
      */
     AV_ERR_EXTEND_START = 100,
