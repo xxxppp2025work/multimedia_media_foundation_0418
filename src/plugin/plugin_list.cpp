@@ -115,11 +115,14 @@ PluginList::PluginList()
     AddWmaV2AudioDecoderPlugins();
     AddWmaProAudioDecoderPlugins();
     AddAdpcmAudioDecoderPlugins();
+    AddIlbcAudioDecoderPlugins();
+    AddTrueHdAudioDecoderPlugin();
+    AddTwinVQAudioDecoderPlugins();
+    AddDVAudioDecoderPlugins();
+    AddDtsDecoderPlugins();
+    AddCookAudioDecoderPlugins();
 #ifdef SUPPORT_CODEC_EAC3
     AddEac3AudioDecoderPlugins();
-#endif
-#ifdef SUPPORT_CODEC_COOK
-    AddCookAudioDecoderPlugins();
 #endif
 }
 
@@ -471,6 +474,17 @@ void PluginList::AddEac3DemuxerPlugin()
 }
 #endif
 
+void PluginList::AddDtsDemuxerPlugin()
+{
+    PluginDescription dtsDemuxerPlugin;
+    dtsDemuxerPlugin.pluginName = "avdemux_dts";
+    dtsDemuxerPlugin.packageName = "FFmpegDemuxer";
+    dtsDemuxerPlugin.pluginType = PluginType::DEMUXER;
+    dtsDemuxerPlugin.cap = "";
+    dtsDemuxerPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(dtsDemuxerPlugin);
+}
+
 void PluginList::AddFFmpegDemuxerPlugins()
 {
     AddAacDemuxerPlugin();
@@ -494,6 +508,7 @@ void PluginList::AddFFmpegDemuxerPlugins()
     AddWavDemuxerPlugin();
     AddAc3DemuxerPlugin();
     AddAiffDemuxerPlugin();
+    AddDtsDemuxerPlugin();
 #ifdef SUPPORT_CODEC_RM
     AddRmDemuxerPlugin();
 #endif
@@ -667,18 +682,38 @@ void PluginList::AddRawAudioDecoderPlugins()
     pluginDescriptionList_.push_back(opusAudioDecoderPlugin);
 }
 
-#ifdef SUPPORT_CODEC_COOK
+void PluginList::AddDVAudioDecoderPlugins()
+{
+    PluginDescription dvAduioAudioDecoderPlugin;
+    dvAduioAudioDecoderPlugin.pluginName = "OH.Media.Codec.Decoder.Audio.DVAUDIO";
+    dvAduioAudioDecoderPlugin.packageName = "FFmpegAudioDecoders";
+    dvAduioAudioDecoderPlugin.pluginType = PluginType::AUDIO_DECODER;
+    dvAduioAudioDecoderPlugin.cap = "audio/dvaudio";
+    dvAduioAudioDecoderPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(dvAduioAudioDecoderPlugin);
+}
+
+void PluginList::AddDtsDecoderPlugins()
+{
+    PluginDescription dtsAudioDecoderPlugin;
+    dtsAudioDecoderPlugin.pluginName = "OH.Media.Codec.Decoder.Audio.DTS";
+    dtsAudioDecoderPlugin.packageName = "FFmpegAudioDecoders";
+    dtsAudioDecoderPlugin.pluginType = PluginType::AUDIO_DECODER;
+    dtsAudioDecoderPlugin.cap = "audio/dts";
+    dtsAudioDecoderPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(dtsAudioDecoderPlugin);
+}
+
 void PluginList::AddCookAudioDecoderPlugins()
 {
     PluginDescription cookAudioDecoderPlugin;
     cookAudioDecoderPlugin.pluginName = "OH.Media.Codec.Decoder.Audio.COOK";
-    cookAudioDecoderPlugin.packageName = "CookAudioDecoder";
+    cookAudioDecoderPlugin.packageName = "FFmpegAudioDecoders";
     cookAudioDecoderPlugin.pluginType = PluginType::AUDIO_DECODER;
     cookAudioDecoderPlugin.cap = "audio/cook";
     cookAudioDecoderPlugin.rank = DEFAULT_RANK;
     pluginDescriptionList_.push_back(cookAudioDecoderPlugin);
 }
-#endif
 
 void PluginList::AddAdpcmAudioDecoderPlugins()
 {
@@ -815,6 +850,39 @@ void PluginList::AddWmaProAudioDecoderPlugins()
     wmvProAudioDecoderPlugin.cap = "audio/wmapro";
     wmvProAudioDecoderPlugin.rank = DEFAULT_RANK;
     pluginDescriptionList_.push_back(wmvProAudioDecoderPlugin);
+}
+
+void PluginList::AddIlbcAudioDecoderPlugins()
+{
+    PluginDescription ilbcDecoderPlugin;
+    ilbcDecoderPlugin.pluginName = "OH.Media.Codec.Decoder.Audio.ILBC";
+    ilbcDecoderPlugin.packageName = "FFmpegAudioDecoders";
+    ilbcDecoderPlugin.pluginType = PluginType::AUDIO_DECODER;
+    ilbcDecoderPlugin.cap = "audio/ilbc";
+    ilbcDecoderPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(ilbcDecoderPlugin);
+}
+
+void PluginList::AddTrueHdAudioDecoderPlugin()
+{
+    PluginDescription trueHdAudioDecoderPlugin;
+    trueHdAudioDecoderPlugin.pluginName = "OH.Media.Codec.Decoder.Audio.TrueHD";
+    trueHdAudioDecoderPlugin.packageName = "FFmpegAudioDecoders";
+    trueHdAudioDecoderPlugin.pluginType = PluginType::AUDIO_DECODER;
+    trueHdAudioDecoderPlugin.cap = "audio/truehd";
+    trueHdAudioDecoderPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(trueHdAudioDecoderPlugin);
+}
+
+void PluginList::AddTwinVQAudioDecoderPlugins()
+{
+    PluginDescription twinvqProAudioDecoderPlugin;
+    twinvqProAudioDecoderPlugin.pluginName = "OH.Media.Codec.Decoder.Audio.TwinVQ";
+    twinvqProAudioDecoderPlugin.packageName = "FFmpegAudioDecoders";
+    twinvqProAudioDecoderPlugin.pluginType = PluginType::AUDIO_DECODER;
+    twinvqProAudioDecoderPlugin.cap = "audio/twinvq";
+    twinvqProAudioDecoderPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(twinvqProAudioDecoderPlugin);
 }
 
 void PluginList::AddAudioServerSinkPlugins()

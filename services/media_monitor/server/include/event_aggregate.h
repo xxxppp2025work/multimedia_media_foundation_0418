@@ -92,6 +92,7 @@ private:
     void HandleDistributedSceneInfo(std::shared_ptr<EventBean> &bean);
     void HandleDmDeviceInfo(std::shared_ptr<EventBean> &bean);
     void HandleSuiteEngineUtilizationStats(std::shared_ptr<EventBean> &bean);
+    void HandleVolumeSettingStatisticsEvent(std::shared_ptr<EventBean> &bean);
 
     AudioMemo& audioMemo_;
     MediaMonitorPolicy& mediaMonitorPolicy_;

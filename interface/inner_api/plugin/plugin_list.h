@@ -68,6 +68,7 @@ private:
     void AddWavDemuxerPlugin();
     void AddAiffDemuxerPlugin();
     void AddFFmpegDemuxerPlugins();
+    void AddDtsDemuxerPlugin();
     void AddMpegAudioDecoderPlugin();
     void AddAacAudioDecoderPlugin();
     void AddFFmpegAudioDecodersPlugins();
@@ -96,11 +97,14 @@ private:
     void AddWmaV2AudioDecoderPlugins();
     void AddWmaProAudioDecoderPlugins();
     void AddAdpcmAudioDecoderPlugins();
+    void AddIlbcAudioDecoderPlugins();
+    void AddTrueHdAudioDecoderPlugin();
+    void AddTwinVQAudioDecoderPlugins();
+    void AddDVAudioDecoderPlugins();
+    void AddDtsDecoderPlugins();
+    void AddCookAudioDecoderPlugins();
 #ifdef SUPPORT_CODEC_RM
     void AddRmDemuxerPlugin();
-#endif
-#ifdef SUPPORT_CODEC_COOK
-    void AddCookAudioDecoderPlugins();
 #endif
     void AddAc3DemuxerPlugin();
     void AddAc3AudioDecoderPlugins();

@@ -77,6 +77,9 @@ void EventAggregate::WriteEvent(std::shared_ptr<EventBean> &bean)
         case STREAM_MOVE_EXCEPTION:
         case PROCESS_IN_MAINTHREAD:
         case SUITE_ENGINE_EXCEPTION:
+        case MUTE_BUNDLE_NAME:
+        case TONE_PLAYBACK_FAILED:
+        case AUDIO_STREAM_CREATE_ERROR_STATS:
             mediaMonitorPolicy_.WriteEvent(bean->GetEventId(), bean);
             break;
         default:
@@ -98,9 +101,6 @@ void EventAggregate::UpdateAggregateEventList(std::shared_ptr<EventBean> &bean)
             break;
         case AUDIO_STREAM_EXHAUSTED_STATS:
             HandleStreamExhaustedErrorEvent(bean);
-            break;
-        case AUDIO_STREAM_CREATE_ERROR_STATS:
-            HandleStreamCreateErrorEvent(bean);
             break;
         case BACKGROUND_SILENT_PLAYBACK:
             HandleBackgroundSilentPlayback(bean);
@@ -163,6 +163,9 @@ void EventAggregate::UpdateAggregateStateEventList(std::shared_ptr<EventBean> &b
             break;
         case SUITE_ENGINE_UTILIZATION_STATS:
             HandleSuiteEngineUtilizationStats(bean);
+            break;
+        case VOLUME_SETTING_STATISTICS:
+            HandleVolumeSettingStatisticsEvent(bean);
             break;
         default:
             break;
@@ -747,7 +750,13 @@ void EventAggregate::HandleVolumeApiInvokeEvent(std::shared_ptr<EventBean> &bean
 void EventAggregate::HandleSuiteEngineUtilizationStats(std::shared_ptr<EventBean> &bean)
 {
     MEDIA_LOG_D("Handle audio suite node utilization event");
-    mediaMonitorPolicy_.HandleSuiteEngineUtilizationStatsToEventVector(bean);
+    mediaMonitorPolicy_.AddToSuiteEngineNodeStatsMap(bean);
+}
+
+void EventAggregate::HandleVolumeSettingStatisticsEvent(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("Handle volume setting statistics event");
+    mediaMonitorPolicy_.HandleVolumeSettingStatistics(bean);
 }
 } // namespace MediaMonitor
 } // namespace Media
