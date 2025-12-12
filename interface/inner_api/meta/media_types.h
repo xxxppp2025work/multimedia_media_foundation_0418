@@ -167,11 +167,13 @@ enum class FileType : int32_t {
     WAV = 207,
     APE = 208,
     WMA = 209,
+    DTS = 210,
     SRT = 301,
     VTT = 302,
     LRC = 303,
     SAMI = 304,
-    ASS = 305
+    ASS = 305,
+    CINEPAK = 306
 };
 
 /**
