@@ -269,6 +269,7 @@ public:
         tagCharSeq == Tag::VIDEO_PIC_HEIGHT or
         tagCharSeq == Tag::OH_MD_KEY_AUDIO_OBJECT_NUMBER or
         tagCharSeq == Tag::AUDIO_L2HC_VERSION or
+        tagCharSeq == Tag::VIDEO_PIX_FMT or
         tagCharSeq == Tag::DRM_ERROR_CODE, int32_t, AnyValueType::INT32_T);
 
     DEFINE_INSERT_GET_FUNC(
