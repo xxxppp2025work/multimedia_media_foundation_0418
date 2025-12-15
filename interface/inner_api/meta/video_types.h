@@ -338,6 +338,17 @@ enum class TemporalGopReferenceMode : int32_t {
     UNIFORMLY_SCALED_REFERENCE = 2,
     UNKNOWN,
 };
+
+/**
+ * @brief Video scenarios
+ *
+ * @since 6.1
+ */
+enum VideoScenario : int32_t {
+    SCENARIO_RECORDING = 0,             /** video recording scenario */
+    SCENARIO_MOVING_PHOTO,              /** moving photo scenario */
+    SCENARIO_INVALID                    /** invalid scenario */
+};
 } // namespace Plugins
 } // namespace Media
 } // namespace OHOS
