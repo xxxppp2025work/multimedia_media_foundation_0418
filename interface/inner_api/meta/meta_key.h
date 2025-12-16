@@ -219,7 +219,7 @@ public:
     static constexpr const char VIDEO_ENCODE_SET_FRAME_PTS[] =
         "video_encode_set_frame_pts"; ///<  Key for video encode set frame pts.
     static constexpr const char VIDEO_CODEC_SCENARIO[] =
-        "video_codec_scenario"; ///<  Key for video scenario, see {link @VideoCodecScenario}
+        "video_codec_scenario"; ///<  Key for video codec scenario, see {link @VideoCodecScenario}
     static constexpr const char VIDEO_ENCODER_ENABLE_B_FRAME[] =
         "video_encoder_enable_b_frame"; ///<  bool,Key for video encode B-frame mode.
     static constexpr const char VIDEO_ENCODER_MAX_B_FRAME[] =
