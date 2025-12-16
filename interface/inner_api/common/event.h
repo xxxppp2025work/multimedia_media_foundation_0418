@@ -76,12 +76,14 @@ enum struct DfxEventType : uint32_t {
     DFX_INFO_PERF_REPORT,
     DFX_INFO_MEMORY_USAGE,
     DFX_EVENT_BUTT,
+    DFX_EVENT_STALLING
 };
 
 struct Event {
     std::string srcFilter;
     EventType type;
     Any param;
+    std::string description;
 };
 
 struct DfxEvent {
