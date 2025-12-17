@@ -184,6 +184,11 @@ typedef enum OH_AVErrCode {
      */
     AV_ERR_IO_UNSUPPORTED_REQUEST = 5411011,
     /**
+     * @error clear_text not permitted.
+     * @since 23
+     */
+    AV_ERR_IO_CLEARTEXT_NOT_PERMITTED = 5411012,
+    /**
      * @error Signals a stream format change in synchronous mode.
      * Required follow-up actions:
      *    - For video encoders: Call {@link OH_VideoEncoder_GetOutputDescription}
