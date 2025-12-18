@@ -169,12 +169,8 @@ enum class FileType : int32_t {
     WMA = 209,
     DTS = 210,
     CAF = 211, //CoreAudioFormat
-<<<<<<< HEAD
     AIFF = 212,
     AU  = 213,
-=======
-    AU  = 212,
->>>>>>> 9e6bb55949b77052a3ea57a93d5f4c5caf1abd01
     SRT = 301,
     VTT = 302,
     LRC = 303,
