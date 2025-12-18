@@ -54,6 +54,7 @@ private:
     void AddApeDemuxerPlugin();
     void AddAsfDemuxerPlugin();
     void AddAsfoDemuxerPlugin();
+    void AddAuDemuxerPlugin();
     void AddFlacDemuxerPlugin();
     void AddFlvDemuxerPlugin();
     void AddMatroskaDemuxerPlugin();
@@ -64,7 +65,6 @@ private:
     void AddMpegtsDemuxerPlugin();
     void AddAviDemuxerPlugin();
     void AddSrtDemuxerPlugin();
-    void AddSunauDemuxerPlugin();
     void AddWebvttDemuxerPlugin();
     void AddOggDemuxerPlugin();
     void AddWavDemuxerPlugin();

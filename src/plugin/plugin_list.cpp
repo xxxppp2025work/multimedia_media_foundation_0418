@@ -309,7 +309,7 @@ void PluginList::AddCafDemuxerPlugin()
     cafDemuxerPlugin.rank = DEFAULT_RANK;
     pluginDescriptionList_.push_back(cafDemuxerPlugin);
 }
-void PluginList::AddSunauDemuxerPlugin()
+void PluginList::AddAuDemuxerPlugin()
 {
     PluginDescription auDemuxerPlugin;
     auDemuxerPlugin.pluginName = "avdemux_au";
@@ -514,6 +514,7 @@ void PluginList::AddFFmpegDemuxerPlugins()
     AddApeDemuxerPlugin();
     AddAsfDemuxerPlugin();
     AddAsfoDemuxerPlugin();
+    AddAuDemuxerPlugin();
     AddCafDemuxerPlugin();
     AddFlacDemuxerPlugin();
     AddFlvDemuxerPlugin();
@@ -524,7 +525,6 @@ void PluginList::AddFFmpegDemuxerPlugins()
     AddMpegtsDemuxerPlugin();
     AddAviDemuxerPlugin();
     AddSrtDemuxerPlugin();
-    AddSunauDemuxerPlugin();
     AddWebvttDemuxerPlugin();
     AddOggDemuxerPlugin();
     AddWavDemuxerPlugin();
