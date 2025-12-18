@@ -64,6 +64,7 @@ private:
     void AddMpegtsDemuxerPlugin();
     void AddAviDemuxerPlugin();
     void AddSrtDemuxerPlugin();
+    void AddSunauDemuxerPlugin();
     void AddWebvttDemuxerPlugin();
     void AddOggDemuxerPlugin();
     void AddWavDemuxerPlugin();
