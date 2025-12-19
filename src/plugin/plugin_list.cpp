@@ -493,7 +493,6 @@ void PluginList::AddEac3DemuxerPlugin()
     pluginDescriptionList_.push_back(eac3DemuxerPlugin);
 }
 #endif
-
 void PluginList::AddDtsDemuxerPlugin()
 {
     PluginDescription dtsDemuxerPlugin;
