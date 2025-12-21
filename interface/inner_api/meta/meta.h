@@ -445,6 +445,7 @@ public:
         tagCharSeq == Tag::RECORDER_AUDIO_MIME or
         tagCharSeq == Tag::AV_PLAYER_ERR_MSG or
         tagCharSeq == Tag::AV_PLAYER_CONTAINER_MIME or
+        tagCharSeq == Tag::AV_PLAYER_SUBTITLE_MIME or
         tagCharSeq == Tag::AV_PLAYER_VIDEO_MIME or
         tagCharSeq == Tag::AV_PLAYER_VIDEO_RESOLUTION or
         tagCharSeq == Tag::AV_PLAYER_AUDIO_MIME, std::string, AnyValueType::STRING);

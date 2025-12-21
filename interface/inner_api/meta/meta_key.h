@@ -510,6 +510,7 @@ public:
     static constexpr const char AV_PLAYER_SOURCE_TYPE[] = "av_player_source_type";
     static constexpr const char AV_PLAYER_AVG_DOWNLOAD_RATE[] = "av_player_avg_download_rate";
     static constexpr const char AV_PLAYER_CONTAINER_MIME[] = "av_player_container_mime";
+    static constexpr const char AV_PLAYER_SUBTITLE_MIME[] = "av_player_subtitle_mime";
     static constexpr const char AV_PLAYER_VIDEO_MIME[] = "av_player_video_mime";
     static constexpr const char AV_PLAYER_VIDEO_RESOLUTION[] = "av_player_video_resolution";
     static constexpr const char AV_PLAYER_VIDEO_FRAMERATE[] = "av_player_video_framerate";

@@ -486,6 +486,7 @@ static std::map<TagType, const Any &> g_metadataDefaultValueMap = {
     {Tag::RECORDER_AUDIO_MIME, defaultString},
     {Tag::AV_PLAYER_ERR_MSG, defaultString},
     {Tag::AV_PLAYER_CONTAINER_MIME, defaultString},
+    {Tag::AV_PLAYER_SUBTITLE_MIME, defaultString},
     {Tag::AV_PLAYER_VIDEO_MIME, defaultString},
     {Tag::AV_PLAYER_VIDEO_RESOLUTION, defaultString},
     {Tag::AV_PLAYER_AUDIO_MIME, defaultString},
