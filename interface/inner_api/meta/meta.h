@@ -117,6 +117,28 @@ extern std::optional<Any> GetDefaultAnyValueOpt(const TagType& tag);
  * @example GetDefaultAnyValue("media.file.type", AnyValueType::INT32_T);
  */
 extern Any GetDefaultAnyValue(const TagType& tag, AnyValueType type);
+enum class StallingStage : int64_t {
+    // DEMUXER stages
+    DEMUXER_START = 101,
+    DEMUXER_END = 102,
+
+    // DECODER stages
+    DECODER_START = 201,
+    DECODER_END = 202,
+
+    // AVSYNC stages
+    AVSYNC_START = 301,
+    AVSYNC_END = 302,
+
+    // RENDERER stages
+    RENDERER_START = 401,
+
+    // CUSTOM stages
+    CUSTOM_PRE_RENDER = 501,
+    CUSTOM_FRAME_INTERVAL = 502,
+    CUSTOM_FRAME_PTS = 503,
+};
+
 class Meta {
 public:
     enum struct ValueType : int32_t {
@@ -134,6 +156,7 @@ public:
         VECTOR_UINT32,
         STRING,
         VECTOR_INT32,
+        VECTOR_INT64,
     };
 
     DECLARE_INFO_CLASS;
@@ -145,7 +168,8 @@ public:
                            tagCharSeq == Tag::AUDIO_VORBIS_IDENTIFICATION_HEADER or
                            tagCharSeq == Tag::AUDIO_VORBIS_SETUP_HEADER or
                            tagCharSeq == Tag::OH_MD_KEY_AUDIO_VIVID_METADATA or
-                           tagCharSeq == Tag::DRM_CENC_INFO,
+                           tagCharSeq == Tag::DRM_CENC_INFO or
+                           tagCharSeq == Tag::BUFFER_SKIP_SAMPLES_INFO,
                            std::vector<uint8_t>, AnyValueType::VECTOR_UINT8);
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::AUDIO_CHANNEL_LAYOUT or
                            tagCharSeq == Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT or
@@ -270,6 +294,7 @@ public:
         tagCharSeq == Tag::VIDEO_PIC_HEIGHT or
         tagCharSeq == Tag::OH_MD_KEY_AUDIO_OBJECT_NUMBER or
         tagCharSeq == Tag::AUDIO_L2HC_VERSION or
+        tagCharSeq == Tag::VIDEO_RAWVIDEO_INPUT_PIXEL_FORMAT or
         tagCharSeq == Tag::DRM_ERROR_CODE, int32_t, AnyValueType::INT32_T);
 
     DEFINE_INSERT_GET_FUNC(
@@ -388,6 +413,7 @@ public:
     DEFINE_INSERT_GET_FUNC(
         tagCharSeq == Tag::MEDIA_AIGC or
         tagCharSeq == Tag::MIME_TYPE or
+        tagCharSeq == Tag::ORIGINAL_CODEC_NAME or
         tagCharSeq == Tag::MEDIA_FILE_URI or
         tagCharSeq == Tag::MEDIA_TITLE or
         tagCharSeq == Tag::MEDIA_ARTIST or
@@ -467,6 +493,8 @@ public:
     DEFINE_INSERT_GET_FUNC(
         tagCharSeq == Tag::REFERENCE_TRACK_IDS, std::vector<int32_t>, AnyValueType::VECTOR_INT32);
     DEFINE_INSERT_GET_FUNC(
+        tagCharSeq == Tag::STALLING_TIMESTAMP, std::vector<int64_t>, AnyValueType::VECTOR_INT64);
+    DEFINE_INSERT_GET_FUNC(
         tagCharSeq == Tag::TRACK_REFERENCE_TYPE or
         tagCharSeq == Tag::TRACK_DESCRIPTION, std::string, AnyValueType::STRING);
     DEFINE_INSERT_GET_FUNC(
@@ -479,6 +507,15 @@ public:
         tagCharSeq == Tag::GLTF_OFFSET, int64_t, AnyValueType::INT64_T);
     DEFINE_INSERT_GET_FUNC(
         tagCharSeq == Tag::AUDIO_BLOCK_ALIGN, int32_t, AnyValueType::INT32_T);
+    DEFINE_INSERT_GET_FUNC(
+        tagCharSeq == Tag::MEDIA_GLTF_VERSION, int32_t, AnyValueType::INT32_T);
+    DEFINE_INSERT_GET_FUNC(
+        tagCharSeq == Tag::MEDIA_GLTF_ITEM_NAME or
+        tagCharSeq == Tag::MEDIA_GLTF_CONTENT_TYPE or
+        tagCharSeq == Tag::MEDIA_GLTF_CONTENT_ENCODING or
+        tagCharSeq == Tag::MEDIA_GLTF_ITEM_TYPE, std::string, AnyValueType::STRING);
+    DEFINE_INSERT_GET_FUNC(
+        tagCharSeq == Tag::MEDIA_GLTF_DATA, std::vector<uint8_t>, AnyValueType::VECTOR_UINT8);
 
     Meta &operator=(const Meta &other)
     {
@@ -652,6 +689,27 @@ bool SetMetaData(Meta& meta, const TagType& tag, int32_t value);
  * @example OHOS::Media::GetMetaData(meta, "audio.aac.profile", value);
  */
 bool GetMetaData(const Meta& meta, const TagType& tag, int32_t& value);
+
+/**
+ * @brief SetMetaData only used for Application interface OH_AVFormat to set enum/bool/uint32_t value into Meta Object.
+ * @implNote In order to set value(uint32_t type) to Meta Object, should convert uint32_t value to correct EnumType then
+ * save to Any object. We use metadataGetterSetterMap to get the right setter function.
+ * @return Returns operator status, <b>True</b> if Set Success.
+ * returns <b>False</b> otherwise.
+ * @example OHOS::Media::SetMetaData(meta, "audio.aac.profile", value);
+ */
+bool SetMetaData(Meta& meta, const TagType& tag, uint32_t value);
+
+/**
+ * @brief GetMetaData only used for Application interface OH_AVFormat to get enum/bool/uint32_t value from Meta Object.
+ * @implNote In order to get value(Enum type) from Meta Object, should use correct Enum type to get value from Any
+ * object. We use metadataGetterSetterMap to get the right getter function.
+ * @return Returns operator status, <b>True</b> if Get Success.
+ * returns <b>False</b> otherwise.
+ * @example OHOS::Media::GetMetaData(meta, "audio.aac.profile", value);
+ */
+bool GetMetaData(const Meta& meta, const TagType& tag, uint32_t& value);
+
 /**
  * @brief SetMetaData only used for Application interface OH_AVFormat to set enum/int64_t value into Meta Object.
  * @implNote In order to set value(int64_t type) to Meta Object, should convert int64_t value to correct EnumType then

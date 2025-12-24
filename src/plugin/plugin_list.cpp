@@ -107,6 +107,7 @@ PluginList::PluginList()
     AddMp3AudioEncoderPlugins();
     AddFFmpegMuxerPlugins();
     AddFFmpegFlacMuxerplugins();
+    AddFFmpegOggMuxerplugins();
     AddAc3AudioDecoderPlugins();
     AddGsmMsAudioDecoderPlugin();
     AddGsmAudioDecoderPlugin();
@@ -115,11 +116,14 @@ PluginList::PluginList()
     AddWmaV2AudioDecoderPlugins();
     AddWmaProAudioDecoderPlugins();
     AddAdpcmAudioDecoderPlugins();
+    AddIlbcAudioDecoderPlugins();
+    AddTrueHdAudioDecoderPlugin();
+    AddTwinVQAudioDecoderPlugins();
+    AddDVAudioDecoderPlugins();
+    AddDtsDecoderPlugins();
+    AddCookAudioDecoderPlugins();
 #ifdef SUPPORT_CODEC_EAC3
     AddEac3AudioDecoderPlugins();
-#endif
-#ifdef SUPPORT_CODEC_COOK
-    AddCookAudioDecoderPlugins();
 #endif
 }
 
@@ -296,6 +300,17 @@ void PluginList::AddMovDemuxerPlugin()
     pluginDescriptionList_.push_back(movDemuxerPlugin);
 }
 
+void PluginList::AddCafDemuxerPlugin()
+{
+    PluginDescription cafDemuxerPlugin;
+    cafDemuxerPlugin.pluginName = "avdemux_caf";
+    cafDemuxerPlugin.packageName = "FFmpegDemuxer";
+    cafDemuxerPlugin.pluginType = PluginType::DEMUXER;
+    cafDemuxerPlugin.cap = "";
+    cafDemuxerPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(cafDemuxerPlugin);
+}
+
 void PluginList::AddMp3DemuxerPlugin()
 {
     PluginDescription mp3DemuxerPlugin;
@@ -436,6 +451,17 @@ void PluginList::AddRmDemuxerPlugin()
 }
 #endif
 
+void PluginList::AddAiffDemuxerPlugin()
+{
+    PluginDescription aiffDemuxerPlugin;
+    aiffDemuxerPlugin.pluginName = "avdemux_aiff";
+    aiffDemuxerPlugin.packageName = "FFmpegDemuxer";
+    aiffDemuxerPlugin.pluginType = PluginType::DEMUXER;
+    aiffDemuxerPlugin.cap = "";
+    aiffDemuxerPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(aiffDemuxerPlugin);
+}
+
 void PluginList::AddAc3DemuxerPlugin()
 {
     PluginDescription ac3DemuxerPlugin;
@@ -460,6 +486,17 @@ void PluginList::AddEac3DemuxerPlugin()
 }
 #endif
 
+void PluginList::AddDtsDemuxerPlugin()
+{
+    PluginDescription dtsDemuxerPlugin;
+    dtsDemuxerPlugin.pluginName = "avdemux_dts";
+    dtsDemuxerPlugin.packageName = "FFmpegDemuxer";
+    dtsDemuxerPlugin.pluginType = PluginType::DEMUXER;
+    dtsDemuxerPlugin.cap = "";
+    dtsDemuxerPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(dtsDemuxerPlugin);
+}
+
 void PluginList::AddFFmpegDemuxerPlugins()
 {
     AddAacDemuxerPlugin();
@@ -469,6 +506,7 @@ void PluginList::AddFFmpegDemuxerPlugins()
     AddApeDemuxerPlugin();
     AddAsfDemuxerPlugin();
     AddAsfoDemuxerPlugin();
+    AddCafDemuxerPlugin();
     AddFlacDemuxerPlugin();
     AddFlvDemuxerPlugin();
     AddMatroskaDemuxerPlugin();
@@ -481,7 +519,9 @@ void PluginList::AddFFmpegDemuxerPlugins()
     AddWebvttDemuxerPlugin();
     AddOggDemuxerPlugin();
     AddWavDemuxerPlugin();
+    AddAiffDemuxerPlugin();
     AddAc3DemuxerPlugin();
+    AddDtsDemuxerPlugin();
 #ifdef SUPPORT_CODEC_RM
     AddRmDemuxerPlugin();
 #endif
@@ -655,18 +695,38 @@ void PluginList::AddRawAudioDecoderPlugins()
     pluginDescriptionList_.push_back(opusAudioDecoderPlugin);
 }
 
-#ifdef SUPPORT_CODEC_COOK
+void PluginList::AddDVAudioDecoderPlugins()
+{
+    PluginDescription dvAduioAudioDecoderPlugin;
+    dvAduioAudioDecoderPlugin.pluginName = "OH.Media.Codec.Decoder.Audio.DVAUDIO";
+    dvAduioAudioDecoderPlugin.packageName = "FFmpegAudioDecoders";
+    dvAduioAudioDecoderPlugin.pluginType = PluginType::AUDIO_DECODER;
+    dvAduioAudioDecoderPlugin.cap = "audio/dvaudio";
+    dvAduioAudioDecoderPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(dvAduioAudioDecoderPlugin);
+}
+
+void PluginList::AddDtsDecoderPlugins()
+{
+    PluginDescription dtsAudioDecoderPlugin;
+    dtsAudioDecoderPlugin.pluginName = "OH.Media.Codec.Decoder.Audio.DTS";
+    dtsAudioDecoderPlugin.packageName = "FFmpegAudioDecoders";
+    dtsAudioDecoderPlugin.pluginType = PluginType::AUDIO_DECODER;
+    dtsAudioDecoderPlugin.cap = "audio/dts";
+    dtsAudioDecoderPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(dtsAudioDecoderPlugin);
+}
+
 void PluginList::AddCookAudioDecoderPlugins()
 {
     PluginDescription cookAudioDecoderPlugin;
     cookAudioDecoderPlugin.pluginName = "OH.Media.Codec.Decoder.Audio.COOK";
-    cookAudioDecoderPlugin.packageName = "CookAudioDecoder";
+    cookAudioDecoderPlugin.packageName = "FFmpegAudioDecoders";
     cookAudioDecoderPlugin.pluginType = PluginType::AUDIO_DECODER;
     cookAudioDecoderPlugin.cap = "audio/cook";
     cookAudioDecoderPlugin.rank = DEFAULT_RANK;
     pluginDescriptionList_.push_back(cookAudioDecoderPlugin);
 }
-#endif
 
 void PluginList::AddAdpcmAudioDecoderPlugins()
 {
@@ -803,6 +863,39 @@ void PluginList::AddWmaProAudioDecoderPlugins()
     wmvProAudioDecoderPlugin.cap = "audio/wmapro";
     wmvProAudioDecoderPlugin.rank = DEFAULT_RANK;
     pluginDescriptionList_.push_back(wmvProAudioDecoderPlugin);
+}
+
+void PluginList::AddIlbcAudioDecoderPlugins()
+{
+    PluginDescription ilbcDecoderPlugin;
+    ilbcDecoderPlugin.pluginName = "OH.Media.Codec.Decoder.Audio.ILBC";
+    ilbcDecoderPlugin.packageName = "FFmpegAudioDecoders";
+    ilbcDecoderPlugin.pluginType = PluginType::AUDIO_DECODER;
+    ilbcDecoderPlugin.cap = "audio/ilbc";
+    ilbcDecoderPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(ilbcDecoderPlugin);
+}
+
+void PluginList::AddTrueHdAudioDecoderPlugin()
+{
+    PluginDescription trueHdAudioDecoderPlugin;
+    trueHdAudioDecoderPlugin.pluginName = "OH.Media.Codec.Decoder.Audio.TrueHD";
+    trueHdAudioDecoderPlugin.packageName = "FFmpegAudioDecoders";
+    trueHdAudioDecoderPlugin.pluginType = PluginType::AUDIO_DECODER;
+    trueHdAudioDecoderPlugin.cap = "audio/truehd";
+    trueHdAudioDecoderPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(trueHdAudioDecoderPlugin);
+}
+
+void PluginList::AddTwinVQAudioDecoderPlugins()
+{
+    PluginDescription twinvqProAudioDecoderPlugin;
+    twinvqProAudioDecoderPlugin.pluginName = "OH.Media.Codec.Decoder.Audio.TwinVQ";
+    twinvqProAudioDecoderPlugin.packageName = "FFmpegAudioDecoders";
+    twinvqProAudioDecoderPlugin.pluginType = PluginType::AUDIO_DECODER;
+    twinvqProAudioDecoderPlugin.cap = "audio/twinvq";
+    twinvqProAudioDecoderPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(twinvqProAudioDecoderPlugin);
 }
 
 void PluginList::AddAudioServerSinkPlugins()
@@ -971,6 +1064,17 @@ void PluginList::AddFFmpegMuxerPlugins()
     aacMuxerPlugin.cap = "media/aac";
     aacMuxerPlugin.rank = DEFAULT_RANK;
     pluginDescriptionList_.push_back(aacMuxerPlugin);
+}
+
+void PluginList::AddFFmpegOggMuxerplugins()
+{
+    PluginDescription oggMuxerPlugin;
+    oggMuxerPlugin.pluginName = "ffmpegMux_ogg";
+    oggMuxerPlugin.packageName = "FFmpegMuxer";
+    oggMuxerPlugin.pluginType = PluginType::MUXER;
+    oggMuxerPlugin.cap = "media/ogg";
+    oggMuxerPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(oggMuxerPlugin);
 }
 
 } // namespace Plugins

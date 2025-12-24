@@ -195,6 +195,35 @@ bool GetMetaData(const Meta& meta, const TagType& tag, int32_t& value)
     return iter->second.second(meta, tag, value);
 }
 
+bool SetMetaData(Meta& meta, const TagType& tag, uint32_t value)
+{
+    auto iter = g_metadataGetterSetterMap.find(tag);
+    if (iter == g_metadataGetterSetterMap.end()) {
+        if (std::find(g_metadataBoolVector.begin(), g_metadataBoolVector.end(), tag) != g_metadataBoolVector.end()) {
+            meta.SetData(tag, value != 0 ? true : false);
+            return true;
+        }
+        meta.SetData<uint32_t>(tag, value);
+        return true;
+    }
+    return false;
+}
+
+bool GetMetaData(const Meta& meta, const TagType& tag, uint32_t& value)
+{
+    auto iter = g_metadataGetterSetterMap.find(tag);
+    if (iter == g_metadataGetterSetterMap.end()) {
+        if (std::find(g_metadataBoolVector.begin(), g_metadataBoolVector.end(), tag) != g_metadataBoolVector.end()) {
+            bool valueBool = false;
+            FALSE_RETURN_V(meta.GetData(tag, valueBool), false);
+            value = valueBool ? 1 : 0;
+            return true;
+        }
+        return meta.GetData<uint32_t>(tag, value);
+    }
+    return false;
+}
+
 bool SetMetaData(Meta& meta, const TagType& tag, int64_t value)
 {
     auto iter = g_metadataGetterSetterInt64Map.find(tag);
@@ -259,6 +288,7 @@ static Any defaultGraphicPixelFormat = GraphicPixelFormat::GRAPHIC_PIXEL_FMT_YCB
 static Any defaultVectorUInt8 = std::vector<uint8_t>();
 static Any defaultVectorUInt32 = std::vector<uint32_t>();
 static Any defaultVectorInt32 = std::vector<int32_t>();
+static Any defaultVectorInt64 = std::vector<int64_t>();
 static Any defaultVectorVideoBitStreamFormat = std::vector<VideoBitStreamFormat>();
 static std::map<TagType, const Any &> g_metadataDefaultValueMap = {
     {Tag::SRC_INPUT_TYPE, defaultSrcInputType},
@@ -416,9 +446,11 @@ static std::map<TagType, const Any &> g_metadataDefaultValueMap = {
     {Tag::AV_TRANSCODER_VIDEO_VPE_DURATION, defaultInt32},
     {Tag::MEDIA_EDITLIST, defaultInt32},
     {Tag::MEDIA_ENABLE_MOOV_FRONT, defaultInt32},
+    {Tag::MEDIA_GLTF_VERSION, defaultInt32},
     {Tag::VIDEO_DECODER_INPUT_STREAM_ERROR, defaultInt32},
     // String
     {Tag::MIME_TYPE, defaultString},
+    {Tag::ORIGINAL_CODEC_NAME, defaultString},
     {Tag::MEDIA_FILE_URI, defaultString},
     {Tag::MEDIA_TITLE, defaultString},
     {Tag::MEDIA_ARTIST, defaultString},
@@ -473,6 +505,10 @@ static std::map<TagType, const Any &> g_metadataDefaultValueMap = {
     {Tag::TRACK_DESCRIPTION, defaultString},
     {Tag::TRACK_REF_TYPE, defaultString},
     {Tag::REF_TRACK_IDS, defaultString},
+    {Tag::MEDIA_GLTF_ITEM_NAME, defaultString},
+    {Tag::MEDIA_GLTF_CONTENT_TYPE, defaultString},
+    {Tag::MEDIA_GLTF_CONTENT_ENCODING, defaultString},
+    {Tag::MEDIA_GLTF_ITEM_TYPE, defaultString},
     
     // Float
     {Tag::MEDIA_LATITUDE, defaultFloat},
@@ -550,12 +586,14 @@ static std::map<TagType, const Any &> g_metadataDefaultValueMap = {
     {Tag::AUDIO_VORBIS_IDENTIFICATION_HEADER, defaultVectorUInt8},
     {Tag::AUDIO_VORBIS_SETUP_HEADER, defaultVectorUInt8},
     {Tag::OH_MD_KEY_AUDIO_VIVID_METADATA, defaultVectorUInt8},
+    {Tag::BUFFER_SKIP_SAMPLES_INFO, defaultVectorUInt8},
     // vector<Plugins::VideoBitStreamFormat>
     {Tag::VIDEO_BIT_STREAM_FORMAT, defaultVectorVideoBitStreamFormat},
     // vector<uint8_t>
     {Tag::DRM_CENC_INFO, defaultVectorUInt8},
     {Tag::MEDIA_AVAILABLE_BITRATES, defaultVectorUInt8},
     {Tag::VIDEO_ENCODER_PER_FRAME_QP_MAP, defaultVectorUInt8},
+    {Tag::MEDIA_GLTF_DATA, defaultVectorUInt8},
     // Uint32
     {Tag::DRM_DECRYPT_AVG_SIZE, defaultUInt32},
     {Tag::DRM_DECRYPT_AVG_DURATION, defaultUInt32},
@@ -569,6 +607,8 @@ static std::map<TagType, const Any &> g_metadataDefaultValueMap = {
     {Tag::REFERENCE_TRACK_IDS, defaultVectorInt32},
     {Tag::MEDIA_AIGC, defaultString},
     {Tag::AUDIO_BLOCK_ALIGN, defaultInt32},
+    // vector<int64_t>
+    {Tag::STALLING_TIMESTAMP, defaultVectorInt64}
 };
 
 static std::map<AnyValueType, const Any &> g_ValueTypeDefaultValueMap = {
@@ -585,6 +625,7 @@ static std::map<AnyValueType, const Any &> g_ValueTypeDefaultValueMap = {
     {AnyValueType::VECTOR_UINT32, defaultVectorUInt32},
     {AnyValueType::STRING, defaultString},
     {AnyValueType::VECTOR_INT32, defaultVectorInt32},
+    {AnyValueType::VECTOR_INT64, defaultVectorInt64},
 };
 
 Any GetDefaultAnyValue(const TagType& tag)
@@ -632,6 +673,8 @@ AnyValueType Meta::GetValueType(const TagType& key) const
     if (iter != map_.end()) {
         if (Any::IsSameTypeWith<int32_t>(iter->second)) {
             return AnyValueType::INT32_T;
+        } else if (Any::IsSameTypeWith<uint32_t>(iter->second)) {
+            return AnyValueType::UINT32_T;
         } else if (Any::IsSameTypeWith<bool>(iter->second)) {
             return AnyValueType::BOOL;
         } else if (Any::IsSameTypeWith<int64_t>(iter->second)) {
@@ -646,6 +689,8 @@ AnyValueType Meta::GetValueType(const TagType& key) const
             return AnyValueType::STRING;
         } else if (Any::IsSameTypeWith<std::vector<int32_t>>(iter->second)) {
             return AnyValueType::VECTOR_INT32;
+        } else if (Any::IsSameTypeWith<std::vector<int64_t>>(iter->second)) {
+            return AnyValueType::VECTOR_INT64;
         } else {
             auto iter = g_metadataGetterSetterInt64Map.find(key);
             if (iter == g_metadataGetterSetterInt64Map.end()) {
