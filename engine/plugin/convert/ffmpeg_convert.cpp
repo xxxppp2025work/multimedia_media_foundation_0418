@@ -39,7 +39,9 @@ Status Resample::Init(const ResamplePara& resamplePara)
         }
         AVChannelLayout *av_ch_layout = nullptr;
         int ret = av_channel_layout_from_mask(av_ch_layout, resamplePara_.channelLayout);
-        FALSE_RETURN_V_MSG_E(!ret, Status::ERROR_UNKNOWN, "channel layout is not supported.");
+        if (ret) {
+            av_channel_layout_default(av_ch_layout, resamplePara_.channels);
+        }
         ret = swr_alloc_set_opts2(&swrContext,
             static_cast<const AVChannelLayout *>(av_ch_layout), resamplePara_.destFmt, resamplePara_.sampleRate,
             static_cast<const AVChannelLayout *>(av_ch_layout), resamplePara_.srcFfFmt, resamplePara_.sampleRate,
