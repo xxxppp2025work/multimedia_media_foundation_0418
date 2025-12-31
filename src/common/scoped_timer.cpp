@@ -36,5 +36,16 @@ ScopedTimer::~ScopedTimer()
     MEDIA_LOG_W("name: " PUBLIC_LOG_S ", time-taking: " PUBLIC_LOG_D64 " ms", name_.c_str(), duration);
 }
 
+LogScopedTimer::LogScopedTimer(Printer printer)
+    : start_(Plugins::GetCurrentMillisecond()), printer_(std::move(printer)) {}
+
+LogScopedTimer::~LogScopedTimer()
+{
+    auto endTime = Plugins::GetCurrentMillisecond();
+    auto duration = endTime - start_;
+    if (printer_) {
+        printer_(duration);
+    }
+}
 }
 }

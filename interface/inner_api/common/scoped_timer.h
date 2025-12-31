@@ -32,6 +32,20 @@ private:
     int64_t timeoutMs_;
     int64_t start_;
 };
+
+class LogScopedTimer {
+public:
+    using Printer = std::function<void(int64_t elapsedMs)>;
+
+    explicit LogScopedTimer(Printer printer);
+
+    ~LogScopedTimer();
+
+private:
+    std::string name_;
+    int64_t start_;
+    Printer printer_;
+};
 }
 }
 #endif // SCOPED_TIMER_H
