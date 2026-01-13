@@ -54,10 +54,12 @@ private:
     void AddApeDemuxerPlugin();
     void AddAsfDemuxerPlugin();
     void AddAsfoDemuxerPlugin();
+    void AddAuDemuxerPlugin();
     void AddFlacDemuxerPlugin();
     void AddFlvDemuxerPlugin();
     void AddMatroskaDemuxerPlugin();
     void AddMovDemuxerPlugin();
+    void AddCafDemuxerPlugin();
     void AddMp3DemuxerPlugin();
     void AddMpegDemuxerPlugin();
     void AddMpegtsDemuxerPlugin();
@@ -66,7 +68,9 @@ private:
     void AddWebvttDemuxerPlugin();
     void AddOggDemuxerPlugin();
     void AddWavDemuxerPlugin();
+    void AddAiffDemuxerPlugin();
     void AddFFmpegDemuxerPlugins();
+    void AddDtsDemuxerPlugin();
     void AddMpegAudioDecoderPlugin();
     void AddAacAudioDecoderPlugin();
     void AddFFmpegAudioDecodersPlugins();
@@ -88,6 +92,7 @@ private:
     void AddMp3AudioEncoderPlugins();
     void AddFFmpegMuxerPlugins();
     void AddFFmpegFlacMuxerplugins();
+    void AddFFmpegOggMuxerplugins();
     void AddAudioVendorAacEncodersPlugin();
     void AddGsmMsAudioDecoderPlugin();
     void AddGsmAudioDecoderPlugin();
@@ -97,11 +102,12 @@ private:
     void AddAdpcmAudioDecoderPlugins();
     void AddIlbcAudioDecoderPlugins();
     void AddTrueHdAudioDecoderPlugin();
+    void AddTwinVQAudioDecoderPlugins();
+    void AddDVAudioDecoderPlugins();
+    void AddDtsDecoderPlugins();
+    void AddCookAudioDecoderPlugins();
 #ifdef SUPPORT_CODEC_RM
     void AddRmDemuxerPlugin();
-#endif
-#ifdef SUPPORT_CODEC_COOK
-    void AddCookAudioDecoderPlugins();
 #endif
     void AddAc3DemuxerPlugin();
     void AddAc3AudioDecoderPlugins();
@@ -120,6 +126,12 @@ private:
 #endif
 #ifdef SUPPORT_DEMUXER_EAC3
     void AddEac3DemuxerPlugin();
+#endif
+#ifdef SUPPORT_DEMUXER_DTSHD
+    void AddDtshdDemuxerPlugin();
+#endif
+#ifdef SUPPORT_DEMUXER_TRUEHD
+    void AddTruehdDemuxerPlugin();
 #endif
 
     std::vector<PluginDescription> pluginDescriptionList_;

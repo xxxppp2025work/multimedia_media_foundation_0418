@@ -98,6 +98,12 @@ enum EventId {
     VOLUME_SETTING_STATISTICS = 51,
 
     MUTE_BUNDLE_NAME = 50,
+
+    // Ringtone playback failure event
+    TONE_PLAYBACK_FAILED = 51,
+
+    // for audio loopback
+    LOOPBACK_EXCEPTION = 53,
 };
 
 enum VolumeStatisticsSceneType : uint8_t {

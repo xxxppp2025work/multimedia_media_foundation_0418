@@ -78,6 +78,7 @@ enum class OutputFormat : uint32_t {
     WAV = 10,
     AAC = 11,
     FLAC = 12,
+    OGG = 13,
 };
 
 struct Location {
@@ -167,11 +168,18 @@ enum class FileType : int32_t {
     WAV = 207,
     APE = 208,
     WMA = 209,
+    DTS = 210,
+    CAF = 211, //CoreAudioFormat
+    AIFF = 212,
+    DTSHD = 213,
+    TRUEHD = 214,
+    AU = 215,
     SRT = 301,
     VTT = 302,
     LRC = 303,
     SAMI = 304,
-    ASS = 305
+    ASS = 305,
+    CINEPAK = 306
 };
 
 /**

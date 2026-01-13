@@ -285,7 +285,7 @@ void MediaEventBaseWriter::WriteStreamExhastedError(std::shared_ptr<EventBean> &
 
 void MediaEventBaseWriter::WriteStreamCreateError(std::shared_ptr<EventBean> &bean)
 {
-    MEDIA_LOG_D("Write stream create error");
+    MEDIA_LOG_E("Write stream create error");
     if (bean == nullptr) {
         MEDIA_LOG_E("eventBean is nullptr");
         return;
@@ -795,25 +795,27 @@ void MediaEventBaseWriter::WriteAudioMainThreadEvent(std::shared_ptr<EventBean> 
 #endif
 }
 
-void MediaEventBaseWriter::WriteSuiteEngineUtilizationStats(
-    std::shared_ptr<EventBean> &bean,
-    std::vector<std::string> appNameList,
-    std::vector<uint32_t> nodeCountList)
+void MediaEventBaseWriter::WriteSuiteEngineUtilizationStats(const SuiteEngineUtilizationStatsReportData &data)
 {
-    MEDIA_LOG_D("audio suite engine utilization stats");
-    if (bean == nullptr) {
-        MEDIA_LOG_E("eventBean is nullptr");
-        return;
-    }
 #ifdef MONITOR_ENABLE_HISYSEVENT
     HiSysEventWrite(HiviewDFX::HiSysEvent::Domain::AUDIO, "SUITE_ENGINE_UTILIZATION_STATS",
         HiviewDFX::HiSysEvent::EventType::STATISTIC,
-        "APP_NAME", appNameList,
-        "AUDIO_NODE_TYPE", bean->GetStringValue("AUDIO_NODE_TYPE"),
-        "AUDIO_NODE_COUNT", nodeCountList);
+        "APP_NAME", data.appNameList,
+        "AUDIO_NODE_TYPE", data.nodeType,
+        "AUDIO_NODE_COUNT", data.nodeCountList,
+        "RT_MODE_RENDER_COUNT", data.renderCntList,
+        "RT_MODE_RTF_OVER_BASE_COUNT", data.rtfOverBaselineCntList,
+        "RT_MODE_RTF_OVER_110BASE_COUNT", data.rtfOver110BaseCntList,
+        "RT_MODE_RTF_OVER_120BASE_COUNT", data.rtfOver120BaseCntList,
+        "RT_MODE_RTF_OVER_100_COUNT", data.rtfOver100CntList,
+        "EDIT_MODE_RENDER_COUNT", data.editRenderCntList,
+        "EDIT_MODE_RTF_OVER_BASE_COUNT", data.editRtfOverBaselineCntList,
+        "EDIT_MODE_RTF_OVER_110BASE_COUNT", data.editRtfOver110BaseCntList,
+        "EDIT_MODE_RTF_OVER_120BASE_COUNT", data.editRtfOver120BaseCntList,
+        "EDIT_MODE_RTF_OVER_100_COUNT", data.editRtfOver100CntList);
 #endif
 }
- 
+
 void MediaEventBaseWriter::WriteSuiteEngineException(std::shared_ptr<EventBean> &bean)
 {
     MEDIA_LOG_D("audio suite engine exception");
@@ -854,6 +856,43 @@ void MediaEventBaseWriter::WriteMuteBundleName(std::shared_ptr<EventBean> &bean)
         HiviewDFX::HiSysEvent::EventType::STATISTIC,
         "MUTETYPE", bean->GetStringValue("MUTETYPE"),
         "BUNDLENAME", bean->GetStringValue("BUNDLENAME"));
+#endif
+}
+
+void MediaEventBaseWriter::WriteTonePlaybackFailed(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("tone playback failed");
+    if (bean == nullptr) {
+        MEDIA_LOG_E("eventBean is nullptr");
+        return;
+    }
+#ifdef MONITOR_ENABLE_HISYSEVENT
+    HiSysEventWrite(HiviewDFX::HiSysEvent::Domain::AUDIO, "TONE_PLAYBACK_FAILED",
+        HiviewDFX::HiSysEvent::EventType::FAULT,
+        "ERROR_CODE", bean->GetIntValue("ERROR_CODE"),
+        "ERROR_REASON", bean->GetStringValue("ERROR_REASON"));
+#endif
+}
+
+void MediaEventBaseWriter::WriteAudioLoopbackException(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("write audio loopback exception statistics");
+    if (bean == nullptr) {
+        MEDIA_LOG_E("eventBean is nullptr");
+        return;
+    }
+#ifdef MONITOR_ENABLE_HISYSEVENT
+    auto ret = HiSysEventWrite(HiviewDFX::HiSysEvent::Domain::AUDIO, "LOOPBACK_EXCEPTION",
+        HiviewDFX::HiSysEvent::EventType::STATISTIC,
+        "APP_UID", bean->GetIntValue("APP_UID"),
+        "APP_NAME", bean->GetStringValue("APP_NAME"),
+        "RENDER_DEVICE_TYPE", bean->GetIntValue("RENDER_DEVICE_TYPE"),
+        "CAPTURE_DEVICE_TYPE", bean->GetIntValue("CAPTURE_DEVICE_TYPE"),
+        "ERROR_SCOPE", bean->GetIntValue("ERROR_SCOPE"),
+        "ERROR_TYPE", bean->GetIntValue("ERROR_TYPE"));
+    if (ret) {
+        MEDIA_LOG_E("write event fail: LOOPBACK_EXCEPTION, ret = %{public}d", ret);
+    }
 #endif
 }
 } // namespace MediaMonitor
