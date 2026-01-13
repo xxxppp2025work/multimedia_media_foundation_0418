@@ -31,6 +31,7 @@ group("media_foundation_unit_test") {
       "unittest/pipeline:pipline_unit_test",
       "unittest/plugin_unittest:plugin_unittest",
       "unittest/task_unittest:task_unittest",
+      "unittest/native_avformat_unittest:native_avformat_unittest",
     ]
   }
 }
