@@ -94,6 +94,7 @@
               "image_framework",
               "qos_manager",
               "resource_schedule_service",
+              "eventhandler",
               "memory_utils"
           ]
         },
