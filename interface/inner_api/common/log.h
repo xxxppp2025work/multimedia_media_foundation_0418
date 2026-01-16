@@ -493,6 +493,11 @@
     FALSE_UPDATE_RETURN_V_MSG_IMPL(MEDIA_LOG_E, val, exec, ret, fmt, ##args)
 #endif
 
+#ifndef FALSE_UPDATE_RETURN_V_MSG_W
+#define FALSE_UPDATE_RETURN_V_MSG_W(exec, val, ret, fmt, args...) \
+    FALSE_UPDATE_RETURN_V_MSG_IMPL(MEDIA_LOG_W, val, exec, ret, fmt, ##args)
+#endif
+
 #ifndef FALSE_LOG
 #define FALSE_LOG(exec)                                     \
     do {                                                    \
