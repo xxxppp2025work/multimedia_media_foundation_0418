@@ -88,7 +88,7 @@ public:
             }
         }
         size_t index = tail_ % bufferSize_;
-        if (index + writeSize < bufferSize_) {
+        if (writeSize < bufferSize_ - index) {
             (void)memcpy_s(buffer_.get() + index, writeSize, ptr, writeSize);
         } else {
             (void)memcpy_s(buffer_.get() + index, bufferSize_ - index, ptr, bufferSize_ - index);
