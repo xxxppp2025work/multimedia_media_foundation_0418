@@ -112,6 +112,47 @@ HWTEST(MediaMonitorManagerUnitTest, Monitor_Manager_WriteAudioBuffer_001, TestSi
     EXPECT_EQ(buffer, nullptr);
 }
 
+HWTEST(MediaMonitorManagerUnitTest, Monitor_Manager_GetAudioAppStateMsg_001, TestSize.Level0)
+{
+    int32_t selfUid = getuid();
+    setuid(1041);
+    //ADD
+    std::shared_ptr<EventBean> bean = std::make_shared<EventBean>(
+        AUDIO, APP_BACKGROUND_STATE, BEHAVIOR_EVENT);
+    bean->Add("PID", 1);
+    bean->Add("IS_FREEZE", 1);
+    bean->Add("IS_BACK", 1);
+    bean->Add("HAS_SESSION", 1);
+    bean->Add("HAS_BACK_TASK", 1);
+    bean->Add("IS_BINDER", 1);
+    bean->Add("IS_ADD", 1);
+    MediaMonitorManager::GetInstance().WriteLogMsg(bean);
+    usleep(100000); // 100ms
+
+    std::map<int32_t, std::shared_ptr<MonitorAppStateInfo>> appStateMap;
+    MediaMonitorManager::GetInstance().GetAudioAppStateMsg(appStateMap);
+    auto it = appStateMap.find(1);
+    EXPECT_NE(it, appStateMap.end());
+
+    std::shared_ptr<EventBean> bean1 = std::make_shared<EventBean>(
+        AUDIO, APP_BACKGROUND_STATE, BEHAVIOR_EVENT);
+    bean1->Add("PID", 1);
+    bean1->Add("IS_FREEZE", 0);
+    bean1->Add("IS_BACK", 0);
+    bean1->Add("HAS_SESSION", 0);
+    bean1->Add("HAS_BACK_TASK", 0);
+    bean1->Add("IS_BINDER", 0);
+    bean1->Add("IS_ADD", 0);
+    MediaMonitorManager::GetInstance().WriteLogMsg(bean1);
+    usleep(100000); // 100ms
+
+    std::map<int32_t, std::shared_ptr<MonitorAppStateInfo>> appStateMap1;
+    MediaMonitorManager::GetInstance().GetAudioAppStateMsg(appStateMap1);
+    it = appStateMap1.find(1);
+    EXPECT_EQ(it, appStateMap1.end());
+    setuid(selfUid);
+}
+
 HWTEST(MediaMonitorManagerUnitTest, Monitor_Manager_WriteLogMsg_005, TestSize.Level0)
 {
     ModuleId moduleId = AUDIO;
@@ -179,6 +220,43 @@ HWTEST(MediaMonitorManagerUnitTest, Monitor_Manager_WriteLogMsg_006, TestSize.Le
     EXPECT_EQ(bean1->GetModuleId(), moduleId);
     EXPECT_EQ(bean1->GetEventId(), eventId);
     EXPECT_EQ(bean1->GetEventType(), eventType);
+}
+
+HWTEST(MediaMonitorManagerUnitTest, Monitor_Manager_WriteLogMsg_007, TestSize.Level1)
+{
+    ModuleId moduleId = AUDIO;
+    EventId eventId = LOOPBACK_EXCEPTION;
+    EventType eventType = FAULT_EVENT;
+
+    int32_t appUid = 1000; // 1000 for test appuid
+    std::string appName = "testName";
+    int32_t renderDeviceType = 1;
+    int32_t captureDeviceType = 1;
+    int32_t errScope = 1;
+    int32_t errType = 1;
+
+    std::shared_ptr<EventBean> bean = std::make_shared<EventBean>(moduleId, eventId, eventType);
+    bean->Add("APP_UID", appUid);
+    bean->Add("APP_NAME", appName);
+    bean->Add("RENDER_DEVICE_TYPE", renderDeviceType);
+    bean->Add("CAPTURE_DEVICE_TYPE", captureDeviceType);
+    bean->Add("ERROR_SCOPE", errScope);
+    bean->Add("ERROR_TYPE", errType);
+    Media::MediaMonitor::MediaMonitorManager::GetInstance().WriteLogMsg(bean);
+
+    EXPECT_EQ(bean->GetModuleId(), moduleId);
+    EXPECT_EQ(bean->GetEventId(), eventId);
+    EXPECT_EQ(bean->GetEventType(), eventType);
+}
+
+HWTEST(MediaMonitorManagerUnitTest, Monitor_Device_Info_Marshalling_008, TestSize.Level0)
+{
+    std::shared_ptr<MonitorDeviceInfo> deviceInfo = std::make_shared<MonitorDeviceInfo>();
+    deviceInfo->deviceType_ = 1;
+    Parcel parcel;
+    deviceInfo->Marshalling(parcel);
+    MonitorDeviceInfo *outDeviceInfo = deviceInfo->Unmarshalling(parcel);
+    EXPECT_EQ(outDeviceInfo->deviceType_, 1);
 }
 } // namespace MediaMonitor
 } // namespace Media
