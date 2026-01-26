@@ -29,7 +29,7 @@ public:
     bool LoadPluginPackage(std::string packageName);
     bool UnLoadPluginPackage();
     Status AddPlugin(const PluginDefBase& def);
-    Status AddPackage([[maybe_unused]] const PackageDef& def)
+    Status AddPackage(const PackageDef& def)
     {
         return Status::OK;
     }
