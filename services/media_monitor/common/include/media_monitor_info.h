@@ -106,6 +106,8 @@ enum EventId {
     LOOPBACK_EXCEPTION = 53,
 
     APP_SESSION_STATE = 54,
+
+    AUDIO_SILENT_EVENT = 55,
 };
 
 enum VolumeStatisticsSceneType : uint8_t {
