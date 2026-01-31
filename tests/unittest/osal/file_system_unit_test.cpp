@@ -51,5 +51,15 @@ HWTEST_F(FileSystemUnitTest, CreateFiles, TestSize.Level1)
     fileSystem->RemoveFilesInDir("/data/test/makedir");
     EXPECT_TRUE(fileSystem->IsExists("/data/test/makedir"));
 }
+/**
+ * @tc.name: IsSocketFile
+ * @tc.desc: Simple coverage for IsSocketFile with invalid fd.
+ * @tc.type: FUNC
+ */
+HWTEST_F(FileSystemUnitTest, IsSocketFile, TestSize.Level1)
+{
+    std::shared_ptr<FileSystem> fileSystem = std::make_shared<FileSystem>();
+    EXPECT_FALSE(fileSystem->IsSocketFile(-1));
+}
 }
 }
