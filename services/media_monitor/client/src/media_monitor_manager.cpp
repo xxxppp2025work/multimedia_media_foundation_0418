@@ -103,12 +103,9 @@ void MediaMonitorManager::WatchHiviewUeEnableParameter()
     // Register parameter change callback
     int32_t ret = WatchParameter("persist.hiviewdfx.hiview.ue.enable",
         HiviewUeEnableChangeCallback, this);
-    if (ret != SUCCESS) {
-        MEDIA_LOG_E("WatchHiviewUeEnableParameter failed! Err: %{public}d", ret);
-    } else {
-        MEDIA_LOG_I("WatchHiviewUeEnableParameter success, current value: %{public}d",
-            hiviewUeEnable_.load(std::memory_order_relaxed));
-    }
+    FALSE_RETURN_MSG("WatchHiviewUeEnableParameter failed!");
+    MEDIA_LOG_I("WatchHiviewUeEnableParameter success, current value: %{public}d",
+        hiviewUeEnable_.load(std::memory_order_relaxed));
 }
 
 void MediaMonitorManager::MediaMonitorDied(pid_t pid)
