@@ -86,9 +86,9 @@ static const sptr<IMediaMonitor> GetMediaMonitorProxy()
     return g_mmProxy;
 }
 
-void MediaMonitorManager::HiviewUeEnableChangeCallback(const char* key, const char* value, void* context)
+void MediaMonitorManager::HiviewUeEnableChangeCallback(const char *key, const char *value, void *context)
 {
-    CHECK_AND_RETURN_LOG(value != nullptr, "HiviewUeEnableChangeCallback: value is null");
+    FALSE_RETURN_MSG(value != nullptr, "HiviewUeEnableChangeCallback: value is null");
     bool enable = (strcmp(value, "true") == 0 || strcmp(value, "1") == 0);
     hiviewUeEnable_.store(enable, std::memory_order_release);
     MEDIA_LOG_I("HiviewUeEnable changed to %{public}d", enable);
