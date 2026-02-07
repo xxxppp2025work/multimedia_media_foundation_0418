@@ -56,6 +56,27 @@ typedef struct PlayStrategy {
     double thresholdForAutoQuickPlay {0};
 } PlayStrategy;
 
+typedef struct VideoSize {
+    uint32_t width {0};
+    uint32_t height {0};
+} VideoSize;
+
+typedef struct TrackSelectionFilter {
+    std::optional<int32_t> maxVideoBitrate = 0;
+    std::optional<int32_t> minVideoBitrate = 0;
+    std::optional<int32_t> maxVideoFrameRate = 0;
+    std::optional<int32_t> minVideoFrameRate = 0;
+    std::optional<std::pair<int32_t, int32_t>> maxVideoResolution = std::make_pair<int32_t, int32_t>(0, 0);
+    std::optional<std::pair<int32_t, int32_t>> minVideoResolution = std::make_pair<int32_t, int32_t>(0, 0);
+    std::vector<std::string> preferredVideoMimeTypes = {};
+    std::optional<int32_t> maxAudioBitrate = 0;
+    std::optional<int32_t> minAudioBitrate = 0;
+    std::optional<int32_t> maxAudioChannels = 0;
+    std::vector<std::string> preferredAudioMimeTypes = {};
+    std::vector<std::string> preferredAudioLanguages = {};
+    std::vector<std::string> preferredSubtitleLanguages = {};
+} AVPlayTrackSelectionFilter;
+
 struct PlayMediaStream {
     std::string url {""};
     uint32_t width {0};
