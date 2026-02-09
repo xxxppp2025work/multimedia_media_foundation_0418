@@ -18,6 +18,7 @@ group("media_monitor_unit_test") {
     deps = [
       "event_bean_test:event_bean_unit_test",
       "monitor_manger_test:media_monitor_manger_unit_test",
+      "dump_buffer_wrap_test:dump_buffer_wrap_unit_test",
     ]
   }
 }
