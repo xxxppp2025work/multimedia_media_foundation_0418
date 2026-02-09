@@ -694,18 +694,6 @@ void MediaEventBaseWriter::WriteAudioRecordError(std::shared_ptr<EventBean> &bea
 #endif
 }
 
-void MediaEventBaseWriter::WriteAppBackgroundState(std::shared_ptr<EventBean> &bean)
-{
-    if (bean == nullptr) {
-        MEDIA_LOG_E("eventBean is nullptr");
-        return;
-    }
-#ifdef MONITOR_ENABLE_HISYSEVENT
-    HiSysEventWrite(HiviewDFX::HiSysEvent::Domain::AUDIO, "APP_BACKGROUND_STATE",
-        HiviewDFX::HiSysEvent::EventType::BEHAVIOR);
-#endif
-}
-
 void MediaEventBaseWriter::WriteMessageQueueException(std::shared_ptr<EventBean> &bean)
 {
     MEDIA_LOG_D("Write message queue error");
@@ -775,6 +763,29 @@ void MediaEventBaseWriter::WriteAppCallSession(std::shared_ptr<EventBean> &bean)
         HiviewDFX::HiSysEvent::EventType::STATISTIC,
         "SYSTEMHAP_NAME", bean->GetStringValue("APP_NAME"),
         "SYSTEMHAP_SET_FOCUSSTRATEGY", bean->GetIntValue("SYSTEMHAP_SET_FOCUSSTRATEGY"));
+#endif
+}
+
+void MediaEventBaseWriter::WriteAudioInterruptErrorEvent(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_E("Write audio interrupt error event");
+    if (bean == nullptr) {
+        MEDIA_LOG_E("eventBean is nullptr");
+        return;
+    }
+#ifdef MONITOR_ENABLE_HISYSEVENT
+    HiSysEventWrite(HiviewDFX::HiSysEvent::Domain::AUDIO, "INTERRUPT_ERROR",
+        HiviewDFX::HiSysEvent::EventType::STATISTIC,
+        "APP_NAME", bean->GetStringValue("APP_NAME"),
+        "ERROR_INFO", bean->GetStringValue("ERROR_INFO"),
+        "INTERRUPT_HINTTYPE", bean->GetIntValue("INTERRUPT_HINTTYPE"),
+        "RENDERER_INFO", bean->GetStringValue("RENDERER_INFO"),
+        "SESSION_INFO", bean->GetStringValue("SESSION_INFO"),
+        "WINDOW_STATE", bean->GetIntValue("WINDOW_STATE"),
+        "RENDERER_PLAY_TIMES", bean->GetIntValue("RENDERER_PLAY_TIMES"),
+        "CURR_APP_NAME", bean->GetStringValue("CURR_APP_NAME"),
+        "CURR_RENDERER_INFO", bean->GetStringValue("CURR_RENDERER_INFO"),
+        "CURR_SESSION_INFO", bean->GetStringValue("CURR_SESSION_INFO"));
 #endif
 }
 
@@ -871,6 +882,28 @@ void MediaEventBaseWriter::WriteTonePlaybackFailed(std::shared_ptr<EventBean> &b
         HiviewDFX::HiSysEvent::EventType::FAULT,
         "ERROR_CODE", bean->GetIntValue("ERROR_CODE"),
         "ERROR_REASON", bean->GetStringValue("ERROR_REASON"));
+#endif
+}
+
+void MediaEventBaseWriter::WriteAudioLoopbackException(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("write audio loopback exception statistics");
+    if (bean == nullptr) {
+        MEDIA_LOG_E("eventBean is nullptr");
+        return;
+    }
+#ifdef MONITOR_ENABLE_HISYSEVENT
+    auto ret = HiSysEventWrite(HiviewDFX::HiSysEvent::Domain::AUDIO, "LOOPBACK_EXCEPTION",
+        HiviewDFX::HiSysEvent::EventType::STATISTIC,
+        "APP_UID", bean->GetIntValue("APP_UID"),
+        "APP_NAME", bean->GetStringValue("APP_NAME"),
+        "RENDER_DEVICE_TYPE", bean->GetIntValue("RENDER_DEVICE_TYPE"),
+        "CAPTURE_DEVICE_TYPE", bean->GetIntValue("CAPTURE_DEVICE_TYPE"),
+        "ERROR_SCOPE", bean->GetIntValue("ERROR_SCOPE"),
+        "ERROR_TYPE", bean->GetIntValue("ERROR_TYPE"));
+    if (ret) {
+        MEDIA_LOG_E("write event fail: LOOPBACK_EXCEPTION, ret = %{public}d", ret);
+    }
 #endif
 }
 } // namespace MediaMonitor

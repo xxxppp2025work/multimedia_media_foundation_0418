@@ -84,7 +84,8 @@ private:
     void HandleStreamPropertyStats(std::shared_ptr<EventBean> &bean);
     void HandleExcludedOutputDevices(std::shared_ptr<EventBean> &bean);
     void HandleSetDeviceCollaborativeState(std::shared_ptr<EventBean> &bean);
-    void HandleAppBackgroundStateChange(std::shared_ptr<EventBean> &bean);
+    void HandleAppSessionStateChange(std::shared_ptr<EventBean> &bean);
+    void HandleAppBackTaskStateChange(std::shared_ptr<EventBean> &bean);
     void UpdateAggregateStateEventList(std::shared_ptr<EventBean> &bean);
     void HandleVolumeApiInvokeEvent(std::shared_ptr<EventBean> &bean);
     void HandleCallSessionEvent(std::shared_ptr<EventBean> &bean);
@@ -93,6 +94,7 @@ private:
     void HandleDmDeviceInfo(std::shared_ptr<EventBean> &bean);
     void HandleSuiteEngineUtilizationStats(std::shared_ptr<EventBean> &bean);
     void HandleVolumeSettingStatisticsEvent(std::shared_ptr<EventBean> &bean);
+    void HandleAudioInterruptErrorEvent(std::shared_ptr<EventBean> &bean);
 
     AudioMemo& audioMemo_;
     MediaMonitorPolicy& mediaMonitorPolicy_;

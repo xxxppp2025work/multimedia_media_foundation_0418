@@ -58,6 +58,7 @@ public:
             available = tail_ - head_;
             waitTimes--;
         }
+        FALSE_RETURN_V(ptr != nullptr, 0);
         available = (available > readSize) ? readSize : available;
         size_t index = head_ % bufferSize_;
         if (index + available < bufferSize_) {
@@ -83,6 +84,10 @@ public:
             return false;
         }
         MEDIA_LOG_D("WriteBuffer in current tail " PUBLIC_LOG_ZU ", head_ " PUBLIC_LOG_ZU, tail_, head_);
+        if (writeSize > SIZE_MAX -tail_) {
+            MEDIA_LOG_W("WriteBuffer writeSize overflow " PUBLIC_LOG_ZU ", tail " PUBLIC_LOG_ZU, writeSize, tail_);
+            return false;
+        }
         while (writeSize + tail_ > head_ + bufferSize_) {
             MEDIA_LOG_DD("WriteBuffer wait writeSize is " PUBLIC_LOG_U64, writeSize);
             writeCondition_.Wait(lck);
@@ -90,6 +95,7 @@ public:
                 return false;
             }
         }
+        FALSE_RETURN_V(ptr != nullptr, false);
         size_t index = tail_ % bufferSize_;
         if (index + writeSize < bufferSize_) {
             (void)memcpy_s(buffer_.get() + index, writeSize, ptr, writeSize);

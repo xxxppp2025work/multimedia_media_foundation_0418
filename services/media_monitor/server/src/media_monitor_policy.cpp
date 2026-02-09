@@ -200,9 +200,6 @@ void MediaMonitorPolicy::WriteBehaviorEventExpansion(EventId eventId, std::share
             systemTonePlayEventVector_.push_back(bean);
             TriggerSystemTonePlaybackEvent(bean);
             break;
-        case APP_BACKGROUND_STATE:
-            mediaEventBaseWriter_.WriteAppBackgroundState(bean);
-            break;
         case MUTE_BUNDLE_NAME:
             mediaEventBaseWriter_.WriteMuteBundleName(bean);
             break;
@@ -338,6 +335,9 @@ void MediaMonitorPolicy::WriteFaultEvent(EventId eventId, std::shared_ptr<EventB
         case HPAE_MESSAGE_QUEUE_EXCEPTION:
             mediaEventBaseWriter_.WriteMessageQueueException(bean);
             break;
+        case LOOPBACK_EXCEPTION:
+            mediaEventBaseWriter_.WriteAudioLoopbackException(bean);
+            break;
         default:
             WriteFaultEventExpansion(eventId, bean);
             break;
@@ -347,6 +347,7 @@ void MediaMonitorPolicy::WriteFaultEvent(EventId eventId, std::shared_ptr<EventB
 void MediaMonitorPolicy::WriteFaultEventExpansion(EventId eventId, std::shared_ptr<EventBean> &bean)
 {
     BundleInfo bundleInfo;
+    std::string dubiousApp;
     switch (eventId) {
         case STREAM_MOVE_EXCEPTION:
             mediaEventBaseWriter_.WriteStreamMoveException(bean);
@@ -359,6 +360,12 @@ void MediaMonitorPolicy::WriteFaultEventExpansion(EventId eventId, std::shared_p
         case TONE_PLAYBACK_FAILED:
             mediaEventBaseWriter_.WriteTonePlaybackFailed(bean);
             break;
+        case AUDIO_STREAM_EXHAUSTED_STATS:
+            bundleInfo = GetBundleInfo(bean->GetIntValue("CLIENT_UID"));
+            dubiousApp = bean->GetStringValue("EXCEEDED_SCENE") + ": " + bundleInfo.appName;
+            bean->Add("DUBIOUS_APP", dubiousApp);
+            mediaEventBaseWriter_.WriteStreamExhastedError(bean);
+            break;
         default:
             break;
     }
@@ -368,11 +375,6 @@ void MediaMonitorPolicy::WriteAggregationEvent(EventId eventId, std::shared_ptr<
 {
     BundleInfo bundleInfo = {};
     switch (eventId) {
-        case AUDIO_STREAM_EXHAUSTED_STATS:
-            bundleInfo = GetBundleInfo(bean->GetIntValue("CLIENT_UID"));
-            bean->Add("DUBIOUS_APP", bundleInfo.appName);
-            mediaEventBaseWriter_.WriteStreamExhastedError(bean);
-            break;
         case AUDIO_STREAM_CREATE_ERROR_STATS:
             bundleInfo = GetBundleInfo(bean->GetIntValue("CLIENT_UID"));
             bean->Add("APP_NAME", bundleInfo.appName);
@@ -665,38 +667,6 @@ void MediaMonitorPolicy::HandleCaptureMutedToEventVector(std::shared_ptr<EventBe
     }
 }
 
-void MediaMonitorPolicy::HandleExhaustedToEventVector(std::shared_ptr<EventBean> &bean)
-{
-    MEDIA_LOG_I("Handle exhausted to event map");
-    int32_t uid = bean->GetIntValue("CLIENT_UID");
-    int32_t appStreamNum = bean->GetIntValue("TIMES");
-    bool isInEventMap = false;
-    auto isExist = [&uid](const std::shared_ptr<EventBean> &eventBean) {
-        if (eventBean->GetEventId() == AUDIO_STREAM_EXHAUSTED_STATS &&
-            uid == eventBean->GetIntValue("CLIENT_UID")) {
-            MEDIA_LOG_I("Find the existing CLIENT_UID");
-            return true;
-        }
-        return false;
-    };
-    std::lock_guard<std::mutex> lockEventVector(eventVectorMutex_);
-    auto it = std::find_if(eventVector_.begin(), eventVector_.end(), isExist);
-    if (it != eventVector_.end()) {
-        int32_t streamNum = (*it)->GetIntValue("TIMES");
-        if (appStreamNum > streamNum) {
-            (*it)->UpdateIntMap("TIMES", appStreamNum);
-        }
-        isInEventMap = true;
-    }
-    if (!isInEventMap) {
-        std::shared_ptr<EventBean> eventBean = std::make_shared<EventBean>(ModuleId::AUDIO,
-            EventId::AUDIO_STREAM_EXHAUSTED_STATS, EventType::FREQUENCY_AGGREGATION_EVENT);
-        eventBean->Add("CLIENT_UID", uid);
-        eventBean->Add("TIMES", appStreamNum);
-        AddToEventVector(eventBean);
-    }
-}
-
 void MediaMonitorPolicy::HandleCreateErrorToEventVector(std::shared_ptr<EventBean> &bean)
 {
     MEDIA_LOG_I("Handle create error to event vector");
@@ -895,6 +865,22 @@ void MediaMonitorPolicy::AddToCallSessionQueue(std::shared_ptr<EventBean> &bean)
         callSessionHapSet_.size() <= callSessionHapSetSize_) {
         callSessionHapSet_.emplace(key);
         mediaEventBaseWriter_.WriteAppCallSession(bean);
+    }
+}
+
+void MediaMonitorPolicy::AddAudioInterruptErrorEvent(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("add audio interrupt error event");
+    if (bean == nullptr) {
+        MEDIA_LOG_E("eventBean is nullptr");
+        return;
+    }
+    std::lock_guard<std::mutex> lock(audioInterruptErrorMutex_);
+    std::string key = bean->GetStringValue("APP_NAME") + bean->GetStringValue("ERROR_INFO");
+    if (audioInterruptErrorSet_.find(key) == audioInterruptErrorSet_.end() &&
+        audioInterruptErrorSet_.size() < audioInterruptErrorSetSize_) {
+        audioInterruptErrorSet_.emplace(key);
+        mediaEventBaseWriter_.WriteAudioInterruptErrorEvent(bean);
     }
 }
 

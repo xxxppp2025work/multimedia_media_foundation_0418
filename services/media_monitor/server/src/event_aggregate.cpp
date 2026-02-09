@@ -80,6 +80,8 @@ void EventAggregate::WriteEvent(std::shared_ptr<EventBean> &bean)
         case MUTE_BUNDLE_NAME:
         case TONE_PLAYBACK_FAILED:
         case AUDIO_STREAM_CREATE_ERROR_STATS:
+        case AUDIO_STREAM_EXHAUSTED_STATS:
+        case LOOPBACK_EXCEPTION:
             mediaMonitorPolicy_.WriteEvent(bean->GetEventId(), bean);
             break;
         default:
@@ -98,9 +100,6 @@ void EventAggregate::UpdateAggregateEventList(std::shared_ptr<EventBean> &bean)
             break;
         case STREAM_CHANGE:
             HandleStreamChangeEvent(bean);
-            break;
-        case AUDIO_STREAM_EXHAUSTED_STATS:
-            HandleStreamExhaustedErrorEvent(bean);
             break;
         case BACKGROUND_SILENT_PLAYBACK:
             HandleBackgroundSilentPlayback(bean);
@@ -143,8 +142,11 @@ void EventAggregate::UpdateAggregateStateEventList(std::shared_ptr<EventBean> &b
         case SET_DEVICE_COLLABORATIVE_STATE:
             HandleSetDeviceCollaborativeState(bean);
             break;
-        case APP_BACKGROUND_STATE:
-            HandleAppBackgroundStateChange(bean);
+        case APP_SESSION_STATE:
+            HandleAppSessionStateChange(bean);
+            break;
+        case APP_BACKTASK_STATE:
+            HandleAppBackTaskStateChange(bean);
             break;
         case VOLUME_API_INVOKE:
             HandleVolumeApiInvokeEvent(bean);
@@ -166,6 +168,9 @@ void EventAggregate::UpdateAggregateStateEventList(std::shared_ptr<EventBean> &b
             break;
         case VOLUME_SETTING_STATISTICS:
             HandleVolumeSettingStatisticsEvent(bean);
+            break;
+        case INTERRUPT_ERROR:
+            HandleAudioInterruptErrorEvent(bean);
             break;
         default:
             break;
@@ -194,6 +199,12 @@ void EventAggregate::HandleCallSessionEvent(std::shared_ptr<EventBean> &bean)
 {
     MEDIA_LOG_D("Handle call audio session event");
     mediaMonitorPolicy_.AddToCallSessionQueue(bean);
+}
+
+void EventAggregate::HandleAudioInterruptErrorEvent(std::shared_ptr<EventBean> &bean)
+{
+    MEDIA_LOG_D("Handle audio interrupt error event");
+    mediaMonitorPolicy_.AddAudioInterruptErrorEvent(bean);
 }
 
 void EventAggregate::HandleDeviceChangeEvent(std::shared_ptr<EventBean> &bean)
@@ -667,13 +678,6 @@ void EventAggregate::HandlePipeChange(std::shared_ptr<EventBean> &bean)
     mediaMonitorPolicy_.WriteEvent(bean->GetEventId(), bean);
 }
 
-void EventAggregate::HandleStreamExhaustedErrorEvent(std::shared_ptr<EventBean> &bean)
-{
-    MEDIA_LOG_D("Handle stream exhausted error event");
-    mediaMonitorPolicy_.HandleExhaustedToEventVector(bean);
-    mediaMonitorPolicy_.WhetherToHiSysEvent();
-}
-
 void EventAggregate::HandleStreamCreateErrorEvent(std::shared_ptr<EventBean> &bean)
 {
     MEDIA_LOG_D("Handle stream create error event");
@@ -723,9 +727,14 @@ void EventAggregate::HandleExcludedOutputDevices(std::shared_ptr<EventBean> &bea
     mediaMonitorPolicy_.WriteEvent(bean->GetEventId(), bean);
 }
 
-void EventAggregate::HandleAppBackgroundStateChange(std::shared_ptr<EventBean> &bean)
+void EventAggregate::HandleAppSessionStateChange(std::shared_ptr<EventBean> &bean)
 {
-    audioMemo_.UpdateAppBackgroundState(bean);
+    audioMemo_.UpdateAppSessionState(bean);
+}
+
+void EventAggregate::HandleAppBackTaskStateChange(std::shared_ptr<EventBean> &bean)
+{
+    audioMemo_.UpdateAppBackTaskState(bean);
 }
 
 void EventAggregate::WriteInfo(int32_t fd, std::string &dumpString)

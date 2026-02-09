@@ -83,6 +83,7 @@ DEFINE_METADATA_SETTER_GETTER_FUNC(VideoH264Profile, int32_t)
 DEFINE_METADATA_SETTER_GETTER_FUNC(VideoRotation, int32_t)
 DEFINE_METADATA_SETTER_GETTER_FUNC(VideoOrientationType, int32_t)
 DEFINE_METADATA_SETTER_GETTER_FUNC(ColorPrimary, int32_t)
+DEFINE_METADATA_SETTER_GETTER_FUNC(HDRType, int32_t)
 DEFINE_METADATA_SETTER_GETTER_FUNC(TransferCharacteristic, int32_t)
 DEFINE_METADATA_SETTER_GETTER_FUNC(MatrixCoefficient, int32_t)
 DEFINE_METADATA_SETTER_GETTER_FUNC(HEVCProfile, int32_t)
@@ -111,6 +112,7 @@ static std::map<TagType, std::pair<MetaSetterFunction, MetaGetterFunction>> g_me
     DEFINE_METADATA_SETTER_GETTER(Tag::VIDEO_ROTATION, VideoRotation),
     DEFINE_METADATA_SETTER_GETTER(Tag::VIDEO_ORIENTATION_TYPE, VideoOrientationType),
     DEFINE_METADATA_SETTER_GETTER(Tag::VIDEO_COLOR_PRIMARIES, ColorPrimary),
+    DEFINE_METADATA_SETTER_GETTER(Tag::VIDEO_HDR_TYPE, HDRType),
     DEFINE_METADATA_SETTER_GETTER(Tag::VIDEO_COLOR_TRC, TransferCharacteristic),
     DEFINE_METADATA_SETTER_GETTER(Tag::VIDEO_COLOR_MATRIX_COEFF, MatrixCoefficient),
     DEFINE_METADATA_SETTER_GETTER(Tag::VIDEO_H265_PROFILE, HEVCProfile),
@@ -163,6 +165,7 @@ static std::vector<TagType> g_metadataBoolVector = {
     Tag::VIDEO_ENCODER_ENABLE_QP_MAP,
     Tag::VIDEO_ENCODER_ENABLE_PTS_BASED_RATECONTROL,
     Tag::VIDEO_DECODER_BLANK_FRAME_ON_SHUTDOWN,
+    Tag::VIDEO_ENABLE_LOCAL_RELEASE,
     Tag::IS_GLTF,
 };
 
@@ -193,6 +196,35 @@ bool GetMetaData(const Meta& meta, const TagType& tag, int32_t& value)
         return meta.GetData(tag, value);
     }
     return iter->second.second(meta, tag, value);
+}
+
+bool SetMetaData(Meta& meta, const TagType& tag, uint32_t value)
+{
+    auto iter = g_metadataGetterSetterMap.find(tag);
+    if (iter == g_metadataGetterSetterMap.end()) {
+        if (std::find(g_metadataBoolVector.begin(), g_metadataBoolVector.end(), tag) != g_metadataBoolVector.end()) {
+            meta.SetData(tag, value != 0 ? true : false);
+            return true;
+        }
+        meta.SetData<uint32_t>(tag, value);
+        return true;
+    }
+    return false;
+}
+
+bool GetMetaData(const Meta& meta, const TagType& tag, uint32_t& value)
+{
+    auto iter = g_metadataGetterSetterMap.find(tag);
+    if (iter == g_metadataGetterSetterMap.end()) {
+        if (std::find(g_metadataBoolVector.begin(), g_metadataBoolVector.end(), tag) != g_metadataBoolVector.end()) {
+            bool valueBool = false;
+            FALSE_RETURN_V(meta.GetData(tag, valueBool), false);
+            value = valueBool ? 1 : 0;
+            return true;
+        }
+        return meta.GetData<uint32_t>(tag, value);
+    }
+    return false;
 }
 
 bool SetMetaData(Meta& meta, const TagType& tag, int64_t value)
@@ -242,6 +274,7 @@ static Any defaultVideoH264Profile = VideoH264Profile::UNKNOWN;
 static Any defaultVideoRotation = VideoRotation::VIDEO_ROTATION_0;
 static Any defaultVideoOrientationType = VideoOrientationType::ROTATE_NONE;
 static Any defaultColorPrimary = ColorPrimary::BT2020;
+static Any defaultHdrType = HDRType::HLG;
 static Any defaultTransferCharacteristic = TransferCharacteristic::BT1361;
 static Any defaultMatrixCoefficient = MatrixCoefficient::BT2020_CL;
 static Any defaultHEVCProfile = HEVCProfile::HEVC_PROFILE_UNKNOW;
@@ -259,6 +292,7 @@ static Any defaultVideoCodecScenario = VideoCodecScenario::SCENARIO_RECORDING;
 static Any defaultVectorUInt8 = std::vector<uint8_t>();
 static Any defaultVectorUInt32 = std::vector<uint32_t>();
 static Any defaultVectorInt32 = std::vector<int32_t>();
+static Any defaultVectorInt64 = std::vector<int64_t>();
 static Any defaultVectorVideoBitStreamFormat = std::vector<VideoBitStreamFormat>();
 static std::map<TagType, const Any &> g_metadataDefaultValueMap = {
     {Tag::SRC_INPUT_TYPE, defaultSrcInputType},
@@ -270,6 +304,7 @@ static std::map<TagType, const Any &> g_metadataDefaultValueMap = {
     {Tag::VIDEO_ROTATION, defaultVideoRotation},
     {Tag::VIDEO_ORIENTATION_TYPE, defaultVideoOrientationType},
     {Tag::VIDEO_COLOR_PRIMARIES, defaultColorPrimary},
+    {Tag::VIDEO_HDR_TYPE, defaultHdrType},
     {Tag::VIDEO_COLOR_TRC, defaultTransferCharacteristic},
     {Tag::VIDEO_COLOR_MATRIX_COEFF, defaultMatrixCoefficient},
     {Tag::VIDEO_H265_PROFILE, defaultHEVCProfile},
@@ -418,6 +453,7 @@ static std::map<TagType, const Any &> g_metadataDefaultValueMap = {
     {Tag::MEDIA_ENABLE_MOOV_FRONT, defaultInt32},
     {Tag::MEDIA_GLTF_VERSION, defaultInt32},
     {Tag::VIDEO_DECODER_INPUT_STREAM_ERROR, defaultInt32},
+    {Tag::ENABLE_BUFFER_SKIP_SAMPLES, defaultInt32},
     // String
     {Tag::MIME_TYPE, defaultString},
     {Tag::ORIGINAL_CODEC_NAME, defaultString},
@@ -524,6 +560,7 @@ static std::map<TagType, const Any &> g_metadataDefaultValueMap = {
     {Tag::VIDEO_ENCODER_PER_FRAME_ABS_QP_MAP, defaultBool},
     {Tag::VIDEO_ENCODER_ENABLE_PTS_BASED_RATECONTROL, defaultBool},
     {Tag::VIDEO_DECODER_BLANK_FRAME_ON_SHUTDOWN, defaultBool},
+    {Tag::VIDEO_ENABLE_LOCAL_RELEASE, defaultBool},
     {Tag::IS_GLTF, defaultBool},
     // Int64
     {Tag::MEDIA_FILE_SIZE, defaultUInt64},
@@ -577,6 +614,8 @@ static std::map<TagType, const Any &> g_metadataDefaultValueMap = {
     {Tag::REFERENCE_TRACK_IDS, defaultVectorInt32},
     {Tag::MEDIA_AIGC, defaultString},
     {Tag::AUDIO_BLOCK_ALIGN, defaultInt32},
+    // vector<int64_t>
+    {Tag::STALLING_TIMESTAMP, defaultVectorInt64}
 };
 
 static std::map<AnyValueType, const Any &> g_ValueTypeDefaultValueMap = {
@@ -593,6 +632,7 @@ static std::map<AnyValueType, const Any &> g_ValueTypeDefaultValueMap = {
     {AnyValueType::VECTOR_UINT32, defaultVectorUInt32},
     {AnyValueType::STRING, defaultString},
     {AnyValueType::VECTOR_INT32, defaultVectorInt32},
+    {AnyValueType::VECTOR_INT64, defaultVectorInt64},
 };
 
 Any GetDefaultAnyValue(const TagType& tag)
@@ -640,6 +680,8 @@ AnyValueType Meta::GetValueType(const TagType& key) const
     if (iter != map_.end()) {
         if (Any::IsSameTypeWith<int32_t>(iter->second)) {
             return AnyValueType::INT32_T;
+        } else if (Any::IsSameTypeWith<uint32_t>(iter->second)) {
+            return AnyValueType::UINT32_T;
         } else if (Any::IsSameTypeWith<bool>(iter->second)) {
             return AnyValueType::BOOL;
         } else if (Any::IsSameTypeWith<int64_t>(iter->second)) {
@@ -654,6 +696,8 @@ AnyValueType Meta::GetValueType(const TagType& key) const
             return AnyValueType::STRING;
         } else if (Any::IsSameTypeWith<std::vector<int32_t>>(iter->second)) {
             return AnyValueType::VECTOR_INT32;
+        } else if (Any::IsSameTypeWith<std::vector<int64_t>>(iter->second)) {
+            return AnyValueType::VECTOR_INT64;
         } else {
             auto iter = g_metadataGetterSetterInt64Map.find(key);
             if (iter == g_metadataGetterSetterInt64Map.end()) {
@@ -668,24 +712,21 @@ AnyValueType Meta::GetValueType(const TagType& key) const
 
 bool Meta::ToParcel(MessageParcel &parcel) const
 {
-    MessageParcel metaParcel;
-    int32_t metaSize = 0;
-    bool ret = true;
+    auto oldPos = parcel.GetWritePosition();
+    auto oldSize = parcel.GetDataSize();
+    bool ret = parcel.WriteInt32(map_.size());
     for (auto iter = begin(); iter != end(); ++iter) {
-        ++metaSize;
-        ret &= metaParcel.WriteString(iter->first);
-        ret &= metaParcel.WriteInt32(static_cast<int32_t>(GetValueType(iter->first)));
-        ret &= iter->second.ToParcel(metaParcel);
+        ret = ret && parcel.WriteString(iter->first);
+        ret = ret && parcel.WriteInt32(static_cast<int32_t>(GetValueType(iter->first)));
+        ret = ret && iter->second.ToParcel(parcel);
         if (!ret) {
             MEDIA_LOG_E("fail to Marshalling Key: " PUBLIC_LOG_S, iter->first.c_str());
-            return false;
+            break;
         }
     }
-    if (ret) {
-        ret = ret && parcel.WriteInt32(metaSize);
-        if (metaSize != 0) {
-            ret = ret && parcel.Append(metaParcel);
-        }
+    if (!ret) {
+        parcel.RewindWrite(oldPos);
+        parcel.SetDataSize(oldSize);
     }
     return ret;
 }

@@ -16,31 +16,7 @@ import("//foundation/multimedia/media_foundation/config.gni")
 
 module_output_path = "media_foundation/media_foundation/unittest"
 
-#################################################################################################################osal
-avbuffer_queue_unittest_cflags = [
-  "-std=c++17",
-  "-fno-rtti",
-  "-fexceptions",
-  "-Wall",
-  "-fno-common",
-  "-fstack-protector-strong",
-  "-Wshadow",
-  "-FPIC",
-  "-FS",
-  "-O2",
-  "-D_FORTIFY_SOURCE=2",
-  "-fvisibility=hidden",
-  "-Wformat=2",
-  "-Wdate-time",
-  "-Wextra",
-  "-Wimplicit-fallthrough",
-  "-Wsign-compare",
-  "-Dprivate=public",
-  "-Dprotected=public",
-]
-
-#################################################################################################################osal
-ohos_unittest("avbuffer_queue_supplement_unit_test") {
+ohos_unittest("native_avformat_unittest") {
   module_out_path = module_output_path
 
   sanitize = {
@@ -51,28 +27,39 @@ ohos_unittest("avbuffer_queue_supplement_unit_test") {
 
   include_dirs = [
     "./",
+    "../../../interface/kits/c",
     "../../../src/buffer/avbuffer_queue/include/",
     "../../../interface/innerapi/",
-    "./mock",
+    "../../../interface/inner_api/common/",
+    "../../../interface/inner_api/meta/",
   ]
 
-  sources = [ "./avbuffer_queue_supplement_unit_test.cpp" ]
+  sources = [ "./avformat_unit_test.cpp" ]
 
-  cflags = avbuffer_queue_unittest_cflags
+  cflags = [
+    "-Wall",
+    "-Werror",
+    "-Dprivate=public",
+    "-Dprotected=public",
+  ]
 
   deps = [
     "$histreamer_root_dir/src:media_foundation",
-    "../common:media_foundation_inner_unit_test",
+    "$histreamer_root_dir/src/capi:native_media_core",
   ]
 
   external_deps = [
     "c_utils:utils",
-    "graphic_surface:surface",
-    "graphic_surface:sync_fence",
+    "eventhandler:libeventhandler",
     "googletest:gmock",
-    "googletest:gtest",
+    "graphic_surface:surface_static",
+    "graphic_surface:sync_fence_static",
     "hilog:libhilog",
-    "ipc:ipc_core",
-    "memory_utils:libdmabufheap",
+    "hisysevent:libhisysevent",
+    "hitrace:libhitracechain",
+    "hitrace:hitrace_meter",
+    "init:libbegetutil",
+    "ipc:ipc_single",
+    "safwk:system_ability_fwk",
   ]
 }
