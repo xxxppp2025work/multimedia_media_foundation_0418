@@ -75,9 +75,6 @@ declare_args() {
   media_foundation_enable_dtshd_demuxer = false
   media_foundation_enable_truehd_demuxer = false
 
-  # enable ffrt task instead of pthread task
-  media_foundation_enable_ffrt = false
-
   # configuration for histreamer created thread's stack size.
   # 0 means using system default thread stack size, other positive values will be accepted.
   config_ohos_histreamer_stack_size = 0
