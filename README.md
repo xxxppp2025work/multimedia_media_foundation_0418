@@ -80,10 +80,10 @@ The structure of the repository directory is as follows:
 
 ## Repositories Involved<a name="section1158716411641"></a>
 
-- [multimedia Subsystem](https://gitee.com/openharmony/docs/blob/master/en/readme/multimedia.md)
+- [multimedia Subsystem](https://gitcode.com/openharmony/docs/blob/master/en/readme/multimedia.md)
 
-- [player_framework](https://gitee.com/openharmony/multimedia_player_framework)
+- [player_framework](https://gitcode.com/openharmony/multimedia_player_framework)
 
-- [media_lite](https://gitee.com/openharmony/multimedia_media_lite)
+- [media_lite](https://gitcode.com/openharmony/multimedia_media_lite)
 
 - **histreamer**

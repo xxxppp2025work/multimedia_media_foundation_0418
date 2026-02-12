@@ -82,8 +82,8 @@ HiStreamer插件列表如下:
 
 ## 相关仓<a name="section1533973044317"></a>
 
-- [媒体子系统](https://gitee.com/openharmony/docs/blob/master/zh-cn/readme/%E5%AA%92%E4%BD%93%E5%AD%90%E7%B3%BB%E7%BB%9F.md)
+- [媒体子系统](https://gitcode.com/openharmony/docs/blob/master/zh-cn/readme/%E5%AA%92%E4%BD%93%E5%AD%90%E7%B3%BB%E7%BB%9F.md)
 
-- [player_framework](https://gitee.com/openharmony/multimedia_player_framework)
+- [player_framework](https://gitcode.com/openharmony/multimedia_player_framework)
 
-- [media_lite](https://gitee.com/openharmony/multimedia_media_lite)
+- [media_lite](https://gitcode.com/openharmony/multimedia_media_lite)
