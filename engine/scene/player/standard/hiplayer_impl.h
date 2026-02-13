@@ -80,8 +80,9 @@ public:
     int32_t GetVideoHeight() override;
     int32_t SetVideoScaleType(VideoScaleType videoScaleType) override;
     int32_t SetAudioRendererInfo(const int32_t contentType, const int32_t streamUsage,
-                                 const int32_t rendererFlag) override;
+                                  const int32_t rendererFlag) override;
     int32_t SetAudioInterruptMode(const int32_t interruptMode) override;
+    int32_t SetPcmDataCallback(std::shared_ptr<PcmDataCallback> &callback) override;
 
     // internal interfaces
     void OnEvent(const Event& event) override;
