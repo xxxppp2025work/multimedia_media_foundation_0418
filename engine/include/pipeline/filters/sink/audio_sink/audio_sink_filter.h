@@ -25,15 +25,10 @@
 #include "pipeline/filters/sink/media_synchronous_sink.h"
 #include "plugin/core/audio_sink.h"
 #include "plugin/core/plugin_info.h"
+#include "interface/inner_api/common/pcm_data_callback.h"
 
 namespace OHOS {
 namespace Media {
-
-class PcmDataCallback {
-public:
-    virtual ~PcmDataCallback() = default;
-    virtual void OnPcmData(const uint8_t* data, size_t size, int32_t sampleRate, int32_t channels) = 0;
-};
 
 namespace Pipeline {
 class AudioSinkFilter : public std::enable_shared_from_this<AudioSinkFilter>, public MediaSynchronousSink {
