@@ -1069,6 +1069,16 @@ int32_t HiPlayerImpl::SetAudioInterruptMode(const int32_t interruptMode)
     return TransErrorCode(ret);
 }
 
+int32_t HiPlayerImpl::SetPcmDataCallback(std::shared_ptr<PcmDataCallback> &callback)
+{
+    MEDIA_LOG_I("SetPcmDataCallback entered.");
+    if (audioSink_ != nullptr) {
+        audioSink_->SetPcmDataCallback(callback);
+        return TransErrorCode(ErrorCode::SUCCESS);
+    }
+    return TransErrorCode(ErrorCode::ERROR_INVALID_OPERATION);
+}
+
 void HiPlayerImpl::NotifyBufferingUpdate(const std::string_view& type, int32_t param)
 {
     Format format;
