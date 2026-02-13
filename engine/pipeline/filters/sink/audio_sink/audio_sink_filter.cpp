@@ -182,6 +182,17 @@ bool AudioSinkFilter::Configure(const std::string& inPort, const std::shared_ptr
         FilterBase::OnEvent({name_, EventType::EVENT_ERROR, err});
         return false;
     }
+    
+    Plugin::ValueType sampleRateValue;
+    if (upstreamMeta->Get<Plugin::Tag::AUDIO_SAMPLE_RATE>(sampleRateValue) == Plugin::Status::OK) {
+        sampleRate_ = Plugin::AnyCast<int32_t>(sampleRateValue);
+    }
+    
+    Plugin::ValueType channelsValue;
+    if (upstreamMeta->Get<Plugin::Tag::AUDIO_CHANNELS>(channelsValue) == Plugin::Status::OK) {
+        channels_ = Plugin::AnyCast<int32_t>(channelsValue);
+    }
+    
     UpdateMediaTimeRange(*upstreamMeta);
     state_ = FilterState::READY;
     FilterBase::OnEvent({name_, EventType::EVENT_READY});
@@ -335,6 +346,11 @@ ErrorCode AudioSinkFilter::SetVolume(float volume)
     return SetVolumeToPlugin();
 }
 
+void AudioSinkFilter::SetPcmDataCallback(const std::shared_ptr<PcmDataCallback>& callback)
+{
+    pcmDataCallback_ = callback;
+}
+
 ErrorCode AudioSinkFilter::DoSyncWrite(const AVBufferPtr &buffer)
 {
     bool render = true;
@@ -359,6 +375,12 @@ ErrorCode AudioSinkFilter::DoSyncWrite(const AVBufferPtr &buffer)
         }
         latestBufferPts_ = buffer->pts;
         latestBufferDuration_ = buffer->duration;
+        
+        if (pcmDataCallback_ != nullptr && buffer->data != nullptr && buffer->data->GetMemory() != nullptr) {
+            const uint8_t* data = static_cast<const uint8_t*>(buffer->data->GetMemory());
+            size_t size = buffer->data->GetSize();
+            pcmDataCallback_->OnPcmData(data, size, sampleRate_, channels_);
+        }
     }
     if (!render) {
         MEDIA_LOG_DD("drop buffer with pts " PUBLIC_LOG_D64 " due to seek not need to render", buffer->pts);

@@ -1,13 +1,13 @@
 /*
  * Copyright (c) 2021-2021 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
+ * you may not use this file except in compliance with License.
  * You may obtain a copy of the License at
  *
  *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
+ * distributed under License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
@@ -28,6 +28,13 @@
 
 namespace OHOS {
 namespace Media {
+
+class PcmDataCallback {
+public:
+    virtual ~PcmDataCallback() = default;
+    virtual void OnPcmData(const uint8_t* data, size_t size, int32_t sampleRate, int32_t channels) = 0;
+};
+
 namespace Pipeline {
 class AudioSinkFilter : public std::enable_shared_from_this<AudioSinkFilter>, public MediaSynchronousSink {
 public:
@@ -67,6 +74,7 @@ public:
     void FlushStart() override;
     void FlushEnd() override;
     ErrorCode SetVolume(float volume);
+    void SetPcmDataCallback(const std::shared_ptr<PcmDataCallback>& callback);
 
 protected:
     ErrorCode DoSyncWrite(const AVBufferPtr& buffer) override;
@@ -99,6 +107,9 @@ private:
     int64_t lastReportedClockTime_ {HST_TIME_NONE};
 
     bool forceUpdateTimeAnchorNextTime_ {false};
+    std::shared_ptr<PcmDataCallback> pcmDataCallback_ {};
+    int32_t sampleRate_ {};
+    int32_t channels_ {};
 };
 } // namespace Pipeline
 } // namespace Media
