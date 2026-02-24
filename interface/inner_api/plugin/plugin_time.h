@@ -72,6 +72,15 @@ inline int64_t HstTime2Ms(int64_t hTime)
     return hTime / HST_MSECOND;
 }
 
+inline int32_t HstTime2Ms32(int64_t hTime)
+{
+    int64_t ms = hTime / HST_MSECOND;
+    if (INT32_MAX < ms ||  INT32_MIN > ms) { // overflow
+        return INT32_MAX;
+    }
+    return static_cast<int32_t>(ms);
+}
+
 inline bool Ms2HstTime (int64_t ms, int64_t& hTime)
 {
     if (INT64_MAX / HST_MSECOND < ms || INT64_MIN / HST_MSECOND > ms) { // overflow
