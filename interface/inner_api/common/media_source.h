@@ -71,6 +71,28 @@ typedef struct TrackSelectionFilter {
     std::optional<std::vector<std::string>> preferredAudioLanguages = {};
     std::optional<std::vector<std::string>> preferredSubtitleLanguages = {};
     std::bitset<32> notSetFlag = 0;
+
+    std::uint32_t GetMinVideoResolution() const
+    {
+        if (!minVideoResolution.has_value()) {
+            return 0;
+        }
+        if (minVideoResolution->first >= USHRT_MAX || minVideoResolution->second >= USHRT_MAX) {
+            return 0;
+        }
+        return minVideoResolution->first * minVideoResolution->second;
+    }
+
+    std::uint32_t GetMaxVideoResolution() const
+    {
+        if (!maxVideoResolution.has_value()) {
+            return 0;
+        }
+        if (maxVideoResolution->first >= USHRT_MAX || maxVideoResolution->second >= USHRT_MAX) {
+            return 0;
+        }
+        return maxVideoResolution->first * maxVideoResolution->second;
+    }
 } TrackSelectionFilter;
 
 struct PlayMediaStream {
