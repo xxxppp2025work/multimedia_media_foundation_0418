@@ -185,6 +185,7 @@ void AudioMemo::UpdateExcludedDeviceInner(AudioDeviceUsage audioDevUsage,
             device->address_ == deviceInfo->address_ &&
             device->networkId_ == deviceInfo->networkId_;
     };
+    audioDevUsage = static_cast<AudioDeviceUsage>(audioDevUsage & (MEDIA_OUTPUT_DEVICES | CALL_OUTPUT_DEVICES));
     if (exclusionStatus == EXCLUDED) {
         auto it = find_if(excludedDevices_[audioDevUsage].begin(), excludedDevices_[audioDevUsage].end(),
             isPresent);
