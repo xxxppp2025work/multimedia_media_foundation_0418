@@ -227,7 +227,7 @@ struct PluginBase {
      * @return Execution status return
      *  @retval OK: Plugin SetCallback succeeded.
      */
-    virtual Status SetCallback(Callback* cb)
+    virtual Status SetCallback(const std::shared_ptr<Plugins::Callback>& cb)
     {
         (void)cb;
         return Status::OK;
