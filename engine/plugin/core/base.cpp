@@ -24,7 +24,8 @@
 using namespace OHOS::Media::Plugin;
 
 Base::Base(uint32_t pkgVer, uint32_t apiVer, std::shared_ptr<PluginBase> plugin)
-    : pkgVersion_(pkgVer), apiVersion_(apiVer), plugin_(std::move(plugin)) {}
+    : pkgVersion_(pkgVer), apiVersion_(apiVer), plugin_(std::move(plugin)),
+      pluginCallback_(std::make_shared<CallbackImpl>()) {}
 
 Status Base::Init()
 {
@@ -156,8 +157,8 @@ std::shared_ptr<Allocator> Base::GetAllocator()
 
 Status Base::SetCallback(CallbackWrap* cb)
 {
-    pluginCallback_.SetCallbackWrap(cb);
-    return plugin_->SetCallback(&pluginCallback_);
+    pluginCallback_->SetCallbackWrap(cb);
+    return plugin_->SetCallback(pluginCallback_);
 }
 
 std::string Base::GetName()
