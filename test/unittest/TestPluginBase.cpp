@@ -48,8 +48,8 @@ public:
 HWTEST(PluginBaseTest, testPluginBase_001, TestSize.Level1)
 {
     PluginBase def("testPluginBase_001");
-    TestCallbackImpl cb {};
-    EXPECT_EQ(Status::OK, def.SetCallback(&cb));
+    auto cb = std::make_shared<TestCallbackImpl>();
+    EXPECT_EQ(Status::OK, def.SetCallback(cb));
 }
 
 /**
