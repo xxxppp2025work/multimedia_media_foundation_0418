@@ -57,19 +57,19 @@ typedef struct PlayStrategy {
 } PlayStrategy;
 
 typedef struct TrackSelectionFilter {
-    std::optional<int32_t> maxVideoBitrate = 0;
-    std::optional<int32_t> minVideoBitrate = 0;
-    std::optional<int32_t> maxVideoFrameRate = 0;
-    std::optional<int32_t> minVideoFrameRate = 0;
-    std::optional<std::pair<int32_t, int32_t>> maxVideoResolution = std::make_pair<int32_t, int32_t>(0, 0);
-    std::optional<std::pair<int32_t, int32_t>> minVideoResolution = std::make_pair<int32_t, int32_t>(0, 0);
-    std::optional<std::vector<std::string>> preferredVideoMimeTypes = {};
-    std::optional<int32_t> maxAudioBitrate = 0;
-    std::optional<int32_t> minAudioBitrate = 0;
-    std::optional<int32_t> maxAudioChannels = 0;
-    std::optional<std::vector<std::string>> preferredAudioMimeTypes = {};
-    std::optional<std::vector<std::string>> preferredAudioLanguages = {};
-    std::optional<std::vector<std::string>> preferredSubtitleLanguages = {};
+    std::optional<int32_t> maxVideoBitrate = std::nullopt;
+    std::optional<int32_t> minVideoBitrate = std::nullopt;
+    std::optional<int32_t> maxVideoFrameRate = std::nullopt;
+    std::optional<int32_t> minVideoFrameRate = std::nullopt;
+    std::optional<std::pair<int32_t, int32_t>> maxVideoResolution = std::nullopt;
+    std::optional<std::pair<int32_t, int32_t>> minVideoResolution = std::nullopt;
+    std::optional<std::vector<std::string>> preferredVideoMimeTypes = std::nullopt;
+    std::optional<int32_t> maxAudioBitrate = std::nullopt;
+    std::optional<int32_t> minAudioBitrate = std::nullopt;
+    std::optional<int32_t> maxAudioChannels = std::nullopt;
+    std::optional<std::vector<std::string>> preferredAudioMimeTypes = std::nullopt;
+    std::optional<std::vector<std::string>> preferredAudioLanguages = std::nullopt;
+    std::optional<std::vector<std::string>> preferredSubtitleLanguages = std::nullopt;
     std::bitset<32> notSetFlag = 0;
 
     std::uint32_t GetMinVideoResolution() const
@@ -78,7 +78,7 @@ typedef struct TrackSelectionFilter {
             return 0;
         }
         if (minVideoResolution->first >= USHRT_MAX || minVideoResolution->second >= USHRT_MAX) {
-            return 0;
+            return UINT32_MAX;
         }
         return minVideoResolution->first * minVideoResolution->second;
     }
@@ -89,7 +89,7 @@ typedef struct TrackSelectionFilter {
             return 0;
         }
         if (maxVideoResolution->first >= USHRT_MAX || maxVideoResolution->second >= USHRT_MAX) {
-            return 0;
+            return UINT32_MAX;
         }
         return maxVideoResolution->first * maxVideoResolution->second;
     }
