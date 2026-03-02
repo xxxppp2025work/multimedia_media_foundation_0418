@@ -154,6 +154,7 @@ Status HttpSourcePlugin::SetSource(std::shared_ptr<MediaSource> source)
     OSAL::ScopedLock lock(mutex_);
     FALSE_RETURN_V(downloader_ == nullptr, Status::ERROR_INVALID_OPERATION); // not allowed set again
     auto uri = source->GetSourceUri();
+    FALSE_RETURN_V(HttpCurlClient::IsUrlSafe(uri), Status::ERROR_INVALID_PARAMETER);
     if (uri.find(".m3u8") != std::string::npos) {
         downloader_ = std::make_shared<DownloadMonitor>(std::make_shared<HlsMediaDownloader>());
         delayReady = false;

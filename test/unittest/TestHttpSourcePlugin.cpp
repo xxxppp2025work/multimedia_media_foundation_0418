@@ -16,6 +16,7 @@
 #include <string>
 #include "gtest/gtest.h"
 #include "plugin/plugins/source/http_source/download/downloader.h"
+#include "plugin/plugins/source/http_source/download/http_curl_client.h"
 
 namespace OHOS {
 namespace Media {
@@ -58,6 +59,21 @@ HWTEST(HttpSourcePluginTest, test_download_request_save_header, TestSize.Level1)
     downloadRequest.Close();
 
     EXPECT_EQ(true, downloadRequest.IsClosed());
+}
+
+HWTEST(HttpSourcePluginTest, test_http_url_safe_check_success, TestSize.Level1)
+{
+    EXPECT_TRUE(HttpCurlClient::IsUrlSafe("https://example.com/media.mp4"));
+    EXPECT_TRUE(HttpCurlClient::IsUrlSafe("http://media.example.com/live/stream.m3u8"));
+}
+
+HWTEST(HttpSourcePluginTest, test_http_url_safe_check_reject_invalid_host, TestSize.Level1)
+{
+    EXPECT_FALSE(HttpCurlClient::IsUrlSafe("http://127.0.0.1/media.mp4"));
+    EXPECT_FALSE(HttpCurlClient::IsUrlSafe("http://192.168.1.2/media.mp4"));
+    EXPECT_FALSE(HttpCurlClient::IsUrlSafe("http://169.254.169.254/latest/meta-data/"));
+    EXPECT_FALSE(HttpCurlClient::IsUrlSafe("http://[::1]/media.mp4"));
+    EXPECT_FALSE(HttpCurlClient::IsUrlSafe("file:///etc/passwd"));
 }
 } // namespace Test
 } // namespace Media

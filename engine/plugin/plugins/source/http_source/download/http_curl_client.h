@@ -31,6 +31,8 @@ public:
 
     ~HttpCurlClient() override;
 
+    static bool IsUrlSafe(const std::string& url);
+
     Status Init() override;
 
     Status Open(const std::string& url) override;
