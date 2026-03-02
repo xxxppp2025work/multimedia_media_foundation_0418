@@ -70,7 +70,7 @@ typedef struct TrackSelectionFilter {
     std::optional<std::vector<std::string>> preferredAudioMimeTypes = std::nullopt;
     std::optional<std::vector<std::string>> preferredAudioLanguages = std::nullopt;
     std::optional<std::vector<std::string>> preferredSubtitleLanguages = std::nullopt;
-    std::bitset<32> notSetFlag = 0;
+    std::bitset<32> notSetFlag = 0xffffffff;
 
     std::uint32_t GetMinVideoResolution() const
     {
