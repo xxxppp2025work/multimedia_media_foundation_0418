@@ -95,6 +95,8 @@ public:
 
     ErrCode GetAudioAppBackTaskMsg(std::unordered_map<int32_t, bool> &backTaskMap, int32_t &funcResult) override;
 
+    ErrCode GetAudioAppSystemMsg(std::unordered_map<int32_t, bool> &isSystemAppMap, int32_t &funcResult) override;
+
     ErrCode GetDistributedDeviceInfo(std::vector<std::string> &deviceInfos, int32_t &funcResult) override;
 
     ErrCode GetDistributedSceneInfo(std::string &sceneInfo, int32_t &funcResult) override;

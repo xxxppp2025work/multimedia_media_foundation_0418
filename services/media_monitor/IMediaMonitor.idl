@@ -27,6 +27,7 @@ interface OHOS.Media.MediaMonitor.IMediaMonitor {
     int GetCollaborativeDeviceState([out] Map<String, unsigned int> addressToCollaborativeEnabledMap);
     int GetAudioAppSessionMsg([out] Map<int, boolean> avSessionMap);
     int GetAudioAppBackTaskMsg([out] Map<int, boolean> backTaskMap);
+    int GetAudioAppIsSystemMsg([out] Map<int, boolean> isSystemMap);
     int GetDistributedDeviceInfo([out] List<String> deviceInfos);
     int GetDistributedSceneInfo([out] String sceneInfo);
     int GetDmDeviceInfo([out] List<MonitorDmDeviceInfo> dmDeviceInfos);
