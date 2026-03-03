@@ -49,6 +49,35 @@ constexpr long LOW_SPEED_LIMIT_KB = 2;
 constexpr long LOW_SPEED_TIME_SECONDS = 5;
 constexpr long TCP_KEEPALIVE_ENABLED = 1L;
 constexpr long TCP_KEEP_INTERVAL_SECONDS = 5L;
+constexpr uint32_t IPV4_FIRST_OCTET_SHIFT = 24;
+constexpr uint32_t IPV4_SECOND_OCTET_SHIFT = 16;
+constexpr uint8_t IPV4_CURRENT_NETWORK_FIRST = 0;
+constexpr uint8_t IPV4_PRIVATE_CLASS_A_FIRST = 10;
+constexpr uint8_t IPV4_LOOPBACK_FIRST = 127;
+constexpr uint8_t IPV4_SHARED_ADDRESS_FIRST = 100;
+constexpr uint8_t IPV4_SHARED_ADDRESS_SECOND_MIN = 64;
+constexpr uint8_t IPV4_SHARED_ADDRESS_SECOND_MAX = 127;
+constexpr uint8_t IPV4_LINK_LOCAL_FIRST = 169;
+constexpr uint8_t IPV4_LINK_LOCAL_SECOND = 254;
+constexpr uint8_t IPV4_PRIVATE_CLASS_B_FIRST = 172;
+constexpr uint8_t IPV4_PRIVATE_CLASS_B_SECOND_MIN = 16;
+constexpr uint8_t IPV4_PRIVATE_CLASS_B_SECOND_MAX = 31;
+constexpr uint8_t IPV4_PRIVATE_CLASS_C_FIRST = 192;
+constexpr uint8_t IPV4_PRIVATE_CLASS_C_SECOND = 168;
+constexpr uint8_t IPV4_MULTICAST_FIRST = 224;
+constexpr size_t IPV6_ADDRESS_BYTE_COUNT = 16;
+constexpr size_t IPV6_LOOPBACK_PREFIX_BYTE_COUNT = IPV6_ADDRESS_BYTE_COUNT - 1;
+constexpr uint8_t IPV6_LOOPBACK_LAST_BYTE = 1;
+constexpr uint8_t IPV6_LINK_LOCAL_PREFIX_FIRST = 0xFE;
+constexpr uint8_t IPV6_LINK_LOCAL_PREFIX_MASK = 0xC0;
+constexpr uint8_t IPV6_LINK_LOCAL_PREFIX_VALUE = 0x80;
+constexpr uint8_t IPV6_UNIQUE_LOCAL_PREFIX_MASK = 0xFE;
+constexpr uint8_t IPV6_UNIQUE_LOCAL_PREFIX_VALUE = 0xFC;
+constexpr char LOCALHOST_NAME[] = "localhost";
+constexpr char METADATA_HOST_PREFIX[] = "metadata.";
+constexpr size_t METADATA_HOST_PREFIX_LEN = sizeof(METADATA_HOST_PREFIX) - 1;
+constexpr char INTERNAL_DOMAIN_SUFFIX[] = ".internal";
+constexpr size_t INTERNAL_DOMAIN_SUFFIX_LEN = sizeof(INTERNAL_DOMAIN_SUFFIX) - 1;
 
 std::string ToLower(const std::string& value)
 {
@@ -106,26 +135,26 @@ bool ParseUrlHost(const std::string& url, std::string& scheme, std::string& host
 
 bool IsBlockedIpv4(uint32_t addressInHostOrder)
 {
-    constexpr uint32_t SHIFT_1 = 24;
-    constexpr uint32_t SHIFT_2 = 16;
-    uint8_t first = static_cast<uint8_t>((addressInHostOrder >> SHIFT_1) & 0xFF);
-    uint8_t second = static_cast<uint8_t>((addressInHostOrder >> SHIFT_2) & 0xFF);
-    if (first == 0 || first == 10 || first == 127) {
+    uint8_t first = static_cast<uint8_t>((addressInHostOrder >> IPV4_FIRST_OCTET_SHIFT) & 0xFF);
+    uint8_t second = static_cast<uint8_t>((addressInHostOrder >> IPV4_SECOND_OCTET_SHIFT) & 0xFF);
+    if (first == IPV4_CURRENT_NETWORK_FIRST || first == IPV4_PRIVATE_CLASS_A_FIRST || first == IPV4_LOOPBACK_FIRST) {
         return true;
     }
-    if (first == 100 && second >= 64 && second <= 127) {
+    if (first == IPV4_SHARED_ADDRESS_FIRST &&
+        second >= IPV4_SHARED_ADDRESS_SECOND_MIN && second <= IPV4_SHARED_ADDRESS_SECOND_MAX) {
         return true;
     }
-    if (first == 169 && second == 254) {
+    if (first == IPV4_LINK_LOCAL_FIRST && second == IPV4_LINK_LOCAL_SECOND) {
         return true;
     }
-    if (first == 172 && second >= 16 && second <= 31) {
+    if (first == IPV4_PRIVATE_CLASS_B_FIRST &&
+        second >= IPV4_PRIVATE_CLASS_B_SECOND_MIN && second <= IPV4_PRIVATE_CLASS_B_SECOND_MAX) {
         return true;
     }
-    if (first == 192 && second == 168) {
+    if (first == IPV4_PRIVATE_CLASS_C_FIRST && second == IPV4_PRIVATE_CLASS_C_SECOND) {
         return true;
     }
-    if (first >= 224) {
+    if (first >= IPV4_MULTICAST_FIRST) {
         return true;
     }
     return false;
@@ -135,7 +164,7 @@ bool IsBlockedIpv6(const in6_addr& address)
 {
     const uint8_t* bytes = reinterpret_cast<const uint8_t*>(&address);
     bool allZero = true;
-    for (size_t i = 0; i < 16; ++i) {
+    for (size_t i = 0; i < IPV6_ADDRESS_BYTE_COUNT; ++i) {
         if (bytes[i] != 0) {
             allZero = false;
             break;
@@ -146,28 +175,40 @@ bool IsBlockedIpv6(const in6_addr& address)
     }
 
     bool isLoopback = true;
-    for (size_t i = 0; i < 15; ++i) {
+    for (size_t i = 0; i < IPV6_LOOPBACK_PREFIX_BYTE_COUNT; ++i) {
         if (bytes[i] != 0) {
             isLoopback = false;
             break;
         }
     }
-    if (isLoopback && bytes[15] == 1) {
+    if (isLoopback && bytes[IPV6_LOOPBACK_PREFIX_BYTE_COUNT] == IPV6_LOOPBACK_LAST_BYTE) {
         return true;
     }
 
-    if (bytes[0] == 0xFE && (bytes[1] & 0xC0) == 0x80) {
+    if (bytes[0] == IPV6_LINK_LOCAL_PREFIX_FIRST &&
+        (bytes[1] & IPV6_LINK_LOCAL_PREFIX_MASK) == IPV6_LINK_LOCAL_PREFIX_VALUE) {
         return true;
     }
-    if ((bytes[0] & 0xFE) == 0xFC) {
+    if ((bytes[0] & IPV6_UNIQUE_LOCAL_PREFIX_MASK) == IPV6_UNIQUE_LOCAL_PREFIX_VALUE) {
         return true;
     }
     return false;
 }
 
+bool IsMetadataInternalHost(const std::string& host)
+{
+    if (host.size() <= METADATA_HOST_PREFIX_LEN + INTERNAL_DOMAIN_SUFFIX_LEN) {
+        return false;
+    }
+    bool hasMetadataPrefix = host.compare(0, METADATA_HOST_PREFIX_LEN, METADATA_HOST_PREFIX) == 0;
+    bool hasInternalSuffix = host.compare(host.size() - INTERNAL_DOMAIN_SUFFIX_LEN, INTERNAL_DOMAIN_SUFFIX_LEN,
+                                          INTERNAL_DOMAIN_SUFFIX) == 0;
+    return hasMetadataPrefix && hasInternalSuffix;
+}
+
 bool IsBlockedHost(const std::string& host)
 {
-    if (host == "localhost" || host == "metadata.google.internal") {
+    if (host == LOCALHOST_NAME || IsMetadataInternalHost(host)) {
         return true;
     }
     in_addr ipv4Address {};
