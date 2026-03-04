@@ -415,6 +415,42 @@ HWTEST(MediaMonitorManagerUnitTest, Monitor_Manager_GetAudioAppBackTaskMsg_001, 
     setuid(selfUid);
 }
 
+HWTEST(MediaMonitorManagerUnitTest, Monitor_Manager_GetAudioAppIsSystemMsg_001, TestSize.Level0)
+{
+    int32_t selfUid = getuid();
+    setuid(1041);
+
+    std::shared_ptr<EventBean> bean = std::make_shared<EventBean>(
+        AUDIO, APP_SYSTEM_STATE, BEHAVIOR_EVENT);
+    bean->Add("PID", 2);
+    bean->Add("IS_SYSTEM_APP", 1);
+    bean->Add("IS_ADD", 1);
+    MediaMonitorManager::GetInstance().WriteLogMsg(bean);
+    usleep(100);
+
+    std::map<int32_t, bool> isSytemMap;
+    MediaMonitorManager::GetInstance().GetAudioAppIsSystemMsg(isSytemMap);
+    auto it = isSytemMap.find(2);
+    EXPECT_NE(it, isSytemMap.end());
+    EXPECT_EQ(it->second, true);
+
+    std::shared_ptr<EventBean> bean1 = std::make_shared<EventBean>(
+        AUDIO, APP_SYSTEM_STATE, BEHAVIOR_EVENT);
+    bean1->Add("PID", 2);
+    bean1->Add("IS_SYSTEM_APP", 1);
+    bean1->Add("IS_ADD", 0);
+    MediaMonitorManager::GetInstance().WriteLogMsg(bean1);
+    MediaMonitorManager::GetInstance().WriteLogMsg(bean1);
+    usleep(100);
+
+    isSytemMap.clear();
+    MediaMonitorManager::GetInstance().GetAudioAppIsSystemMsg(isSytemMap);
+    it = isSytemMap.find(2);
+    EXPECT_EQ(it, isSytemMap.end());
+
+    setuid(selfUid);
+}
+
 HWTEST(MediaMonitorManagerUnitTest, Monitor_Manager_GetMediaParameters_001, TestSize.Level0)
 {
     std::vector<std::string> subKeys = {"R_AND_D"};

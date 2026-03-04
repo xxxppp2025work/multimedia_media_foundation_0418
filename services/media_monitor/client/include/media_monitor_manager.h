@@ -52,6 +52,8 @@ public:
 
     void GetAudioAppBackTaskMsg(std::map<int32_t, bool> &backTaskMap);
 
+    void GetAudioAppIsSystemMsg(std::map<int32_t, bool> &isSytemMap);
+
     void GetDistributedDeviceInfo(std::vector<std::string> &deviceInfos);
 
     void GetDistributedSceneInfo(std::string &sceneInfo);
