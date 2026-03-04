@@ -56,7 +56,7 @@ typedef struct PlayStrategy {
     double thresholdForAutoQuickPlay {0};
 } PlayStrategy;
 
-typedef struct TrackSelectionFilter {
+struct TrackSelectionFilter {
     std::optional<int32_t> maxVideoBitrate = std::nullopt;
     std::optional<int32_t> minVideoBitrate = std::nullopt;
     std::optional<int32_t> maxVideoFrameRate = std::nullopt;
@@ -93,7 +93,7 @@ typedef struct TrackSelectionFilter {
         }
         return maxVideoResolution->first * maxVideoResolution->second;
     }
-} TrackSelectionFilter;
+};
 
 struct PlayMediaStream {
     std::string url {""};

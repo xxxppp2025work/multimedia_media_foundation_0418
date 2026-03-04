@@ -48,7 +48,7 @@ enum struct PluginEventType : int32_t {
     AUDIO_OUTPUT_FORMAT_CHANGED,
     FLV_AUTO_SELECT_BITRATE,
     STREAM_UPDATE,
-    NETWORK_BITRATE_CHANGE,
+    NETWORK_BITRATE_CHANGED,
 };
 
 enum class NetworkClientErrorCode : int32_t {
