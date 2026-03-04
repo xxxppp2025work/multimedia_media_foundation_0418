@@ -256,6 +256,19 @@ void AudioMemo::UpdateAppBackTaskStateInner(int32_t pid, bool hasBackTask, int32
     }
 }
 
+void AudioMemo::UpdateAppSystemStateInner(int32_t pid, bool isSystemApp, int32_t isAdd)
+{
+    MEDIA_LOG_I("pid %{public}d is add %{public}d, isSystemApp %{public}d", pid, isAdd, isSystemApp);
+    if (isAdd == ADD) {
+        appIsSystemMap_[pid] = isSystemApp;
+    } else if (isAdd == REMOVE) {
+        auto iter = appIsSystemMap_.find(pid);
+        if (iter != appIsSystemMap_.end()) {
+            appIsSystemMap_.erase(iter);
+        }
+    }
+}
+
 void AudioMemo::UpdateAppSessionState(std::shared_ptr<EventBean> &bean)
 {
     FALSE_RETURN_MSG(bean != nullptr, "event bean is null");
@@ -276,6 +289,16 @@ void AudioMemo::UpdateAppBackTaskState(std::shared_ptr<EventBean> &bean)
     UpdateAppBackTaskStateInner(pid, hasBackTask, isAdd);
 }
 
+void AudioMemo::UpdateAppSystemState(std::shared_ptr<EventBean> &bean)
+{
+    FALSE_RETURN_MSG(bean != nullptr, "event bean is null");
+    std::lock_guard<std::mutex> lockEventMap(appIsSystemMutex_);
+    int32_t pid = bean->GetIntValue("PID");
+    bool isSystemApp = bean->GetIntValue("IS_SYSTEM_APP");
+    int32_t isAdd = bean->GetIntValue("IS_ADD");
+    UpdateAppSystemStateInner(pid, isSystemApp, isAdd);
+}
+
 int32_t AudioMemo::GetAudioAppSessionMsg(std::unordered_map<int32_t, bool> &avSessionMap)
 {
     std::lock_guard<std::mutex> lockEventMap(appSessionMutex_);
@@ -287,6 +310,13 @@ int32_t AudioMemo::GetAudioAppBackTaskMsg(std::unordered_map<int32_t, bool> &bac
 {
     std::lock_guard<std::mutex> lockEventMap(appBackTaskMutex_);
     backTaskMap = appBackTaskMap_;
+    return SUCCESS;
+}
+
+int32_t AudioMemo::GetAudioAppIsSystemMsg(std::unordered_map<int32_t, bool> &isSystemMap)
+{
+    std::lock_guard<std::mutex> lockEventMap(appIsSystemMutex_);
+    isSystemMap = appIsSystemMap_;
     return SUCCESS;
 }
 

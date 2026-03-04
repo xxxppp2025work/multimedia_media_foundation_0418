@@ -52,9 +52,11 @@ public:
 
     void UpdateAppSessionState(std::shared_ptr<EventBean> &bean);
     void UpdateAppBackTaskState(std::shared_ptr<EventBean> &bean);
+    void UpdateAppSystemState(std::shared_ptr<EventBean> &bean);
 
     int32_t GetAudioAppSessionMsg(std::unordered_map<int32_t, bool> &avSessionMap);
     int32_t GetAudioAppBackTaskMsg(std::unordered_map<int32_t, bool> &backTaskMap);
+    int32_t GetAudioAppIsSystemMsg(std::unordered_map<int32_t, bool> &isSystemMap);
 
     void UpdateDistributedSceneInfo(std::shared_ptr<EventBean> &bean);
     int32_t GetDistributedSceneInfo(std::string &distributedSceneInfo);
@@ -73,6 +75,7 @@ private:
         int32_t exclusionStatus);
     void UpdateAppSessionStateInner(int32_t pid, bool hasSession, int32_t isAdd);
     void UpdateAppBackTaskStateInner(int32_t pid, bool hasBackTask, int32_t isAdd);
+    void UpdateAppSystemStateInner(int32_t pid, bool isSystemApp, int32_t isAdd);
 
     std::mutex preferredDeviceMutex_;
     std::map<PreferredType, std::shared_ptr<MonitorDeviceInfo>> preferredDevices_;
@@ -88,6 +91,9 @@ private:
 
     std::mutex appBackTaskMutex_;
     std::unordered_map<int32_t, bool> appBackTaskMap_;
+
+    std::mutex appIsSystemMutex_;
+    std::unordered_map<int32_t, bool> appIsSystemMap_;
 
     std::mutex distributedInfoMutex_;
     std::string distributedSceneInfo_;
