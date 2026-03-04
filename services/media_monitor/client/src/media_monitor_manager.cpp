@@ -202,6 +202,20 @@ void MediaMonitorManager::GetAudioAppBackTaskMsg(std::map<int32_t, bool> &backTa
     }
 }
 
+void MediaMonitorManager::GetAudioAppIsSystemMsg(std::map<int32_t, bool> &isSystemMap)
+{
+    MEDIA_LOG_D("Get audio is system app msg");
+    sptr<IMediaMonitor> proxy = GetMediaMonitorProxy();
+    FALSE_RETURN_MSG(proxy != nullptr, "proxy is nullptr");
+    int32_t ret;
+    std::unordered_map<int32_t, bool> isSystemAppInfos;
+    proxy->GetAudioAppIsSystemMsg(isSystemAppInfos, ret);
+    FALSE_RETURN_MSG(ret == SUCCESS, "GetAudioAppIsSystemMsg with error %{public}d", ret);
+    for (auto &isSystemAppInfo : isSystemAppInfos) {
+        isSystemMap.emplace(isSystemAppInfo.first, isSystemAppInfo.second);
+    }
+}
+
 void MediaMonitorManager::WriteAudioBuffer(const std::string &fileName, void *ptr, size_t size)
 {
     if (!dumpEnable_) {

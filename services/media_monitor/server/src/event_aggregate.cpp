@@ -148,6 +148,9 @@ void EventAggregate::UpdateAggregateStateEventList(std::shared_ptr<EventBean> &b
         case APP_BACKTASK_STATE:
             HandleAppBackTaskStateChange(bean);
             break;
+        case APP_SYSTEM_STATE:
+            HandleAppSystemStateChange(bean);
+            break;
         case VOLUME_API_INVOKE:
             HandleVolumeApiInvokeEvent(bean);
             break;
@@ -735,6 +738,11 @@ void EventAggregate::HandleAppSessionStateChange(std::shared_ptr<EventBean> &bea
 void EventAggregate::HandleAppBackTaskStateChange(std::shared_ptr<EventBean> &bean)
 {
     audioMemo_.UpdateAppBackTaskState(bean);
+}
+
+void EventAggregate::HandleAppSystemStateChange(std::shared_ptr<EventBean> &bean)
+{
+    audioMemo_.UpdateAppIsSystemState(bean);
 }
 
 void EventAggregate::WriteInfo(int32_t fd, std::string &dumpString)

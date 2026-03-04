@@ -205,6 +205,14 @@ ErrCode MediaMonitorService::GetAudioAppBackTaskMsg(std::unordered_map<int32_t, 
     return funcResult;
 }
 
+ErrCode MediaMonitorService::GetAudioAppSystemMsg(std::unordered_map<int32_t, bool> &isSystemAppMap,
+    int32_t &funcResult)
+{
+    FALSE_UPDATE_RETURN_V_MSG_E(VerifyIsAudio(), funcResult, ERROR, "client permission denied");
+    funcResult = audioMemo_.GetAudioAppIsSystemMsg(isSystemAppMap);
+    return funcResult;
+}
+
 ErrCode MediaMonitorService::GetDistributedDeviceInfo(std::vector<std::string> &deviceInfos, int32_t &funcResult)
 {
     FALSE_UPDATE_RETURN_V_MSG_E(VerifyIsAudio(), funcResult, ERROR, "client permission denied");
