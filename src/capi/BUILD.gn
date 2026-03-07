@@ -16,7 +16,10 @@ import("//foundation/multimedia/media_foundation/config.gni")
 
 if (hst_is_standard_sys) {
   group("capi_packages") {
-    deps = [ ":native_media_core" ]
+    deps = [
+      ":native_media_core",
+      ":native_media_audio_vivid",
+    ]
   }
 
   config("media_foundation_capi_public_config") {
@@ -81,6 +84,40 @@ if (hst_is_standard_sys) {
       "c_utils:utils",
       "graphic_surface:surface",
       "graphic_surface:sync_fence",
+      "hilog:libhilog",
+      "ipc:ipc_core",
+    ]
+
+    output_extension = "so"
+    innerapi_tags = [ "ndk" ]
+    subsystem_name = "multimedia"
+    part_name = "media_foundation"
+  }
+
+  ohos_shared_library("native_media_audio_vivid") {
+    stack_protector_ret = true
+    install_enable = true
+
+    sanitize = {
+      ubsan = true
+      boundary_sanitize = true
+      cfi = true
+      cfi_cross_dso = true
+      debug = false
+      integer_overflow = true
+    }
+
+    configs = [ ":media_foundation_capi_config" ]
+    public_configs = [ ":media_foundation_capi_public_config" ]
+
+    deps = [ "$histreamer_root_dir/src:media_foundation" ]
+
+    sources = [
+      "./native_audio_vivid.cpp",
+    ]
+
+    external_deps = [
+      "c_utils:utils",
       "hilog:libhilog",
       "ipc:ipc_core",
     ]

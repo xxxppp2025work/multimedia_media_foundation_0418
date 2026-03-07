@@ -580,9 +580,12 @@ static std::map<TagType, const Any &> g_metadataDefaultValueMap = {
     {Tag::VIDEO_DECODER_DESIRED_PRESENT_TIMESTAMP, defaultInt64},
     {Tag::VIDEO_ENCODE_SET_FRAME_PTS, defaultInt64},
     {Tag::GLTF_OFFSET, defaultInt64},
+    {Tag::AUDIO_SOUNDBED_BITRATE, defaultInt64},
+    {Tag::AUDIO_OBJECT_BITRATE, defaultInt64},
     // AudioChannelLayout UINT64_T
     {Tag::AUDIO_CHANNEL_LAYOUT, defaultAudioChannelLayout},
     {Tag::AUDIO_OUTPUT_CHANNEL_LAYOUT, defaultAudioChannelLayout},
+    {Tag::AUDIO_SOUNDBED_LAYOUT, defaultAudioChannelLayout},
     // AudioAacProfile UInt8
     {Tag::AUDIO_AAC_PROFILE, defaultAudioAacProfile},
     // AudioAacStreamFormat UInt8
@@ -615,6 +618,7 @@ static std::map<TagType, const Any &> g_metadataDefaultValueMap = {
     {Tag::REFERENCE_TRACK_IDS, defaultVectorInt32},
     {Tag::MEDIA_AIGC, defaultString},
     {Tag::AUDIO_BLOCK_ALIGN, defaultInt32},
+    {Tag::AUDIO_VIVID_SIGNAL_FORMAT, defaultInt32},
     // vector<int64_t>
     {Tag::STALLING_TIMESTAMP, defaultVectorInt64}
 };
