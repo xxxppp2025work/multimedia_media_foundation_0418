@@ -1,0 +1,8 @@
+[
+    { "name": "OH_AudioVividMetaBuilder_Create" },
+    { "name": "OH_AudioVividMetaBuilder_UpdateObjectPos" },
+    { "name": "OH_AudioVividMetaBuilder_UpdateObjectGain" },
+    { "name": "OH_AudioVividMetaBuilder_GetMetaLen" },
+    { "name": "OH_AudioVividMetaBuilder_GetMeta" },
+    { "name": "OH_AudioVividMetaBuilder_Destroy" }
+]
