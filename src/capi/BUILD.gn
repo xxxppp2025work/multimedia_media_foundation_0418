@@ -16,7 +16,9 @@ import("//foundation/multimedia/media_foundation/config.gni")
 
 if (hst_is_standard_sys) {
   group("capi_packages") {
-    deps = [ ":native_media_core" ]
+    deps = [
+      ":native_media_core",
+    ]
   }
 
   config("media_foundation_capi_public_config") {
@@ -75,6 +77,7 @@ if (hst_is_standard_sys) {
       "./native_avbuffer.cpp",
       "./native_avformat.cpp",
       "./native_avmemory.cpp",
+      "./native_audio_vivid.cpp",
     ]
 
     external_deps = [
@@ -90,6 +93,7 @@ if (hst_is_standard_sys) {
     subsystem_name = "multimedia"
     part_name = "media_foundation"
   }
+  ohos_shared_library("native_media_audio_vivid") 
 } else {
   group("capi_packages") {
   }
