@@ -18,6 +18,7 @@
 
 #include <map>
 #include <memory>
+#include <stdint.h>
 #ifndef OHOS_LITE
 #include "common/media_data_source.h"
 #endif
@@ -57,41 +58,40 @@ typedef struct PlayStrategy {
 } PlayStrategy;
 
 struct TrackSelectionFilter {
-    std::optional<int32_t> maxVideoBitrate = std::nullopt;
-    std::optional<int32_t> minVideoBitrate = std::nullopt;
-    std::optional<int32_t> maxVideoFrameRate = std::nullopt;
-    std::optional<int32_t> minVideoFrameRate = std::nullopt;
-    std::optional<std::pair<int32_t, int32_t>> maxVideoResolution = std::nullopt;
-    std::optional<std::pair<int32_t, int32_t>> minVideoResolution = std::nullopt;
-    std::optional<std::vector<std::string>> preferredVideoMimeTypes = std::nullopt;
-    std::optional<int32_t> maxAudioBitrate = std::nullopt;
-    std::optional<int32_t> minAudioBitrate = std::nullopt;
-    std::optional<int32_t> maxAudioChannels = std::nullopt;
-    std::optional<std::vector<std::string>> preferredAudioMimeTypes = std::nullopt;
-    std::optional<std::vector<std::string>> preferredAudioLanguages = std::nullopt;
-    std::optional<std::vector<std::string>> preferredSubtitleLanguages = std::nullopt;
-    std::bitset<32> setFlag = 0;
+    int32_t maxVideoBitrate = -1;
+    int32_t minVideoBitrate = -1;
+    int32_t maxVideoFrameRate = -1;
+    int32_t minVideoFrameRate = -1;
+    std::pair<int32_t, int32_t> maxVideoResolution = {-1, -1};
+    std::pair<int32_t, int32_t> minVideoResolution = {-1, -1};
+    std::vector<std::string> preferredVideoMimeTypes = {};
+    int32_t maxAudioBitrate = -1;
+    int32_t minAudioBitrate = -1;
+    int32_t maxAudioChannels = -1;
+    std::vector<std::string> preferredAudioMimeTypes = {};
+    std::vector<std::string> preferredAudioLanguages = {};
+    std::vector<std::string> preferredSubtitleLanguages = {};
 
     std::uint32_t GetMinVideoResolution() const
     {
-        if (!minVideoResolution.has_value()) {
+        if (maxVideoResolution.first < 0 || maxVideoResolution.second < 0) {
             return 0;
         }
-        if (minVideoResolution->first >= USHRT_MAX || minVideoResolution->second >= USHRT_MAX) {
+        if (UINT32_MAX / minVideoResolution.first < static_cast<uint32_t>(minVideoResolution.second)) {
             return UINT32_MAX;
         }
-        return minVideoResolution->first * minVideoResolution->second;
+        return minVideoResolution.first * minVideoResolution.second;
     }
 
     std::uint32_t GetMaxVideoResolution() const
     {
-        if (!maxVideoResolution.has_value()) {
+        if (maxVideoResolution.first < 0 || maxVideoResolution.second < 0) {
             return 0;
         }
-        if (maxVideoResolution->first >= USHRT_MAX || maxVideoResolution->second >= USHRT_MAX) {
+        if (UINT32_MAX / maxVideoResolution.first < static_cast<uint32_t>(maxVideoResolution.second)) {
             return UINT32_MAX;
         }
-        return maxVideoResolution->first * maxVideoResolution->second;
+        return maxVideoResolution.first * maxVideoResolution.second;
     }
 };
 
