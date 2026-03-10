@@ -18,7 +18,6 @@
 
 #include <map>
 #include <memory>
-#include <stdint.h>
 #ifndef OHOS_LITE
 #include "common/media_data_source.h"
 #endif
@@ -74,7 +73,7 @@ struct TrackSelectionFilter {
 
     std::uint32_t GetMinVideoResolution() const
     {
-        if (maxVideoResolution.first < 0 || maxVideoResolution.second < 0) {
+        if (minVideoResolution.first <= 0 || minVideoResolution.second <= 0) {
             return 0;
         }
         if (UINT32_MAX / minVideoResolution.first < static_cast<uint32_t>(minVideoResolution.second)) {
@@ -85,7 +84,7 @@ struct TrackSelectionFilter {
 
     std::uint32_t GetMaxVideoResolution() const
     {
-        if (maxVideoResolution.first < 0 || maxVideoResolution.second < 0) {
+        if (maxVideoResolution.first <= 0 || maxVideoResolution.second <= 0) {
             return 0;
         }
         if (UINT32_MAX / maxVideoResolution.first < static_cast<uint32_t>(maxVideoResolution.second)) {
