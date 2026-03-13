@@ -120,5 +120,71 @@ HWTEST_F(UtTestHiPlayer, Can_SetBufferSize, TestSize.Level1)
         .will(returnValue(ErrorCode::SUCCESS));
     ASSERT_EQ(ErrorCode::SUCCESS, player->SetBufferSize(size));
 }
+
+HWTEST_F(UtTestHiPlayer, Can_Prepare, TestSize.Level1)
+{
+    MOCK_METHOD(audioSource, Prepare).expects(once()).will(returnValue(ErrorCode::SUCCESS));
+    MOCK_METHOD(demuxer, Prepare).expects(once()).will(returnValue(ErrorCode::SUCCESS));
+    MOCK_METHOD(audioDecoder, Prepare).expects(once()).will(returnValue(ErrorCode::SUCCESS));
+    MOCK_METHOD(audioSink, Prepare).expects(once()).will(returnValue(ErrorCode::SUCCESS));
+    ASSERT_EQ(ErrorCode::SUCCESS, player->Prepare());
+}
+
+HWTEST_F(UtTestHiPlayer, Can_Start, TestSize.Level1)
+{
+    MOCK_METHOD(audioSource, Start).expects(once()).will(returnValue(ErrorCode::SUCCESS));
+    MOCK_METHOD(demuxer, Start).expects(once()).will(returnValue(ErrorCode::SUCCESS));
+    MOCK_METHOD(audioDecoder, Start).expects(once()).will(returnValue(ErrorCode::SUCCESS));
+    MOCK_METHOD(audioSink, Start).expects(once()).will(returnValue(ErrorCode::SUCCESS));
+    ASSERT_EQ(ErrorCode::SUCCESS, player->Start());
+}
+
+HWTEST_F(UtTestHiPlayer, Can_Stop, TestSize.Level1)
+{
+    MOCK_METHOD(audioSource, Stop).expects(once()).will(returnValue(ErrorCode::SUCCESS));
+    MOCK_METHOD(demuxer, Stop).expects(once()).will(returnValue(ErrorCode::SUCCESS));
+    MOCK_METHOD(audioDecoder, Stop).expects(once()).will(returnValue(ErrorCode::SUCCESS));
+    MOCK_METHOD(audioSink, Stop).expects(once()).will(returnValue(ErrorCode::SUCCESS));
+    ASSERT_EQ(ErrorCode::SUCCESS, player->Stop());
+}
+
+HWTEST_F(UtTestHiPlayer, Can_Reset, TestSize.Level1)
+{
+    MOCK_METHOD(audioSource, Reset).expects(once()).will(returnValue(ErrorCode::SUCCESS));
+    MOCK_METHOD(demuxer, Reset).expects(once()).will(returnValue(ErrorCode::SUCCESS));
+    MOCK_METHOD(audioDecoder, Reset).expects(once()).will(returnValue(ErrorCode::SUCCESS));
+    MOCK_METHOD(audioSink, Reset).expects(once()).will(returnValue(ErrorCode::SUCCESS));
+    ASSERT_EQ(ErrorCode::SUCCESS, player->Reset());
+}
+
+HWTEST_F(UtTestHiPlayer, Can_SetParameter, TestSize.Level1)
+{
+    std::shared_ptr<Meta> meta = std::make_shared<Meta>();
+    MOCK_METHOD(audioSource, SetParameter)
+        .expects(once())
+        .with(eq(meta))
+        .will(returnValue(ErrorCode::SUCCESS));
+    ASSERT_EQ(ErrorCode::SUCCESS, player->SetParameter(meta));
+}
+
+HWTEST_F(UtTestHiPlayer, Can_GetParameter, TestSize.Level1)
+{
+    std::shared_ptr<Meta> meta = std::make_shared<Meta>();
+    MOCK_METHOD(audioSource, GetParameter)
+        .expects(once())
+        .with(eq(meta))
+        .will(returnValue(ErrorCode::SUCCESS));
+    ASSERT_EQ(ErrorCode::SUCCESS, player->GetParameter(meta));
+}
+
+HWTEST_F(UtTestHiPlayer, Can_SetCallback, TestSize.Level1)
+{
+    Pipeline::Callback callback = nullptr;
+    MOCK_METHOD(audioSource, SetCallback)
+        .expects(once())
+        .with(eq(callback))
+        .will(returnValue(ErrorCode::SUCCESS));
+    ASSERT_EQ(ErrorCode::SUCCESS, player->SetCallback(callback));
+}
 }
 #endif
