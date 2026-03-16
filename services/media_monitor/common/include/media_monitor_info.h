@@ -106,8 +106,10 @@ enum EventId {
     LOOPBACK_EXCEPTION = 53,
 
     INTERRUPT_ERROR = 54,
-
+    
     APP_SESSION_STATE = 55,
+    
+    UNIFIED_FAULT_CODE = 56,
 };
 
 enum VolumeStatisticsSceneType : uint8_t {
