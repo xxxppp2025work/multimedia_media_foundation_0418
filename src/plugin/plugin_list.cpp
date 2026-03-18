@@ -86,8 +86,7 @@ PluginList::PluginList()
     AddFileFdSourcePlugins();
     AddFileSourcePlugins();
     AddHttpSourcePlugins();
-    AddFFmpegDemuxerPlugins();
-    AddMpeg4DemuxerPlugin();
+    AddDemuxerPlugins();
     AddFFmpegAudioDecodersPlugins();
     AddAudioVividDecodersPlugins();
     AddL2hcEncodersPlugins();
@@ -538,6 +537,12 @@ void PluginList::AddTruehdDemuxerPlugin()
     pluginDescriptionList_.push_back(truehdDemuxerPlugin);
 }
 #endif
+
+void PluginList::AddDemuxerPlugins()
+{
+    AddFFmpegDemuxerPlugins();
+    AddMpeg4DemuxerPlugin();
+}
 
 void PluginList::AddMpeg4DemuxerPlugin()
 {
