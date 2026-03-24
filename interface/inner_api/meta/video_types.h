@@ -376,6 +376,12 @@ enum class HDRType : int32_t {
     HDR_VIVID = 2,
     NONE = -1,
 };
+
+enum class FrameRetentionMode: int32_t {
+    FULL = 0,
+    ADAPTIVE,
+    UNIFORM,
+};
 } // namespace Plugins
 } // namespace Media
 } // namespace OHOS
