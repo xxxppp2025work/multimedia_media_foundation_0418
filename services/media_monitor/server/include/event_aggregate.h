@@ -93,6 +93,7 @@ private:
     void HandleSuiteEngineUtilizationStats(std::shared_ptr<EventBean> &bean);
     void HandleVolumeSettingStatisticsEvent(std::shared_ptr<EventBean> &bean);
     void HandleAudioInterruptErrorEvent(std::shared_ptr<EventBean> &bean);
+    void HandleAudioPlaybacktErrorEvent(std::shared_ptr<EventBean> &bean);
 
     AudioMemo& audioMemo_;
     MediaMonitorPolicy& mediaMonitorPolicy_;
