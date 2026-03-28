@@ -891,13 +891,8 @@ void MediaMonitorPolicy::AddAudioPlaybacktErrorEvent(std::shared_ptr<EventBean> 
         MEDIA_LOG_E("eventBean is nullptr");
         return;
     }
-    std::lock_guard<std::mutex> lock(audioInterruptErrorMutex_);
-    std::string key = bean->GetStringValue("APP_NAME") + bean->GetStringValue("ERROR_INFO");
-    if (audioInterruptErrorSet_.find(key) == audioInterruptErrorSet_.end() &&
-        audioInterruptErrorSet_.size() < audioInterruptErrorSetSize_) {
-        audioInterruptErrorSet_.emplace(key);
-        mediaEventBaseWriter_.WriteAudioInterruptErrorEvent(bean);
-    }
+    mediaEventBaseWriter_.WriteAudioPlaybacktErrorEvent(bean);
+
 }
 
 void MediaMonitorPolicy::AddToSuiteEngineNodeStatsMap(std::shared_ptr<EventBean> &bean)
