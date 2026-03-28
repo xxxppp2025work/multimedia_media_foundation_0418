@@ -892,7 +892,6 @@ void MediaMonitorPolicy::AddAudioPlaybacktErrorEvent(std::shared_ptr<EventBean> 
         return;
     }
     mediaEventBaseWriter_.WriteAudioPlaybacktErrorEvent(bean);
-
 }
 
 void MediaMonitorPolicy::AddToSuiteEngineNodeStatsMap(std::shared_ptr<EventBean> &bean)
