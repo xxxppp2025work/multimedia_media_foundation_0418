@@ -89,6 +89,7 @@ PluginList::PluginList()
     AddFFmpegDemuxerPlugins();
     AddFFmpegAudioDecodersPlugins();
     AddAudioVividDecodersPlugins();
+    AddAudioVividEncodersPlugins();
     AddL2hcEncodersPlugins();
     AddL2hcDecodersPlugins();
     AddAudioVendorAacEncodersPlugin();
@@ -664,6 +665,17 @@ void PluginList::AddAudioVividDecodersPlugins()
     audioVividDecoderPlugin.cap = "audio/av3a";
     audioVividDecoderPlugin.rank = DEFAULT_RANK;
     pluginDescriptionList_.push_back(audioVividDecoderPlugin);
+}
+
+void PluginList::AddAudioVividEncodersPlugins()
+{
+    PluginDescription audioVividEncoderPlugin;
+    audioVividEncoderPlugin.pluginName = "OH.Media.Codec.Encoder.Audio.Vivid";
+    audioVividEncoderPlugin.packageName = "AudioVividEncoder";
+    audioVividEncoderPlugin.pluginType = PluginType::AUDIO_ENCODER;
+    audioVividEncoderPlugin.cap = "audio/av3a";
+    audioVividEncoderPlugin.rank = DEFAULT_RANK;
+    pluginDescriptionList_.push_back(audioVividEncoderPlugin);
 }
 
 void PluginList::AddL2hcEncodersPlugins()

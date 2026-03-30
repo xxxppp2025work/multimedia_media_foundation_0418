@@ -75,6 +75,7 @@ private:
     void AddAacAudioDecoderPlugin();
     void AddFFmpegAudioDecodersPlugins();
     void AddAudioVividDecodersPlugins();
+    void AddAudioVividEncodersPlugins();
     void AddL2hcEncodersPlugins();
     void AddL2hcDecodersPlugins();
     void AddG711muAudioDecoderPlugins();
