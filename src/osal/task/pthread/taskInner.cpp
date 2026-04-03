@@ -87,6 +87,7 @@ void TaskInner::DeInit()
 TaskInner::~TaskInner()
 {
     MEDIA_LOG_D_T(PUBLIC_LOG_S " dtor", name_.c_str());
+    StopTimeoutTimer();
 }
 
 void TaskInner::UpdateDelayTime(int64_t delayUs)
@@ -227,6 +228,71 @@ void TaskInner::PauseAsync()
         stateChanged = true;
     }
     pipelineThread_->UnLockJobState(stateChanged);
+}
+
+void TaskInner::PauseWithTimeout(int64_t timeoutMs)
+{
+    MEDIA_LOG_I_T(PUBLIC_LOG_S " PauseWithTimeout with timeout " PUBLIC_LOG_D64 " ms", name_.c_str(), timeoutMs);
+    
+    StopTimeoutTimer();
+    timeoutTriggered_.store(false);
+    
+    StartTimeoutTimer(timeoutMs);
+    
+    Pause();
+    
+    StopTimeoutTimer();
+    
+    if (timeoutTriggered_.load()) {
+        MEDIA_LOG_W_T(PUBLIC_LOG_S " Pause timeout triggered, force stopping task", name_.c_str());
+        Stop();
+    }
+}
+
+void TaskInner::StartTimeoutTimer(int64_t timeoutMs)
+{
+    std::lock_guard<std::mutex> lock(timeoutTimerMutex_);
+    if (timeoutTimerRunning_.load()) {
+        MEDIA_LOG_W_T(PUBLIC_LOG_S " Timeout timer already running", name_.c_str());
+        return;
+    }
+    
+    timeoutTimerRunning_.store(true);
+    timeoutTriggered_.store(false);
+    
+    timeoutTimerThread_ = std::make_unique<std::thread>([this, timeoutMs]() {
+        TimeoutTimerThreadFunc(timeoutMs);
+    });
+}
+
+void TaskInner::StopTimeoutTimer()
+{
+    std::lock_guard<std::mutex> lock(timeoutTimerMutex_);
+    if (!timeoutTimerRunning_.load()) {
+        return;
+    }
+    
+    timeoutTimerRunning_.store(false);
+    timeoutTimerCond_.notify_all();
+    
+    if (timeoutTimerThread_ && timeoutTimerThread_->joinable()) {
+        timeoutTimerThread_->join();
+        timeoutTimerThread_ = nullptr;
+    }
+}
+
+void TaskInner::TimeoutTimerThreadFunc(int64_t timeoutMs)
+{
+    std::unique_lock<std::mutex> lock(timeoutTimerMutex_);
+    
+    auto waitResult = timeoutTimerCond_.wait_for(lock, std::chrono::milliseconds(timeoutMs), [this]() {
+        return !timeoutTimerRunning_.load();
+    });
+    
+    if (!waitResult && timeoutTimerRunning_.load()) {
+        timeoutTriggered_.store(true);
+        MEDIA_LOG_W_T(PUBLIC_LOG_S " Timeout triggered after " PUBLIC_LOG_D64 " ms", name_.c_str(), timeoutMs);
+    }
 }
 
 void TaskInner::RegisterJob(const std::function<int64_t()>& job)

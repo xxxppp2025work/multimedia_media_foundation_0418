@@ -45,6 +45,8 @@ public:
 
     virtual void PauseAsync();
 
+    virtual void PauseWithTimeout(int64_t timeoutMs);
+
     virtual void DoTask();
 
     void RegisterHandler(std::function<void()> handler);

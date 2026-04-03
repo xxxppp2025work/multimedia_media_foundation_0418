@@ -67,6 +67,11 @@ void Task::PauseAsync()
     taskInner_->PauseAsync();
 }
 
+void Task::PauseWithTimeout(int64_t timeoutMs)
+{
+    taskInner_->PauseWithTimeout(timeoutMs);
+}
+
 void Task::RegisterJob(const std::function<int64_t()>& job)
 {
     taskInner_->RegisterJob(job);

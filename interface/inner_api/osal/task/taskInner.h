@@ -21,6 +21,9 @@
 #include <string>
 #include <list>
 #include <map>
+#include <thread>
+#include <mutex>
+#include <condition_variable>
 #include "osal/task/condition_variable.h"
 #include "osal/task/mutex.h"
 #include "osal/task/autolock.h"
@@ -57,6 +60,8 @@ public:
 
     virtual void PauseAsync();
 
+    virtual void PauseWithTimeout(int64_t timeoutMs);
+
     virtual void RegisterJob(const std::function<int64_t()>& job);
 
     virtual void SubmitJobOnce(const std::function<void()>& job, int64_t delay, bool wait);
@@ -86,6 +91,10 @@ private:
         STOPPED,
     };
 
+    void StartTimeoutTimer(int64_t timeoutMs);
+    void StopTimeoutTimer();
+    void TimeoutTimerThreadFunc();
+
     const std::string name_;
     std::atomic<RunningState> runningState_{RunningState::PAUSED};
     std::atomic<bool> jobState_{false};
@@ -95,6 +104,11 @@ private:
     bool topIsJob_ = false;
     std::shared_ptr<PipeLineThread> pipelineThread_;
     std::atomic<bool> isStateLogEnabled_{true};
+    std::atomic<bool> timeoutTimerRunning_{false};
+    std::atomic<bool> timeoutTriggered_{false};
+    std::unique_ptr<std::thread> timeoutTimerThread_;
+    std::mutex timeoutTimerMutex_;
+    std::condition_variable timeoutTimerCond_;
 #ifdef MEDIA_FOUNDATION_FFRT
     void DoJob(const std::function<void()>& job);
     std::shared_ptr<ffrt::queue> jobQueue_;

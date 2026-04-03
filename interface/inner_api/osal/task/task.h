@@ -59,6 +59,8 @@ public:
 
     virtual void PauseAsync();
 
+    virtual void PauseWithTimeout(int64_t timeoutMs);
+
     virtual void RegisterJob(const std::function<int64_t()>& job);
 
     virtual void SubmitJobOnce(const std::function<void()>& job, int64_t delayUs = 0, bool wait = false);

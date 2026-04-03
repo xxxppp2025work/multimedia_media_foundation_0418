@@ -141,6 +141,45 @@ void Task::PauseAsync()
     }
 }
 
+void Task::PauseWithTimeout(int64_t timeoutMs)
+{
+    MEDIA_LOG_I("task " PUBLIC_LOG_S " PauseWithTimeout with timeout " PUBLIC_LOG_D64 " ms", name_.c_str(), timeoutMs);
+    
+    std::atomic<bool> timeoutTriggered{false};
+    std::mutex timerMutex;
+    std::condition_variable timerCond;
+    std::atomic<bool> timerRunning{true};
+    
+    auto timerThread = std::thread([&]() {
+        std::unique_lock<std::mutex> lock(timerMutex);
+        auto waitResult = timerCond.wait_for(lock, std::chrono::milliseconds(timeoutMs), [&]() {
+            return !timerRunning.load();
+        });
+        
+        if (!waitResult && timerRunning.load()) {
+            timeoutTriggered.store(true);
+            MEDIA_LOG_W("task " PUBLIC_LOG_S " Pause timeout triggered", name_.c_str());
+        }
+    });
+    
+    Pause();
+    
+    {
+        std::lock_guard<std::mutex> lock(timerMutex);
+        timerRunning.store(false);
+        timerCond.notify_all();
+    }
+    
+    if (timerThread.joinable()) {
+        timerThread.join();
+    }
+    
+    if (timeoutTriggered.load()) {
+        MEDIA_LOG_W("task " PUBLIC_LOG_S " Pause timeout triggered, force stopping task", name_.c_str());
+        Stop();
+    }
+}
+
 void Task::RegisterJob(std::function<void()> job)
 {
     MEDIA_LOG_D("task " PUBLIC_LOG_S " RegisterJob called", name_.c_str());
