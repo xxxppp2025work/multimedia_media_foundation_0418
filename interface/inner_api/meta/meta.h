@@ -331,7 +331,13 @@ public:
         tagCharSeq == Tag::RECORDER_AUDIO_BITRATE or
         tagCharSeq == Tag::MEDIA_TIME_SCALE or
         tagCharSeq == Tag::VIDEO_ENCODER_NUMBER_OF_PENDING_FRAMES or
-        tagCharSeq == Tag::RECORDER_START_LATENCY, int32_t, AnyValueType::INT32_T);
+        tagCharSeq == Tag::RECORDER_START_LATENCY or
+        tagCharSeq == Tag::VIDEO_ENCODER_PREPROC_CROP_TOP or
+        tagCharSeq == Tag::VIDEO_ENCODER_PREPROC_CROP_BOTTOM or
+        tagCharSeq == Tag::VIDEO_ENCODER_PREPROC_CROP_LEFT or
+        tagCharSeq == Tag::VIDEO_ENCODER_PREPROC_CROP_RIGHT or
+        tagCharSeq == Tag::VIDEO_ENCODER_PREPROC_DOWNSAMPLING_WIDTH or
+        tagCharSeq == Tag::VIDEO_ENCODER_PREPROC_DOWNSAMPLING_HEIGHT, int32_t, AnyValueType::INT32_T);
     DEFINE_INSERT_GET_FUNC(
         tagCharSeq == Tag::VIDEO_DECODER_RATE_UPPER_LIMIT or
         tagCharSeq == Tag::VIDEO_ENCODER_FRAME_I_RATIO or
@@ -412,7 +418,8 @@ public:
     DEFINE_INSERT_GET_FUNC(tagCharSeq == Tag::VIDEO_FRAME_RATE or
         tagCharSeq == Tag::VIDEO_CAPTURE_RATE or
         tagCharSeq == Tag::VIDEO_SAR or
-        tagCharSeq == Tag::VIDEO_ENCODER_MSE, double, AnyValueType::DOUBLE);
+        tagCharSeq == Tag::VIDEO_ENCODER_MSE or
+        tagCharSeq == Tag::VIDEO_ENCODER_PREPROC_DROP_TO_FRAME_RATE, double, AnyValueType::DOUBLE);
     DEFINE_INSERT_GET_FUNC(
         tagCharSeq == Tag::AV_TRANSCODER_SRC_VIDEO_FRAME_RATE or
         tagCharSeq == Tag::AV_TRANSCODER_DST_VIDEO_FRAME_RATE, double, AnyValueType::DOUBLE);

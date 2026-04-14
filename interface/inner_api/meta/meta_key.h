@@ -614,6 +614,21 @@ public:
     static constexpr const char VIDEO_DECODER_ENABLE_MV_UPLOAD[] = "video_decoder_enable_mv_upload";
 /* ----------------- input err tag ----------------- */
     static constexpr const char VIDEO_DECODER_INPUT_STREAM_ERROR[] = "video_decoder_input_stream_error";
+/* --------------- preprocessor tag --------------- */
+    static constexpr const char VIDEO_ENCODER_PREPROC_CROP_TOP[] =
+        "video_encoder_preproc_crop_top"; ///< int32_t, key for video encoder preprocessor crop top.
+    static constexpr const char VIDEO_ENCODER_PREPROC_CROP_BOTTOM[] =
+        "video_encoder_preproc_crop_bottom"; ///< int32_t, key for video encoder preprocessor crop bottom.
+    static constexpr const char VIDEO_ENCODER_PREPROC_CROP_LEFT[] =
+        "video_encoder_preproc_crop_left"; ///< int32_t, key for video encoder preprocessor crop left.
+    static constexpr const char VIDEO_ENCODER_PREPROC_CROP_RIGHT[] =
+        "video_encoder_preproc_crop_right"; ///< int32_t, key for video encoder preprocessor crop right.
+    static constexpr const char VIDEO_ENCODER_PREPROC_DOWNSAMPLING_WIDTH[] =
+        "video_encoder_preproc_downsampling_width"; ///< int32_t, key for preprocessor downsampling width.
+    static constexpr const char VIDEO_ENCODER_PREPROC_DOWNSAMPLING_HEIGHT[] =
+        "video_encoder_preproc_downsampling_height"; ///< int32_t, key for preprocessor downsampling height.
+    static constexpr const char VIDEO_ENCODER_PREPROC_DROP_TO_FRAME_RATE[] =
+        "video_encoder_preproc_drop_to_frame_rate"; ///< int32_t, key for preprocessor drop to frame rate.
 };
 
 using TagTypeCharSeq = const char *;
