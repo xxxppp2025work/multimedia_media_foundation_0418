@@ -476,20 +476,36 @@ bool VideoSinkFilter::CheckBufferLatenessMayWait(AVBufferPtr buffer)
         uint64_t latency = 0;
         plugin_->GetLatency(latency);
         auto diff = nowCt + (int64_t) latency - ct4Buffer;
+        
+        // 统计音画同步信息
+        totalSyncDiff_ += abs(diff);
+        syncDiffCount_++;
+        if (abs(diff) > maxSyncDiff_) {
+            maxSyncDiff_ = abs(diff);
+        }
+        
         // diff < 0 or 0 < diff < 40ms(25Hz) render it
         if (diff < 0) {
             // buffer is early
             auto waitTimeMs = Plugin::HstTime2Ms(0 - diff);
-            MEDIA_LOG_DD("buffer is eary, sleep for " PUBLIC_LOG_D64 " ms", waitTimeMs);
+            MEDIA_LOG_DD("buffer is early, sleep for " PUBLIC_LOG_D64 " ms", waitTimeMs);
             OSAL::SleepFor(waitTimeMs);
         } else if (diff > 0 && Plugin::HstTime2Ms(diff) > 40) { // > 40ms
-            // buffer is late
+            // buffer is late - 音画不同步
             tooLate = true;
-            MEDIA_LOG_DD("buffer is too late");
+            syncErrorCount_++;  // 不同步次数计数
+            totalSyncErrorDuration_ += diff;  // 累计不同步时长
+            MEDIA_LOG_W("buffer is too late, diff = " PUBLIC_LOG_D64 " ms, sync error count = " PUBLIC_LOG_U64,
+                        Plugin::HstTime2Ms(diff), syncErrorCount_.load());
         }
+        
         // buffer is too late and is not key frame drop it
         if (tooLate && (buffer->flag & BUFFER_FLAG_KEY_FRAME) == 0) {
             return true;
+        } else if (tooLate && (buffer->flag & BUFFER_FLAG_KEY_FRAME)) {
+            // 关键帧延迟也要记录
+            keyFrameDropCnt_++;
+            MEDIA_LOG_W("key frame is too late but not dropped, pts = " PUBLIC_LOG_D64, buffer->pts);
         }
     }
     return false;
@@ -525,7 +541,11 @@ ErrorCode VideoSinkFilter::DoSyncWrite(const AVBufferPtr& buffer)
             shouldDrop = false;
             forceRenderNextFrame_ = false;
         }
+    } else {
+        // EOS - 播放结束，上报音画同步统计信息
+        ReportAVSyncMetrics();
     }
+    
     if (shouldDrop) {
         discardFrameCnt_++;
         MEDIA_LOG_DD("drop buffer with pts " PUBLIC_LOG_D64 " due to too late", buffer->pts);
@@ -544,6 +564,15 @@ void VideoSinkFilter::ResetSyncInfo()
 {
     ResetPrerollReported();
     isFirstFrame_ = true;
+    
+    // 重置音画同步统计信息
+    syncErrorCount_ = 0;
+    totalSyncErrorDuration_ = 0;
+    keyFrameDropCnt_ = 0;
+    maxSyncDiff_ = 0;
+    totalSyncDiff_ = 0;
+    syncDiffCount_ = 0;
+    lastReportTime_ = 0;
 }
 
 void VideoSinkFilter::CalcFrameRate()
@@ -551,8 +580,76 @@ void VideoSinkFilter::CalcFrameRate()
     OSAL::SleepFor(1000); // 1000ms
     MEDIA_LOG_I("Render fps: " PUBLIC_LOG_U64 ", discard frame count: " PUBLIC_LOG_U64,
                 renderFrameCnt_.load(), discardFrameCnt_.load());
+    
+    // 每秒同时上报音画同步统计信息
+    if (syncErrorCount_ > 0) {
+        AVSyncMetrics metrics;
+        metrics.syncErrorCount = syncErrorCount_.load();
+        metrics.totalSyncErrorDuration = totalSyncErrorDuration_.load();
+        metrics.renderFrameCount = renderFrameCnt_.load();
+        metrics.discardFrameCount = discardFrameCnt_.load();
+        metrics.dropRate = static_cast<float>(discardFrameCnt_.load()) / 
+                          static_cast<float>(renderFrameCnt_.load() + discardFrameCnt_.load());
+        metrics.maxDiff = maxSyncDiff_.load();
+        if (syncDiffCount_ > 0) {
+            metrics.avgDiff = totalSyncDiff_.load() / syncDiffCount_.load();
+        }
+        metrics.keyFrameDropCount = keyFrameDropCnt_.load();
+        
+        MEDIA_LOG_I("AVSync Metrics: syncErrorCount=%llu, totalSyncErrorDuration=%lld ms, "
+                    "dropRate=%.2f%%, maxDiff=%lld ms, avgDiff=%lld ms",
+                    metrics.syncErrorCount, Plugin::HstTime2Ms(metrics.totalSyncErrorDuration),
+                    metrics.dropRate * 100, Plugin::HstTime2Ms(metrics.maxDiff),
+                    Plugin::HstTime2Ms(metrics.avgDiff));
+    }
+    
     renderFrameCnt_ = 0;
     discardFrameCnt_ = 0;
+}
+
+void VideoSinkFilter::ReportAVSyncMetrics()
+{
+    AVSyncMetrics metrics;
+    metrics.syncErrorCount = syncErrorCount_.load();
+    metrics.totalSyncErrorDuration = totalSyncErrorDuration_.load();
+    metrics.renderFrameCount = renderFrameCnt_.load();
+    metrics.discardFrameCount = discardFrameCnt_.load();
+    
+    uint64_t totalFrames = renderFrameCnt_.load() + discardFrameCnt_.load();
+    if (totalFrames > 0) {
+        metrics.dropRate = static_cast<float>(discardFrameCnt_.load()) / static_cast<float>(totalFrames);
+    }
+    
+    metrics.maxDiff = maxSyncDiff_.load();
+    if (syncDiffCount_ > 0) {
+        metrics.avgDiff = totalSyncDiff_.load() / syncDiffCount_.load();
+    }
+    metrics.keyFrameDropCount = keyFrameDropCnt_.load();
+    
+    // 添加描述信息
+    if (metrics.syncErrorCount == 0) {
+        metrics.description = "音画同步良好，无不同步事件";
+    } else if (metrics.dropRate < 0.05) {
+        metrics.description = "音画轻度不同步";
+    } else if (metrics.dropRate < 0.10) {
+        metrics.description = "音画中度不同步";
+    } else {
+        metrics.description = "音画严重不同步";
+    }
+    
+    MEDIA_LOG_I("Final AVSync Metrics Report:");
+    MEDIA_LOG_I("  音画不同步次数: " PUBLIC_LOG_U64, metrics.syncErrorCount);
+    MEDIA_LOG_I("  总不同步时长: " PUBLIC_LOG_D64 " ms", Plugin::HstTime2Ms(metrics.totalSyncErrorDuration));
+    MEDIA_LOG_I("  渲染帧数: " PUBLIC_LOG_U64, metrics.renderFrameCount);
+    MEDIA_LOG_I("  丢帧数: " PUBLIC_LOG_U64, metrics.discardFrameCount);
+    MEDIA_LOG_I("  丢帧率: %.2f%%", metrics.dropRate * 100);
+    MEDIA_LOG_I("  最大时间差: " PUBLIC_LOG_D64 " ms", Plugin::HstTime2Ms(metrics.maxDiff));
+    MEDIA_LOG_I("  平均时间差: " PUBLIC_LOG_D64 " ms", Plugin::HstTime2Ms(metrics.avgDiff));
+    MEDIA_LOG_I("  关键帧丢帧数: " PUBLIC_LOG_U64, metrics.keyFrameDropCount);
+    MEDIA_LOG_I("  状态描述: %s", metrics.description.c_str());
+    
+    // 上报事件
+    OnEvent(Event{name_, EventType::EVENT_AV_SYNC_METRICS, Plugin::Any(metrics)});
 }
 } // namespace Pipeline
 } // namespace Media

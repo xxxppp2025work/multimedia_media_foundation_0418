@@ -107,9 +107,19 @@ private:
     Plugin::VideoScaleType videoScaleType_ {Plugin::VideoScaleType::VIDEO_SCALE_TYPE_FIT};
 
     void CalcFrameRate();
+    void ReportAVSyncMetrics();  // 上报音画同步统计信息
     std::shared_ptr<OHOS::Media::OSAL::Task> frameRateTask_ {nullptr};
     std::atomic<uint64_t> renderFrameCnt_ {0};
     std::atomic<uint64_t> discardFrameCnt_ {0};
+    
+    // 音画同步统计相关
+    std::atomic<uint64_t> syncErrorCount_ {0};          // 音画不同步次数
+    std::atomic<uint64_t> totalSyncErrorDuration_ {0};  // 总不同步时长
+    std::atomic<uint64_t> keyFrameDropCnt_ {0};         // 关键帧丢帧数
+    std::atomic<int64_t> maxSyncDiff_ {0};              // 最大时间差
+    std::atomic<int64_t> totalSyncDiff_ {0};            // 累计时间差（用于计算平均值）
+    std::atomic<uint64_t> syncDiffCount_ {0};           // 时间差计数（用于计算平均值）
+    std::atomic<uint64_t> lastReportTime_ {0};          // 上次上报时间
 };
 } // namespace Pipeline
 } // namespace Media
